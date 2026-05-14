@@ -12,6 +12,11 @@ Triangle::Triangle(ID3D12Device* device,
 	============*/
 	PipelineState(device, dxcManager);
 
+	/*==================
+	MaterialResourceの設定
+	==================*/
+	MaterialResource(device);
+
 	/*========
 	PSOの設定
 	==========*/
@@ -39,6 +44,7 @@ Triangle::~Triangle() {
 }
 
 void Triangle::finalize() {
+	if (materialResource_) materialResource_->Release();
 	if (vertexResource_) vertexResource_->Release();
 	if (graphicsPipelineState_) graphicsPipelineState_->Release();
 	if (rootSignature_) rootSignature_->Release();
@@ -56,6 +62,14 @@ void Triangle::PipelineState(
 	D3D12_ROOT_SIGNATURE_DESC descriptionRootSignature{};
 	descriptionRootSignature.Flags =
 		D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+
+	//RootParameter作成。複数設定できるので配列。今回は結果が１つだけなので長さ１の配列
+	D3D12_ROOT_PARAMETER rootParameter[1] = {};
+	rootParameter[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;  //CBVを使う
+	rootParameter[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; //PixelShaderで使う
+	rootParameter[0].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
+	descriptionRootSignature.pParameters = rootParameter; //ルートパラメータ配列へのポインタ
+	descriptionRootSignature.NumParameters = _countof(rootParameter); //配列の長さ
 
 	//シリアライズしてバイナリする
 	ID3DBlob* signatureBlob = nullptr;
@@ -211,6 +225,20 @@ void Triangle::VertexResource(
 #pragma endregion
 }
 
+//MaterialResourceの設定
+void Triangle::MaterialResource(ID3D12Device* device) {
+	//マテリアル用のリソースを設定する。今回はcolor１つ分のサイズを用意する
+	materialResource_ = CreateBufferResource(device, sizeof(Vector4));
+	//マテリアルのデータを書き込む
+	Vector4* materialData = nullptr;
+	//書き込むためのアドレスを取得
+	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData));
+	//今回は赤を書き込む
+	*materialData = Vector4(1.0f, 0.0f, 0.0f, 1.0f);
+
+}
+
+
 //BufferResourceを生成する関数
 ID3D12Resource* Triangle::CreateBufferResource(
 	ID3D12Device* device, size_t sizeInBytes) {
@@ -243,15 +271,18 @@ void Triangle::Draw(
 	ID3D12GraphicsCommandList* commandList) {
 #pragma region コマンドを積む
 	commandList->RSSetViewports(1, &viewport_);//Viewportを設定
-	commandList->RSSetScissorRects(1, &scissorRect_);//Scirssorの設定
+	commandList->RSSetScissorRects(1, &scissorRect_);//Scissorの設定
 
-	//RootSIgnatureを設定。PSOで設定しているけど別途設定が必要
+	//RootSignatureを設定。PSOで設定しているけど別途設定が必要
 	commandList->SetGraphicsRootSignature(rootSignature_);
 	commandList->SetPipelineState(graphicsPipelineState_); //PSOを設定
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_); //VBVを設定
 
 	//形状を設定。PSOに設定してあるものとはまた別。同じ物を設定すると考えておけばよい
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	//マテリアルCBufferの場所を設定
+	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
 
 	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
 	commandList->DrawInstanced(3, 1, 0, 0);
