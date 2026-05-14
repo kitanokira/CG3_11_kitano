@@ -2,6 +2,7 @@
 #include "StringUtil.h"
 #include"WindowConfig.h"
 #include"DebugLayer.h"
+#include"Triangle.h"
 
 //コンストラクタ
 DirectXCommon::DirectXCommon() {
@@ -205,7 +206,9 @@ void DirectXCommon::DescriptorHeap() {
 }
 
 //CommandListの設定
-void DirectXCommon::CommandList() {
+void DirectXCommon::CommandList(
+	Triangle* triangle) {// 引数で三角形を受け取る
+
 	HRESULT hr;
 
 	// 「今」書き込むべきバッファの番号を取得（これは毎フレーム必要）
@@ -246,6 +249,14 @@ void DirectXCommon::CommandList() {
 		nullptr
 	);
 
+#pragma region コマンドを積む
+	// ここで三角形に「描画して！」と頼む
+	if (triangle) {
+		triangle->Draw(commandList_); // Triangleクラスで作ったDrawを呼ぶ
+	}
+
+#pragma endregion
+
 #pragma region  RENDER_TARGET から PRESENT
 	//画面に書く処理は終わり、画面に映すので状態を遷移
 	barrier.Transition.StateBefore =
@@ -279,80 +290,87 @@ void DirectXCommon::CommandList() {
 
 	hr = commandList_->Reset(commandAllocator_, nullptr);
 	assert(SUCCEEDED(hr));
+
 }
 
-//GPU待ち処理
-void DirectXCommon::WaitForGPU() {
-	//fenceの値を更新
-	fenceValue_++;
-	//GPUがここまでたどり着いたとき、Fanceの値を指定した値に代入するようにsignalを送る
-	commandQueue_->Signal(fence_, fenceValue_);
 
-	//fenceの値が指定したSignal値にたどり着いているかを確認する
-	//GetCompletedValueの初期値はFence作成時に渡した初期値
-	if (fence_->GetCompletedValue() < fenceValue_) {
+		//GPU待ち処理
+		void DirectXCommon::WaitForGPU() {
+			//fenceの値を更新
+			fenceValue_++;
+			//GPUがここまでたどり着いたとき、Fenceの値を指定した値に代入するようにsignalを送る
+			commandQueue_->Signal(fence_, fenceValue_);
 
-		//指定したsignalにたどり着いていないので、たどり着くまで待つようにイベントを設定する
-		fence_->SetEventOnCompletion(fenceValue_, fenceEvent_);
-		//イベントを待つ
-		WaitForSingleObject(fenceEvent_, INFINITE);
-	}
-}
+			//fenceの値が指定したSignal値にたどり着いているかを確認する
+			//GetCompletedValueの初期値はFence作成時に渡した初期値
+			if (fence_->GetCompletedValue() < fenceValue_) {
 
-//finalize処理 リソースの解放
-void DirectXCommon::finalize() {
-	// 1. まずGPUの完了を待つ（動いている最中に消すとクラッシュします）
-	WaitForGPU();
-
-	// 2. コマンド・リソース系
-	//CommandListのRelease
-	if (commandList_) {
-		commandList_->Release();
-	}
-	//CommandListのRelease
-	if (commandAllocator_) {
-		commandAllocator_->Release();
-	}
-
-	// 3. バックバッファ (GetBufferしたもの)
-	//SwapChainResourcesのRelease
-	for (int i = 0; i < 2; i++) {
-		if (swapChainResources_[i]) {
-			swapChainResources_[i]->Release();
+				//指定したsignalにたどり着いていないので、たどり着くまで待つようにイベントを設定する
+				fence_->SetEventOnCompletion(fenceValue_, fenceEvent_);
+				//イベントを待つ
+				WaitForSingleObject(fenceEvent_, INFINITE);
+			}
 		}
-	}
 
-	// 4. ヒープ・表示系
-	//RtvDescriptorHeapのRelease
-	if (rtvDescriptorHeap_) {
-		rtvDescriptorHeap_->Release();
-	}
-	//SwapChainのRelease
-	if (swapChain_) {
-		swapChain_->Release();
-	}
-	//CommandQueueのRelease
-	if (commandQueue_) {
-		commandQueue_->Release();
-	}
+		//finalize処理 リソースの解放
+		void DirectXCommon::finalize() {
+			// 1. まずGPUの完了を待つ（動いている最中に消すとクラッシュします）
+			WaitForGPU();
 
-	// 5. 同期系
-	//FenceのRelease
-	if (fence_) {
-		fence_->Release();
-	}
-	//FenceEventのRelease
-	if (fenceEvent_) {
-		CloseHandle(fenceEvent_);
-	}
+			// 2. コマンド・リソース系
+			//CommandListのRelease
+			if (commandList_) {
+				commandList_->Release();
+			}
+			//CommandListのRelease
+			if (commandAllocator_) {
+				commandAllocator_->Release();
+			}
 
-	// 6. 基盤系（最後！）
-	//DeviceのRelease
-	if (device_) {
-		device_->Release();
-	}
-	//DxgiFactoryのRelease
-	if (dxgiFactory_) {
-		dxgiFactory_->Release();
-	}
-}
+			// 3. バックバッファ (GetBufferしたもの)
+			//SwapChainResourcesのRelease
+			for (int i = 0; i < 2; i++) {
+				if (swapChainResources_[i]) {
+					swapChainResources_[i]->Release();
+				}
+			}
+
+			// 4. ヒープ・表示系
+			//RtvDescriptorHeapのRelease
+			if (rtvDescriptorHeap_) {
+				rtvDescriptorHeap_->Release();
+			}
+			//SwapChainのRelease
+			if (swapChain_) {
+				swapChain_->Release();
+			}
+			//CommandQueueのRelease
+			if (commandQueue_) {
+				commandQueue_->Release();
+			}
+
+			// 5. 同期系
+			//FenceのRelease
+			if (fence_) {
+				fence_->Release();
+			}
+			//FenceEventのRelease
+			if (fenceEvent_) {
+				CloseHandle(fenceEvent_);
+			}
+
+			// 6. 基盤系（最後！）
+			//DeviceのRelease
+			if (device_) {
+				device_->Release();
+			}
+			//DxgiFactoryのRelease
+			if (dxgiFactory_) {
+				dxgiFactory_->Release();
+			}
+		}
+
+		//Get関数
+		ID3D12Device* DirectXCommon::GetDevice() const {
+			return device_;
+		}

@@ -1,0 +1,260 @@
+#include"Triangle.h"
+#include "DXCManager.h"
+#include <cassert>
+
+#include"StringUtil.h"
+#include"WindowConfig.h"
+
+Triangle::Triangle(ID3D12Device* device,
+	DXCManager* dxcManager) {
+	/*==========
+	VertexResource生成
+	============*/
+	PipelineState(device, dxcManager);
+
+	/*========
+	PSOの設定
+	==========*/
+	VertexResource(device);
+
+	// ビューポート
+	//クライアント領域サイズと一緒にして画面全体に表示
+	viewport_.Width = kClientWidth;
+	viewport_.Height = kClientHeight;
+	viewport_.TopLeftX = 0;
+	viewport_.TopLeftY = 0;
+	viewport_.MinDepth = 0.0f;
+	viewport_.MaxDepth = 1.0f;
+
+	//シーザ矩形
+	//基本的にビューポートと同じ形が構成されるようにする
+	scissorRect_.left = 0;
+	scissorRect_.right = kClientWidth;
+	scissorRect_.top = 0;
+	scissorRect_.bottom = kClientHeight;
+}
+
+Triangle::~Triangle() {
+	finalize();
+}
+
+void Triangle::finalize() {
+	if (vertexResource_) vertexResource_->Release();
+	if (graphicsPipelineState_) graphicsPipelineState_->Release();
+	if (rootSignature_) rootSignature_->Release();
+	if (pixelShaderBlob_) pixelShaderBlob_->Release();
+	if (vertexShaderBlob_) vertexShaderBlob_->Release();
+}
+
+//PipelineStateの設定
+void Triangle::PipelineState(
+	ID3D12Device* device,
+	DXCManager* dxcManager) {
+	HRESULT hr;
+
+#pragma region RootSignature作成
+	D3D12_ROOT_SIGNATURE_DESC descriptionRootSignature{};
+	descriptionRootSignature.Flags =
+		D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+
+	//シリアライズしてバイナリする
+	ID3DBlob* signatureBlob = nullptr;
+	ID3DBlob* errorBlob = nullptr;
+
+	//GPU用バイナリに変換
+	hr = D3D12SerializeRootSignature(
+		&descriptionRootSignature,
+		D3D_ROOT_SIGNATURE_VERSION_1,
+		&signatureBlob,
+		&errorBlob
+	);
+
+	if (FAILED(hr)) {
+
+		if (errorBlob) {
+			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+
+			errorBlob->Release();
+			errorBlob = nullptr;
+		}
+
+		assert(false);
+		return;
+	}
+
+	//バイナリを元に生成
+	hr = device->CreateRootSignature(
+		0,
+		signatureBlob->GetBufferPointer(),
+		signatureBlob->GetBufferSize(),
+		IID_PPV_ARGS(&rootSignature_)
+	);
+
+	assert(SUCCEEDED(hr));
+
+	signatureBlob->Release();
+	signatureBlob = nullptr;
+	// 成功失敗関係なく解放
+	if (errorBlob) {
+		errorBlob->Release();
+		errorBlob = nullptr;
+	}
+
+#pragma endregion
+
+#pragma region	InputLayerの設定 
+	D3D12_INPUT_ELEMENT_DESC inputElementDescs[1] = {};
+	inputElementDescs[0].SemanticName = "POSITION";
+	inputElementDescs[0].SemanticIndex = 0;
+	inputElementDescs[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+	inputElementDescs[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc{};
+	inputLayoutDesc.pInputElementDescs = inputElementDescs;
+	inputLayoutDesc.NumElements = _countof(inputElementDescs);
+#pragma endregion
+
+#pragma region BlendStateの設定
+	D3D12_BLEND_DESC blendDesc{};
+	//すべての色要素を書き込む
+	blendDesc.RenderTarget[0].RenderTargetWriteMask =
+		D3D12_COLOR_WRITE_ENABLE_ALL;
+
+#pragma endregion
+
+#pragma region RasterizerStateの設定
+	D3D12_RASTERIZER_DESC rasterizerDesc{};
+	//裏面(時計周り)を表示しない
+	rasterizerDesc.CullMode = D3D12_CULL_MODE_BACK;
+	//三角形の中を塗りつぶす
+	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
+
+#pragma endregion
+
+#pragma region Shaderをコンパイルする
+
+	vertexShaderBlob_ = dxcManager->CompileShader(
+		L"Object3d.VS.hlsl",
+		L"vs_6_0"
+	);
+
+	pixelShaderBlob_ = dxcManager->CompileShader(
+		L"Object3d.PS.hlsl",
+		L"ps_6_0"
+	);
+
+	assert(vertexShaderBlob_ != nullptr);
+	assert(pixelShaderBlob_ != nullptr);
+
+#pragma endregion
+
+#pragma region PSOを生成する
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC graphicsPipelineStateDesc{};
+	graphicsPipelineStateDesc.pRootSignature = rootSignature_;//RootSignature
+	graphicsPipelineStateDesc.InputLayout = inputLayoutDesc;// InputLayout
+	graphicsPipelineStateDesc.VS = { vertexShaderBlob_->GetBufferPointer(),
+	vertexShaderBlob_->GetBufferSize() };//VertexShader
+	graphicsPipelineStateDesc.PS = { pixelShaderBlob_->GetBufferPointer(),
+	pixelShaderBlob_->GetBufferSize() };// PixelShader
+	graphicsPipelineStateDesc.BlendState = blendDesc;//BlendState
+	graphicsPipelineStateDesc.RasterizerState = rasterizerDesc;//RasterizerState
+
+	//書き込むRTVの情報
+	graphicsPipelineStateDesc.NumRenderTargets = 1;
+	graphicsPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	//利用するトポロジ(形状)のタイプ。三角形
+	graphicsPipelineStateDesc.PrimitiveTopologyType =
+		D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	//どのように画面に色を打ち込むかの設定(気にしなくていい)
+	graphicsPipelineStateDesc.SampleDesc.Count = 1;
+	graphicsPipelineStateDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
+	//実際に生成
+	hr = device->CreateGraphicsPipelineState(&graphicsPipelineStateDesc,
+		IID_PPV_ARGS(&graphicsPipelineState_));
+	assert(SUCCEEDED(hr));
+
+
+#pragma endregion
+
+}
+
+//VertexResourceの設定
+void Triangle::VertexResource(
+	ID3D12Device* device) {
+
+#pragma region VertexResourceを生成する
+	vertexResource_ = CreateBufferResource(device, sizeof(Vector4) * 3);
+
+#pragma endregion
+
+#pragma region vertexBufferView_を作成する
+	//頂点バッファビューを作成する
+
+	//リソースの先頭のアドレスから使う
+	vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
+	//使用するリソースのサイズは頂点3つ分のサイズ
+	vertexBufferView_.SizeInBytes = sizeof(Vector4) * 3;
+	//１頂点あたりのサイズ
+	vertexBufferView_.StrideInBytes = sizeof(Vector4);
+
+#pragma endregion
+
+#pragma region Resourceにデータを書き込む
+	//書き込むためのアドレスを取得
+	vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&vertexData_));
+	//左下
+	vertexData_[0] = { -0.5f,-0.5f,0.0f,1.0f };
+	//上
+	vertexData_[1] = { 0.0f,0.5f,0.0f,1.0f };
+	//右下
+	vertexData_[2] = { 0.5f,-0.5f,0.0f,1.0f };
+
+#pragma endregion
+}
+
+//BufferResourceを生成する関数
+ID3D12Resource* Triangle::CreateBufferResource(
+	ID3D12Device* device, size_t sizeInBytes) {
+	HRESULT hr;
+	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
+	uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;//UploadHeapを使う
+	//頂点リソースの設定
+	D3D12_RESOURCE_DESC vertexResourceDesc{};
+	//バッファリソース。テクスチャの場合はまた別の設定をする
+	vertexResourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+	vertexResourceDesc.Width = sizeInBytes;// リソースのサイズ。今回はVector4を３頂点分
+	//バッファの場合はこれからは１にする決まり
+	vertexResourceDesc.Height = 1;
+	vertexResourceDesc.DepthOrArraySize = 1;
+	vertexResourceDesc.MipLevels = 1;
+	vertexResourceDesc.SampleDesc.Count = 1;
+	//バッファの場合はこれにする決まり
+	vertexResourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+	//実際に頂点リソースを作る
+	ID3D12Resource* resource = nullptr;
+	hr = device->CreateCommittedResource(&uploadHeapProperties, D3D12_HEAP_FLAG_NONE,
+		&vertexResourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+		IID_PPV_ARGS(&resource));
+	assert(SUCCEEDED(hr));
+
+	return resource;
+}
+
+void Triangle::Draw(
+	ID3D12GraphicsCommandList* commandList) {
+#pragma region コマンドを積む
+	commandList->RSSetViewports(1, &viewport_);//Viewportを設定
+	commandList->RSSetScissorRects(1, &scissorRect_);//Scirssorの設定
+
+	//RootSIgnatureを設定。PSOで設定しているけど別途設定が必要
+	commandList->SetGraphicsRootSignature(rootSignature_);
+	commandList->SetPipelineState(graphicsPipelineState_); //PSOを設定
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_); //VBVを設定
+
+	//形状を設定。PSOに設定してあるものとはまた別。同じ物を設定すると考えておけばよい
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
+	commandList->DrawInstanced(3, 1, 0, 0);
+
+#pragma endregion
+}

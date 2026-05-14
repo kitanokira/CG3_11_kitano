@@ -7,6 +7,8 @@
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")
 
+class Triangle;//前方宣言
+
 class DirectXCommon
 {
 public:
@@ -19,7 +21,11 @@ public:
     void Initializer(HWND& hwnd);
 
     //Drawの役割
-    void CommandList();
+    void CommandList(Triangle* triangle);
+
+    //device渡す
+    ID3D12Device* GetDevice() const;
+
 private:
 
     void  D3DInitializer();

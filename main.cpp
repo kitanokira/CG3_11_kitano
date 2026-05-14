@@ -3,6 +3,8 @@
 #include"StringUtil.h"//Log
 #include"DirectXCommon.h"
 #include"ExceptionHandler.h"
+#include"DXCManager.h"
+#include"Triangle.h"
 
 //Windowsアプリでエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -18,12 +20,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// DirectX初期化
 	DirectXCommon* directXCommon = new DirectXCommon();
 
+	/*=====================
+	  DXC初期化
+	====================*/
+	DXCManager dxcManager;
+	Triangle* triangle = new Triangle(directXCommon->GetDevice(), &dxcManager);
 	directXCommon->Initializer(hwnd);
+
+
 	//ウィンドウのxボタンがおされるまでループ
 	while (winApp->ProcessMessage()) {
 
 		// 毎フレーム描画
-		directXCommon->CommandList();
+		directXCommon->CommandList(triangle);
 
 	}
 
