@@ -1,9 +1,12 @@
 #include<Windows.h>
 #include"WinApp.h"
+#include"StringUtil.h"//Log
 
 //Windowsアプリでエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
+	// ログのディレクトリーを用意する
+	std::filesystem::create_directory("logs");
 	// 1. Windowsの初期化
 	WinApp* winApp = new WinApp();
 	winApp->Initialize(L"CG2");
