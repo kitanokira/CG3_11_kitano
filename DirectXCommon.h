@@ -25,6 +25,7 @@ private:
     void CommandQueue();
     void SwapChain(HWND& hwnd);
     void DescriptorHeap();
+    void WaitForGPU();
 
     //終了時のコマンド
     void finalize();
@@ -35,6 +36,11 @@ private:
     //deviceを生成
     ID3D12Device* device_ = nullptr;
     IDXGIFactory7* dxgiFactory_ = nullptr;
+
+    //初期値0でfenceを作る
+    ID3D12Fence* fence_ = nullptr;
+    UINT64 fenceValue_ = 0;
+    HANDLE fenceEvent_ = nullptr;
 
     //コマンドキューを生成
     ID3D12CommandQueue* commandQueue_ = nullptr;

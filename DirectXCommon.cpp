@@ -143,6 +143,16 @@ void DirectXCommon::CommandQueue() {
 	hr = device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator_, nullptr,
 		IID_PPV_ARGS(&commandList_));
 	assert(SUCCEEDED(hr));
+
+	//追加
+	fenceValue_ = 0;
+
+	hr = device_->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence_));
+	assert(SUCCEEDED(hr));
+
+	//FenceのSignalを持つためのイベントを作成する
+	fenceEvent_ = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+	assert(fenceEvent_ != nullptr);
 }
 
 //SwapChainの生成
@@ -202,6 +212,24 @@ void DirectXCommon::CommandList() {
 	// 「今」書き込むべきバッファの番号を取得（これは毎フレーム必要）
 	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
 
+#pragma region PRESENT から RENDER_TARGET
+	D3D12_RESOURCE_BARRIER barrier{};
+	//今回のバリアはTransition
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	//Noneにしておく
+	barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+	//バリアを張る張る対象のリソース。現在のバックバッファに対して行う
+	barrier.Transition.pResource = swapChainResources_[backBufferIndex];
+	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+	//遷移前(現在)のResourceState
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+	//遷移後のResourceState
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+	//TransitionBarrierを張る
+	commandList_->ResourceBarrier(1, &barrier);
+
+#pragma endregion
+
 	//描画先のRTVを設定する
 	commandList_->OMSetRenderTargets(
 		1,
@@ -219,6 +247,17 @@ void DirectXCommon::CommandList() {
 		nullptr
 	);
 
+#pragma region  RENDER_TARGET から PRESENT
+	//画面に書く処理は終わり、画面に映すので状態を遷移
+	barrier.Transition.StateBefore =
+		D3D12_RESOURCE_STATE_RENDER_TARGET;
+
+	barrier.Transition.StateAfter =
+		D3D12_RESOURCE_STATE_PRESENT;
+	//TransitionBarrierを張る
+	commandList_->ResourceBarrier(1, &barrier);
+#pragma endregion
+
 	//コマンドの内容を確定させる。すべてのコマンドを詰んでからCloseする
 	hr = commandList_->Close();
 	assert(SUCCEEDED(hr));
@@ -232,6 +271,9 @@ void DirectXCommon::CommandList() {
 	//GPUとOSに画面の交換を行うように指示する
 	swapChain_->Present(1, 0);
 
+	// GPU終了待ち
+	WaitForGPU();
+
 	//次のフレーム用のコマンドリストを準備
 	hr = commandAllocator_->Reset();
 	assert(SUCCEEDED(hr));
@@ -240,8 +282,29 @@ void DirectXCommon::CommandList() {
 	assert(SUCCEEDED(hr));
 }
 
+//GPU待ち処理
+void DirectXCommon::WaitForGPU() {
+	//fenceの値を更新
+	fenceValue_++;
+	//GPUがここまでたどり着いたとき、Fanceの値を指定した値に代入するようにsignalを送る
+	commandQueue_->Signal(fence_, fenceValue_);
+
+	//fenceの値が指定したSignal値にたどり着いているかを確認する
+	//GetCompletedValueの初期値はFence作成時に渡した初期値
+	if (fence_->GetCompletedValue() < fenceValue_) {
+
+		//指定したsignalにたどり着いていないので、たどり着くまで待つようにイベントを設定する
+		fence_->SetEventOnCompletion(fenceValue_, fenceEvent_);
+		//イベントを待つ
+		WaitForSingleObject(fenceEvent_, INFINITE);
+	}
+}
+
 //finalize処理 リソースの解放
 void DirectXCommon::finalize() {
+	// 1. まずGPUの完了を待つ（動いている最中に消すとクラッシュします）
+	WaitForGPU();
+
 	// 2. コマンド・リソース系
 	//CommandListのRelease
 	if (commandList_) {
@@ -274,6 +337,15 @@ void DirectXCommon::finalize() {
 		commandQueue_->Release();
 	}
 
+	// 5. 同期系
+	//FenceのRelease
+	if (fence_) {
+		fence_->Release();
+	}
+	//FenceEventのRelease
+	if (fenceEvent_) {
+		CloseHandle(fenceEvent_);
+	}
 
 	// 6. 基盤系（最後！）
 	//DeviceのRelease
