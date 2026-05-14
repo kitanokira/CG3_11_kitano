@@ -4,6 +4,8 @@
 #include"DirectXCommon.h"
 #include"ExceptionHandler.h"
 
+#include"DirectXCommon.h"
+
 //Windowsアプリでエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	SetExceptionHandler();
@@ -13,15 +15,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 1. Windowsの初期化
 	WinApp* winApp = new WinApp();
 	winApp->Initialize(L"CG2");
+	HWND hwnd = winApp->GetHwnd();
 
 	// DirectX初期化
 	DirectXCommon* directXCommon = new DirectXCommon();
 
-	
+	directXCommon->Initializer(hwnd);
 	//ウィンドウのxボタンがおされるまでループ
 	while (winApp->ProcessMessage()) {
 
-
+		// 毎フレーム描画
+		directXCommon->CommandList();
 	}
 
 	delete directXCommon;

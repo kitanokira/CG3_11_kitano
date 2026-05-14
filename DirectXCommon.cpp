@@ -1,12 +1,15 @@
 #include"DirectXCommon.h"
 #include "StringUtil.h"
+#include"WindowConfig.h"
+#include "StringUtil.h"
 
 //コンストラクタ
 DirectXCommon::DirectXCommon() {
 	
 	// DirectX初期化
 	D3DInitializer();
-	
+	//初期化完了
+	Log("Complete create D3D12Device\n");
 }
 
 //デストラクタ
@@ -14,6 +17,28 @@ DirectXCommon::~DirectXCommon() {
 	finalize();
 }
 
+//DirectXの細かい設定
+void DirectXCommon::Initializer(HWND& hwnd) {
+	/*===============
+	CommandQueueの設定
+　　=================*/
+	CommandQueue();
+
+	/*===============
+	SwapChainの設定
+	=================*/
+	SwapChain(hwnd);
+
+	/*===============
+	DescriptorHeapの設定
+	=================*/
+	DescriptorHeap();
+
+	if (device_) {
+		OutputDebugStringA("Device取得成功\n");
+	}
+
+}
 //D3Dの初期化
 void DirectXCommon::D3DInitializer() {
 	/*=====================
@@ -90,8 +115,159 @@ void DirectXCommon::D3DInitializer() {
 
 }
 
+//CommandQueueの生成
+void DirectXCommon::CommandQueue() {
+	HRESULT hr;
+	D3D12_COMMAND_QUEUE_DESC commandQueueDesc{};
+
+	// commandQueueDescに設定した内容をもとに作成し、
+	// 作成したCommandQueueをcommandQueueに受け取る。
+	hr = device_->CreateCommandQueue(
+		&commandQueueDesc,
+		IID_PPV_ARGS(&commandQueue_)
+	);
+	assert(SUCCEEDED(hr));
+
+	//コマンドロケータを生成できる
+
+	hr = device_->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator_));
+	assert(SUCCEEDED(hr));
+
+	//コマンドリストを作成
+	hr = device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator_, nullptr,
+		IID_PPV_ARGS(&commandList_));
+	assert(SUCCEEDED(hr));
+}
+
+//SwapChainの生成
+void DirectXCommon::SwapChain(HWND& hwnd) {
+	HRESULT hr;
+	//スワップチェーンを生成する
+
+	DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
+	swapChainDesc.Width = kClientWidth;  //画面の幅
+	swapChainDesc.Height = kClientHeight; //画面の高さ
+	swapChainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; //色の形式
+	swapChainDesc.SampleDesc.Count = 1;//マルチサンプルしない
+	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;//描画のターゲットとして利用する
+	swapChainDesc.BufferCount = 2;//ダブルバッファ
+	swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;//モニターに写したら、中身を廃棄
+	//コマンドキュー、ウィンドウハンドル,設定を渡して生成する
+	hr = dxgiFactory_->CreateSwapChainForHwnd(commandQueue_, hwnd, &swapChainDesc, nullptr, nullptr, reinterpret_cast<IDXGISwapChain1**>(&swapChain_));
+	assert(SUCCEEDED(hr));
+}
+
+//DescriptorHeapの設定
+void DirectXCommon::DescriptorHeap() {
+	HRESULT hr;
+
+	D3D12_DESCRIPTOR_HEAP_DESC rtvDescriptorHeapDesc{};
+	rtvDescriptorHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;//レンダーターゲットビュー用
+	rtvDescriptorHeapDesc.NumDescriptors = 2;//ダブルバッファ用に2つ。多くても可
+	hr = device_->CreateDescriptorHeap(&rtvDescriptorHeapDesc, IID_PPV_ARGS(&rtvDescriptorHeap_));
+	//ディスクリプヒープが作れなかったで起動できない
+	assert(SUCCEEDED(hr));
+
+	//SwapChainからResourceを引っ張ってくる
+	hr = swapChain_->GetBuffer(0, IID_PPV_ARGS(&swapChainResources_[0]));
+	assert(SUCCEEDED(hr));
+	hr = swapChain_->GetBuffer(1, IID_PPV_ARGS(&swapChainResources_[1]));
+	assert(SUCCEEDED(hr));
+
+	//RTVの設定
+	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
+	rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB; //出力結果をSRGBに変換して書き込む
+	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D; //2dテクスチャとして書き込む
+	//ディスクリプタの先頭を取得する
+	D3D12_CPU_DESCRIPTOR_HANDLE rtvStartHandle = rtvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
+
+	//まず１つ目を作る。１つ目は最初のところに作る。作る場所をこちらで指定してあげる必要がある。
+	rtvHandles_[0] = rtvStartHandle;
+	device_->CreateRenderTargetView(swapChainResources_[0], &rtvDesc, rtvHandles_[0]);
+	rtvHandles_[1].ptr = rtvHandles_[0].ptr + device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+	//2つ目を作る
+	device_->CreateRenderTargetView(swapChainResources_[1], &rtvDesc, rtvHandles_[1]);
+}
+
+//CommandListの設定
+void DirectXCommon::CommandList() {
+	HRESULT hr;
+
+	// 「今」書き込むべきバッファの番号を取得（これは毎フレーム必要）
+	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
+
+	//描画先のRTVを設定する
+	commandList_->OMSetRenderTargets(
+		1,
+		&rtvHandles_[backBufferIndex],
+		false,
+		nullptr
+	);
+
+	//指定した色で画面全体をクリアにする
+	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };
+	commandList_->ClearRenderTargetView(
+		rtvHandles_[backBufferIndex],
+		clearColor,
+		0,
+		nullptr
+	);
+
+	//コマンドの内容を確定させる。すべてのコマンドを詰んでからCloseする
+	hr = commandList_->Close();
+	assert(SUCCEEDED(hr));
+
+	//GPUにコマンドリストの実行を行わせる
+	ID3D12CommandList* commandLists[] = {
+		commandList_
+	};
+	commandQueue_->ExecuteCommandLists(1, commandLists);
+
+	//GPUとOSに画面の交換を行うように指示する
+	swapChain_->Present(1, 0);
+
+	//次のフレーム用のコマンドリストを準備
+	hr = commandAllocator_->Reset();
+	assert(SUCCEEDED(hr));
+
+	hr = commandList_->Reset(commandAllocator_, nullptr);
+	assert(SUCCEEDED(hr));
+}
+
 //finalize処理 リソースの解放
 void DirectXCommon::finalize() {
+	// 2. コマンド・リソース系
+	//CommandListのRelease
+	if (commandList_) {
+		commandList_->Release();
+	}
+	//CommandListのRelease
+	if (commandAllocator_) {
+		commandAllocator_->Release();
+	}
+
+	// 3. バックバッファ (GetBufferしたもの)
+	//SwapChainResourcesのRelease
+	for (int i = 0; i < 2; i++) {
+		if (swapChainResources_[i]) {
+			swapChainResources_[i]->Release();
+		}
+	}
+
+	// 4. ヒープ・表示系
+	//RtvDescriptorHeapのRelease
+	if (rtvDescriptorHeap_) {
+		rtvDescriptorHeap_->Release();
+	}
+	//SwapChainのRelease
+	if (swapChain_) {
+		swapChain_->Release();
+	}
+	//CommandQueueのRelease
+	if (commandQueue_) {
+		commandQueue_->Release();
+	}
+
 
 	// 6. 基盤系（最後！）
 	//DeviceのRelease
