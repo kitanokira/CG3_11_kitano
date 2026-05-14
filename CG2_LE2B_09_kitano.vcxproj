@@ -89,6 +89,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="DebugLayer.cpp" />
     <ClCompile Include="DirectXCommon.cpp" />
     <ClCompile Include="ExceptionHandler.cpp" />
     <ClCompile Include="main.cpp" />
@@ -97,6 +98,7 @@
     <ClCompile Include="WindowProc.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="DebugLayer.h" />
     <ClInclude Include="DirectXCommon.h" />
     <ClInclude Include="ExceptionHandler.h" />
     <ClInclude Include="StringUtil.h" />
