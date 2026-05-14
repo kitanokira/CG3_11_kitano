@@ -90,10 +90,12 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="StringUtil.cpp" />
     <ClCompile Include="WinApp.cpp" />
     <ClCompile Include="WindowProc.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="StringUtil.h" />
     <ClInclude Include="WinApp.h" />
     <ClInclude Include="WindowConfig.h" />
     <ClInclude Include="WindowProc.h" />
