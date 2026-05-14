@@ -26,6 +26,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// 毎フレーム描画
 		directXCommon->CommandList();
+
 	}
 
 	delete directXCommon;
