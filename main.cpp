@@ -23,8 +23,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	/*=====================
 	  DXC初期化
 	====================*/
-	DXCManager dxcManager;
-	Triangle* triangle = new Triangle(directXCommon->GetDevice(), &dxcManager);
+	DXCManager* dxcManager = new DXCManager();
+	Triangle* triangle = new Triangle(directXCommon->GetDevice(), dxcManager);
 	directXCommon->Initializer(hwnd);
 
 
@@ -36,6 +36,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	}
 
+	delete triangle;
+	delete dxcManager;
 	delete directXCommon;
 	delete winApp;
 
