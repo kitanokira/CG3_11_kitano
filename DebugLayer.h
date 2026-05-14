@@ -1,0 +1,5 @@
+#pragma once
+#include"DirectXCommon.h"
+
+void Enable();
+void EnableBreakOnError(ID3D12Device* device);

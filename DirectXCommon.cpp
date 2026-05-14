@@ -2,14 +2,18 @@
 #include "StringUtil.h"
 #include"WindowConfig.h"
 #include "StringUtil.h"
+#include"DebugLayer.h"
 
 //コンストラクタ
 DirectXCommon::DirectXCommon() {
-	
+	//デバックレイヤー
+	Enable();
 	// DirectX初期化
 	D3DInitializer();
 	//初期化完了
 	Log("Complete create D3D12Device\n");
+	//device確認
+	EnableBreakOnError(device_);
 }
 
 //デストラクタ
