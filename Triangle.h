@@ -29,6 +29,8 @@ private:
 		ID3D12Device* device
 	);
 
+	void MaterialResource(ID3D12Device* device);
+
 	//vertexResource作成関数
 	ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
 
@@ -51,5 +53,7 @@ private:
 
 	D3D12_VIEWPORT viewport_{};
 	D3D12_RECT scissorRect_{};
+
+	ID3D12Resource* materialResource_ = nullptr;
 };
 
