@@ -2,7 +2,7 @@
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <dxcapi.h>
-#include"Vector.h"
+#include"Transform.h"
 
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")
@@ -17,6 +17,8 @@ public:
 		DXCManager* dxcManager);
 	~Triangle();
 
+	void Update(const Matrix4x4& worldMatrix);
+
 	//三角形の描画
 	void Draw(ID3D12GraphicsCommandList* commandList);
 private:
@@ -26,6 +28,10 @@ private:
 	);
 
 	void VertexResource(
+		ID3D12Device* device
+	);
+
+	void WvpResource(
 		ID3D12Device* device
 	);
 
@@ -55,5 +61,7 @@ private:
 	D3D12_RECT scissorRect_{};
 
 	ID3D12Resource* materialResource_ = nullptr;
+	ID3D12Resource* wvpResource_ = nullptr;
+	Matrix4x4* wvpData_ = nullptr;
 };
 
