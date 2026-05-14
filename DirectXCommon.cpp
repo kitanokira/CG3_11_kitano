@@ -18,7 +18,9 @@ DirectXCommon::DirectXCommon() {
 
 //デストラクタ
 DirectXCommon::~DirectXCommon() {
+
 	finalize();
+
 }
 
 //DirectXの細かい設定
