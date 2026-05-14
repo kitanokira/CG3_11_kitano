@@ -17,11 +17,14 @@ public:
     //DirectXの細かい設定　3DInitializerのぞく
     void Initializer(HWND& hwnd);
 
-    
+    //Drawの役割
+    void CommandList();
 private:
 
     void  D3DInitializer();
-    
+    void CommandQueue();
+    void SwapChain(HWND& hwnd);
+    void DescriptorHeap();
 
     //終了時のコマンド
     void finalize();
@@ -33,6 +36,22 @@ private:
     ID3D12Device* device_ = nullptr;
     IDXGIFactory7* dxgiFactory_ = nullptr;
 
+    //コマンドキューを生成
+    ID3D12CommandQueue* commandQueue_ = nullptr;
+    //コマンドロケータを生成できる
+    ID3D12CommandAllocator* commandAllocator_ = nullptr;
+    //コマンドリストを作成
+    ID3D12GraphicsCommandList* commandList_ = nullptr;
    
-   
+    //スワップチェーンの生成
+    IDXGISwapChain4* swapChain_ = nullptr;
+
+    // RTV用ディスクリプタヒープ
+    ID3D12DescriptorHeap* rtvDescriptorHeap_ = nullptr;
+
+    // スワップチェーンのバックバッファ2枚
+    ID3D12Resource* swapChainResources_[2] = { nullptr };
+
+    // バックバッファ2枚に対応するRTVハンドル
+    D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles_[2]{};
 };
