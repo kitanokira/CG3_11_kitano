@@ -1,5 +1,5 @@
 #include"DebugLayer.h"
-
+#pragma comment(lib,"dxguid.lib")
 
 void Enable() {
 #ifdef _DEBUG
@@ -57,6 +57,18 @@ void EnableBreakOnError(ID3D12Device* device) {
 
 		//解放
 		infoQueue->Release();
+	}
+#endif
+}
+
+void ReportLiveObjects() {
+#ifdef _DEBUG
+	IDXGIDebug1* debug;
+	if (SUCCEEDED(DXGIGetDebugInterface1(0, IID_PPV_ARGS(&debug)))) {
+		debug->ReportLiveObjects(DXGI_DEBUG_ALL, DXGI_DEBUG_RLO_ALL);
+		debug->ReportLiveObjects(DXGI_DEBUG_APP, DXGI_DEBUG_RLO_ALL);
+		debug->ReportLiveObjects(DXGI_DEBUG_D3D12, DXGI_DEBUG_RLO_ALL);
+		debug->Release();
 	}
 #endif
 }
