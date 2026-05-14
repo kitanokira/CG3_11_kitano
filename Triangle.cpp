@@ -17,6 +17,11 @@ Triangle::Triangle(ID3D12Device* device,
 	==================*/
 	MaterialResource(device);
 
+	/*==================
+	WvpResourceの設定
+	==================*/
+	WvpResource(device);
+
 	/*========
 	PSOの設定
 	==========*/
@@ -43,7 +48,13 @@ Triangle::~Triangle() {
 	finalize();
 }
 
+void Triangle::Update(const Matrix4x4& worldMatrix) {
+	// 毎フレーム呼ばれる。GPU上のバッファ（にMapされたメモリ）を直接書き換える
+	*wvpData_ = worldMatrix;
+}
+
 void Triangle::finalize() {
+	if (wvpResource_) wvpResource_->Release();
 	if (materialResource_) materialResource_->Release();
 	if (vertexResource_) vertexResource_->Release();
 	if (graphicsPipelineState_) graphicsPipelineState_->Release();
@@ -63,11 +74,14 @@ void Triangle::PipelineState(
 	descriptionRootSignature.Flags =
 		D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
-	//RootParameter作成。複数設定できるので配列。今回は結果が１つだけなので長さ１の配列
-	D3D12_ROOT_PARAMETER rootParameter[1] = {};
+	//RootParameter作成。複数設定できるので配列。
+	D3D12_ROOT_PARAMETER rootParameter[2] = {};
 	rootParameter[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;  //CBVを使う
 	rootParameter[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; //PixelShaderで使う
 	rootParameter[0].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
+	rootParameter[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;  //CBVを使う
+	rootParameter[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX; //VertexShaderで使う
+	rootParameter[1].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
 	descriptionRootSignature.pParameters = rootParameter; //ルートパラメータ配列へのポインタ
 	descriptionRootSignature.NumParameters = _countof(rootParameter); //配列の長さ
 
@@ -238,6 +252,16 @@ void Triangle::MaterialResource(ID3D12Device* device) {
 
 }
 
+//WvpResourceの設定
+void Triangle::WvpResource(ID3D12Device* device) {
+	//Wvp用のリソースを設定する。Matrix4x4１つ分のサイズを用意する
+	wvpResource_ = CreateBufferResource(device, sizeof(Matrix4x4));
+	//書き込むためのアドレスを取得
+	wvpResource_->Map(0, nullptr, reinterpret_cast<void**>(&wvpData_));
+	//単位行列を書き込む
+	*wvpData_ = MakeIdentity4x4();
+
+}
 
 //BufferResourceを生成する関数
 ID3D12Resource* Triangle::CreateBufferResource(
@@ -283,6 +307,8 @@ void Triangle::Draw(
 
 	//マテリアルCBufferの場所を設定
 	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+	//wvp用のCbufferの場所を設定
+	commandList->SetGraphicsRootConstantBufferView(1, wvpResource_->GetGPUVirtualAddress());
 
 	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
 	commandList->DrawInstanced(3, 1, 0, 0);
