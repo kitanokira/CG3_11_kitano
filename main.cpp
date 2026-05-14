@@ -1,6 +1,7 @@
 #include<Windows.h>
 #include"WinApp.h"
 #include"StringUtil.h"//Log
+#include"DirectXCommon.h"
 
 //Windowsアプリでエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -11,12 +12,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	WinApp* winApp = new WinApp();
 	winApp->Initialize(L"CG2");
 
+	// DirectX初期化
+	DirectXCommon* directXCommon = new DirectXCommon();
+
 	//ウィンドウのxボタンがおされるまでループ
 	while (winApp->ProcessMessage()) {
 
 
 	}
 
+	delete directXCommon;
 	delete winApp;
 
 	return 0;
