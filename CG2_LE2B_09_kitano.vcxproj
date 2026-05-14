@@ -90,6 +90,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="DirectXCommon.cpp" />
+    <ClCompile Include="ExceptionHandler.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="StringUtil.cpp" />
     <ClCompile Include="WinApp.cpp" />
@@ -97,6 +98,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DirectXCommon.h" />
+    <ClInclude Include="ExceptionHandler.h" />
     <ClInclude Include="StringUtil.h" />
     <ClInclude Include="WinApp.h" />
     <ClInclude Include="WindowConfig.h" />

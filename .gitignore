@@ -365,3 +365,5 @@ FodyWeavers.xsd
 #my ignore
 *.log
 /logs
+*.dmp
+Dumps/
