@@ -65,6 +65,11 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
+    <PostBuildEvent>
+      <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll" 
+
+copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -91,20 +96,37 @@
   <ItemGroup>
     <ClCompile Include="DebugLayer.cpp" />
     <ClCompile Include="DirectXCommon.cpp" />
+    <ClCompile Include="DXCManager.cpp" />
     <ClCompile Include="ExceptionHandler.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="StringUtil.cpp" />
+    <ClCompile Include="Triangle.cpp" />
     <ClCompile Include="WinApp.cpp" />
     <ClCompile Include="WindowProc.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DebugLayer.h" />
     <ClInclude Include="DirectXCommon.h" />
+    <ClInclude Include="DXCManager.h" />
     <ClInclude Include="ExceptionHandler.h" />
     <ClInclude Include="StringUtil.h" />
+    <ClInclude Include="Triangle.h" />
+    <ClInclude Include="Vector.h" />
     <ClInclude Include="WinApp.h" />
     <ClInclude Include="WindowConfig.h" />
     <ClInclude Include="WindowProc.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Object3d.PS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Object3d.VS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
