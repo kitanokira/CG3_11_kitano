@@ -1,9 +1,9 @@
 #include"Triangle.h"
-#include "DXCManager.h"
+#include "../DXCManager/DXCManager.h"
 #include <cassert>
 
-#include"StringUtil.h"
-#include"WindowConfig.h"
+#include"../../Utility/StringUtil.h"
+#include"../../Window/WindowConfig.h"
 
 Triangle::Triangle(ID3D12Device* device,
 	DXCManager* dxcManager) {

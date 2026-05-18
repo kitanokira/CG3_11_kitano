@@ -1,5 +1,5 @@
 #pragma once
-#include "DirectXCommon.h"
+#include "../DirectXCommon.h"
 #include <dxcapi.h>
 #include <string>
 

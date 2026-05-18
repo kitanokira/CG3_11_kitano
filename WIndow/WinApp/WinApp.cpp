@@ -1,6 +1,5 @@
 #include "WinApp.h"
-#include "WindowProc.h"
-
+#include "../WindowProc.h"
 
 void WinApp::Initialize(const wchar_t* title) {
     // 1. ウィンドウクラスの登録

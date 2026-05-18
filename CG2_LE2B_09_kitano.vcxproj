@@ -94,31 +94,16 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DebugLayer.cpp" />
-    <ClCompile Include="DirectXCommon.cpp" />
-    <ClCompile Include="DXCManager.cpp" />
-    <ClCompile Include="ExceptionHandler.cpp" />
+    <ClCompile Include="DirectX\DirectXCommon.cpp" />
+    <ClCompile Include="DirectX\DXCManager\DXCManager.cpp" />
+    <ClCompile Include="DirectX\Triangle\Triangle.cpp" />
+    <ClCompile Include="Dump\ExceptionHandler.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="Matrix4x4.cpp" />
-    <ClCompile Include="StringUtil.cpp" />
-    <ClCompile Include="Transform.cpp" />
-    <ClCompile Include="Triangle.cpp" />
-    <ClCompile Include="WinApp.cpp" />
-    <ClCompile Include="WindowProc.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="DebugLayer.h" />
-    <ClInclude Include="DirectXCommon.h" />
-    <ClInclude Include="DXCManager.h" />
-    <ClInclude Include="ExceptionHandler.h" />
-    <ClInclude Include="Matrix4x4.h" />
-    <ClInclude Include="StringUtil.h" />
-    <ClInclude Include="Transform.h" />
-    <ClInclude Include="Triangle.h" />
-    <ClInclude Include="Vector.h" />
-    <ClInclude Include="WinApp.h" />
-    <ClInclude Include="WindowConfig.h" />
-    <ClInclude Include="WindowProc.h" />
+    <ClCompile Include="Math\Matrix\Matrix4x4.cpp" />
+    <ClCompile Include="Math\Transform.cpp" />
+    <ClCompile Include="Utility\StringUtil.cpp" />
+    <ClCompile Include="WIndow\WinApp\WinApp.cpp" />
+    <ClCompile Include="WIndow\WindowProc.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl">
@@ -131,6 +116,19 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="DirectX\DirectXCommon.h" />
+    <ClInclude Include="DirectX\DXCManager\DXCManager.h" />
+    <ClInclude Include="DirectX\Triangle\Triangle.h" />
+    <ClInclude Include="Dump\ExceptionHandler.h" />
+    <ClInclude Include="Math\Matrix\Matrix4x4.h" />
+    <ClInclude Include="Math\Transform.h" />
+    <ClInclude Include="Math\Vector.h" />
+    <ClInclude Include="Utility\StringUtil.h" />
+    <ClInclude Include="WIndow\WinApp\WinApp.h" />
+    <ClInclude Include="WIndow\WindowConfig.h" />
+    <ClInclude Include="WIndow\WindowProc.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,8 +1,8 @@
 #include"DirectXCommon.h"
-#include "StringUtil.h"
-#include"WindowConfig.h"
-#include"DebugLayer.h"
-#include"Triangle.h"
+#include "../Utility/StringUtil.h"
+#include"../WIndow/WindowConfig.h"
+#include"Debug/Debug.h"
+#include"Triangle/Triangle.h"
 
 //コンストラクタ
 DirectXCommon::DirectXCommon() {

@@ -13,10 +13,106 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Window">
+      <UniqueIdentifier>{82b638e1-569f-4f8c-bff4-d9684775826e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Window\WInApp">
+      <UniqueIdentifier>{dbcd192f-fe1a-4149-a3e8-0d9fa6cae503}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math">
+      <UniqueIdentifier>{c8be9760-d27e-4171-bac2-e70a6fbdbfa4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math\Matrix">
+      <UniqueIdentifier>{476638e7-8b6a-4f88-92d2-44818cb22ab1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utility">
+      <UniqueIdentifier>{0fa805b0-17f0-42bd-bf3d-a7e7afc1452e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Dump">
+      <UniqueIdentifier>{7ab8d452-9b14-4328-a4f8-3d5010bf6a16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX">
+      <UniqueIdentifier>{b16634b6-c557-45f1-a3e2-e132768c6ee1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\DXCManager">
+      <UniqueIdentifier>{3645dcd3-9182-4795-bfed-1e5bafbeab94}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Triangle">
+      <UniqueIdentifier>{009546bf-7b21-4b5e-9639-e68f517c6f00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Debug">
+      <UniqueIdentifier>{a441e298-0789-4cd3-9900-5f424af6902a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="WIndow\WindowProc.cpp">
+      <Filter>Window</Filter>
+    </ClCompile>
+    <ClCompile Include="WIndow\WinApp\WinApp.cpp">
+      <Filter>Window\WInApp</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\Transform.cpp">
+      <Filter>Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\Matrix\Matrix4x4.cpp">
+      <Filter>Math\Matrix</Filter>
+    </ClCompile>
+    <ClCompile Include="Utility\StringUtil.cpp">
+      <Filter>Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="Dump\ExceptionHandler.cpp">
+      <Filter>Dump</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\DXCManager\DXCManager.cpp">
+      <Filter>DirectX\DXCManager</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\Triangle\Triangle.cpp">
+      <Filter>DirectX\Triangle</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\DirectXCommon.cpp">
+      <Filter>DirectX</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Object3d.PS.hlsl" />
+    <FxCompile Include="Object3d.VS.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="WIndow\WindowConfig.h">
+      <Filter>Window</Filter>
+    </ClInclude>
+    <ClInclude Include="WIndow\WindowProc.h">
+      <Filter>Window</Filter>
+    </ClInclude>
+    <ClInclude Include="WIndow\WinApp\WinApp.h">
+      <Filter>Window\WInApp</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Transform.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Vector.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Matrix\Matrix4x4.h">
+      <Filter>Math\Matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="Utility\StringUtil.h">
+      <Filter>Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Dump\ExceptionHandler.h">
+      <Filter>Dump</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\DXCManager\DXCManager.h">
+      <Filter>DirectX\DXCManager</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\Triangle\Triangle.h">
+      <Filter>DirectX\Triangle</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\DirectXCommon.h">
+      <Filter>DirectX</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
