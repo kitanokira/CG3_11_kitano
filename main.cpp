@@ -1,10 +1,10 @@
 #include<Windows.h>
-#include"WinApp.h"
-#include"StringUtil.h"//Log
-#include"DirectXCommon.h"
-#include"ExceptionHandler.h"
-#include"DXCManager.h"
-#include"Triangle.h"
+#include"WIndow/WinApp/WinApp.h"
+#include"Utility/StringUtil.h"//Log
+#include"DirectX/DirectXCommon.h"
+#include"Dump/ExceptionHandler.h"
+#include"DirectX/DXCManager/DXCManager.h"
+#include"DirectX/Triangle/Triangle.h"
 
 //Windowsアプリでエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {

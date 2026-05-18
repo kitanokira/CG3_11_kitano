@@ -1,6 +1,6 @@
 #include"Matrix4x4.h"
 #include <cmath>
-#include"Transform.h"
+#include"../Transform.h"
 
 //加算
 Matrix4x4 Add(const Matrix4x4& m1, const Matrix4x4& m2) {
