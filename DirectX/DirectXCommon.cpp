@@ -1,7 +1,7 @@
 #include"DirectXCommon.h"
 #include "../Utility/StringUtil.h"
 #include"../WIndow/WindowConfig.h"
-#include"Debug/Debug.h"
+#include"Debug/DebugLayer.h"
 #include"Triangle/Triangle.h"
 
 //コンストラクタ

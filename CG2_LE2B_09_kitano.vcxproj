@@ -94,7 +94,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DebugLayer.cpp" />
+    <ClCompile Include="DirectX\Debug\DebugLayer.cpp" />
     <ClCompile Include="DirectX\DirectXCommon.cpp" />
     <ClCompile Include="DirectX\DXCManager\DXCManager.cpp" />
     <ClCompile Include="DirectX\Triangle\Triangle.cpp" />
@@ -119,7 +119,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DebugLayer.h" />
+    <ClInclude Include="DirectX\Debug\DebugLayer.h" />
     <ClInclude Include="DirectX\DirectXCommon.h" />
     <ClInclude Include="DirectX\DXCManager\DXCManager.h" />
     <ClInclude Include="DirectX\Triangle\Triangle.h" />
