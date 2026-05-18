@@ -5,6 +5,7 @@
 #include"Dump/ExceptionHandler.h"
 #include"DirectX/DXCManager/DXCManager.h"
 #include"DirectX/Triangle/Triangle.h"
+#include"ImguiManager.h"
 
 //Windowsアプリでエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -33,8 +34,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-5.0f} };
 
+#ifdef USE_IMGUI
+	InitializeImGui(
+		hwnd,
+		directXCommon->GetDevice(),
+		2,
+		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+		directXCommon->GetSrvDescriptorHeap()
+	);
+#endif
+
 	//ウィンドウのxボタンがおされるまでループ
 	while (winApp->ProcessMessage()) {
+		// フレーム開始
+#ifdef USE_IMGUI
+		FrameStartImGui();
+#endif
 
 		transform.rotate.y += 0.03f;
 		Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
@@ -45,9 +60,21 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		triangle->Update(worldMatrix);
 
+#ifdef USE_IMGUI
+		// ImGuiのUI処理（ここを後で自分のUIに置き換える）
+		ImGui::ShowDemoWindow();
+
+		// 内部コマンド生成（描画前に必須）
+		ImGui::Render();
+#endif
 		// 毎フレーム描画
 		directXCommon->CommandList(triangle);
 	}
+
+	// 終了処理
+#ifdef USE_IMGUI
+	FinalizeImGui();
+#endif
 
 	delete triangle;
 	delete dxcManager;

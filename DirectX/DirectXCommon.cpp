@@ -3,6 +3,8 @@
 #include"../WIndow/WindowConfig.h"
 #include"Debug/DebugLayer.h"
 #include"Triangle/Triangle.h"
+#include "../externals/imgui/imgui.h"
+#include "../externals/imgui/imgui_impl_dx12.h"
 
 //コンストラクタ
 DirectXCommon::DirectXCommon() {
@@ -39,6 +41,9 @@ void DirectXCommon::Initializer(HWND& hwnd) {
 	DescriptorHeapの設定
 	=================*/
 	DescriptorHeap();
+
+	//SRV用のdescriptoHeapも作る
+	srvDescriptorHeap_ = CreateDescriptorHeap(device_,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,128,true);
 
 	if (device_) {
 		OutputDebugStringA("Device取得成功\n");
@@ -177,12 +182,7 @@ void DirectXCommon::SwapChain(HWND& hwnd) {
 void DirectXCommon::DescriptorHeap() {
 	HRESULT hr;
 
-	D3D12_DESCRIPTOR_HEAP_DESC rtvDescriptorHeapDesc{};
-	rtvDescriptorHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;//レンダーターゲットビュー用
-	rtvDescriptorHeapDesc.NumDescriptors = 2;//ダブルバッファ用に2つ。多くても可
-	hr = device_->CreateDescriptorHeap(&rtvDescriptorHeapDesc, IID_PPV_ARGS(&rtvDescriptorHeap_));
-	//ディスクリプヒープが作れなかったで起動できない
-	assert(SUCCEEDED(hr));
+	rtvDescriptorHeap_ = CreateDescriptorHeap(device_,D3D12_DESCRIPTOR_HEAP_TYPE_RTV,2,false);
 
 	//SwapChainからResourceを引っ張ってくる
 	hr = swapChain_->GetBuffer(0, IID_PPV_ARGS(&swapChainResources_[0]));
@@ -249,6 +249,13 @@ void DirectXCommon::CommandList(
 		nullptr
 	);
 
+
+#ifdef USE_IMGUI
+	//SRVヒープを設定
+	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap_ };
+	commandList_->SetDescriptorHeaps(1, descriptorHeaps);
+#endif
+
 #pragma region コマンドを積む
 	// ここで三角形に「描画して！」と頼む
 	if (triangle) {
@@ -256,6 +263,10 @@ void DirectXCommon::CommandList(
 	}
 
 #pragma endregion
+
+#ifdef USE_IMGUI
+	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_);
+#endif
 
 #pragma region  RENDER_TARGET から PRESENT
 	//画面に書く処理は終わり、画面に映すので状態を遷移
@@ -294,83 +305,110 @@ void DirectXCommon::CommandList(
 }
 
 
-		//GPU待ち処理
-		void DirectXCommon::WaitForGPU() {
-			//fenceの値を更新
-			fenceValue_++;
-			//GPUがここまでたどり着いたとき、Fenceの値を指定した値に代入するようにsignalを送る
-			commandQueue_->Signal(fence_, fenceValue_);
+//GPU待ち処理
+void DirectXCommon::WaitForGPU() {
+	//fenceの値を更新
+	fenceValue_++;
+	//GPUがここまでたどり着いたとき、Fenceの値を指定した値に代入するようにsignalを送る
+	commandQueue_->Signal(fence_, fenceValue_);
 
-			//fenceの値が指定したSignal値にたどり着いているかを確認する
-			//GetCompletedValueの初期値はFence作成時に渡した初期値
-			if (fence_->GetCompletedValue() < fenceValue_) {
+	//fenceの値が指定したSignal値にたどり着いているかを確認する
+	//GetCompletedValueの初期値はFence作成時に渡した初期値
+	if (fence_->GetCompletedValue() < fenceValue_) {
 
-				//指定したsignalにたどり着いていないので、たどり着くまで待つようにイベントを設定する
-				fence_->SetEventOnCompletion(fenceValue_, fenceEvent_);
-				//イベントを待つ
-				WaitForSingleObject(fenceEvent_, INFINITE);
-			}
+		//指定したsignalにたどり着いていないので、たどり着くまで待つようにイベントを設定する
+		fence_->SetEventOnCompletion(fenceValue_, fenceEvent_);
+		//イベントを待つ
+		WaitForSingleObject(fenceEvent_, INFINITE);
+	}
+}
+
+//finalize処理 リソースの解放
+void DirectXCommon::finalize() {
+	// 1. まずGPUの完了を待つ（動いている最中に消すとクラッシュします）
+	WaitForGPU();
+
+	// 2. コマンド・リソース系
+	//CommandListのRelease
+	if (commandList_) {
+		commandList_->Release();
+	}
+	//CommandListのRelease
+	if (commandAllocator_) {
+		commandAllocator_->Release();
+	}
+
+	// 3. バックバッファ (GetBufferしたもの)
+	//SwapChainResourcesのRelease
+	for (int i = 0; i < 2; i++) {
+		if (swapChainResources_[i]) {
+			swapChainResources_[i]->Release();
 		}
+	}
 
-		//finalize処理 リソースの解放
-		void DirectXCommon::finalize() {
-			// 1. まずGPUの完了を待つ（動いている最中に消すとクラッシュします）
-			WaitForGPU();
+	// 4. ヒープ・表示系
+	//RtvDescriptorHeapのRelease
+	if (rtvDescriptorHeap_) {
+		rtvDescriptorHeap_->Release();
+	}
+	if (srvDescriptorHeap_) {
+		srvDescriptorHeap_->Release();
+	}
 
-			// 2. コマンド・リソース系
-			//CommandListのRelease
-			if (commandList_) {
-				commandList_->Release();
-			}
-			//CommandListのRelease
-			if (commandAllocator_) {
-				commandAllocator_->Release();
-			}
+	//SwapChainのRelease
+	if (swapChain_) {
+		swapChain_->Release();
+	}
+	//CommandQueueのRelease
+	if (commandQueue_) {
+		commandQueue_->Release();
+	}
 
-			// 3. バックバッファ (GetBufferしたもの)
-			//SwapChainResourcesのRelease
-			for (int i = 0; i < 2; i++) {
-				if (swapChainResources_[i]) {
-					swapChainResources_[i]->Release();
-				}
-			}
+	// 5. 同期系
+	//FenceのRelease
+	if (fence_) {
+		fence_->Release();
+	}
+	//FenceEventのRelease
+	if (fenceEvent_) {
+		CloseHandle(fenceEvent_);
+	}
 
-			// 4. ヒープ・表示系
-			//RtvDescriptorHeapのRelease
-			if (rtvDescriptorHeap_) {
-				rtvDescriptorHeap_->Release();
-			}
-			//SwapChainのRelease
-			if (swapChain_) {
-				swapChain_->Release();
-			}
-			//CommandQueueのRelease
-			if (commandQueue_) {
-				commandQueue_->Release();
-			}
+	// 6. 基盤系（最後！）
+	//DeviceのRelease
+	if (device_) {
+		device_->Release();
+	}
+	//DxgiFactoryのRelease
+	if (dxgiFactory_) {
+		dxgiFactory_->Release();
+	}
+}
 
-			// 5. 同期系
-			//FenceのRelease
-			if (fence_) {
-				fence_->Release();
-			}
-			//FenceEventのRelease
-			if (fenceEvent_) {
-				CloseHandle(fenceEvent_);
-			}
+//Get関数
+ID3D12Device* DirectXCommon::GetDevice() const {
+	return device_;
+}
 
-			// 6. 基盤系（最後！）
-			//DeviceのRelease
-			if (device_) {
-				device_->Release();
-			}
-			//DxgiFactoryのRelease
-			if (dxgiFactory_) {
-				dxgiFactory_->Release();
-			}
-		}
+ID3D12DescriptorHeap* DirectXCommon::GetSrvDescriptorHeap() const {
+	return srvDescriptorHeap_;
+}
 
-		//Get関数
-		ID3D12Device* DirectXCommon::GetDevice() const {
-			return device_;
-		}
+//DescriptorHeap作成関数
+ID3D12DescriptorHeap* DirectXCommon::CreateDescriptorHeap(
+	ID3D12Device* device,
+	D3D12_DESCRIPTOR_HEAP_TYPE heapType,
+	UINT numDescriptors,
+	bool shaderVisible
+) {
+	ID3D12DescriptorHeap* descriptorHeap = nullptr;
+	D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc = {};
+	descriptorHeapDesc.Type = heapType;
+	descriptorHeapDesc.NumDescriptors = numDescriptors;
+	descriptorHeapDesc.Flags = shaderVisible ? D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE : D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+
+	HRESULT hr = device->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&descriptorHeap));
+	assert(SUCCEEDED(hr));
+
+	return descriptorHeap;
+}
