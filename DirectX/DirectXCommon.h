@@ -26,6 +26,9 @@ public:
     //device渡す
     ID3D12Device* GetDevice() const;
 
+    //SrvDescriptorHeapを渡す
+    ID3D12DescriptorHeap* GetSrvDescriptorHeap() const;
+
 private:
 
     void  D3DInitializer();
@@ -34,6 +37,10 @@ private:
     void DescriptorHeap();
     void WaitForGPU();
 
+    //DescriptorHeap作成関数
+    ID3D12DescriptorHeap* CreateDescriptorHeap(
+    ID3D12Device* device,D3D12_DESCRIPTOR_HEAP_TYPE heapType,UINT numDescriptors,bool shaderVisible);
+   
     //終了時のコマンド
     void finalize();
     /*==========
@@ -61,10 +68,14 @@ private:
 
     // RTV用ディスクリプタヒープ
     ID3D12DescriptorHeap* rtvDescriptorHeap_ = nullptr;
+    //SRV用のヒープでディスクリプタの数は128。SRVはsheader内から触るものなので、ShaderVisibleはtrue
+    ID3D12DescriptorHeap* srvDescriptorHeap_ = nullptr;
 
     // スワップチェーンのバックバッファ2枚
     ID3D12Resource* swapChainResources_[2] = { nullptr };
 
     // バックバッファ2枚に対応するRTVハンドル
     D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles_[2]{};
+
+
 };
