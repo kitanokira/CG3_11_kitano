@@ -6,10 +6,14 @@
 #include"DirectX/DXCManager/DXCManager.h"
 #include"DirectX/Triangle/Triangle.h"
 #include"ImguiManager.h"
+#include"TextureManager.h"
 
 //Windowsアプリでエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	SetExceptionHandler();
+
+	// COMの初期化
+	CoInitializeEx(0, COINIT_MULTITHREADED);
 
 	// ログのディレクトリーを用意する
 	std::filesystem::create_directory("logs");
@@ -27,6 +31,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	DXCManager* dxcManager = new DXCManager();
 	Triangle* triangle = new Triangle(directXCommon->GetDevice(), dxcManager);
 	directXCommon->Initializer(hwnd);
+
+	/*===================
+	TextureManagerの初期化
+	====================*/
+	DirectX::ScratchImage mipImages = TextureManager::LoadTexture("resources/uvChecker.png");
+	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
+	ID3D12Resource* textureResource = TextureManager::CreateTextureResource(directXCommon->GetDevice(), metadata);
+	TextureManager::UploadTextureData(textureResource, mipImages);
+
+	// SRV作成 → GPUハンドルが返ってくる
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = TextureManager::CreateSRV(
+		directXCommon->GetDevice(),
+		directXCommon->GetSrvDescriptorHeap(),
+		textureResource,
+		metadata
+	);
 
 	/*==========
 	変数の宣言
@@ -46,6 +66,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//ウィンドウのxボタンがおされるまでループ
 	while (winApp->ProcessMessage()) {
+
 		// フレーム開始
 #ifdef USE_IMGUI
 		FrameStartImGui();
@@ -60,6 +81,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		triangle->Update(worldMatrix);
 
+
 #ifdef USE_IMGUI
 		// ImGuiのUI処理（ここを後で自分のUIに置き換える）
 		ImGui::ShowDemoWindow();
@@ -67,6 +89,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 内部コマンド生成（描画前に必須）
 		ImGui::Render();
 #endif
+
+
 		// 毎フレーム描画
 		directXCommon->CommandList(triangle);
 	}
@@ -76,10 +100,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	FinalizeImGui();
 #endif
 
+
+	textureResource->Release();
 	delete triangle;
 	delete dxcManager;
 	delete directXCommon;
 	delete winApp;
+
+	// COMの終了処理
+	CoUninitialize();
 
 	void ReportLiveObjects();
 
