@@ -8,6 +8,11 @@
 #pragma comment(lib,"dxgi.lib")
 #pragma comment(lib,"dxcompiler.lib")
 
+struct VertexData {
+	Vector4 position;
+	Vector2 texcoord;
+};
+
 class DXCManager;//前方宣言
 
 class Triangle
@@ -54,8 +59,6 @@ private:
 
 	ID3D12Resource* vertexResource_ = nullptr;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_ = {};
-
-	Vector4* vertexData_ = nullptr;
 
 	D3D12_VIEWPORT viewport_{};
 	D3D12_RECT scissorRect_{};
