@@ -74,20 +74,51 @@ void Triangle::PipelineState(
 	descriptionRootSignature.Flags =
 		D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
+	//DEscriptorRangeの設定
+	D3D12_DESCRIPTOR_RANGE descriptorRange[1] = {};
+	descriptorRange[0].BaseShaderRegister = 0; //0から始まる
+	descriptorRange[0].NumDescriptors = 1; //数が１つ
+	descriptorRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV; //SRVを使う
+	descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;//Offsetを自動計算
+
+
 	//RootParameter作成。複数設定できるので配列。
-	D3D12_ROOT_PARAMETER rootParameter[2] = {};
+	D3D12_ROOT_PARAMETER rootParameter[3] = {};
+	// [0] Material用CBV (PixelShader)
 	rootParameter[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;  //CBVを使う
 	rootParameter[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; //PixelShaderで使う
 	rootParameter[0].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
-	rootParameter[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;  //CBVを使う
+
+	// [1] WVP用CBV (VertexShader)
+	rootParameter[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; //CBVを使う
 	rootParameter[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX; //VertexShaderで使う
 	rootParameter[1].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
+
+	// [2] Texture用DescriptorTable (PixelShader)
+	rootParameter[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;//DescriptorTableを使う
+	rootParameter[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
+	rootParameter[2].DescriptorTable.pDescriptorRanges = descriptorRange;//Tableの中身の配列を指定
+	rootParameter[2].DescriptorTable.NumDescriptorRanges = _countof(descriptorRange);//Tableで利用する数
+
 	descriptionRootSignature.pParameters = rootParameter; //ルートパラメータ配列へのポインタ
 	descriptionRootSignature.NumParameters = _countof(rootParameter); //配列の長さ
 
 	//シリアライズしてバイナリする
 	ID3DBlob* signatureBlob = nullptr;
 	ID3DBlob* errorBlob = nullptr;
+
+	//StaticSamplerの設定
+	D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
+	staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;//バイリニアフィルタ
+	staticSamplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP;  //0~1の範囲外をリピート
+	staticSamplers[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+	staticSamplers[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+	staticSamplers[0].ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;//比較しない
+	staticSamplers[0].MaxLOD = D3D12_FLOAT32_MAX;//ありったけのMipmapを使う
+	staticSamplers[0].ShaderRegister = 0; //レジスタ番号0を使う
+	staticSamplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
+	descriptionRootSignature.pStaticSamplers = staticSamplers;
+	descriptionRootSignature.NumStaticSamplers = _countof(staticSamplers);
 
 	//GPU用バイナリに変換
 	hr = D3D12SerializeRootSignature(
@@ -137,6 +168,10 @@ void Triangle::PipelineState(
 	inputElementDescs[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
 	inputElementDescs[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
 
+	inputElementDescs[1].SemanticName="TEXCOORD";
+	inputElementDescs[1].SemanticIndex = 0;
+	inputElementDescs[1].Format=DXGI_FORMAT_R32G32_FLOAT;
+	inputElementDescs[1].AlignedByteOffset=D3D12_APPEND_ALIGNED_ELEMENT;
 
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc{};
 	inputLayoutDesc.pInputElementDescs = inputElementDescs;
@@ -234,13 +269,13 @@ void Triangle::VertexResource(
 	vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&vertexData));
 	//左下
 	vertexData[0].position = { -0.5f,-0.5f,0.0f,1.0f };
-	vertexData[0].texcoord = { 0.0f, 0.0f };
+	vertexData[0].texcoord = { 0.0f, 1.0f };
 	//上
 	vertexData[1].position = { 0.0f,0.5f,0.0f,1.0f };
-	vertexData[1].texcoord = { 0.5f, 1.0f };
+	vertexData[1].texcoord = { 0.5f, 0.0f };
 	//右下
 	vertexData[2].position = { 0.5f,-0.5f,0.0f,1.0f };
-	vertexData[2].texcoord = { 1.0f, 0.0f };
+	vertexData[2].texcoord = { 1.0f, 1.0f };
 
 #pragma endregion
 }
@@ -253,8 +288,8 @@ void Triangle::MaterialResource(ID3D12Device* device) {
 	Vector4* materialData = nullptr;
 	//書き込むためのアドレスを取得
 	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData));
-	//今回は赤を書き込む
-	*materialData = Vector4(1.0f, 0.0f, 0.0f, 1.0f);
+	//色を書き込む
+	*materialData = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 
 }
 
@@ -297,6 +332,11 @@ ID3D12Resource* Triangle::CreateBufferResource(
 	return resource;
 }
 
+void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
+	textureSrvHandleGPU_ = srvHandle;
+}
+
+
 void Triangle::Draw(
 	ID3D12GraphicsCommandList* commandList) {
 #pragma region コマンドを積む
@@ -315,6 +355,8 @@ void Triangle::Draw(
 	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
 	//wvp用のCbufferの場所を設定
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResource_->GetGPUVirtualAddress());
+	//SRVのDescriptorTableの先頭を設定。2はrootOarameter[2]である。
+	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
 
 	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
 	commandList->DrawInstanced(3, 1, 0, 0);
