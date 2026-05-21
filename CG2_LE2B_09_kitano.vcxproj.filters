@@ -49,6 +49,9 @@
     <Filter Include="imgui\Manager">
       <UniqueIdentifier>{6d333974-97dd-4968-955c-faf24e7b2197}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\TextureManager">
+      <UniqueIdentifier>{af6f4b8c-18bb-4573-8997-53b64e02ad79}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -107,6 +110,9 @@
     </ClCompile>
     <ClCompile Include="ImguiManager.cpp">
       <Filter>imgui\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureManager.cpp">
+      <Filter>DirectX\TextureManager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -177,10 +183,16 @@
     <ClInclude Include="ImguiManager.h">
       <Filter>imgui\Manager</Filter>
     </ClInclude>
+    <ClInclude Include="TextureManager.h">
+      <Filter>DirectX\TextureManager</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">
       <Filter>imgui</Filter>
     </Text>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Object3d.hlsli" />
   </ItemGroup>
 </Project>

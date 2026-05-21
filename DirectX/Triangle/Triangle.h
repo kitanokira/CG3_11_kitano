@@ -8,6 +8,11 @@
 #pragma comment(lib,"dxgi.lib")
 #pragma comment(lib,"dxcompiler.lib")
 
+struct VertexData {
+	Vector4 position;
+	Vector2 texcoord;
+};
+
 class DXCManager;//前方宣言
 
 class Triangle
@@ -21,6 +26,8 @@ public:
 
 	//三角形の描画
 	void Draw(ID3D12GraphicsCommandList* commandList);
+
+	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 private:
 	void PipelineState(
 		ID3D12Device* device,
@@ -55,13 +62,13 @@ private:
 	ID3D12Resource* vertexResource_ = nullptr;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_ = {};
 
-	Vector4* vertexData_ = nullptr;
-
 	D3D12_VIEWPORT viewport_{};
 	D3D12_RECT scissorRect_{};
 
 	ID3D12Resource* materialResource_ = nullptr;
 	ID3D12Resource* wvpResource_ = nullptr;
 	Matrix4x4* wvpData_ = nullptr;
+
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU_{};
 };
 
