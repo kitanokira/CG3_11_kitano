@@ -43,7 +43,7 @@ void DirectXCommon::Initializer(HWND& hwnd) {
 	DescriptorHeap();
 
 	//SRV用のdescriptoHeapも作る
-	srvDescriptorHeap_ = CreateDescriptorHeap(device_,D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,128,true);
+	srvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
 
 	if (device_) {
 		OutputDebugStringA("Device取得成功\n");
@@ -182,7 +182,7 @@ void DirectXCommon::SwapChain(HWND& hwnd) {
 void DirectXCommon::DescriptorHeap() {
 	HRESULT hr;
 
-	rtvDescriptorHeap_ = CreateDescriptorHeap(device_,D3D12_DESCRIPTOR_HEAP_TYPE_RTV,2,false);
+	rtvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
 
 	//SwapChainからResourceを引っ張ってくる
 	hr = swapChain_->GetBuffer(0, IID_PPV_ARGS(&swapChainResources_[0]));
@@ -205,11 +205,8 @@ void DirectXCommon::DescriptorHeap() {
 	device_->CreateRenderTargetView(swapChainResources_[1], &rtvDesc, rtvHandles_[1]);
 }
 
-//CommandListの設定
-void DirectXCommon::CommandList(
-	Triangle* triangle) {// 引数で三角形を受け取る
-
-	HRESULT hr;
+//DescriptorHeap作成関数
+void DirectXCommon::BeginFrame() {
 
 	// 「今」書き込むべきバッファの番号を取得（これは毎フレーム必要）
 	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
@@ -251,56 +248,57 @@ void DirectXCommon::CommandList(
 
 
 #ifdef USE_IMGUI
-	//SRVヒープを設定
+	// SRVヒープはBeginFrameで一度だけ設定すればO
 	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap_ };
 	commandList_->SetDescriptorHeaps(1, descriptorHeaps);
 #endif
+}
 
-#pragma region コマンドを積む
-	// ここで三角形に「描画して！」と頼む
-	if (triangle) {
-		triangle->Draw(commandList_); // Triangleクラスで作ったDrawを呼ぶ
-	}
 
-#pragma endregion
+//描画の終了処理
+void DirectXCommon::EndFrame() {
+	HRESULT hr;
+	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
 
 #ifdef USE_IMGUI
-	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_);
+ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_);
 #endif
 
 #pragma region  RENDER_TARGET から PRESENT
-	//画面に書く処理は終わり、画面に映すので状態を遷移
-	barrier.Transition.StateBefore =
-		D3D12_RESOURCE_STATE_RENDER_TARGET;
+//画面に書く処理は終わり、画面に映すので状態を遷移
+D3D12_RESOURCE_BARRIER barrier{};
+barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+barrier.Transition.pResource = swapChainResources_[backBufferIndex];
+barrier.Transition.StateBefore =D3D12_RESOURCE_STATE_RENDER_TARGET;
 
-	barrier.Transition.StateAfter =
-		D3D12_RESOURCE_STATE_PRESENT;
-	//TransitionBarrierを張る
-	commandList_->ResourceBarrier(1, &barrier);
+barrier.Transition.StateAfter =D3D12_RESOURCE_STATE_PRESENT;
+//TransitionBarrierを張る
+commandList_->ResourceBarrier(1, &barrier);
 #pragma endregion
 
-	//コマンドの内容を確定させる。すべてのコマンドを詰んでからCloseする
-	hr = commandList_->Close();
-	assert(SUCCEEDED(hr));
 
-	//GPUにコマンドリストの実行を行わせる
-	ID3D12CommandList* commandLists[] = {
-		commandList_
-	};
-	commandQueue_->ExecuteCommandLists(1, commandLists);
+//コマンドの内容を確定させる。すべてのコマンドを詰んでからCloseする
+hr = commandList_->Close();
+assert(SUCCEEDED(hr));
 
-	//GPUとOSに画面の交換を行うように指示する
-	swapChain_->Present(1, 0);
+//GPUにコマンドリストの実行を行わせる
+ID3D12CommandList* commandLists[] = {commandList_};
 
-	// GPU終了待ち
-	WaitForGPU();
+commandQueue_->ExecuteCommandLists(1, commandLists);
 
-	//次のフレーム用のコマンドリストを準備
-	hr = commandAllocator_->Reset();
-	assert(SUCCEEDED(hr));
+//GPUとOSに画面の交換を行うように指示する
+swapChain_->Present(1, 0);
 
-	hr = commandList_->Reset(commandAllocator_, nullptr);
-	assert(SUCCEEDED(hr));
+// GPU終了待ち
+WaitForGPU();
+
+//次のフレーム用のコマンドリストを準備
+hr = commandAllocator_->Reset();
+assert(SUCCEEDED(hr));
+
+hr = commandList_->Reset(commandAllocator_, nullptr);
+assert(SUCCEEDED(hr));
 
 }
 

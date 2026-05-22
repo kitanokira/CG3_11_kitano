@@ -48,9 +48,9 @@ Triangle::~Triangle() {
 	finalize();
 }
 
-void Triangle::Update(const Matrix4x4& worldMatrix) {
+void Triangle::Update(const Matrix4x4& worldViewProjectionMatrix) {
 	// 毎フレーム呼ばれる。GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpData_ = worldMatrix;
+	*wvpData_ = worldViewProjectionMatrix;
 }
 
 void Triangle::finalize() {
@@ -168,10 +168,10 @@ void Triangle::PipelineState(
 	inputElementDescs[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
 	inputElementDescs[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
 
-	inputElementDescs[1].SemanticName="TEXCOORD";
+	inputElementDescs[1].SemanticName = "TEXCOORD";
 	inputElementDescs[1].SemanticIndex = 0;
-	inputElementDescs[1].Format=DXGI_FORMAT_R32G32_FLOAT;
-	inputElementDescs[1].AlignedByteOffset=D3D12_APPEND_ALIGNED_ELEMENT;
+	inputElementDescs[1].Format = DXGI_FORMAT_R32G32_FLOAT;
+	inputElementDescs[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
 
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc{};
 	inputLayoutDesc.pInputElementDescs = inputElementDescs;
@@ -284,12 +284,12 @@ void Triangle::VertexResource(
 void Triangle::MaterialResource(ID3D12Device* device) {
 	//マテリアル用のリソースを設定する。今回はcolor１つ分のサイズを用意する
 	materialResource_ = CreateBufferResource(device, sizeof(Vector4));
+
 	//マテリアルのデータを書き込む
-	Vector4* materialData = nullptr;
 	//書き込むためのアドレスを取得
-	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData));
+	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
 	//色を書き込む
-	*materialData = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+	*materialData_ = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 
 }
 
@@ -338,7 +338,10 @@ void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 
 
 void Triangle::Draw(
-	ID3D12GraphicsCommandList* commandList) {
+	ID3D12GraphicsCommandList* commandList, const Vector4& color) {
+	// 毎フレーム色を上書き（GPUに即反映）
+	*materialData_ = color;
+
 #pragma region コマンドを積む
 	commandList->RSSetViewports(1, &viewport_);//Viewportを設定
 	commandList->RSSetScissorRects(1, &scissorRect_);//Scissorの設定

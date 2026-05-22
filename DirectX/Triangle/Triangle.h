@@ -22,12 +22,13 @@ public:
 		DXCManager* dxcManager);
 	~Triangle();
 
-	void Update(const Matrix4x4& worldMatrix);
+	void Update(const Matrix4x4& worldViewProjectionMatrix);
 
 	//三角形の描画
-	void Draw(ID3D12GraphicsCommandList* commandList);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color);
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
+
 private:
 	void PipelineState(
 		ID3D12Device* device,
@@ -68,6 +69,7 @@ private:
 	ID3D12Resource* materialResource_ = nullptr;
 	ID3D12Resource* wvpResource_ = nullptr;
 	Matrix4x4* wvpData_ = nullptr;
+	Vector4* materialData_ = nullptr;
 
 	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU_{};
 };
