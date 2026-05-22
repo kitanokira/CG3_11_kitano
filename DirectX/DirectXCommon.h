@@ -20,8 +20,12 @@ public:
     //DirectXの細かい設定　3DInitializerのぞく
     void Initializer(HWND& hwnd);
 
-    //Drawの役割
-    void CommandList(Triangle* triangle);
+    void BeginFrame(); // 青バック・バリア・RTVセット
+    void EndFrame();   // バリア・Execute・Present・GPU待ち
+
+    ID3D12GraphicsCommandList* GetCommandList() const {
+        return commandList_;
+    }
 
     //device渡す
     ID3D12Device* GetDevice() const;
