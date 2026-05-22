@@ -22,10 +22,8 @@ public:
 		DXCManager* dxcManager);
 	~Triangle();
 
-	void Update(const Matrix4x4& worldViewProjectionMatrix);
-
 	//三角形の描画
-	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Matrix4x4& worldViewProjectionMatrix, const Vector4& color);
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 

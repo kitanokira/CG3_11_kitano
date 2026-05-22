@@ -48,11 +48,6 @@ Triangle::~Triangle() {
 	finalize();
 }
 
-void Triangle::Update(const Matrix4x4& worldViewProjectionMatrix) {
-	// 毎フレーム呼ばれる。GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpData_ = worldViewProjectionMatrix;
-}
-
 void Triangle::finalize() {
 	if (wvpResource_) wvpResource_->Release();
 	if (materialResource_) materialResource_->Release();
@@ -338,7 +333,11 @@ void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 
 
 void Triangle::Draw(
-	ID3D12GraphicsCommandList* commandList, const Vector4& color) {
+	ID3D12GraphicsCommandList* commandList, const Matrix4x4& worldViewProjectionMatrix, const Vector4& color) {
+
+	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
+	*wvpData_ = worldViewProjectionMatrix;
+
 	// 毎フレーム色を上書き（GPUに即反映）
 	*materialData_ = color;
 

@@ -84,8 +84,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 		Matrix4x4 wVPMatrix = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
 
-		triangle->Update(wVPMatrix);
-
 
 #ifdef USE_IMGUI
 		// ImGuiのUI処理（ここを後で自分のUIに置き換える）
@@ -102,7 +100,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::Render();
 #endif
 
-		triangle->Draw(directXCommon->GetCommandList(),triangleColor);
+		triangle->Draw(directXCommon->GetCommandList(), wVPMatrix,triangleColor);
 
 		directXCommon->EndFrame();
 
