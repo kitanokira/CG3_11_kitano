@@ -19,9 +19,12 @@ public:
 	);
 
 	//TextureResourceにデータを転送する
-	static void UploadTextureData(
+	[[nodiscard]]//転送に失敗したらfalseを返す
+	static ID3D12Resource* UploadTextureData(
 		ID3D12Resource* texture,
-		const DirectX::ScratchImage& mipImages
+		const DirectX::ScratchImage& mipImages,
+		ID3D12Device* device,
+		ID3D12GraphicsCommandList* commandList
 	);
 
 	//SRVを作成する
@@ -32,5 +35,7 @@ public:
 		const DirectX::TexMetadata& metadata
 	);
 
+private:
+	static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
 };
 

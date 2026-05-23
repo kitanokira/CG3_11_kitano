@@ -35,10 +35,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	/*===================
 	TextureManagerの初期化
 	====================*/
+
 	DirectX::ScratchImage mipImages = TextureManager::LoadTexture("resources/uvChecker.png");
 	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
 	ID3D12Resource* textureResource = TextureManager::CreateTextureResource(directXCommon->GetDevice(), metadata);
-	TextureManager::UploadTextureData(textureResource, mipImages);
+
+	ID3D12Resource* intermediateResource = TextureManager::UploadTextureData(
+		textureResource, mipImages,
+		directXCommon->GetDevice(),
+		directXCommon->GetCommandList());
+
+	directXCommon->ExecuteCommandList();
+
+	intermediateResource->Release();
 
 	// SRV作成 → GPUハンドルが返ってくる
 	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = TextureManager::CreateSRV(
@@ -77,7 +86,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		FrameStartImGui();
 #endif
 
-		
+
 		Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 		Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
 		Matrix4x4 viewMatrix = Inverse(cameraMatrix);
@@ -100,7 +109,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::Render();
 #endif
 
-		triangle->Draw(directXCommon->GetCommandList(), wVPMatrix,triangleColor);
+		triangle->Draw(directXCommon->GetCommandList(), wVPMatrix, triangleColor);
 
 		directXCommon->EndFrame();
 

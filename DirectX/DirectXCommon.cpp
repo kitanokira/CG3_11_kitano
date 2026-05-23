@@ -302,6 +302,16 @@ assert(SUCCEEDED(hr));
 
 }
 
+//コマンドリストの内容を確定させてGPUに実行させる
+void DirectXCommon::ExecuteCommandList() {
+
+	commandList_->Close();
+	ID3D12CommandList* commandLists[] = { commandList_ };
+	commandQueue_->ExecuteCommandLists(1, commandLists);
+	WaitForGPU(); // 待つ
+	commandAllocator_->Reset();
+	commandList_->Reset(commandAllocator_, nullptr);
+}
 
 //GPU待ち処理
 void DirectXCommon::WaitForGPU() {
