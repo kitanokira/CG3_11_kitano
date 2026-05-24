@@ -398,6 +398,7 @@ ID3D12Device* DirectXCommon::GetDevice() const {
 	return device_;
 }
 
+//Get関数
 ID3D12DescriptorHeap* DirectXCommon::GetSrvDescriptorHeap() const {
 	return srvDescriptorHeap_;
 }
@@ -419,4 +420,25 @@ ID3D12DescriptorHeap* DirectXCommon::CreateDescriptorHeap(
 	assert(SUCCEEDED(hr));
 
 	return descriptorHeap;
+}
+
+//バックバッファのリソースを作る関数
+ID3D12Resource* DirectXCommon::CreateDepthStencilTextureResource(
+	ID3D12Device* device, int32_t width, int32_t height) {
+
+	//生成するリソースの設定
+	D3D12_RESOURCE_DESC resourceDesc{};
+	resourceDesc.Width = width;//Textureの幅
+	resourceDesc.Height = height;//Textureの高さ
+	resourceDesc.MipLevels = 1;//mipmapの数
+	resourceDesc.DepthOrArraySize = 1;//奥行きor配列Textureの配列数
+	resourceDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//DepthStencilとして利用可能なフォーマット
+	resourceDesc.SampleDesc.Count = 1;//サンプリングカウント　1固定
+	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;//Textureの次元数。普段使っているのは2次元
+	resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;//DepthStencilとして使う通知
+
+	// 利用するHeapの設定
+	D3D12_HEAP_PROPERTIES heapProperties{};
+	heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;//VRAM上に作る
+
 }

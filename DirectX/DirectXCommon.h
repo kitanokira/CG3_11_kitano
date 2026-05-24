@@ -45,6 +45,10 @@ private:
 	void DescriptorHeap();
 
 
+	//バックバッファのリソースを作る関数
+	ID3D12Resource* CreateDepthStencilTextureResource(
+		ID3D12Device* device, int32_t width, int32_t height);
+
 	//DescriptorHeap作成関数
 	ID3D12DescriptorHeap* CreateDescriptorHeap(
 		ID3D12Device* device, D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
@@ -85,5 +89,6 @@ private:
 	// バックバッファ2枚に対応するRTVハンドル
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles_[2]{};
 
-
+	// 深度ステンシルバッファ
+	ID3D12Resource* depthStencilResource_ = nullptr;
 };
