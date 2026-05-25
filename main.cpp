@@ -35,29 +35,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	/*===================
 	TextureManagerの初期化
 	====================*/
-
-	DirectX::ScratchImage mipImages = TextureManager::LoadTexture("resources/uvChecker.png");
-	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
-	ID3D12Resource* textureResource = TextureManager::CreateTextureResource(directXCommon->GetDevice(), metadata);
-
-	ID3D12Resource* intermediateResource = TextureManager::UploadTextureData(
-		textureResource, mipImages,
+	// 初期化
+	TextureManager::Initialize(
 		directXCommon->GetDevice(),
-		directXCommon->GetCommandList());
+		directXCommon->GetCommandList(),
+		directXCommon->GetSrvDescriptorHeap());
+	// 読み込み
+	TextureManager::Load("uvChecker", "resources/uvChecker.png");
 
 	directXCommon->ExecuteCommandList();
 
-	intermediateResource->Release();
+	TextureManager::ReleaseIntermediateResources();
 
-	// SRV作成 → GPUハンドルが返ってくる
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = TextureManager::CreateSRV(
-		directXCommon->GetDevice(),
-		directXCommon->GetSrvDescriptorHeap(),
-		textureResource,
-		metadata
-	);
-
-	triangle->SetTexture(textureSrvHandleGPU);
+	triangle->SetTexture(TextureManager::GetSRVHandle("uvChecker"));
 
 	/*==========
 	変数の宣言
@@ -121,7 +111,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif
 
 
-	textureResource->Release();
+	TextureManager::Finalize(); // ← まとめてRelease
 	delete triangle;
 	delete dxcManager;
 	delete directXCommon;
