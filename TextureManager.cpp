@@ -1,6 +1,8 @@
 #include"TextureManager.h"
 #include <cassert>
 #include "Utility/StringUtil.h"
+#include"externals/DirectXTex/d3dx12.h"
+#include<vector>
 
 //Textureデータを読む
 DirectX::ScratchImage TextureManager::LoadTexture(const std::string& filePath) {
@@ -35,9 +37,7 @@ ID3D12Resource* TextureManager::CreateTextureResource(
 
 	// 利用するHeapの設定　非常に特殊な運用
 	D3D12_HEAP_PROPERTIES heapProperties{};
-	heapProperties.Type = D3D12_HEAP_TYPE_CUSTOM;//細かい設定を行う
-	heapProperties.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_WRITE_BACK;//WriteBackポリシーでCPUアクセス可能
-	heapProperties.MemoryPoolPreference = D3D12_MEMORY_POOL_L0;//プロセッサの近くに配置
+	heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;//GPUがアクセスするためのHeap
 
 	//Resourceの生成
 	ID3D12Resource* resource = nullptr;
@@ -45,7 +45,7 @@ ID3D12Resource* TextureManager::CreateTextureResource(
 		&heapProperties,//Heapの設定
 		D3D12_HEAP_FLAG_NONE,//Heapの特殊な設定。特になし
 		&resourceDesc,//Resourceの設定
-		D3D12_RESOURCE_STATE_GENERIC_READ,//初回のResource。Tectureは基本読むだけ
+		D3D12_RESOURCE_STATE_COPY_DEST,//初回のResource。Tectureは基本読むだけ
 		nullptr,//Clearの最適地。使わないのでnullptr
 		IID_PPV_ARGS(&resource));//作成するResoureポインタへのポインタ
 	assert(SUCCEEDED(hr));
@@ -54,24 +54,33 @@ ID3D12Resource* TextureManager::CreateTextureResource(
 }
 
 //TextureResourceにデータを転送する
-void TextureManager::UploadTextureData(
-	ID3D12Resource* texture, const DirectX::ScratchImage& mipImages) {
+[[nodiscard]]
+ID3D12Resource* TextureManager::UploadTextureData(
+	ID3D12Resource* texture, const DirectX::ScratchImage& mipImages,
+	ID3D12Device* device, ID3D12GraphicsCommandList* commandList) {
 
-	//Meta情報を取得
-	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
-	//全MipMapについて
-	for (size_t mipLevel = 0; mipLevel < metadata.mipLevels; ++mipLevel) {
-		//MipmapLevelを指定して各Imageを取得
-		const DirectX::Image* img = mipImages.GetImage(mipLevel, 0, 0);
-		//Textureに転送する
-		HRESULT hr = texture->WriteToSubresource(
-			UINT(mipLevel),
-			nullptr,               //全領域にコピー
-			img->pixels,           //元データアドレス
-			UINT(img->rowPitch),   //１ラインサイズ
-			UINT(img->slicePitch));//１枚サイズ
-		assert(SUCCEEDED(hr));
-	}
+	std::vector<D3D12_SUBRESOURCE_DATA> subresources;
+	//読み込んだデータからDirectx12用のSubresourceを作る
+	DirectX::PrepareUpload(device,mipImages.GetImages(),mipImages.GetImageCount(),mipImages.GetMetadata(),subresources);
+	//Subresourceの数を基に,コピー元となるIntermediateResourceのサイズを求める
+	uint64_t intermediateSize = GetRequiredIntermediateSize(texture,0,UINT(subresources.size()));
+	//計算したサイズでintermediateResourceを作る
+	ID3D12Resource* intermediateResource= CreateBufferResource(device, intermediateSize);
+
+	//データ転送をコマンドに積む
+	UpdateSubresources(commandList,texture,intermediateResource,0,0,UINT(subresources.size()),subresources.data());
+
+	//Textureへの転送後は利用できるように、D3D12_RESOURCE_STATE_COPY_DESTからD3D12_RESOURCE_STATE_GENERIC_READにResourceStateを変更する
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+	barrier.Transition.pResource = texture;
+	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_GENERIC_READ;
+	commandList->ResourceBarrier(1, &barrier);
+
+	return intermediateResource;
 }
 
 // SRVを作成する
@@ -99,4 +108,32 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::CreateSRV(
 	//SRVの作成
 	device->CreateShaderResourceView(textureResource,&srvDesc,textureSrvHandleCPU);
 	return textureSrvHandleGPU;
+}
+
+//BufferResourceを生成する関数
+ID3D12Resource* TextureManager::CreateBufferResource(
+	ID3D12Device* device, size_t sizeInBytes) {
+	HRESULT hr;
+	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
+	uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;//UploadHeapを使う
+	//頂点リソースの設定
+	D3D12_RESOURCE_DESC vertexResourceDesc{};
+	//バッファリソース。テクスチャの場合はまた別の設定をする
+	vertexResourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+	vertexResourceDesc.Width = sizeInBytes;// リソースのサイズ。今回はVector4を３頂点分
+	//バッファの場合はこれからは１にする決まり
+	vertexResourceDesc.Height = 1;
+	vertexResourceDesc.DepthOrArraySize = 1;
+	vertexResourceDesc.MipLevels = 1;
+	vertexResourceDesc.SampleDesc.Count = 1;
+	//バッファの場合はこれにする決まり
+	vertexResourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+	//実際に頂点リソースを作る
+	ID3D12Resource* resource = nullptr;
+	hr = device->CreateCommittedResource(&uploadHeapProperties, D3D12_HEAP_FLAG_NONE,
+		&vertexResourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+		IID_PPV_ARGS(&resource));
+	assert(SUCCEEDED(hr));
+
+	return resource;
 }

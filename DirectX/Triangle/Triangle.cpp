@@ -48,11 +48,6 @@ Triangle::~Triangle() {
 	finalize();
 }
 
-void Triangle::Update(const Matrix4x4& worldViewProjectionMatrix) {
-	// 毎フレーム呼ばれる。GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpData_ = worldViewProjectionMatrix;
-}
-
 void Triangle::finalize() {
 	if (wvpResource_) wvpResource_->Release();
 	if (materialResource_) materialResource_->Release();
@@ -232,6 +227,18 @@ void Triangle::PipelineState(
 	//どのように画面に色を打ち込むかの設定(気にしなくていい)
 	graphicsPipelineStateDesc.SampleDesc.Count = 1;
 	graphicsPipelineStateDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
+
+	//DepthStencilStateの設定
+	//===============================================================================
+	D3D12_DEPTH_STENCIL_DESC depthStencilDesc{};
+	depthStencilDesc.DepthEnable = true;//Depyhの機能有効化
+	depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;//Depyh値を書き込む
+	depthStencilDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;//小さいものを優先して表示する
+	//depyhStencilの設定をPSOに
+	graphicsPipelineStateDesc.DepthStencilState = depthStencilDesc;
+	graphicsPipelineStateDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+
+	//===============================================================================
 	//実際に生成
 	hr = device->CreateGraphicsPipelineState(&graphicsPipelineStateDesc,
 		IID_PPV_ARGS(&graphicsPipelineState_));
@@ -247,7 +254,7 @@ void Triangle::VertexResource(
 	ID3D12Device* device) {
 
 #pragma region VertexResourceを生成する
-	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * 3);
+	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * 6);
 
 #pragma endregion
 
@@ -257,7 +264,7 @@ void Triangle::VertexResource(
 	//リソースの先頭のアドレスから使う
 	vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
 	//使用するリソースのサイズは頂点3つ分のサイズ
-	vertexBufferView_.SizeInBytes = sizeof(VertexData) * 3;
+	vertexBufferView_.SizeInBytes = sizeof(VertexData) * 6;
 	//１頂点あたりのサイズ
 	vertexBufferView_.StrideInBytes = sizeof(VertexData);
 
@@ -277,6 +284,16 @@ void Triangle::VertexResource(
 	vertexData[2].position = { 0.5f,-0.5f,0.0f,1.0f };
 	vertexData[2].texcoord = { 1.0f, 1.0f };
 
+
+	// 左下2
+	vertexData[3].position = { -0.5f,-0.5f, 0.5f, 1.0f }; 
+	vertexData[3].texcoord = { 0.0f, 1.0f };
+	// 上2
+	vertexData[4].position = { 0.0f, 0.0f, 0.0f, 1.0f }; 
+	vertexData[4].texcoord = { 0.5f, 0.0f };
+	// 右下2
+	vertexData[5].position = { 0.5f,-0.5f,-0.5f, 1.0f };
+	vertexData[5].texcoord = { 1.0f, 1.0f };
 #pragma endregion
 }
 
@@ -338,7 +355,11 @@ void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 
 
 void Triangle::Draw(
-	ID3D12GraphicsCommandList* commandList, const Vector4& color) {
+	ID3D12GraphicsCommandList* commandList, const Matrix4x4& worldViewProjectionMatrix, const Vector4& color) {
+
+	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
+	*wvpData_ = worldViewProjectionMatrix;
+
 	// 毎フレーム色を上書き（GPUに即反映）
 	*materialData_ = color;
 
@@ -362,7 +383,7 @@ void Triangle::Draw(
 	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
 
 	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
-	commandList->DrawInstanced(3, 1, 0, 0);
+	commandList->DrawInstanced(6, 1, 0, 0);
 
 #pragma endregion
 }
