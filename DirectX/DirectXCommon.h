@@ -3,6 +3,7 @@
 #include <dxgi1_6.h>
 #include<dxgidebug.h>
 #include<cassert>
+#include <cstdint>
 
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")
@@ -91,4 +92,6 @@ private:
 
 	// 深度ステンシルバッファ
 	ID3D12Resource* depthStencilResource_ = nullptr;
+	// 深度ステンシルビュー用のディスクリプタヒープ
+	ID3D12DescriptorHeap* dsvDescriptorHeap_ = nullptr;
 };

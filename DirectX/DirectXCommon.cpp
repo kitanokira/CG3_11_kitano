@@ -45,11 +45,29 @@ void DirectXCommon::Initializer(HWND& hwnd) {
 	//SRV用のdescriptoHeapも作る
 	srvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
 
+	// DepthStencilResourceを作る
+	depthStencilResource_ = CreateDepthStencilTextureResource(device_, kClientWidth, kClientHeight);
+
+	// DSV用DescriptorHeapを作る
+	//ディスクリプタの数は１。DSVはShader内で触る物ではないのでShaderVisibleはfalse
+	dsvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
+
+	// DSVの設定
+	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
+	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//FormatはResourceと合わせる
+	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;//2dTexture
+
+	// DSVHeapの先頭にDSVを作る
+	device_->CreateDepthStencilView(
+		depthStencilResource_, &dsvDesc, dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart());
+
+
 	if (device_) {
 		OutputDebugStringA("Device取得成功\n");
 	}
 
 }
+
 //D3Dの初期化
 void DirectXCommon::D3DInitializer() {
 	/*=====================
@@ -229,23 +247,21 @@ void DirectXCommon::BeginFrame() {
 
 #pragma endregion
 
-	//描画先のRTVを設定する
+	// 描画先のRTVとDSVを設定する
+	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle=
+		dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
+
 	commandList_->OMSetRenderTargets(
-		1,
-		&rtvHandles_[backBufferIndex],
-		false,
-		nullptr
-	);
+		1,&rtvHandles_[backBufferIndex],false,&dsvHandle);
 
 	//指定した色で画面全体をクリアにする
 	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };
 	commandList_->ClearRenderTargetView(
-		rtvHandles_[backBufferIndex],
-		clearColor,
-		0,
-		nullptr
-	);
+		rtvHandles_[backBufferIndex],clearColor,0,nullptr);
 
+	//指定した深度で画面全体をクリアにする
+	commandList_->ClearDepthStencilView(
+		dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 #ifdef USE_IMGUI
 	// SRVヒープはBeginFrameで一度だけ設定すればO
@@ -261,44 +277,44 @@ void DirectXCommon::EndFrame() {
 	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
 
 #ifdef USE_IMGUI
-ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_);
+	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_);
 #endif
 
 #pragma region  RENDER_TARGET から PRESENT
-//画面に書く処理は終わり、画面に映すので状態を遷移
-D3D12_RESOURCE_BARRIER barrier{};
-barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
-barrier.Transition.pResource = swapChainResources_[backBufferIndex];
-barrier.Transition.StateBefore =D3D12_RESOURCE_STATE_RENDER_TARGET;
+	//画面に書く処理は終わり、画面に映すので状態を遷移
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+	barrier.Transition.pResource = swapChainResources_[backBufferIndex];
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
 
-barrier.Transition.StateAfter =D3D12_RESOURCE_STATE_PRESENT;
-//TransitionBarrierを張る
-commandList_->ResourceBarrier(1, &barrier);
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+	//TransitionBarrierを張る
+	commandList_->ResourceBarrier(1, &barrier);
 #pragma endregion
 
 
-//コマンドの内容を確定させる。すべてのコマンドを詰んでからCloseする
-hr = commandList_->Close();
-assert(SUCCEEDED(hr));
+	//コマンドの内容を確定させる。すべてのコマンドを詰んでからCloseする
+	hr = commandList_->Close();
+	assert(SUCCEEDED(hr));
 
-//GPUにコマンドリストの実行を行わせる
-ID3D12CommandList* commandLists[] = {commandList_};
+	//GPUにコマンドリストの実行を行わせる
+	ID3D12CommandList* commandLists[] = { commandList_ };
 
-commandQueue_->ExecuteCommandLists(1, commandLists);
+	commandQueue_->ExecuteCommandLists(1, commandLists);
 
-//GPUとOSに画面の交換を行うように指示する
-swapChain_->Present(1, 0);
+	//GPUとOSに画面の交換を行うように指示する
+	swapChain_->Present(1, 0);
 
-// GPU終了待ち
-WaitForGPU();
+	// GPU終了待ち
+	WaitForGPU();
 
-//次のフレーム用のコマンドリストを準備
-hr = commandAllocator_->Reset();
-assert(SUCCEEDED(hr));
+	//次のフレーム用のコマンドリストを準備
+	hr = commandAllocator_->Reset();
+	assert(SUCCEEDED(hr));
 
-hr = commandList_->Reset(commandAllocator_, nullptr);
-assert(SUCCEEDED(hr));
+	hr = commandList_->Reset(commandAllocator_, nullptr);
+	assert(SUCCEEDED(hr));
 
 }
 
@@ -356,6 +372,12 @@ void DirectXCommon::finalize() {
 
 	// 4. ヒープ・表示系
 	//RtvDescriptorHeapのRelease
+	if (dsvDescriptorHeap_) {
+		dsvDescriptorHeap_->Release();
+	}
+	if (depthStencilResource_) {
+		depthStencilResource_->Release();
+	}
 	if (rtvDescriptorHeap_) {
 		rtvDescriptorHeap_->Release();
 	}
@@ -441,4 +463,21 @@ ID3D12Resource* DirectXCommon::CreateDepthStencilTextureResource(
 	D3D12_HEAP_PROPERTIES heapProperties{};
 	heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;//VRAM上に作る
 
+	//深度値のクリア設定
+	D3D12_CLEAR_VALUE depthClearValue{};
+	depthClearValue.DepthStencil.Depth = 1.0f;//深度値は1.0fでクリア
+	depthClearValue.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//フォーマット。Resourceと合わせる。
+
+	//Resourceの生成
+	ID3D12Resource* resource = nullptr;
+	HRESULT hr = device->CreateCommittedResource(
+		&heapProperties,//Heapの設定
+		D3D12_HEAP_FLAG_NONE,//Heapの特殊な設定。特になし
+		&resourceDesc,//Resourceの設定
+		D3D12_RESOURCE_STATE_DEPTH_WRITE,//深度地を書き込む状態にしておく
+		&depthClearValue,//Clearの最適地
+		IID_PPV_ARGS(&resource));//作成するResourceポインタへのポインタ
+	assert(SUCCEEDED(hr));
+
+	return resource;
 }
