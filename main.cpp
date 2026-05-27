@@ -75,14 +75,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #ifdef USE_IMGUI
 		FrameStartImGui();
 #endif
-
+		/*==================================
+		　　　　　更新処理
+		===================================*/
 		transform.rotate.y += 0.03f;
-		Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
-		Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
-		Matrix4x4 viewMatrix = Inverse(cameraMatrix);
-		Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
-		Matrix4x4 wVPMatrix = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+		triangle->Update(transform,cameraTransform);
 
+		triangle->UpdateSprite();
 
 #ifdef USE_IMGUI
 		// ImGuiのUI処理（ここを後で自分のUIに置き換える）
@@ -99,7 +98,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::Render();
 #endif
 
-		triangle->Draw(directXCommon->GetCommandList(), wVPMatrix, triangleColor);
+		/*==================================
+		　　　　　描画処理
+		===================================*/
+		triangle->Draw(directXCommon->GetCommandList(), triangleColor);
 
 		directXCommon->EndFrame();
 

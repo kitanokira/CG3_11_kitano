@@ -22,8 +22,14 @@ public:
 		DXCManager* dxcManager);
 	~Triangle();
 
+	//3D三角形の更新（行列計算などはクラス内でやってもらう）
+	void Update(const Transform& transform, const  Transform& cameraTransform);
+
+	// スプライトの更新
+	void UpdateSprite();
+
 	//三角形の描画
-	void Draw(ID3D12GraphicsCommandList* commandList, const Matrix4x4& worldViewProjectionMatrix, const Vector4& color);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color);
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 
@@ -42,6 +48,8 @@ private:
 	);
 
 	void MaterialResource(ID3D12Device* device);
+
+	void SpriteResource(ID3D12Device* device);
 
 	//vertexResource作成関数
 	ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
@@ -70,5 +78,14 @@ private:
 	Vector4* materialData_ = nullptr;
 
 	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU_{};
+
+	//================================
+	//スプライト表示用
+	ID3D12Resource* vertexResourceSprite_ = nullptr;
+	D3D12_VERTEX_BUFFER_VIEW vertexBufferViewSprite_ = {};
+	ID3D12Resource* transformationMatrixResourceSprite_; // スプライト用の箱
+	Matrix4x4* transformationMatrixDataSprite_;          // 書き込み用アドレス
+	Transform transformSprite_ = {};
+
 };
 

@@ -22,6 +22,11 @@ Triangle::Triangle(ID3D12Device* device,
 	==================*/
 	WvpResource(device);
 
+	/*==================
+	SpriteREsourceの設定
+	===================*/
+	SpriteResource(device);
+
 	/*========
 	PSOの設定
 	==========*/
@@ -49,13 +54,33 @@ Triangle::~Triangle() {
 }
 
 void Triangle::finalize() {
+	if (transformationMatrixResourceSprite_) transformationMatrixResourceSprite_->Release();//Sprite
 	if (wvpResource_) wvpResource_->Release();
 	if (materialResource_) materialResource_->Release();
+	if (vertexResourceSprite_) vertexResourceSprite_->Release();//Sprite
 	if (vertexResource_) vertexResource_->Release();
 	if (graphicsPipelineState_) graphicsPipelineState_->Release();
 	if (rootSignature_) rootSignature_->Release();
 	if (pixelShaderBlob_) pixelShaderBlob_->Release();
 	if (vertexShaderBlob_) vertexShaderBlob_->Release();
+}
+
+void Triangle::Update(const Transform& transform, const  Transform& cameraTransform) {
+	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
+	Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
+	Matrix4x4 viewMatrix = Inverse(cameraMatrix);
+	Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
+
+	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
+	*wvpData_ = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+}
+
+void Triangle::UpdateSprite() {
+	Matrix4x4 worldMatrixSprite = MakeAffineMatrix(transformSprite_.scale, transformSprite_.rotate, transformSprite_.translate);
+	Matrix4x4 viewMatrixSprite = MakeIdentity4x4();
+	Matrix4x4 projectionMatrixSprite = MakeOrthographicMatrix(0.0f, 0.0f, float(kClientWidth), float(kClientHeight), 0.0f, 100.0f);
+
+	*transformationMatrixDataSprite_ = Multiply(worldMatrixSprite, Multiply(viewMatrixSprite, projectionMatrixSprite));
 }
 
 //PipelineStateの設定
@@ -256,6 +281,9 @@ void Triangle::VertexResource(
 #pragma region VertexResourceを生成する
 	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * 6);
 
+	//Sprite用の頂点リソースを作る
+	vertexResourceSprite_ = CreateBufferResource(device, sizeof(VertexData) * 6);
+
 #pragma endregion
 
 #pragma region vertexBufferView_を作成する
@@ -267,6 +295,11 @@ void Triangle::VertexResource(
 	vertexBufferView_.SizeInBytes = sizeof(VertexData) * 6;
 	//１頂点あたりのサイズ
 	vertexBufferView_.StrideInBytes = sizeof(VertexData);
+
+	//頂点バッファビューを作成する(スプライト用)
+	vertexBufferViewSprite_.BufferLocation = vertexResourceSprite_->GetGPUVirtualAddress();
+	vertexBufferViewSprite_.SizeInBytes = sizeof(VertexData) * 6;
+	vertexBufferViewSprite_.StrideInBytes = sizeof(VertexData);
 
 #pragma endregion
 
@@ -286,14 +319,33 @@ void Triangle::VertexResource(
 
 
 	// 左下2
-	vertexData[3].position = { -0.5f,-0.5f, 0.5f, 1.0f }; 
+	vertexData[3].position = { -0.5f,-0.5f, 0.5f, 1.0f };
 	vertexData[3].texcoord = { 0.0f, 1.0f };
 	// 上2
-	vertexData[4].position = { 0.0f, 0.0f, 0.0f, 1.0f }; 
+	vertexData[4].position = { 0.0f, 0.0f, 0.0f, 1.0f };
 	vertexData[4].texcoord = { 0.5f, 0.0f };
 	// 右下2
 	vertexData[5].position = { 0.5f,-0.5f,-0.5f, 1.0f };
 	vertexData[5].texcoord = { 1.0f, 1.0f };
+
+	//===================================
+	VertexData* vertexDataSprite = nullptr;
+	//書き込むためのアドレスを取得
+	vertexResourceSprite_->Map(0, nullptr, reinterpret_cast<void**>(&vertexDataSprite));
+	//1枚目の三角形
+	vertexDataSprite[0].position = { 0.0f,360.0f,0.0f,1.0f };//左下
+	vertexDataSprite[0].texcoord = { 0.0f,1.0f };
+	vertexDataSprite[1].position = { 0.0f,0.0f,0.0f,1.0f };//左上
+	vertexDataSprite[1].texcoord = { 0.0f,0.0f };
+	vertexDataSprite[2].position = { 640.0f,360.0f,0.0f,1.0f };//右下
+	vertexDataSprite[2].texcoord = { 1.0f,1.0f };
+	//2枚目の三角形
+	vertexDataSprite[3].position = { 0.0f,0.0f,0.0f,1.0f };//左上
+	vertexDataSprite[3].texcoord = { 0.0f,0.0f };
+	vertexDataSprite[4].position = { 640.0f,0.0f,0.0f,1.0f };//右上
+	vertexDataSprite[4].texcoord = { 1.0f,0.0f };
+	vertexDataSprite[5].position = { 640.0f,360.0f,0.0f,1.0f };//右下
+	vertexDataSprite[5].texcoord = { 1.0f,1.0f };
 #pragma endregion
 }
 
@@ -319,6 +371,18 @@ void Triangle::WvpResource(ID3D12Device* device) {
 	//単位行列を書き込む
 	*wvpData_ = MakeIdentity4x4();
 
+}
+
+//transformationMatrixResourceSpriteの設定
+void Triangle::SpriteResource(ID3D12Device* device) {
+	//Sprite用のTrandformtionMatrix用にリソースを作る。Matrix4x4 1つ分のサイズを用意
+	transformationMatrixResourceSprite_ = CreateBufferResource(device, sizeof(Matrix4x4));
+	//書き込むアドレス取得
+	transformationMatrixResourceSprite_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixDataSprite_));
+	//単位行列を書き込んでおく
+	*transformationMatrixDataSprite_ = MakeIdentity4x4();
+	// 4. CPU側のスプライトの位置情報を初期化（拡大率1倍、回転0、位置0）
+	transformSprite_ = { {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
 }
 
 //BufferResourceを生成する関数
@@ -355,10 +419,7 @@ void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 
 
 void Triangle::Draw(
-	ID3D12GraphicsCommandList* commandList, const Matrix4x4& worldViewProjectionMatrix, const Vector4& color) {
-
-	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpData_ = worldViewProjectionMatrix;
+	ID3D12GraphicsCommandList* commandList, const Vector4& color) {
 
 	// 毎フレーム色を上書き（GPUに即反映）
 	*materialData_ = color;
@@ -370,19 +431,37 @@ void Triangle::Draw(
 	//RootSignatureを設定。PSOで設定しているけど別途設定が必要
 	commandList->SetGraphicsRootSignature(rootSignature_);
 	commandList->SetPipelineState(graphicsPipelineState_); //PSOを設定
-	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_); //VBVを設定
 
 	//形状を設定。PSOに設定してあるものとはまた別。同じ物を設定すると考えておけばよい
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	//マテリアルCBufferの場所を設定
 	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+
+	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
+	/*========================================================================
+	  1. 3D三角形の描画処理
+	========================================================================*/
+
+	// 3D用のVBVを設定（3D三角形用のデータ）
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);//VBVを設定
 	//wvp用のCbufferの場所を設定
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResource_->GetGPUVirtualAddress());
 	//SRVのDescriptorTableの先頭を設定。2はrootOarameter[2]である。
-	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
 
 	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
+	commandList->DrawInstanced(6, 1, 0, 0);
+
+	/*========================================================================
+	  2. 2Dスプライトの描画処理
+	========================================================================*/
+	//スプライト用のVBVを設定（頂点6個の四角形データに切り替え）
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferViewSprite_);
+
+	//スプライト用の行列を設定（平行投影行列が書き込まれた新しい箱に切り替え）
+	commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResourceSprite_->GetGPUVirtualAddress());
+
+	//スプライトの描画！（頂点数は「6」）
 	commandList->DrawInstanced(6, 1, 0, 0);
 
 #pragma endregion
