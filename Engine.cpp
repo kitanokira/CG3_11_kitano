@@ -1,0 +1,137 @@
+#include"Engine.h"
+#include "Dump/ExceptionHandler.h"
+#include "TextureManager.h"
+#include "ImguiManager.h"
+#include"DirectX/Debug/DebugLayer.h"
+#include "DirectX/Triangle/Triangle.h" 
+#include "Sprite.h"                    
+#include <filesystem>
+
+void Engine::Initialize(const wchar_t* title) {
+	SetExceptionHandler();
+	CoInitializeEx(0, COINIT_MULTITHREADED);
+	std::filesystem::create_directory("logs");
+
+	/*=====================
+	 1. ウィンドウ初期化
+	======================*/
+	winApp_ = new WinApp();
+	winApp_->Initialize(title);
+
+	/*=====================
+	 2. DirectX初期化
+	======================*/
+	dXCommon_ = new DirectXCommon();
+	dXCommon_->Initializer(winApp_->GetHwnd());
+
+	/*=====================
+	 3. DXC初期化
+	======================*/
+	dxcManager_ = new DXCManager();
+
+	/*=====================
+	 4. TextureManager初期化
+	======================*/
+	TextureManager::Initialize(
+		dXCommon_->GetDevice(),
+		dXCommon_->GetCommandList(),
+		dXCommon_->GetSrvDescriptorHeap()
+	);
+
+	// 5. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
+	defaultTriangle_ = new Triangle(dXCommon_->GetDevice(), dxcManager_);
+	defaultSprite_ = new Sprite(dXCommon_->GetDevice());
+
+	// ★ 6. ImGuiの初期化をエンジンに隠蔽！
+#ifdef USE_IMGUI
+	InitializeImGui(
+		winApp_->GetHwnd(),
+		dXCommon_->GetDevice(),
+		2,
+		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+		dXCommon_->GetSrvDescriptorHeap()
+	);
+#endif
+}
+
+bool Engine::ProcessMessage() {
+	return winApp_->ProcessMessage();
+}
+
+void Engine::BeginFrame() {
+	//描画処理前
+	dXCommon_->PreDraw();
+
+	//フレーム開始時に自動でImGuiの受付も始める
+#ifdef USE_IMGUI
+	FrameStartImGui();
+#endif
+}
+
+void Engine::EndFrame() {
+
+	// 画面を切り替える直前に、溜まったImGuiのコマンドをレンダリングする
+#ifdef USE_IMGUI
+	ImGui::Render();
+#endif
+
+	// DirectX描画終了
+	dXCommon_->PostDraw();
+}
+
+void Engine::LoadTexture(const std::string& textureName, const std::string& filePath) {
+	// 1. 画像ファイルを読み込む
+	TextureManager::Load(textureName, filePath);
+
+	// 2. 読み込み用のコマンドを即座にGPUに送って実行する（元々mainにあった処理）
+	dXCommon_->ExecuteCommandList();
+
+	// 3. 読み込みに使った一時的なゴミ（中間リソース）を綺麗に片付ける
+	TextureManager::ReleaseIntermediateResources();
+}
+
+void Engine::DrawTriangle(
+	const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName) {
+	//ハンドルを取ってきて三角形に渡す
+	defaultTriangle_->SetTexture(TextureManager::GetSRVHandle(textureName));
+
+	// 内部のTriangleのUpdateとDrawを連続で呼ぶ
+	defaultTriangle_->Update(transform, cameraTransform);
+	defaultTriangle_->Draw(dXCommon_->GetCommandList(), color);
+}
+
+void Engine::DrawSprite(
+	const Transform& transform, const Vector4& color, const std::string& textureName) {
+	//1.引数の文字列からテクスチャハンドルを取得
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
+
+	// 2. 三角形側のPSO設定用にも通しておく
+	defaultTriangle_->SetTexture(handle);
+
+	// 3. 【新機能】スプライトにテクスチャハンドルを渡す！
+	defaultSprite_->SetTextureHandle(handle);
+
+	// 4. 更新して描画
+	defaultSprite_->Update(transform);
+	defaultSprite_->Draw(dXCommon_->GetCommandList(),color);
+}
+
+void Engine::Finalize() {
+
+	// 終了処理
+#ifdef USE_IMGUI
+	FinalizeImGui();
+#endif
+
+	TextureManager::Finalize();
+	delete defaultSprite_;
+	delete defaultTriangle_;
+	delete dxcManager_;
+	delete dXCommon_;
+	delete winApp_;
+
+	// COMの終了処理
+	CoUninitialize();
+
+	void ReportLiveObjects();
+}

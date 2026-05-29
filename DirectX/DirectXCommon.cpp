@@ -26,7 +26,7 @@ DirectXCommon::~DirectXCommon() {
 }
 
 //DirectXの細かい設定
-void DirectXCommon::Initializer(HWND& hwnd) {
+void DirectXCommon::Initializer(const HWND& hwnd) {
 	/*===============
 	CommandQueueの設定
 　　=================*/
@@ -179,7 +179,7 @@ void DirectXCommon::CommandQueue() {
 }
 
 //SwapChainの生成
-void DirectXCommon::SwapChain(HWND& hwnd) {
+void DirectXCommon::SwapChain(const HWND& hwnd) {
 	HRESULT hr;
 	//スワップチェーンを生成する
 
@@ -224,7 +224,7 @@ void DirectXCommon::DescriptorHeap() {
 }
 
 //DescriptorHeap作成関数
-void DirectXCommon::BeginFrame() {
+void DirectXCommon::PreDraw() {
 
 	// 「今」書き込むべきバッファの番号を取得（これは毎フレーム必要）
 	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
@@ -272,7 +272,7 @@ void DirectXCommon::BeginFrame() {
 
 
 //描画の終了処理
-void DirectXCommon::EndFrame() {
+void DirectXCommon::PostDraw() {
 	HRESULT hr;
 	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
 

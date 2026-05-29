@@ -19,10 +19,12 @@ public:
 	~DirectXCommon();
 
 	//DirectXの細かい設定　3DInitializerのぞく
-	void Initializer(HWND& hwnd);
+	void Initializer(const HWND& hwnd);
 
-	void BeginFrame(); // 青バック・バリア・RTVセット
-	void EndFrame();   // バリア・Execute・Present・GPU待ち
+	//描画処理前
+	void PreDraw(); // 青バック・バリア・RTVセット
+	//描画処理後
+	void PostDraw();   // バリア・Execute・Present・GPU待ち
 
 	void ExecuteCommandList();//コマンドリストの内容を確定させてGPUに実行させる
 
@@ -42,7 +44,7 @@ private:
 
 	void  D3DInitializer();
 	void CommandQueue();
-	void SwapChain(HWND& hwnd);
+	void SwapChain(const HWND& hwnd);
 	void DescriptorHeap();
 
 
