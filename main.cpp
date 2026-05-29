@@ -85,13 +85,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #ifdef USE_IMGUI
 		// ImGuiのUI処理（ここを後で自分のUIに置き換える）
-		ImGui::ShowDemoWindow();
+		
 
 		ImGui::Begin("Triangle Inspector");
 		ImGui::DragFloat4("Triangle Color", &triangleColor.x, 0.01f);
-		ImGui::DragFloat3("Translate", &transform.translate.x, 0.01f);
-		ImGui::DragFloat3("Rotate", &transform.rotate.x, 0.01f);
-		ImGui::DragFloat3("Scale", &transform.scale.x, 0.01f);
+	
+
+		ImGui::DragFloat3("Sprite Translate", &triangle->GetSpriteTransform().translate.x, 1.0f);
 		ImGui::End();
 
 		// 内部コマンド生成（描画前に必須）

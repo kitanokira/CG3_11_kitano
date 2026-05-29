@@ -33,6 +33,9 @@ public:
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 
+	Transform& GetSpriteTransform() {
+		return transformSprite_;
+	}
 private:
 	void PipelineState(
 		ID3D12Device* device,
