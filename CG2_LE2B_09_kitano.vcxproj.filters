@@ -52,6 +52,12 @@
     <Filter Include="DirectX\TextureManager">
       <UniqueIdentifier>{af6f4b8c-18bb-4573-8997-53b64e02ad79}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\Sprite">
+      <UniqueIdentifier>{f3fd58eb-d1ae-4a00-afe6-c42ea2b6a77e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin">
+      <UniqueIdentifier>{825f7d31-197a-4f18-bd93-6f489f666e17}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -113,6 +119,12 @@
     </ClCompile>
     <ClCompile Include="TextureManager.cpp">
       <Filter>DirectX\TextureManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Sprite.cpp">
+      <Filter>DirectX\Sprite</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine.cpp">
+      <Filter>MyEngin</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -185,6 +197,15 @@
     </ClInclude>
     <ClInclude Include="TextureManager.h">
       <Filter>DirectX\TextureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Sprite.h">
+      <Filter>DirectX\Sprite</Filter>
+    </ClInclude>
+    <ClInclude Include="Struct.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine.h">
+      <Filter>MyEngin</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

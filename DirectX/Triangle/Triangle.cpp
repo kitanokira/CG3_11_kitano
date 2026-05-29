@@ -58,6 +58,16 @@ void Triangle::finalize() {
 	if (vertexShaderBlob_) vertexShaderBlob_->Release();
 }
 
+void Triangle::Update(const Transform& transform, const  Transform& cameraTransform) {
+	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
+	Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
+	Matrix4x4 viewMatrix = Inverse(cameraMatrix);
+	Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
+
+	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
+	*wvpData_ = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+}
+
 //PipelineStateの設定
 void Triangle::PipelineState(
 	ID3D12Device* device,
@@ -286,14 +296,15 @@ void Triangle::VertexResource(
 
 
 	// 左下2
-	vertexData[3].position = { -0.5f,-0.5f, 0.5f, 1.0f }; 
+	vertexData[3].position = { -0.5f,-0.5f, 0.5f, 1.0f };
 	vertexData[3].texcoord = { 0.0f, 1.0f };
 	// 上2
-	vertexData[4].position = { 0.0f, 0.0f, 0.0f, 1.0f }; 
+	vertexData[4].position = { 0.0f, 0.0f, 0.0f, 1.0f };
 	vertexData[4].texcoord = { 0.5f, 0.0f };
 	// 右下2
 	vertexData[5].position = { 0.5f,-0.5f,-0.5f, 1.0f };
 	vertexData[5].texcoord = { 1.0f, 1.0f };
+
 #pragma endregion
 }
 
@@ -355,10 +366,7 @@ void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 
 
 void Triangle::Draw(
-	ID3D12GraphicsCommandList* commandList, const Matrix4x4& worldViewProjectionMatrix, const Vector4& color) {
-
-	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpData_ = worldViewProjectionMatrix;
+	ID3D12GraphicsCommandList* commandList, const Vector4& color) {
 
 	// 毎フレーム色を上書き（GPUに即反映）
 	*materialData_ = color;
@@ -370,17 +378,23 @@ void Triangle::Draw(
 	//RootSignatureを設定。PSOで設定しているけど別途設定が必要
 	commandList->SetGraphicsRootSignature(rootSignature_);
 	commandList->SetPipelineState(graphicsPipelineState_); //PSOを設定
-	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_); //VBVを設定
 
 	//形状を設定。PSOに設定してあるものとはまた別。同じ物を設定すると考えておけばよい
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	//マテリアルCBufferの場所を設定
 	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+
+	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
+	/*========================================================================
+	  1. 3D三角形の描画処理
+	========================================================================*/
+
+	// 3D用のVBVを設定（3D三角形用のデータ）
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);//VBVを設定
 	//wvp用のCbufferの場所を設定
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResource_->GetGPUVirtualAddress());
 	//SRVのDescriptorTableの先頭を設定。2はrootOarameter[2]である。
-	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
 
 	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
 	commandList->DrawInstanced(6, 1, 0, 0);

@@ -1,6 +1,5 @@
 #pragma once
-#include"../Math/Vector.h"
-#include"../Math/Matrix/Matrix4x4.h"
+#include"../Struct.h"
 
 struct Transform
 {
