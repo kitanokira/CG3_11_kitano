@@ -263,11 +263,10 @@ void DirectXCommon::PreDraw() {
 	commandList_->ClearDepthStencilView(
 		dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
-#ifdef USE_IMGUI
 	// SRVヒープはBeginFrameで一度だけ設定すればO
 	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap_ };
 	commandList_->SetDescriptorHeaps(1, descriptorHeaps);
-#endif
+
 }
 
 
