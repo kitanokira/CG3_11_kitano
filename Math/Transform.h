@@ -1,5 +1,5 @@
 #pragma once
-#include"../Struct.h"
+#include"Struct.h"
 
 struct Transform
 {

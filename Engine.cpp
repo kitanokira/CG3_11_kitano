@@ -1,10 +1,10 @@
 #include"Engine.h"
 #include "Dump/ExceptionHandler.h"
-#include "TextureManager.h"
-#include "ImguiManager.h"
+#include "DirectX/TextureManager/TextureManager.h"
+#include "externals/imgui/ImguiManager.h"
 #include"DirectX/Debug/DebugLayer.h"
 #include "DirectX/Triangle/Triangle.h" 
-#include "Sprite.h"                    
+#include "DirectX/Sprite/Sprite.h"                    
 #include <filesystem>
 
 void Engine::Initialize(const wchar_t* title) {

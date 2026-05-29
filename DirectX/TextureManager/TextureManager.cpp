@@ -1,7 +1,7 @@
 #include"TextureManager.h"
 #include <cassert>
-#include "Utility/StringUtil.h"
-#include"externals/DirectXTex/d3dx12.h"
+#include "../../Utility/StringUtil.h"
+#include "../../externals/DirectXTex/d3dx12.h"
 #include<vector>
 
 // staticメンバ変数の実体を定義する

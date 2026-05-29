@@ -1,6 +1,6 @@
 #include "Sprite.h"
 #include <cassert>
-#include"WIndow/WindowConfig.h"
+#include"../../WIndow/WindowConfig.h"
 
 // ─── バッファ作成用のヘルパー関数 ───
 static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes) {

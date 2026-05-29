@@ -114,17 +114,17 @@
     <ClCompile Include="externals\imgui\imgui_impl_win32.cpp">
       <Filter>imgui</Filter>
     </ClCompile>
-    <ClCompile Include="ImguiManager.cpp">
-      <Filter>imgui\Manager</Filter>
-    </ClCompile>
-    <ClCompile Include="TextureManager.cpp">
-      <Filter>DirectX\TextureManager</Filter>
-    </ClCompile>
-    <ClCompile Include="Sprite.cpp">
-      <Filter>DirectX\Sprite</Filter>
-    </ClCompile>
     <ClCompile Include="Engine.cpp">
       <Filter>MyEngin</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\Sprite\Sprite.cpp">
+      <Filter>DirectX\Sprite</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\TextureManager\TextureManager.cpp">
+      <Filter>DirectX\TextureManager</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\imgui\ImguiManager.cpp">
+      <Filter>imgui\Manager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -192,20 +192,20 @@
     <ClInclude Include="externals\imgui\imgui_internal.h">
       <Filter>imgui</Filter>
     </ClInclude>
-    <ClInclude Include="ImguiManager.h">
-      <Filter>imgui\Manager</Filter>
-    </ClInclude>
-    <ClInclude Include="TextureManager.h">
-      <Filter>DirectX\TextureManager</Filter>
-    </ClInclude>
-    <ClInclude Include="Sprite.h">
-      <Filter>DirectX\Sprite</Filter>
-    </ClInclude>
-    <ClInclude Include="Struct.h">
-      <Filter>Math</Filter>
-    </ClInclude>
     <ClInclude Include="Engine.h">
       <Filter>MyEngin</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\Sprite\Sprite.h">
+      <Filter>DirectX\Sprite</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\TextureManager\TextureManager.h">
+      <Filter>DirectX\TextureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Struct.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\imgui\ImguiManager.h">
+      <Filter>imgui\Manager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

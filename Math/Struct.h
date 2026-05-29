@@ -1,6 +1,6 @@
 #pragma once
-#include"Math/Matrix/Matrix4x4.h"
-#include"Math/Vector.h"
+#include"Vector.h"
+#include"Matrix/Matrix4x4.h"
 
 struct VertexData {
 	Vector4 position;
