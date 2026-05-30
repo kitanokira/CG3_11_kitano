@@ -59,6 +59,8 @@ bool Engine::ProcessMessage() {
 }
 
 void Engine::BeginFrame() {
+	triangleIndex_ = 0; 
+	spriteIndex_ = 0;
 	//描画処理前
 	dXCommon_->PreDraw();
 
@@ -96,8 +98,9 @@ void Engine::DrawTriangle(
 	defaultTriangle_->SetTexture(TextureManager::GetSRVHandle(textureName));
 
 	// 内部のTriangleのUpdateとDrawを連続で呼ぶ
-	defaultTriangle_->Update(transform, cameraTransform);
-	defaultTriangle_->Draw(dXCommon_->GetCommandList(), color);
+	defaultTriangle_->Update(transform, cameraTransform,triangleIndex_);
+	defaultTriangle_->Draw(dXCommon_->GetCommandList(), color, triangleIndex_);
+	triangleIndex_++;
 }
 
 void Engine::DrawSprite(
@@ -112,8 +115,9 @@ void Engine::DrawSprite(
 	defaultSprite_->SetTextureHandle(handle);
 
 	// 4. 更新して描画
-	defaultSprite_->Update(transform);
-	defaultSprite_->Draw(dXCommon_->GetCommandList(),color);
+	defaultSprite_->Update(transform, spriteIndex_);
+	defaultSprite_->Draw(dXCommon_->GetCommandList(),color, spriteIndex_);
+	spriteIndex_++;
 }
 
 void Engine::Finalize() {

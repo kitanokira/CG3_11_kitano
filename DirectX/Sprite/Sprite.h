@@ -2,6 +2,7 @@
 #include <d3d12.h>
 #include "../../Math/Transform.h"
 
+
 class Sprite
 {
 public:
@@ -9,33 +10,37 @@ public:
 	~Sprite();
 
 	// 更新処理
-	void Update(const Transform& transform);
+	void Update(const Transform& transform,int index);
 
 	// 描画処理
-	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
 
 	void SetTextureHandle(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) {
 		textureHandle_ = textureHandle;
 	}
 
 private:
+	//描画上限
+	static constexpr int kMaxDrawCount = 128;
+
 	void VertexResource(ID3D12Device* device);//VertexResource作成関数
 	void TransformationMatrixResource(ID3D12Device* device);//トランスフォーム作成関数
 	void MaterialResource(ID3D12Device* device); //マテリアル作成関数
 
-	//追加：セットされたハンドルを覚えておく変数
+	//セットされたハンドルを覚えておく変数
 	D3D12_GPU_DESCRIPTOR_HANDLE textureHandle_{};
 
 	// 頂点バッファ関連
 	ID3D12Resource* vertexResource_ = nullptr;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
 
+	// CBufferを配列にする
+	// 
 	// WVP行列バッファ関連
-	ID3D12Resource* transformationMatrixResource_ = nullptr;
-	Matrix4x4* transformationMatrixData_ = nullptr;
-
+	ID3D12Resource* transformationMatrixResources_[kMaxDrawCount] = {};
+	Matrix4x4* transformationMatrixDatas_[kMaxDrawCount] = {};
 	//マテリアル(色)バッファ関連
-	ID3D12Resource* materialResource_ = nullptr;
-	Vector4* materialData_ = nullptr;
+	ID3D12Resource* materialResources_[kMaxDrawCount] = {};
+	Vector4* materialDatas_[kMaxDrawCount] = {};
 };
 

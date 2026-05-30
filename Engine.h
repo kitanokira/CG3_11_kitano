@@ -48,4 +48,6 @@ private:
 	// エンジンが内部で使い回す「描画の仕組み」
 	Triangle* defaultTriangle_ = nullptr;
 	Sprite* defaultSprite_ = nullptr;
+	int triangleIndex_ = 0;
+	int spriteIndex_ = 0;
 };

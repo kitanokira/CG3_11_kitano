@@ -34,7 +34,7 @@ static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInB
 Sprite::Sprite(ID3D12Device* device) {
 
 	// 各種リソースの作成
-	MaterialResource(device); 
+	MaterialResource(device);
 	VertexResource(device);
 	TransformationMatrixResource(device);
 }
@@ -44,13 +44,15 @@ Sprite::~Sprite() {
 	if (vertexResource_) {
 		vertexResource_->Release();
 	}
-	if (transformationMatrixResource_) {
-		transformationMatrixResource_->Unmap(0, nullptr);
-		transformationMatrixResource_->Release();
-	}
-	if (materialResource_) {
-		materialResource_->Unmap(0, nullptr);
-		materialResource_->Release();
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		if (transformationMatrixResources_[i]) {
+			transformationMatrixResources_[i]->Unmap(0, nullptr);
+			transformationMatrixResources_[i]->Release();
+		}
+		if (materialResources_[i]) {
+			materialResources_[i]->Unmap(0, nullptr);
+			materialResources_[i]->Release();
+		}
 	}
 }
 
@@ -85,43 +87,47 @@ void Sprite::VertexResource(ID3D12Device* device) {
 
 // ─── 行列リソースの作成 ───
 void Sprite::TransformationMatrixResource(ID3D12Device* device) {
-	transformationMatrixResource_ = CreateBufferResource(device, sizeof(Matrix4x4));
-	transformationMatrixResource_->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
-	*transformationMatrixData_ = MakeIdentity4x4();
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		transformationMatrixResources_[i] = CreateBufferResource(device, sizeof(Matrix4x4));
+		transformationMatrixResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixDatas_[i]));
+		*transformationMatrixDatas_[i] = MakeIdentity4x4();
+	}
 }
 
 // ─── マテリアルリソースの作成 ───
 void Sprite::MaterialResource(ID3D12Device* device) {
-	// Vector4（色データ）1個分のバッファを作る
-	materialResource_ = CreateBufferResource(device, sizeof(Vector4));
-	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
-	*materialData_ = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		// Vector4（色データ）1個分のバッファを作る
+		materialResources_[i] = CreateBufferResource(device, sizeof(Vector4));
+		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
+		*materialDatas_[i] = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+	}
 }
 
 // ─── 更新処理 ───
-void Sprite::Update(const Transform& transform) {
+void Sprite::Update(const Transform& transform, int index) {
 	// 行列の再計算と書き込み
 	Matrix4x4 worldMatrixSprite = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 	Matrix4x4 viewMatrixSprite = MakeIdentity4x4();
 	Matrix4x4 projectionMatrixSprite = MakeOrthographicMatrix(0.0f, 0.0f, float(kClientWidth), float(kClientHeight), 0.0f, 100.0f);
 
-	*transformationMatrixData_ = Multiply(worldMatrixSprite, Multiply(viewMatrixSprite, projectionMatrixSprite));
+	*transformationMatrixDatas_[index] = Multiply(worldMatrixSprite, Multiply(viewMatrixSprite, projectionMatrixSprite));
 
 }
 
 // ─── 描画コマンドを積む ───
-void Sprite::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color) {
+void Sprite::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
 	// 毎フレーム色を上書き（GPUに即反映）
-	*materialData_ = color;
+	*materialDatas_[index] = color;
 
 	//マテリアル(色)をスプライト専用のデータで「上書き」する (RootParameterIndex 0番)
-	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
 
 	//頂点バッファをスプライト用に切り替え
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
 
 	// 行列(WVP)をスプライト用に切り替え (RootParameterIndex 1番)
-	commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResources_[index]->GetGPUVirtualAddress());
 
 	//テクスチャ(SRV)をセットする (RootParameterIndex 2番)
 	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);

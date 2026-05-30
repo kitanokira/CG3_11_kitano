@@ -49,8 +49,10 @@ Triangle::~Triangle() {
 }
 
 void Triangle::finalize() {
-	if (wvpResource_) wvpResource_->Release();
-	if (materialResource_) materialResource_->Release();
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		if (wvpResources_[i])      wvpResources_[i]->Release();
+		if (materialResources_[i]) materialResources_[i]->Release();
+	}
 	if (vertexResource_) vertexResource_->Release();
 	if (graphicsPipelineState_) graphicsPipelineState_->Release();
 	if (rootSignature_) rootSignature_->Release();
@@ -58,14 +60,14 @@ void Triangle::finalize() {
 	if (vertexShaderBlob_) vertexShaderBlob_->Release();
 }
 
-void Triangle::Update(const Transform& transform, const  Transform& cameraTransform) {
+void Triangle::Update(const Transform& transform, const  Transform& cameraTransform, int index) {
 	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 	Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
 	Matrix4x4 viewMatrix = Inverse(cameraMatrix);
 	Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 
 	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpData_ = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+	*wvpDatas_[index] = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
 }
 
 //PipelineStateの設定
@@ -310,26 +312,28 @@ void Triangle::VertexResource(
 
 //MaterialResourceの設定
 void Triangle::MaterialResource(ID3D12Device* device) {
-	//マテリアル用のリソースを設定する。今回はcolor１つ分のサイズを用意する
-	materialResource_ = CreateBufferResource(device, sizeof(Vector4));
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		//マテリアル用のリソースを設定する。今回はcolor１つ分のサイズを用意する
+		materialResources_[i] = CreateBufferResource(device, sizeof(Vector4));
 
-	//マテリアルのデータを書き込む
-	//書き込むためのアドレスを取得
-	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
-	//色を書き込む
-	*materialData_ = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
-
+		//マテリアルのデータを書き込む
+		//書き込むためのアドレスを取得
+		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
+		//色を書き込む
+		*materialDatas_[i] = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+	}
 }
 
 //WvpResourceの設定
 void Triangle::WvpResource(ID3D12Device* device) {
-	//Wvp用のリソースを設定する。Matrix4x4１つ分のサイズを用意する
-	wvpResource_ = CreateBufferResource(device, sizeof(Matrix4x4));
-	//書き込むためのアドレスを取得
-	wvpResource_->Map(0, nullptr, reinterpret_cast<void**>(&wvpData_));
-	//単位行列を書き込む
-	*wvpData_ = MakeIdentity4x4();
-
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		//Wvp用のリソースを設定する。Matrix4x4１つ分のサイズを用意する
+		wvpResources_[i] = CreateBufferResource(device, sizeof(Matrix4x4));
+		//書き込むためのアドレスを取得
+		wvpResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&wvpDatas_[i]));
+		//単位行列を書き込む
+		*wvpDatas_[i] = MakeIdentity4x4();
+	}
 }
 
 //BufferResourceを生成する関数
@@ -366,10 +370,10 @@ void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 
 
 void Triangle::Draw(
-	ID3D12GraphicsCommandList* commandList, const Vector4& color) {
+	ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
 
 	// 毎フレーム色を上書き（GPUに即反映）
-	*materialData_ = color;
+	*materialDatas_[index] = color;
 
 #pragma region コマンドを積む
 	commandList->RSSetViewports(1, &viewport_);//Viewportを設定
@@ -383,7 +387,7 @@ void Triangle::Draw(
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	//マテリアルCBufferの場所を設定
-	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
 
 	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
 	/*========================================================================
@@ -393,7 +397,7 @@ void Triangle::Draw(
 	// 3D用のVBVを設定（3D三角形用のデータ）
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);//VBVを設定
 	//wvp用のCbufferの場所を設定
-	commandList->SetGraphicsRootConstantBufferView(1, wvpResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
 	//SRVのDescriptorTableの先頭を設定。2はrootOarameter[2]である。
 
 	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
