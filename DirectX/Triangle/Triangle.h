@@ -20,14 +20,17 @@ public:
 	~Triangle();
 
 	//3D三角形の更新（行列計算などはクラス内でやってもらう）
-	void Update(const Transform& transform, const  Transform& cameraTransform);
+	void Update(const Transform& transform, const  Transform& cameraTransform,int index);
 
 	//三角形の描画
-	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 
 private:
+	//描画上限
+	static constexpr int kMaxDrawCount = 128;
+
 	void PipelineState(
 		ID3D12Device* device,
 		DXCManager* dxcManager
@@ -64,10 +67,14 @@ private:
 	D3D12_VIEWPORT viewport_{};
 	D3D12_RECT scissorRect_{};
 
-	ID3D12Resource* materialResource_ = nullptr;
-	ID3D12Resource* wvpResource_ = nullptr;
-	Matrix4x4* wvpData_ = nullptr;
-	Vector4* materialData_ = nullptr;
+	// CBufferを配列にする
+	ID3D12Resource* wvpResources_[kMaxDrawCount] = {};
+	ID3D12Resource* materialResources_[kMaxDrawCount] = {};
+	Matrix4x4* wvpDatas_[kMaxDrawCount] = {};
+	Vector4* materialDatas_[kMaxDrawCount] = {};
+
+	// 今フレーム何個目か
+	int drawIndex_ = 0;
 
 	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU_{};
 
