@@ -58,6 +58,9 @@
     <Filter Include="MyEngin">
       <UniqueIdentifier>{825f7d31-197a-4f18-bd93-6f489f666e17}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\Sphere">
+      <UniqueIdentifier>{716d9574-bb22-4ede-a1af-aefd7f5b1fc7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -125,6 +128,9 @@
     </ClCompile>
     <ClCompile Include="externals\imgui\ImguiManager.cpp">
       <Filter>imgui\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\Sphere\Sphere.cpp">
+      <Filter>DirectX\Sphere</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -206,6 +212,9 @@
     </ClInclude>
     <ClInclude Include="externals\imgui\ImguiManager.h">
       <Filter>imgui\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\Sphere\Sphere.h">
+      <Filter>DirectX\Sphere</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

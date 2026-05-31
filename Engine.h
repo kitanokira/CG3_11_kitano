@@ -5,7 +5,7 @@
 #include"Math/Transform.h"
 #include "DirectX/DirectXCommon.h"
 #include "DirectX/DXCManager/DXCManager.h"
-
+#include"DirectX/Sphere/Sphere.h"
 
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
@@ -39,6 +39,8 @@ public:
 	// スプライトを描画する
 	void DrawSprite(const Transform& transform, const Vector4& color, const std::string& textureName);
 
+	// 球を描画する
+	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName);
 private:
 	// エンジンが内部で隠し持つシステム
 	WinApp* winApp_ = nullptr;
@@ -48,6 +50,7 @@ private:
 	// エンジンが内部で使い回す「描画の仕組み」
 	Triangle* defaultTriangle_ = nullptr;
 	Sprite* defaultSprite_ = nullptr;
+	Sphere* defaultSphere_ = nullptr;
 	int triangleIndex_ = 0;
 	int spriteIndex_ = 0;
 };

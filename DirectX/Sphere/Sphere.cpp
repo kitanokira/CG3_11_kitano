@@ -1,0 +1,137 @@
+#include"Sphere.h"
+#include <cassert>
+#include <cmath>
+#include"../../WIndow/WindowConfig.h"
+
+// ─── バッファ作成用のヘルパー関数 ───
+static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes) {
+	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
+	uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;
+
+	D3D12_RESOURCE_DESC resourceDesc{};
+	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+	resourceDesc.Width = sizeInBytes;
+	resourceDesc.Height = 1;
+	resourceDesc.DepthOrArraySize = 1;
+	resourceDesc.MipLevels = 1;
+	resourceDesc.Format = DXGI_FORMAT_UNKNOWN;
+	resourceDesc.SampleDesc.Count = 1;
+	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+	ID3D12Resource* resource = nullptr;
+	HRESULT hr = device->CreateCommittedResource(
+		&uploadHeapProperties,
+		D3D12_HEAP_FLAG_NONE,
+		&resourceDesc,
+		D3D12_RESOURCE_STATE_GENERIC_READ,
+		nullptr,
+		IID_PPV_ARGS(&resource)
+	);
+	assert(SUCCEEDED(hr));
+	return resource;
+}
+
+Sphere::Sphere(ID3D12Device* device) {
+	VertexResource(device);
+	WvpResource(device);
+	MaterialResource(device);
+}
+
+Sphere::~Sphere() {
+	if (vertexResource_)  vertexResource_->Release();
+	if (wvpResource_)     wvpResource_->Release();
+	if (materialResource_) materialResource_->Release();
+}
+
+
+// ─── 行列リソースの作成 ───
+void Sphere::WvpResource(ID3D12Device* device) {
+
+	wvpResource_ = CreateBufferResource(device, sizeof(Matrix4x4));
+	wvpResource_->Map(0, nullptr, reinterpret_cast<void**>(&wvpData_));
+	*wvpData_ = MakeIdentity4x4();
+
+}
+
+// ─── マテリアルリソースの作成 ───
+void Sphere::MaterialResource(ID3D12Device* device) {
+
+	// Vector4（色データ）1個分のバッファを作る
+	materialResource_ = CreateBufferResource(device, sizeof(Vector4));
+	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
+	*materialData_ = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+
+}
+
+
+void Sphere::VertexResource(ID3D12Device* device) {
+	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * kVertexCount);
+
+	vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
+	vertexBufferView_.SizeInBytes = sizeof(VertexData) * kVertexCount;
+	vertexBufferView_.StrideInBytes = sizeof(VertexData);
+
+	VertexData* vertexData = nullptr;
+	vertexResource_->Map(0, nullptr, reinterpret_cast<void**>(&vertexData));
+
+	const float pi = 3.14159265358979f;
+	const float kLonEvery = pi * 2.0f / float(kSubdivision); // 経度1分の角度
+	const float kLatEvery = pi / float(kSubdivision);         // 緯度1分の角度
+
+	//緯度の方向に分割
+	for (uint32_t latIndex = 0; latIndex < kSubdivision; ++latIndex) {
+		float lat = -pi / 2.0f + kLatEvery * latIndex; // θ
+
+		//経度の方向に分割しながら線を描く
+		for (uint32_t lonIndex = 0; lonIndex < kSubdivision; ++lonIndex) {
+			float lon = lonIndex * kLonEvery; // φ
+
+			uint32_t start = (latIndex * kSubdivision + lonIndex) * 6;
+
+			// texcoord
+			float u = float(lonIndex) / float(kSubdivision);
+			float v = 1.0f - float(latIndex) / float(kSubdivision);
+
+			// a
+			vertexData[start + 0].position = { cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon), 1.0f };
+			vertexData[start + 0].texcoord = { u, v };
+			// b
+			vertexData[start + 1].position = { cos(lat + kLatEvery) * cos(lon), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon), 1.0f };
+			vertexData[start + 1].texcoord = { u, v - 1.0f / float(kSubdivision) };
+			// c
+			vertexData[start + 2].position = { cos(lat) * cos(lon + kLonEvery), sin(lat), cos(lat) * sin(lon + kLonEvery), 1.0f };
+			vertexData[start + 2].texcoord = { u + 1.0f / float(kSubdivision), v };
+			// c (2枚目)
+			vertexData[start + 3] = vertexData[start + 2];
+			// b (2枚目)
+			vertexData[start + 4] = vertexData[start + 1];
+			// d
+			vertexData[start + 5].position = { cos(lat + kLatEvery) * cos(lon + kLonEvery), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon + kLonEvery), 1.0f };
+			vertexData[start + 5].texcoord = { u + 1.0f / float(kSubdivision), v - 1.0f / float(kSubdivision) };
+		}
+	}
+}
+
+// ─── 更新処理 ───
+void Sphere::Update(const Transform& transform, const Transform& cameraTransform) {
+	// 行列の再計算と書き込み
+	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
+	Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
+	Matrix4x4 viewMatrix = Inverse(cameraMatrix);
+	Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
+
+	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
+	*wvpData_ = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+
+}
+
+
+void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color) {
+	*materialData_ = color;
+
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
+	commandList->SetGraphicsRootConstantBufferView(1, wvpResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
+	commandList->DrawInstanced(kVertexCount, 1, 0, 0);
+}

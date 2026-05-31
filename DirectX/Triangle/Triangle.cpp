@@ -376,6 +376,26 @@ void Triangle::Draw(
 	*materialDatas_[index] = color;
 
 #pragma region コマンドを積む
+	/*========================================================================
+	  1. 3D三角形の描画処理
+	========================================================================*/
+
+	// 3D用のVBVを設定（3D三角形用のデータ）
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);//VBVを設定
+	//wvp用のCbufferの場所を設定
+	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
+	//マテリアルCBufferの場所を設定
+	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
+
+	//SRVのDescriptorTableの先頭を設定。2はrootOarameter[2]である。
+	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
+	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
+	commandList->DrawInstanced(6, 1, 0, 0);
+
+#pragma endregion
+}
+
+void Triangle::SetPipelineState(ID3D12GraphicsCommandList* commandList) {
 	commandList->RSSetViewports(1, &viewport_);//Viewportを設定
 	commandList->RSSetScissorRects(1, &scissorRect_);//Scissorの設定
 
@@ -385,23 +405,4 @@ void Triangle::Draw(
 
 	//形状を設定。PSOに設定してあるものとはまた別。同じ物を設定すると考えておけばよい
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-	//マテリアルCBufferの場所を設定
-	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
-
-	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
-	/*========================================================================
-	  1. 3D三角形の描画処理
-	========================================================================*/
-
-	// 3D用のVBVを設定（3D三角形用のデータ）
-	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);//VBVを設定
-	//wvp用のCbufferの場所を設定
-	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
-	//SRVのDescriptorTableの先頭を設定。2はrootOarameter[2]である。
-
-	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。インスタンスについては今後
-	commandList->DrawInstanced(6, 1, 0, 0);
-
-#pragma endregion
 }

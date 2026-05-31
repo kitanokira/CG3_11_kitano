@@ -16,9 +16,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	/*==========
 	変数の宣言
 	===========*/
-	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
+	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,1.0f} };
 	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-5.0f} };
-	Transform transformSprite = { {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {-2.0f, 0.0f, 0.0f} };
+	Transform transformSprite = { {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {-2.0f, 0.0f, 1.0f} };
 
 	Vector4 triangleColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 
@@ -37,7 +37,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");
 		ImGui::DragFloat4("Triangle Color", &triangleColor.x, 0.01f);
-
+		ImGui::DragFloat3("Sphere Transform", &transform.translate.x, 0.01f);
 
 		ImGui::DragFloat3("Sprite Translate", &transformSprite.translate.x, 1.0f);
 		ImGui::End();
@@ -49,8 +49,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　描画処理
 		===================================*/
 		// 3D三角形の描画
-		engine->DrawTriangle(transform, cameraTransform, triangleColor, currentTexture);
-		engine->DrawTriangle(transformSprite, cameraTransform, triangleColor, currentTexture);
+		engine->DrawSphere(transform, cameraTransform, triangleColor, currentTexture);
+		engine->DrawSprite(transformSprite,triangleColor, currentTexture);
 
 		// フレーム終了
 		engine->EndFrame();

@@ -104,6 +104,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="DirectX\Debug\DebugLayer.cpp" />
     <ClCompile Include="DirectX\DirectXCommon.cpp" />
     <ClCompile Include="DirectX\DXCManager\DXCManager.cpp" />
+    <ClCompile Include="DirectX\Sphere\Sphere.cpp" />
     <ClCompile Include="DirectX\Sprite\Sprite.cpp" />
     <ClCompile Include="DirectX\TextureManager\TextureManager.cpp" />
     <ClCompile Include="DirectX\Triangle\Triangle.cpp" />
@@ -158,6 +159,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="DirectX\Debug\DebugLayer.h" />
     <ClInclude Include="DirectX\DirectXCommon.h" />
     <ClInclude Include="DirectX\DXCManager\DXCManager.h" />
+    <ClInclude Include="DirectX\Sphere\Sphere.h" />
     <ClInclude Include="DirectX\Sprite\Sprite.h" />
     <ClInclude Include="DirectX\TextureManager\TextureManager.h" />
     <ClInclude Include="DirectX\Triangle\Triangle.h" />

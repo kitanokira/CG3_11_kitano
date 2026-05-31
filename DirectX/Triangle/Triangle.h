@@ -27,6 +27,8 @@ public:
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 
+	//PSOの設定　毎フレーム描画コマンド毎に実行
+	void SetPipelineState(ID3D12GraphicsCommandList* commandList);
 private:
 	//描画上限
 	static constexpr int kMaxDrawCount = 128;

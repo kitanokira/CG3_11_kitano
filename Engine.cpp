@@ -41,6 +41,7 @@ void Engine::Initialize(const wchar_t* title) {
 	// 5. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
 	defaultTriangle_ = new Triangle(dXCommon_->GetDevice(), dxcManager_);
 	defaultSprite_ = new Sprite(dXCommon_->GetDevice());
+	defaultSphere_ = new Sphere(dXCommon_->GetDevice());
 
 	// ★ 6. ImGuiの初期化をエンジンに隠蔽！
 #ifdef USE_IMGUI
@@ -59,10 +60,13 @@ bool Engine::ProcessMessage() {
 }
 
 void Engine::BeginFrame() {
-	triangleIndex_ = 0; 
+	triangleIndex_ = 0;
 	spriteIndex_ = 0;
 	//描画処理前
 	dXCommon_->PreDraw();
+
+	//PSOを一度だけセット
+	defaultTriangle_->SetPipelineState(dXCommon_->GetCommandList());
 
 	//フレーム開始時に自動でImGuiの受付も始める
 #ifdef USE_IMGUI
@@ -98,7 +102,7 @@ void Engine::DrawTriangle(
 	defaultTriangle_->SetTexture(TextureManager::GetSRVHandle(textureName));
 
 	// 内部のTriangleのUpdateとDrawを連続で呼ぶ
-	defaultTriangle_->Update(transform, cameraTransform,triangleIndex_);
+	defaultTriangle_->Update(transform, cameraTransform, triangleIndex_);
 	defaultTriangle_->Draw(dXCommon_->GetCommandList(), color, triangleIndex_);
 	triangleIndex_++;
 }
@@ -108,16 +112,23 @@ void Engine::DrawSprite(
 	//1.引数の文字列からテクスチャハンドルを取得
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
 
-	// 2. 三角形側のPSO設定用にも通しておく
-	defaultTriangle_->SetTexture(handle);
-
-	// 3. 【新機能】スプライトにテクスチャハンドルを渡す！
+	// 2. 【新機能】スプライトにテクスチャハンドルを渡す！
 	defaultSprite_->SetTextureHandle(handle);
 
-	// 4. 更新して描画
+	// 3. 更新して描画
 	defaultSprite_->Update(transform, spriteIndex_);
-	defaultSprite_->Draw(dXCommon_->GetCommandList(),color, spriteIndex_);
+	defaultSprite_->Draw(dXCommon_->GetCommandList(), color, spriteIndex_);
 	spriteIndex_++;
+}
+
+void Engine::DrawSphere(
+	const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName) {
+
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
+
+	defaultSphere_->SetTextureHandle(handle);
+	defaultSphere_->Update(transform, cameraTransform);
+	defaultSphere_->Draw(dXCommon_->GetCommandList(), color);
 }
 
 void Engine::Finalize() {
