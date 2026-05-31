@@ -69,5 +69,9 @@ private:
 		const DirectX::TexMetadata& metadata);
 	//SRVを作るためのDescriptorHeapの場所を決める
 	static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
+
+	//DescriptorHeapの場所を決めるのを関数化
+	static D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap,uint32_t descriptorSize, uint32_t index);
+	static D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap,uint32_t descriptorSize, uint32_t index);
 };
 

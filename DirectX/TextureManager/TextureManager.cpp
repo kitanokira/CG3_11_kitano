@@ -183,10 +183,10 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::CreateSRV(
 		D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
 	//SRVを作成するDescriptorHeapの場所を決める
-	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = srvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = srvDescriptorHeap_->GetGPUDescriptorHandleForHeapStart();
-	textureSrvHandleCPU.ptr += incrementSize*srvIndex_;
-	textureSrvHandleGPU.ptr += incrementSize*srvIndex_;
+	
+	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = GetCPUDescriptorHandle(srvDescriptorHeap_,incrementSize,srvIndex_);
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = GetGPUDescriptorHandle(srvDescriptorHeap_, incrementSize, srvIndex_);
+	
 	//SRVの作成
 	device_->CreateShaderResourceView(textureResource, &srvDesc, textureSrvHandleCPU);
 	return textureSrvHandleGPU;
@@ -218,4 +218,18 @@ ID3D12Resource* TextureManager::CreateBufferResource(
 	assert(SUCCEEDED(hr));
 
 	return resource;
+}
+
+D3D12_CPU_DESCRIPTOR_HANDLE TextureManager::GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index) 
+{
+	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = descriptorHeap->GetCPUDescriptorHandleForHeapStart();
+	textureSrvHandleCPU.ptr += descriptorSize * index;
+	return textureSrvHandleCPU;
+}
+
+D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index) 
+{
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = descriptorHeap->GetGPUDescriptorHandleForHeapStart();
+	textureSrvHandleGPU.ptr += descriptorSize * index;
+	return textureSrvHandleGPU;
 }

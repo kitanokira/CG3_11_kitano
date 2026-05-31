@@ -11,8 +11,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	// 読み込み	
 	engine->LoadTexture("uvChecker", "resources/uvChecker.png");
+	engine->LoadTexture("monsterBall", "resources/monsterBall.png");
 
 	std::string currentTexture = "uvChecker";
+	std::string monsterBallTexture = "monsterBall";
 	/*==========
 	変数の宣言
 	===========*/
@@ -22,6 +24,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	Vector4 triangleColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 
+	// ループ前に変数追加
+	bool useMonsterBall = true;
 
 	//ウィンドウのxボタンがおされるまでループ
 	while (engine->ProcessMessage()) {
@@ -39,6 +43,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::DragFloat4("Triangle Color", &triangleColor.x, 0.01f);
 
 		ImGui::DragFloat3("Sprite Translate", &transformSprite.translate.x, 1.0f);
+
+		ImGui::Checkbox("useMonsterBall", &useMonsterBall);
 		ImGui::End();
 
 
@@ -47,9 +53,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/*==================================
 		　　　　　描画処理
 		===================================*/
+		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
 		// 3D三角形の描画
-		engine->DrawSphere(transform, cameraTransform, triangleColor, currentTexture);
-		engine->DrawSprite(transformSprite,triangleColor, currentTexture);
+		engine->DrawSphere(transform, cameraTransform, triangleColor, textureName);
+		engine->DrawSprite(transformSprite, triangleColor, currentTexture);
 
 		// フレーム終了
 		engine->EndFrame();
