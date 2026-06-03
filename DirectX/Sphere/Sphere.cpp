@@ -39,28 +39,30 @@ Sphere::Sphere(ID3D12Device* device) {
 
 Sphere::~Sphere() {
 	if (vertexResource_)  vertexResource_->Release();
-	if (wvpResource_)     wvpResource_->Release();
-	if (materialResource_) materialResource_->Release();
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		if (wvpResources_[i])     wvpResources_[i]->Release();
+		if (materialResources_[i]) materialResources_[i]->Release();
+	}
 }
 
 
 // ─── 行列リソースの作成 ───
 void Sphere::WvpResource(ID3D12Device* device) {
-
-	wvpResource_ = CreateBufferResource(device, sizeof(Matrix4x4));
-	wvpResource_->Map(0, nullptr, reinterpret_cast<void**>(&wvpData_));
-	*wvpData_ = MakeIdentity4x4();
-
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		wvpResources_[i] = CreateBufferResource(device, sizeof(Matrix4x4));
+		wvpResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&wvpDatas_[i]));
+		*wvpDatas_[i] = MakeIdentity4x4();
+	}
 }
 
 // ─── マテリアルリソースの作成 ───
 void Sphere::MaterialResource(ID3D12Device* device) {
-
-	// Vector4（色データ）1個分のバッファを作る
-	materialResource_ = CreateBufferResource(device, sizeof(Vector4));
-	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
-	*materialData_ = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
-
+	for (int i = 0; i < kMaxDrawCount; i++) {
+		// Vector4（色データ）1個分のバッファを作る
+		materialResources_[i] = CreateBufferResource(device, sizeof(Vector4));
+		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
+		*materialDatas_[i] = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+	}
 }
 
 
@@ -113,7 +115,7 @@ void Sphere::VertexResource(ID3D12Device* device) {
 }
 
 // ─── 更新処理 ───
-void Sphere::Update(const Transform& transform, const Transform& cameraTransform) {
+void Sphere::Update(const Transform& transform, const Transform& cameraTransform, int index) {
 	// 行列の再計算と書き込み
 	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 	Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
@@ -121,17 +123,17 @@ void Sphere::Update(const Transform& transform, const Transform& cameraTransform
 	Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 
 	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpData_ = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+	*wvpDatas_[index] = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
 
 }
 
 
-void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color) {
-	*materialData_ = color;
+void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
+	*materialDatas_[index] = color;
 
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
-	commandList->SetGraphicsRootConstantBufferView(1, wvpResource_->GetGPUVirtualAddress());
-	commandList->SetGraphicsRootConstantBufferView(0, materialResource_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
 	commandList->DrawInstanced(kVertexCount, 1, 0, 0);
 }

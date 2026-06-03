@@ -62,6 +62,7 @@ bool Engine::ProcessMessage() {
 void Engine::BeginFrame() {
 	triangleIndex_ = 0;
 	spriteIndex_ = 0;
+	sphereIndex_ = 0;
 	//描画処理前
 	dXCommon_->PreDraw();
 
@@ -127,8 +128,9 @@ void Engine::DrawSphere(
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
 
 	defaultSphere_->SetTextureHandle(handle);
-	defaultSphere_->Update(transform, cameraTransform);
-	defaultSphere_->Draw(dXCommon_->GetCommandList(), color);
+	defaultSphere_->Update(transform, cameraTransform, sphereIndex_);
+	defaultSphere_->Draw(dXCommon_->GetCommandList(), color, sphereIndex_);
+	sphereIndex_++;
 }
 
 void Engine::Finalize() {

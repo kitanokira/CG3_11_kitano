@@ -9,16 +9,18 @@ public:
 	Sphere(ID3D12Device* device);
 	~Sphere();
 
-	void Update(const Transform& transform, const Transform& cameraTransform);
+	void Update(const Transform& transform, const Transform& cameraTransform, int index);
 
     void SetTextureHandle(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) {
         textureHandle_ = textureHandle;
     }
 
-    void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color);
+    void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
 
   
 private:
+    //描画上限
+	static constexpr int kMaxDrawCount = 128;
     void VertexResource(ID3D12Device* device);
     void WvpResource(ID3D12Device* device);
     void MaterialResource(ID3D12Device* device);
@@ -31,11 +33,15 @@ private:
     D3D12_GPU_DESCRIPTOR_HANDLE textureHandle_{};
 
     ID3D12Resource* vertexResource_ = nullptr;
-    ID3D12Resource* wvpResource_ = nullptr;
-    ID3D12Resource* materialResource_ = nullptr;
+  
 
     D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
-    Matrix4x4* wvpData_ = nullptr;
-    Vector4* materialData_ = nullptr;
+   
+    // WVP行列バッファ関連
+    ID3D12Resource* wvpResources_[kMaxDrawCount] = {};
+    Matrix4x4* wvpDatas_[kMaxDrawCount] = {};
+    //マテリアル(色)バッファ関連
+    ID3D12Resource* materialResources_[kMaxDrawCount] = {};
+    Vector4* materialDatas_[kMaxDrawCount] = {};
 };
 

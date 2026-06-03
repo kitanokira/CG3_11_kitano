@@ -53,4 +53,5 @@ private:
 	Sphere* defaultSphere_ = nullptr;
 	int triangleIndex_ = 0;
 	int spriteIndex_ = 0;
+	int sphereIndex_ = 0;
 };

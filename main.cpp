@@ -40,7 +40,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");
-		ImGui::DragFloat4("Triangle Color", &triangleColor.x, 0.01f);
+		ImGui::ColorEdit4("Color", &triangleColor.x);
 
 		ImGui::DragFloat3("Sprite Translate", &transformSprite.translate.x, 1.0f);
 
