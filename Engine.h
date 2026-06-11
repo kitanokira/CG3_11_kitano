@@ -34,6 +34,9 @@ public:
 	/// 画像ファイルを読み込む
 	void LoadTexture(const std::string& textureName, const std::string& filePath);
 
+	//Lightの調節した値を受け取る
+	void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
+
 	// 三角形を描画する
 	void DrawTriangle(const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName);
 	// スプライトを描画する

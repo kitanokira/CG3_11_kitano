@@ -152,3 +152,8 @@ void Engine::Finalize() {
 
 	void ReportLiveObjects();
 }
+
+
+void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
+	defaultTriangle_->SetDirectionalLight(color, direction, intensity);
+}

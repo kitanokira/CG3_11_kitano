@@ -15,3 +15,5 @@ Matrix4x4 MakeTranslateMatrix(const Vector3& translate);
 Matrix4x4 MakeScaleMatrix(const Vector3& scale);
 //3.　座標変換
 Vector3 VectorTransform(const Vector3& vector, const Matrix4x4& matrix);
+//4.正規化
+Vector3 Normalize(const Vector3& v);

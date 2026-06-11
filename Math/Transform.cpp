@@ -1,4 +1,5 @@
 #include"Transform.h"
+#include <cmath>
 
 Matrix4x4 MakeTranslateMatrix(const Vector3& translate) {
 	// 基本となる単位行列を作成
@@ -36,4 +37,10 @@ Vector3 Transform(const Vector3& vector, const Matrix4x4& matrix) {
 	result.y /= w;
 	result.z /= w;
 	return result;
+}
+
+//正規化
+Vector3 Normalize(const Vector3& v) {
+	float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+	return { v.x / length, v.y / length, v.z / length };
 }

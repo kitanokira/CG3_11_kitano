@@ -20,9 +20,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	===========*/
 	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,1.0f} };
 	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-5.0f} };
-	Transform transformSprite = { {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {-2.0f, 0.0f, 1.0f} };
 
 	Vector4 triangleColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+	Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
+	float   lightIntensity = 1.0f;
 
 	// ループ前に変数追加
 	bool useMonsterBall = true;
@@ -40,15 +43,27 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");
-		ImGui::ColorEdit4("Color", &triangleColor.x);
+		//カラー変更
+		if (ImGui::CollapsingHeader("Color Settings")) {
+			ImGui::ColorEdit4("Triangle Color", &triangleColor.x);
+		}
 
-		ImGui::DragFloat3("Sprite Translate", &transformSprite.translate.x, 1.0f);
+		//テクスチャ変更
+		if (ImGui::CollapsingHeader("Texture")) {
+			ImGui::Checkbox("useMonsterBall", &useMonsterBall);
+		}
 
-		ImGui::Checkbox("useMonsterBall", &useMonsterBall);
+		if (ImGui::CollapsingHeader("Light")) {
+			ImGui::ColorEdit4("LightColor", &lightColor.x);
+			ImGui::DragFloat3("LightDirection", &lightDirection.x, 0.01f, -1.0f, 1.0f);
+			ImGui::SliderFloat("Intensity", &lightIntensity, 0.0f, 10.0f);
+		}
+
 		ImGui::End();
 
 
 #endif
+		engine->SetDirectionalLight(lightColor, Normalize(lightDirection), lightIntensity);
 
 		/*==================================
 		　　　　　描画処理
@@ -56,7 +71,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
 		// 3D三角形の描画
 		engine->DrawSphere(transform, cameraTransform, triangleColor, textureName);
-		engine->DrawSprite(transformSprite, triangleColor, currentTexture);
 
 		// フレーム終了
 		engine->EndFrame();
