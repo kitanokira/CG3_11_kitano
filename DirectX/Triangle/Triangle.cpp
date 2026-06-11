@@ -22,6 +22,11 @@ Triangle::Triangle(ID3D12Device* device,
 	==================*/
 	WvpResource(device);
 
+	/*==================
+	DirectionalLightResourceの設定
+	==================*/
+	DirectionalLightResource(device);
+
 	/*========
 	PSOの設定
 	==========*/
@@ -53,6 +58,7 @@ void Triangle::finalize() {
 		if (wvpResources_[i])      wvpResources_[i]->Release();
 		if (materialResources_[i]) materialResources_[i]->Release();
 	}
+	if (directionalLightResource_)directionalLightResource_->Release();
 	if (vertexResource_) vertexResource_->Release();
 	if (graphicsPipelineState_) graphicsPipelineState_->Release();
 	if (rootSignature_) rootSignature_->Release();
@@ -67,7 +73,9 @@ void Triangle::Update(const Transform& transform, const  Transform& cameraTransf
 	Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 
 	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpDatas_[index] = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+	wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+
+	wvpDatas_[index]->World = worldMatrix;
 }
 
 //PipelineStateの設定
@@ -90,25 +98,30 @@ void Triangle::PipelineState(
 
 
 	//RootParameter作成。複数設定できるので配列。
-	D3D12_ROOT_PARAMETER rootParameter[3] = {};
+	D3D12_ROOT_PARAMETER rootParameters[4] = {};
 	// [0] Material用CBV (PixelShader)
-	rootParameter[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;  //CBVを使う
-	rootParameter[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; //PixelShaderで使う
-	rootParameter[0].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
+	rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;  //CBVを使う
+	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; //PixelShaderで使う
+	rootParameters[0].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
 
 	// [1] WVP用CBV (VertexShader)
-	rootParameter[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; //CBVを使う
-	rootParameter[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX; //VertexShaderで使う
-	rootParameter[1].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
+	rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; //CBVを使う
+	rootParameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX; //VertexShaderで使う
+	rootParameters[1].Descriptor.ShaderRegister = 0; //レジスタ番号０とバインド
 
 	// [2] Texture用DescriptorTable (PixelShader)
-	rootParameter[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;//DescriptorTableを使う
-	rootParameter[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
-	rootParameter[2].DescriptorTable.pDescriptorRanges = descriptorRange;//Tableの中身の配列を指定
-	rootParameter[2].DescriptorTable.NumDescriptorRanges = _countof(descriptorRange);//Tableで利用する数
+	rootParameters[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;//DescriptorTableを使う
+	rootParameters[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
+	rootParameters[2].DescriptorTable.pDescriptorRanges = descriptorRange;//Tableの中身の配列を指定
+	rootParameters[2].DescriptorTable.NumDescriptorRanges = _countof(descriptorRange);//Tableで利用する数
 
-	descriptionRootSignature.pParameters = rootParameter; //ルートパラメータ配列へのポインタ
-	descriptionRootSignature.NumParameters = _countof(rootParameter); //配列の長さ
+	//Bind情報を追加する
+	rootParameters[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;      // CBVを使う
+	rootParameters[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;   // PixelShaderで使う
+	rootParameters[3].Descriptor.ShaderRegister = 1;                      // レジスタ番号1
+
+	descriptionRootSignature.pParameters = rootParameters; //ルートパラメータ配列へのポインタ
+	descriptionRootSignature.NumParameters = _countof(rootParameters); //配列の長さ
 
 	//シリアライズしてバイナリする
 	ID3DBlob* signatureBlob = nullptr;
@@ -169,7 +182,7 @@ void Triangle::PipelineState(
 #pragma endregion
 
 #pragma region	InputLayerの設定 
-	D3D12_INPUT_ELEMENT_DESC inputElementDescs[2] = {};
+	D3D12_INPUT_ELEMENT_DESC inputElementDescs[3] = {};
 	inputElementDescs[0].SemanticName = "POSITION";
 	inputElementDescs[0].SemanticIndex = 0;
 	inputElementDescs[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
@@ -179,6 +192,11 @@ void Triangle::PipelineState(
 	inputElementDescs[1].SemanticIndex = 0;
 	inputElementDescs[1].Format = DXGI_FORMAT_R32G32_FLOAT;
 	inputElementDescs[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+
+	inputElementDescs[2].SemanticName = "NORMAL";
+	inputElementDescs[2].SemanticIndex = 0;
+	inputElementDescs[2].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+	inputElementDescs[2].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
 
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc{};
 	inputLayoutDesc.pInputElementDescs = inputElementDescs;
@@ -314,13 +332,14 @@ void Triangle::VertexResource(
 void Triangle::MaterialResource(ID3D12Device* device) {
 	for (int i = 0; i < kMaxDrawCount; i++) {
 		//マテリアル用のリソースを設定する。今回はcolor１つ分のサイズを用意する
-		materialResources_[i] = CreateBufferResource(device, sizeof(Vector4));
+		materialResources_[i] = CreateBufferResource(device, sizeof(Material));
 
 		//マテリアルのデータを書き込む
 		//書き込むためのアドレスを取得
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
 		//色を書き込む
-		*materialDatas_[i] = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+		materialDatas_[i]->enableLighting = true;
 	}
 }
 
@@ -328,12 +347,23 @@ void Triangle::MaterialResource(ID3D12Device* device) {
 void Triangle::WvpResource(ID3D12Device* device) {
 	for (int i = 0; i < kMaxDrawCount; i++) {
 		//Wvp用のリソースを設定する。Matrix4x4１つ分のサイズを用意する
-		wvpResources_[i] = CreateBufferResource(device, sizeof(Matrix4x4));
+		wvpResources_[i] = CreateBufferResource(device, sizeof(TransformationMatrix));
 		//書き込むためのアドレスを取得
 		wvpResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&wvpDatas_[i]));
 		//単位行列を書き込む
-		*wvpDatas_[i] = MakeIdentity4x4();
+		wvpDatas_[i]->WVP = MakeIdentity4x4();
 	}
+}
+
+//DirectionalLightResourcの設定
+void Triangle::DirectionalLightResource(ID3D12Device* device) {
+	directionalLightResource_ = CreateBufferResource(device, sizeof(DirectionalLight));
+	directionalLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&directionalLightData_));
+
+	//デフォルト値
+	directionalLightData_->color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	directionalLightData_->direction = { 0.0f, -1.0f, 0.0f };
+	directionalLightData_->intensity = 1.0f;
 }
 
 //BufferResourceを生成する関数
@@ -373,7 +403,7 @@ void Triangle::Draw(
 	ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
 
 	// 毎フレーム色を上書き（GPUに即反映）
-	*materialDatas_[index] = color;
+	materialDatas_[index]->color = color;
 
 #pragma region コマンドを積む
 	/*========================================================================
@@ -395,7 +425,8 @@ void Triangle::Draw(
 #pragma endregion
 }
 
-void Triangle::SetPipelineState(ID3D12GraphicsCommandList* commandList) {
+void Triangle::SetPipelineState(
+	ID3D12GraphicsCommandList* commandList) {
 	commandList->RSSetViewports(1, &viewport_);//Viewportを設定
 	commandList->RSSetScissorRects(1, &scissorRect_);//Scissorの設定
 
@@ -405,4 +436,9 @@ void Triangle::SetPipelineState(ID3D12GraphicsCommandList* commandList) {
 
 	//形状を設定。PSOに設定してあるものとはまた別。同じ物を設定すると考えておけばよい
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+
+
+	commandList->SetGraphicsRootConstantBufferView(
+		3, directionalLightResource_->GetGPUVirtualAddress());
 }

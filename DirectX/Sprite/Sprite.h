@@ -38,9 +38,9 @@ private:
 	// 
 	// WVP行列バッファ関連
 	ID3D12Resource* transformationMatrixResources_[kMaxDrawCount] = {};
-	Matrix4x4* transformationMatrixDatas_[kMaxDrawCount] = {};
+	TransformationMatrix* transformationMatrixDatas_[kMaxDrawCount] = {};
 	//マテリアル(色)バッファ関連
 	ID3D12Resource* materialResources_[kMaxDrawCount] = {};
-	Vector4* materialDatas_[kMaxDrawCount] = {};
+	Material* materialDatas_[kMaxDrawCount] = {};
 };
 

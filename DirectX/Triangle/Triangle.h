@@ -20,7 +20,7 @@ public:
 	~Triangle();
 
 	//3D三角形の更新（行列計算などはクラス内でやってもらう）
-	void Update(const Transform& transform, const  Transform& cameraTransform,int index);
+	void Update(const Transform& transform, const  Transform& cameraTransform, int index);
 
 	//三角形の描画
 	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
@@ -29,6 +29,12 @@ public:
 
 	//PSOの設定　毎フレーム描画コマンド毎に実行
 	void SetPipelineState(ID3D12GraphicsCommandList* commandList);
+
+	void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
+		directionalLightData_->color = color;
+		directionalLightData_->direction = direction;
+		directionalLightData_->intensity = intensity;
+	}
 private:
 	//描画上限
 	static constexpr int kMaxDrawCount = 128;
@@ -43,6 +49,10 @@ private:
 	);
 
 	void WvpResource(
+		ID3D12Device* device
+	);
+
+	void DirectionalLightResource(
 		ID3D12Device* device
 	);
 
@@ -69,11 +79,14 @@ private:
 	D3D12_VIEWPORT viewport_{};
 	D3D12_RECT scissorRect_{};
 
+	ID3D12Resource* directionalLightResource_ = {};
+	DirectionalLight* directionalLightData_ = {};
+
 	// CBufferを配列にする
 	ID3D12Resource* wvpResources_[kMaxDrawCount] = {};
 	ID3D12Resource* materialResources_[kMaxDrawCount] = {};
-	Matrix4x4* wvpDatas_[kMaxDrawCount] = {};
-	Vector4* materialDatas_[kMaxDrawCount] = {};
+	TransformationMatrix* wvpDatas_[kMaxDrawCount] = {};
+	Material* materialDatas_[kMaxDrawCount] = {};
 
 	// 今フレーム何個目か
 	int drawIndex_ = 0;

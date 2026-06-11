@@ -70,17 +70,23 @@ void Sprite::VertexResource(ID3D12Device* device) {
 	//1枚目の三角形
 	vertexData[0].position = { 0.0f,360.0f,0.0f,1.0f };//左下
 	vertexData[0].texcoord = { 0.0f,1.0f };
+	vertexData[0].normal = { 0.0f, 0.0f, -1.0f };
 	vertexData[1].position = { 0.0f,0.0f,0.0f,1.0f };//左上
 	vertexData[1].texcoord = { 0.0f,0.0f };
+	vertexData[1].normal = { 0.0f, 0.0f, -1.0f };
 	vertexData[2].position = { 640.0f,360.0f,0.0f,1.0f };//右下
 	vertexData[2].texcoord = { 1.0f,1.0f };
+	vertexData[2].normal = { 0.0f, 0.0f, -1.0f };
 	//2枚目の三角形
 	vertexData[3].position = { 0.0f,0.0f,0.0f,1.0f };//左上
 	vertexData[3].texcoord = { 0.0f,0.0f };
+	vertexData[3].normal = { 0.0f, 0.0f, -1.0f };
 	vertexData[4].position = { 640.0f,0.0f,0.0f,1.0f };//右上
 	vertexData[4].texcoord = { 1.0f,0.0f };
+	vertexData[4].normal = { 0.0f, 0.0f, -1.0f };
 	vertexData[5].position = { 640.0f,360.0f,0.0f,1.0f };//右下
 	vertexData[5].texcoord = { 1.0f,1.0f };
+	vertexData[5].normal = { 0.0f, 0.0f, -1.0f };
 
 	vertexResource_->Unmap(0, nullptr); // マップ解除しておくとより安全です
 }
@@ -88,9 +94,9 @@ void Sprite::VertexResource(ID3D12Device* device) {
 // ─── 行列リソースの作成 ───
 void Sprite::TransformationMatrixResource(ID3D12Device* device) {
 	for (int i = 0; i < kMaxDrawCount; i++) {
-		transformationMatrixResources_[i] = CreateBufferResource(device, sizeof(Matrix4x4));
+		transformationMatrixResources_[i] = CreateBufferResource(device, sizeof(TransformationMatrix));
 		transformationMatrixResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrixDatas_[i]));
-		*transformationMatrixDatas_[i] = MakeIdentity4x4();
+		transformationMatrixDatas_[i]->WVP = MakeIdentity4x4();
 	}
 }
 
@@ -98,9 +104,11 @@ void Sprite::TransformationMatrixResource(ID3D12Device* device) {
 void Sprite::MaterialResource(ID3D12Device* device) {
 	for (int i = 0; i < kMaxDrawCount; i++) {
 		// Vector4（色データ）1個分のバッファを作る
-		materialResources_[i] = CreateBufferResource(device, sizeof(Vector4));
+		materialResources_[i] = CreateBufferResource(device, sizeof(Material));
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
-		*materialDatas_[i] = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+
+		materialDatas_[i]->enableLighting = false;
 	}
 }
 
@@ -111,14 +119,14 @@ void Sprite::Update(const Transform& transform, int index) {
 	Matrix4x4 viewMatrixSprite = MakeIdentity4x4();
 	Matrix4x4 projectionMatrixSprite = MakeOrthographicMatrix(0.0f, 0.0f, float(kClientWidth), float(kClientHeight), 0.0f, 100.0f);
 
-	*transformationMatrixDatas_[index] = Multiply(worldMatrixSprite, Multiply(viewMatrixSprite, projectionMatrixSprite));
-
+	transformationMatrixDatas_[index]->WVP = Multiply(worldMatrixSprite, Multiply(viewMatrixSprite, projectionMatrixSprite));
+	transformationMatrixDatas_[index]->World = worldMatrixSprite;
 }
 
 // ─── 描画コマンドを積む ───
 void Sprite::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
 	// 毎フレーム色を上書き（GPUに即反映）
-	*materialDatas_[index] = color;
+	materialDatas_[index]->color = color;
 
 	//マテリアル(色)をスプライト専用のデータで「上書き」する (RootParameterIndex 0番)
 	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());

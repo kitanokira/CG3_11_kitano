@@ -49,9 +49,9 @@ Sphere::~Sphere() {
 // ─── 行列リソースの作成 ───
 void Sphere::WvpResource(ID3D12Device* device) {
 	for (int i = 0; i < kMaxDrawCount; i++) {
-		wvpResources_[i] = CreateBufferResource(device, sizeof(Matrix4x4));
+		wvpResources_[i] = CreateBufferResource(device, sizeof(TransformationMatrix));
 		wvpResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&wvpDatas_[i]));
-		*wvpDatas_[i] = MakeIdentity4x4();
+		wvpDatas_[i]->WVP = MakeIdentity4x4();
 	}
 }
 
@@ -59,9 +59,10 @@ void Sphere::WvpResource(ID3D12Device* device) {
 void Sphere::MaterialResource(ID3D12Device* device) {
 	for (int i = 0; i < kMaxDrawCount; i++) {
 		// Vector4（色データ）1個分のバッファを作る
-		materialResources_[i] = CreateBufferResource(device, sizeof(Vector4));
+		materialResources_[i] = CreateBufferResource(device, sizeof(Material));
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
-		*materialDatas_[i] = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
+		materialDatas_[i]->enableLighting = true;
 	}
 }
 
@@ -97,12 +98,15 @@ void Sphere::VertexResource(ID3D12Device* device) {
 			// a
 			vertexData[start + 0].position = { cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon), 1.0f };
 			vertexData[start + 0].texcoord = { u, v };
+			vertexData[start + 0].normal = { cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon) };
 			// b
 			vertexData[start + 1].position = { cos(lat + kLatEvery) * cos(lon), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon), 1.0f };
 			vertexData[start + 1].texcoord = { u, v - 1.0f / float(kSubdivision) };
+			vertexData[start + 1].normal = { cos(lat + kLatEvery) * cos(lon), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon) };
 			// c
 			vertexData[start + 2].position = { cos(lat) * cos(lon + kLonEvery), sin(lat), cos(lat) * sin(lon + kLonEvery), 1.0f };
 			vertexData[start + 2].texcoord = { u + 1.0f / float(kSubdivision), v };
+			vertexData[start + 2].normal = { cos(lat) * cos(lon + kLonEvery), sin(lat), cos(lat) * sin(lon + kLonEvery) };
 			// c (2枚目)
 			vertexData[start + 3] = vertexData[start + 2];
 			// b (2枚目)
@@ -110,6 +114,7 @@ void Sphere::VertexResource(ID3D12Device* device) {
 			// d
 			vertexData[start + 5].position = { cos(lat + kLatEvery) * cos(lon + kLonEvery), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon + kLonEvery), 1.0f };
 			vertexData[start + 5].texcoord = { u + 1.0f / float(kSubdivision), v - 1.0f / float(kSubdivision) };
+			vertexData[start + 5].normal = { cos(lat + kLatEvery) * cos(lon + kLonEvery), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon + kLonEvery) };
 		}
 	}
 }
@@ -123,13 +128,14 @@ void Sphere::Update(const Transform& transform, const Transform& cameraTransform
 	Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 
 	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	*wvpDatas_[index] = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+	wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+	wvpDatas_[index]->World = worldMatrix;
 
 }
 
 
 void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
-	*materialDatas_[index] = color;
+	materialDatas_[index]->color = color;
 
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
