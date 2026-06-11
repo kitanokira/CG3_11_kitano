@@ -36,6 +36,7 @@ Sprite::Sprite(ID3D12Device* device) {
 	// 各種リソースの作成
 	MaterialResource(device);
 	VertexResource(device);
+	IndexResource(device);
 	TransformationMatrixResource(device);
 }
 
@@ -43,6 +44,9 @@ Sprite::Sprite(ID3D12Device* device) {
 Sprite::~Sprite() {
 	if (vertexResource_) {
 		vertexResource_->Release();
+	}
+	if (indexResource_) { 
+		indexResource_->Release();
 	}
 	for (int i = 0; i < kMaxDrawCount; i++) {
 		if (transformationMatrixResources_[i]) {
@@ -58,10 +62,10 @@ Sprite::~Sprite() {
 
 // ─── 頂点リソースの作成 ───
 void Sprite::VertexResource(ID3D12Device* device) {
-	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * 6);
+	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * 4);
 
 	vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
-	vertexBufferView_.SizeInBytes = sizeof(VertexData) * 6;
+	vertexBufferView_.SizeInBytes = sizeof(VertexData) * 4;
 	vertexBufferView_.StrideInBytes = sizeof(VertexData);
 
 	VertexData* vertexData = nullptr;
@@ -77,16 +81,10 @@ void Sprite::VertexResource(ID3D12Device* device) {
 	vertexData[2].position = { 640.0f,360.0f,0.0f,1.0f };//右下
 	vertexData[2].texcoord = { 1.0f,1.0f };
 	vertexData[2].normal = { 0.0f, 0.0f, -1.0f };
-	//2枚目の三角形
-	vertexData[3].position = { 0.0f,0.0f,0.0f,1.0f };//左上
-	vertexData[3].texcoord = { 0.0f,0.0f };
+	vertexData[3].position = { 640.0f,0.0f,0.0f,1.0f };//右上
+	vertexData[3].texcoord = { 1.0f,0.0f };
 	vertexData[3].normal = { 0.0f, 0.0f, -1.0f };
-	vertexData[4].position = { 640.0f,0.0f,0.0f,1.0f };//右上
-	vertexData[4].texcoord = { 1.0f,0.0f };
-	vertexData[4].normal = { 0.0f, 0.0f, -1.0f };
-	vertexData[5].position = { 640.0f,360.0f,0.0f,1.0f };//右下
-	vertexData[5].texcoord = { 1.0f,1.0f };
-	vertexData[5].normal = { 0.0f, 0.0f, -1.0f };
+	
 
 	vertexResource_->Unmap(0, nullptr); // マップ解除しておくとより安全です
 }
@@ -112,6 +110,27 @@ void Sprite::MaterialResource(ID3D12Device* device) {
 	}
 }
 
+// ─── インデックスバッファの作成 ───
+void Sprite::IndexResource(ID3D12Device* device) {
+	indexResource_ = CreateBufferResource(device, sizeof(uint32_t) * 6);
+
+	//リソースの先頭のアドレスから使う
+	indexBufferView_.BufferLocation = indexResource_->GetGPUVirtualAddress();
+	//使用するリソースのサイズはインデックス６つ分のサイズ
+	indexBufferView_.SizeInBytes = sizeof(uint32_t) * 6;
+	//インデックスはuint32_tとする
+	indexBufferView_.Format = DXGI_FORMAT_R32_UINT;
+
+	//インデックスリソースにデータを書き込む
+	uint32_t* indexDataSprite = nullptr;
+	indexResource_->Map(0, nullptr, reinterpret_cast<void**>(&indexDataSprite));
+
+	indexDataSprite[0] = 0; indexDataSprite[1] = 1; indexDataSprite[2] = 2; // 1つ目の三角形
+	indexDataSprite[3] = 1; indexDataSprite[4] = 3; indexDataSprite[5] = 2; // 2つ目の三角形
+
+	indexResource_->Unmap(0, nullptr);
+}
+
 // ─── 更新処理 ───
 void Sprite::Update(const Transform& transform, int index) {
 	// 行列の再計算と書き込み
@@ -134,12 +153,15 @@ void Sprite::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, 
 	//頂点バッファをスプライト用に切り替え
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
 
+	//IBVを設定
+	commandList->IASetIndexBuffer(&indexBufferView_);
+
 	// 行列(WVP)をスプライト用に切り替え (RootParameterIndex 1番)
 	commandList->SetGraphicsRootConstantBufferView(1, transformationMatrixResources_[index]->GetGPUVirtualAddress());
 
 	//テクスチャ(SRV)をセットする (RootParameterIndex 2番)
 	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
 
-	// 4. 描画
-	commandList->DrawInstanced(6, 1, 0, 0);
+	// 4. 描画　６個のインデックスを使用すし１つのインスタンスを描画
+	commandList->DrawIndexedInstanced(6, 1, 0, 0,0);
 }

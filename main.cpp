@@ -20,6 +20,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	===========*/
 	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,1.0f} };
 	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-5.0f} };
+	Transform spriteTransform{ {0.6f,0.6f,0.6f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 
 	Vector4 triangleColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 
@@ -72,6 +73,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 3D三角形の描画
 		engine->DrawSphere(transform, cameraTransform, triangleColor, textureName);
 
+		engine->DrawSprite(spriteTransform,triangleColor, currentTexture);
 		// フレーム終了
 		engine->EndFrame();
 	}//ループ終わり
