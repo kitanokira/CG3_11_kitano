@@ -24,19 +24,24 @@ private:
     void VertexResource(ID3D12Device* device);
     void WvpResource(ID3D12Device* device);
     void MaterialResource(ID3D12Device* device);
+    void IndexResource(ID3D12Device* device);
  
     //分割数
     static constexpr uint32_t kSubdivision = 16;
-    static constexpr uint32_t kVertexCount = kSubdivision * kSubdivision * 6;
+    static constexpr uint32_t kVertexCount = (kSubdivision + 1) * (kSubdivision + 1);
+    static constexpr uint32_t kIndexCount = kSubdivision * kSubdivision * 6;
 
     //セットされたハンドルを覚えておく変数
     D3D12_GPU_DESCRIPTOR_HANDLE textureHandle_{};
 
+    // 頂点バッファ関連
     ID3D12Resource* vertexResource_ = nullptr;
-  
-
     D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
    
+    // インデックスバッファ関連（追加）
+    ID3D12Resource* indexResource_ = nullptr;
+    D3D12_INDEX_BUFFER_VIEW indexBufferView_{};
+    
     // WVP行列バッファ関連
     ID3D12Resource* wvpResources_[kMaxDrawCount] = {};
     TransformationMatrix* wvpDatas_[kMaxDrawCount] = {};
