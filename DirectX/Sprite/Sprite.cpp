@@ -107,6 +107,8 @@ void Sprite::MaterialResource(ID3D12Device* device) {
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 
 		materialDatas_[i]->enableLighting = false;
+		//単位行列で初期化
+		materialDatas_[i]->uvTransform = MakeIdentity4x4();
 	}
 }
 
@@ -132,7 +134,7 @@ void Sprite::IndexResource(ID3D12Device* device) {
 }
 
 // ─── 更新処理 ───
-void Sprite::Update(const Transform& transform, int index) {
+void Sprite::Update(const Transform& transform,const Transform& uvTransform, int index) {
 	// 行列の再計算と書き込み
 	Matrix4x4 worldMatrixSprite = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 	Matrix4x4 viewMatrixSprite = MakeIdentity4x4();
@@ -140,6 +142,13 @@ void Sprite::Update(const Transform& transform, int index) {
 
 	transformationMatrixDatas_[index]->WVP = Multiply(worldMatrixSprite, Multiply(viewMatrixSprite, projectionMatrixSprite));
 	transformationMatrixDatas_[index]->World = worldMatrixSprite;
+
+	// UV変換行列の更新
+	materialDatas_[index]->uvTransform = MakeAffineMatrix(
+		uvTransform.scale,
+		uvTransform.rotate,
+		uvTransform.translate
+	);
 }
 
 // ─── 描画コマンドを積む ───

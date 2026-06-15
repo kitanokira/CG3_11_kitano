@@ -10,7 +10,7 @@ public:
 	~Sprite();
 
 	// 更新処理
-	void Update(const Transform& transform, int index);
+	void Update(const Transform& transform,const Transform& uvTransform, int index);
 
 	// 描画処理
 	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
@@ -47,5 +47,6 @@ private:
 	//マテリアル(色)バッファ関連
 	ID3D12Resource* materialResources_[kMaxDrawCount] = {};
 	Material* materialDatas_[kMaxDrawCount] = {};
+
 };
 
