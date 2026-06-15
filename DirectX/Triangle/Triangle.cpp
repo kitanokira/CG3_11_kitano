@@ -340,6 +340,7 @@ void Triangle::MaterialResource(ID3D12Device* device) {
 		//色を書き込む
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 		materialDatas_[i]->enableLighting = true;
+		materialDatas_[i]->uvTransform = MakeIdentity4x4();
 	}
 }
 

@@ -69,6 +69,7 @@ void Sphere::MaterialResource(ID3D12Device* device) {
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 		materialDatas_[i]->enableLighting = true;
+		materialDatas_[i]->uvTransform = MakeIdentity4x4();
 	}
 }
 
