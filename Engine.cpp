@@ -4,7 +4,9 @@
 #include "externals/imgui/ImguiManager.h"
 #include"DirectX/Debug/DebugLayer.h"
 #include "DirectX/Triangle/Triangle.h" 
-#include "DirectX/Sprite/Sprite.h"                    
+#include "DirectX/Sprite/Sprite.h" 
+#include"DirectX/Sphere/Sphere.h"
+#include"DirectX/ObjModel/ObjModel.h"
 #include <filesystem>
 
 void Engine::Initialize(const wchar_t* title) {
@@ -42,8 +44,9 @@ void Engine::Initialize(const wchar_t* title) {
 	defaultTriangle_ = new Triangle(dXCommon_->GetDevice(), dxcManager_);
 	defaultSprite_ = new Sprite(dXCommon_->GetDevice());
 	defaultSphere_ = new Sphere(dXCommon_->GetDevice());
+	defaultObjModel_ = new ObjModel(dXCommon_->GetDevice(), "resources", "plane.obj");
 
-	// ★ 6. ImGuiの初期化をエンジンに隠蔽！
+	// 6. ImGuiの初期化をエンジンに隠蔽！
 #ifdef USE_IMGUI
 	InitializeImGui(
 		winApp_->GetHwnd(),
@@ -63,6 +66,7 @@ void Engine::BeginFrame() {
 	triangleIndex_ = 0;
 	spriteIndex_ = 0;
 	sphereIndex_ = 0;
+	objIndex_ = 0;
 	//描画処理前
 	dXCommon_->PreDraw();
 
@@ -133,6 +137,16 @@ void Engine::DrawSphere(
 	sphereIndex_++;
 }
 
+void Engine::DrawObj(
+	const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName) {
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
+
+	defaultObjModel_->SetTextureHandle(handle);
+	defaultObjModel_->Update(transform, cameraTransform, objIndex_);
+	defaultObjModel_->Draw(dXCommon_->GetCommandList(), color, objIndex_);
+	objIndex_++;
+}
+
 void Engine::Finalize() {
 
 	// 終了処理
@@ -141,6 +155,8 @@ void Engine::Finalize() {
 #endif
 
 	TextureManager::Finalize();
+	delete defaultSphere_;
+	delete defaultObjModel_;
 	delete defaultSprite_;
 	delete defaultTriangle_;
 	delete dxcManager_;

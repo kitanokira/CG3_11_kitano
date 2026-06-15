@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <vector>
 #include"Vector.h"
 #include"Matrix/Matrix4x4.h"
 
@@ -26,4 +27,9 @@ struct DirectionalLight {
 	Vector4 color;      // ライトの色
 	Vector3 direction;  // ライトの向き
 	float intensity;    // 輝度（明るさ）
+};
+
+// ModelData構造体
+struct ModelData {
+	std::vector<VertexData> vertices;
 };

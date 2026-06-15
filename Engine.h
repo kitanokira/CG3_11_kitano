@@ -5,11 +5,12 @@
 #include"Math/Transform.h"
 #include "DirectX/DirectXCommon.h"
 #include "DirectX/DXCManager/DXCManager.h"
-#include"DirectX/Sphere/Sphere.h"
 
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
 class Sprite;
+class Sphere;
+class ObjModel;
 
 class Engine
 {
@@ -44,6 +45,9 @@ public:
 
 	// 球を描画する
 	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName);
+
+	//Objを描画する
+	void DrawObj(const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName);
 private:
 	// エンジンが内部で隠し持つシステム
 	WinApp* winApp_ = nullptr;
@@ -54,7 +58,10 @@ private:
 	Triangle* defaultTriangle_ = nullptr;
 	Sprite* defaultSprite_ = nullptr;
 	Sphere* defaultSphere_ = nullptr;
+	ObjModel* defaultObjModel_ = nullptr;
+
 	int triangleIndex_ = 0;
 	int spriteIndex_ = 0;
 	int sphereIndex_ = 0;
+	int objIndex_ = 0;
 };
