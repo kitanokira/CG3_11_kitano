@@ -37,6 +37,7 @@ ObjModel::ObjModel(ID3D12Device* device, const std::string& directoryPath, const
     modelData_ = LoadObjFile(directoryPath, filename);
     vertexCount_ = static_cast<uint32_t>(modelData_.vertices.size());
 
+
     VertexResource(device);
     WvpResource(device);
     MaterialResource(device);
@@ -89,12 +90,12 @@ void ObjModel::MaterialResource(ID3D12Device* device) {
 
 // ─── 更新処理 ───
 void ObjModel::Update(const Transform& transform, const Transform& cameraTransform, int index) {
-    Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
-    Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
-    Matrix4x4 viewMatrix = Inverse(cameraMatrix);
+    Matrix4x4 worldMatrix      = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
+    Matrix4x4 cameraMatrix     = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
+    Matrix4x4 viewMatrix       = Inverse(cameraMatrix);
     Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 
-    wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+    wvpDatas_[index]->WVP   = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
     wvpDatas_[index]->World = worldMatrix;
 }
 

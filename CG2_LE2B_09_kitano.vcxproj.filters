@@ -144,6 +144,9 @@
     <ClCompile Include="DirectX\ObjModel\ObjModel.cpp">
       <Filter>DirectX\ObjModel</Filter>
     </ClCompile>
+    <ClCompile Include="MtlLoader.cpp">
+      <Filter>ObjLoader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl" />
@@ -233,6 +236,9 @@
     </ClInclude>
     <ClInclude Include="DirectX\ObjModel\ObjModel.h">
       <Filter>DirectX\ObjModel</Filter>
+    </ClInclude>
+    <ClInclude Include="MtlLoader.h">
+      <Filter>ObjLoader</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

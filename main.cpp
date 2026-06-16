@@ -92,8 +92,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　描画処理
 		===================================*/
 		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
-		// 3D三角形の描画
-		//engine->DrawSphere(transform, cameraTransform, triangleColor, textureName);
 
 		engine->DrawObj(transform, cameraTransform, triangleColor, textureName);
 

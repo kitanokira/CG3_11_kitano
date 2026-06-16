@@ -2,6 +2,7 @@
 #include <cassert>
 #include <fstream>
 #include <sstream>
+#include"MtlLoader.h"
 
 ModelData LoadObjFile(
 	const std::string& directoryPath,
@@ -18,6 +19,7 @@ ModelData LoadObjFile(
 	std::ifstream file(directoryPath + "/" + filename);
 	assert(file.is_open());//読み込めなかったら止める
 
+	//=======ファイルを読み込み、ModelDataを構築
 	while (std::getline(file, line)) {//getlineはStreamから一行読んでstd::Stringに格納する関数
 		std::string identifier;
 		std::istringstream s(line);//文字列を分解しながら読むためのクラス　空白を区切り文字として読む
@@ -55,7 +57,7 @@ ModelData LoadObjFile(
 				uint32_t elementIndices[3];
 				for (int32_t element = 0; element < 3; ++element) {
 					std::string index;
-					std::getline (v, index, '/');//区切りでIndexを読んでいく
+					std::getline(v, index, '/');//区切りでIndexを読んでいく
 					elementIndices[element] = std::stoi(index);
 				}
 				//要素のIndexから、実際の要素の値を取得して、頂点を構築する
@@ -63,12 +65,20 @@ ModelData LoadObjFile(
 				Vector2 texcoord = texcoords[elementIndices[1] - 1];
 				Vector3 normal = normals[elementIndices[2] - 1];
 
-				triangle[faceVertex] = {position,texcoord,normal};
+				triangle[faceVertex] = { position,texcoord,normal };
 			}
 			//頂点を逆順で登録することで、周り順を逆にする
 			modelData.vertices.push_back(triangle[2]);
 			modelData.vertices.push_back(triangle[1]);
 			modelData.vertices.push_back(triangle[0]);
+		}
+		else if (identifier == "mtllib") {//mtlファイル読み込み
+			//materialTemplateLibraryファイルの名前を取得する
+			std::string materialFilename;
+			s >> materialFilename;
+			//基本的にobjファイルと同一階層にmtlは存在するので、ディレクトリ名とファイル名を渡す
+			modelData.material = LoadMaterialTemplateFile(directoryPath,materialFilename);
+
 		}
 
 	}

@@ -3,6 +3,7 @@
 #include <string>
 #include "../../Math/Transform.h"
 #include "../../ObjLoader.h"
+#include "../TextureManager/TextureManager.h"
 
 class ObjModel
 {
