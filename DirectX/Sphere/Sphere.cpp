@@ -40,7 +40,6 @@ Sphere::Sphere(ID3D12Device* device) {
 }
 
 Sphere::~Sphere() {
-	if (vertexResource_)  vertexResource_->Release();
 	if (directionalLightResource_) directionalLightResource_->Release();
 	if (vertexResource_) {
 		vertexResource_->Release();
