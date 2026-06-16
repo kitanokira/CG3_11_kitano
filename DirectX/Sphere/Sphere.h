@@ -17,6 +17,7 @@ public:
 
     void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
 
+    void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
   
 private:
     //描画上限
@@ -24,6 +25,8 @@ private:
     void VertexResource(ID3D12Device* device);
     void WvpResource(ID3D12Device* device);
     void MaterialResource(ID3D12Device* device);
+    void DirectionalLightResource(ID3D12Device* device);
+    
     void IndexResource(ID3D12Device* device);
  
     //分割数
@@ -38,6 +41,9 @@ private:
     ID3D12Resource* vertexResource_ = nullptr;
     D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
    
+    // メンバ変数追加
+    ID3D12Resource* directionalLightResource_ = nullptr;
+    DirectionalLight* directionalLightData_ = nullptr;
     // インデックスバッファ関連（追加）
     ID3D12Resource* indexResource_ = nullptr;
     D3D12_INDEX_BUFFER_VIEW indexBufferView_{};

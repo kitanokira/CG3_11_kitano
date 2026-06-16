@@ -36,9 +36,12 @@ Sphere::Sphere(ID3D12Device* device) {
 	WvpResource(device);
 	IndexResource(device);
 	MaterialResource(device);
+	DirectionalLightResource(device);
 }
 
 Sphere::~Sphere() {
+	if (vertexResource_)  vertexResource_->Release();
+	if (directionalLightResource_) directionalLightResource_->Release();
 	if (vertexResource_) {
 		vertexResource_->Release();
 	}
@@ -73,6 +76,21 @@ void Sphere::MaterialResource(ID3D12Device* device) {
 	}
 }
 
+// ─── DirectionalLightリソースの作成 ───
+void Sphere::DirectionalLightResource(ID3D12Device* device) {
+	directionalLightResource_ = CreateBufferResource(device, sizeof(DirectionalLight));
+	directionalLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&directionalLightData_));
+	directionalLightData_->color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	directionalLightData_->direction = { 0.0f, -1.0f, 0.0f };
+	directionalLightData_->intensity = 1.0f;
+}
+
+void Sphere::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
+	directionalLightData_->color = color;
+	directionalLightData_->direction = direction;
+	directionalLightData_->intensity = intensity;
+}
+
 // ─── インデックスリソースの作成 ───
 void Sphere::IndexResource(ID3D12Device* device) {
 	indexResource_ = CreateBufferResource(device, sizeof(uint32_t) * kIndexCount);
@@ -104,6 +122,7 @@ void Sphere::IndexResource(ID3D12Device* device) {
 	indexResource_->Unmap(0, nullptr);
 }
 
+// ───Vertexリソースの作成 ───
 void Sphere::VertexResource(ID3D12Device* device) {
 	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * kVertexCount);
 
@@ -165,5 +184,7 @@ void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, 
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
+	commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource_->GetGPUVirtualAddress());
+	commandList->DrawInstanced(kVertexCount, 1, 0, 0);
 	commandList->DrawIndexedInstanced(kIndexCount, 1, 0, 0, 0);
 }
