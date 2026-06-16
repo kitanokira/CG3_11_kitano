@@ -34,6 +34,7 @@ static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInB
 Sphere::Sphere(ID3D12Device* device) {
 	VertexResource(device);
 	WvpResource(device);
+	IndexResource(device);
 	MaterialResource(device);
 	DirectionalLightResource(device);
 }
@@ -41,6 +42,12 @@ Sphere::Sphere(ID3D12Device* device) {
 Sphere::~Sphere() {
 	if (vertexResource_)  vertexResource_->Release();
 	if (directionalLightResource_) directionalLightResource_->Release();
+	if (vertexResource_) {
+		vertexResource_->Release();
+	}
+	if (indexResource_) { 
+		indexResource_->Release();
+	}
 	for (int i = 0; i < kMaxDrawCount; i++) {
 		if (wvpResources_[i])     wvpResources_[i]->Release();
 		if (materialResources_[i]) materialResources_[i]->Release();
@@ -65,6 +72,7 @@ void Sphere::MaterialResource(ID3D12Device* device) {
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 		materialDatas_[i]->enableLighting = true;
+		materialDatas_[i]->uvTransform = MakeIdentity4x4();
 	}
 }
 
@@ -81,6 +89,35 @@ void Sphere::SetDirectionalLight(const Vector4& color, const Vector3& direction,
 	directionalLightData_->color = color;
 	directionalLightData_->direction = direction;
 	directionalLightData_->intensity = intensity;
+// ─── インデックスリソースの作成 ───
+void Sphere::IndexResource(ID3D12Device* device) {
+	indexResource_ = CreateBufferResource(device, sizeof(uint32_t) * kIndexCount);
+
+	indexBufferView_.BufferLocation = indexResource_->GetGPUVirtualAddress();
+	indexBufferView_.SizeInBytes = sizeof(uint32_t) * kIndexCount;
+	indexBufferView_.Format = DXGI_FORMAT_R32_UINT;
+
+	uint32_t* indexData = nullptr;
+	indexResource_->Map(0, nullptr, reinterpret_cast<void**>(&indexData));
+
+	uint32_t idx = 0;
+	for (uint32_t latIndex = 0; latIndex < kSubdivision; ++latIndex) {
+		for (uint32_t lonIndex = 0; lonIndex < kSubdivision; ++lonIndex) {
+			uint32_t base = latIndex * (kSubdivision + 1) + lonIndex;
+
+			// 1つ目の三角形
+			indexData[idx++] = base;
+			indexData[idx++] = base + (kSubdivision + 1);
+			indexData[idx++] = base + 1;
+
+			// 2つ目の三角形
+			indexData[idx++] = base + 1;
+			indexData[idx++] = base + (kSubdivision + 1);
+			indexData[idx++] = base + (kSubdivision + 1) + 1;
+		}
+	}
+
+	indexResource_->Unmap(0, nullptr);
 }
 
 // ───Vertexリソースの作成 ───
@@ -98,42 +135,28 @@ void Sphere::VertexResource(ID3D12Device* device) {
 	const float kLonEvery = pi * 2.0f / float(kSubdivision); // 経度1分の角度
 	const float kLatEvery = pi / float(kSubdivision);         // 緯度1分の角度
 
+	uint32_t idx = 0;
 	//緯度の方向に分割
-	for (uint32_t latIndex = 0; latIndex < kSubdivision; ++latIndex) {
+	for (uint32_t latIndex = 0; latIndex <= kSubdivision; ++latIndex) {
 		float lat = -pi / 2.0f + kLatEvery * latIndex; // θ
 
 		//経度の方向に分割しながら線を描く
-		for (uint32_t lonIndex = 0; lonIndex < kSubdivision; ++lonIndex) {
+		for (uint32_t lonIndex = 0; lonIndex <= kSubdivision; ++lonIndex) {
 			float lon = lonIndex * kLonEvery; // φ
 
-			uint32_t start = (latIndex * kSubdivision + lonIndex) * 6;
-
+			
 			// texcoord
 			float u = float(lonIndex) / float(kSubdivision);
 			float v = 1.0f - float(latIndex) / float(kSubdivision);
 
-			// a
-			vertexData[start + 0].position = { cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon), 1.0f };
-			vertexData[start + 0].texcoord = { u, v };
-			vertexData[start + 0].normal = { cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon) };
-			// b
-			vertexData[start + 1].position = { cos(lat + kLatEvery) * cos(lon), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon), 1.0f };
-			vertexData[start + 1].texcoord = { u, v - 1.0f / float(kSubdivision) };
-			vertexData[start + 1].normal = { cos(lat + kLatEvery) * cos(lon), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon) };
-			// c
-			vertexData[start + 2].position = { cos(lat) * cos(lon + kLonEvery), sin(lat), cos(lat) * sin(lon + kLonEvery), 1.0f };
-			vertexData[start + 2].texcoord = { u + 1.0f / float(kSubdivision), v };
-			vertexData[start + 2].normal = { cos(lat) * cos(lon + kLonEvery), sin(lat), cos(lat) * sin(lon + kLonEvery) };
-			// c (2枚目)
-			vertexData[start + 3] = vertexData[start + 2];
-			// b (2枚目)
-			vertexData[start + 4] = vertexData[start + 1];
-			// d
-			vertexData[start + 5].position = { cos(lat + kLatEvery) * cos(lon + kLonEvery), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon + kLonEvery), 1.0f };
-			vertexData[start + 5].texcoord = { u + 1.0f / float(kSubdivision), v - 1.0f / float(kSubdivision) };
-			vertexData[start + 5].normal = { cos(lat + kLatEvery) * cos(lon + kLonEvery), sin(lat + kLatEvery), cos(lat + kLatEvery) * sin(lon + kLonEvery) };
+			vertexData[idx].position = { cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon), 1.0f };
+			vertexData[idx].texcoord = { u, v };
+			vertexData[idx].normal = { cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon) };
+			++idx;
 		}
 	}
+
+	vertexResource_->Unmap(0, nullptr);
 }
 
 // ─── 更新処理 ───
@@ -155,9 +178,11 @@ void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, 
 	materialDatas_[index]->color = color;
 
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
+	commandList->IASetIndexBuffer(&indexBufferView_);
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
 	commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource_->GetGPUVirtualAddress());
 	commandList->DrawInstanced(kVertexCount, 1, 0, 0);
+	commandList->DrawIndexedInstanced(kIndexCount, 1, 0, 0, 0);
 }

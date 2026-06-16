@@ -109,7 +109,7 @@ void Engine::DrawTriangle(
 }
 
 void Engine::DrawSprite(
-	const Transform& transform, const Vector4& color, const std::string& textureName) {
+	const Transform& transform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
 	//1.引数の文字列からテクスチャハンドルを取得
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
 
@@ -117,7 +117,7 @@ void Engine::DrawSprite(
 	defaultSprite_->SetTextureHandle(handle);
 
 	// 3. 更新して描画
-	defaultSprite_->Update(transform, spriteIndex_);
+	defaultSprite_->Update(transform, uvTransform, spriteIndex_);
 	defaultSprite_->Draw(dXCommon_->GetCommandList(), color, spriteIndex_);
 	spriteIndex_++;
 }

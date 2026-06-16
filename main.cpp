@@ -20,6 +20,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	===========*/
 	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,1.0f} };
 	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-5.0f} };
+	Transform spriteTransform{ {0.6f,0.6f,0.6f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
+	Transform uvTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 
 	Vector4 triangleColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 
@@ -53,6 +55,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			ImGui::Checkbox("useMonsterBall", &useMonsterBall);
 		}
 
+		//uv
+		if (ImGui::CollapsingHeader("Sprite UV")) {
+			ImGui::DragFloat2("UBTransform",&uvTransform.translate.x,0.01f,-10.0f,10.0f);
+			ImGui::DragFloat2("UVScale",&uvTransform.scale.x,0.01f,-10.0f,10.0f);
+			ImGui::SliderAngle("UVRotate",&uvTransform.rotate.z);
+		}
+
 		if (ImGui::CollapsingHeader("Light")) {
 			ImGui::ColorEdit4("LightColor", &lightColor.x);
 			ImGui::DragFloat3("LightDirection", &lightDirection.x, 0.01f, -1.0f, 1.0f);
@@ -72,6 +81,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 3D三角形の描画
 		engine->DrawTriangle(transform, cameraTransform, triangleColor, textureName);
 
+		engine->DrawSprite(spriteTransform,uvTransform,triangleColor, currentTexture);
 		// フレーム終了
 		engine->EndFrame();
 	}//ループ終わり
