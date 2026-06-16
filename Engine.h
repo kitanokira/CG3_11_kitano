@@ -1,16 +1,17 @@
 #pragma once
 #include <Windows.h>
 #include <string>
+#include <unordered_map>
 #include "WIndow/WinApp/WinApp.h"
 #include"Math/Transform.h"
 #include "DirectX/DirectXCommon.h"
 #include "DirectX/DXCManager/DXCManager.h"
+#include"DirectX/ObjModel/ObjModel.h"
 
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
 class Sprite;
 class Sphere;
-class ObjModel;
 
 class Engine
 {
@@ -46,8 +47,12 @@ public:
 	// 球を描画する
 	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName);
 
-	//Objを描画する
-	void DrawObj(const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName);
+	//objモデル構造体を作る
+	ObjModel* LoadObj(const std::string& directoryPath, const std::string& filename);
+
+	//任意のモデルを描画する
+	void DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color);
+
 private:
 	// エンジンが内部で隠し持つシステム
 	WinApp* winApp_ = nullptr;
@@ -58,10 +63,10 @@ private:
 	Triangle* defaultTriangle_ = nullptr;
 	Sprite* defaultSprite_ = nullptr;
 	Sphere* defaultSphere_ = nullptr;
-	ObjModel* defaultObjModel_ = nullptr;
 
 	int triangleIndex_ = 0;
 	int spriteIndex_ = 0;
 	int sphereIndex_ = 0;
-	int objIndex_ = 0;
+	std::unordered_map<ObjModel*, int> objDrawIndices_;
+
 };

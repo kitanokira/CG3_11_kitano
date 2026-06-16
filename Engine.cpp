@@ -6,7 +6,6 @@
 #include "DirectX/Triangle/Triangle.h" 
 #include "DirectX/Sprite/Sprite.h" 
 #include"DirectX/Sphere/Sphere.h"
-#include"DirectX/ObjModel/ObjModel.h"
 #include <filesystem>
 
 void Engine::Initialize(const wchar_t* title) {
@@ -44,7 +43,6 @@ void Engine::Initialize(const wchar_t* title) {
 	defaultTriangle_ = new Triangle(dXCommon_->GetDevice(), dxcManager_);
 	defaultSprite_ = new Sprite(dXCommon_->GetDevice());
 	defaultSphere_ = new Sphere(dXCommon_->GetDevice());
-	defaultObjModel_ = new ObjModel(dXCommon_->GetDevice(), "resources", "plane.obj");
 
 	// 6. ImGuiの初期化をエンジンに隠蔽！
 #ifdef USE_IMGUI
@@ -66,7 +64,7 @@ void Engine::BeginFrame() {
 	triangleIndex_ = 0;
 	spriteIndex_ = 0;
 	sphereIndex_ = 0;
-	objIndex_ = 0;
+	objDrawIndices_.clear();
 	//描画処理前
 	dXCommon_->PreDraw();
 
@@ -137,14 +135,21 @@ void Engine::DrawSphere(
 	sphereIndex_++;
 }
 
-void Engine::DrawObj(
-	const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName) {
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
+ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& filename) {
+	ObjModel* model = new ObjModel(dXCommon_->GetDevice(), directoryPath, filename);
 
-	defaultObjModel_->SetTextureHandle(handle);
-	defaultObjModel_->Update(transform, cameraTransform, objIndex_);
-	defaultObjModel_->Draw(dXCommon_->GetCommandList(), color, objIndex_);
-	objIndex_++;
+	// テクスチャを自動で読み込む
+	TextureManager::Load(model->GetTextureName(), model->GetTextureName());
+	dXCommon_->ExecuteCommandList();
+	TextureManager::ReleaseIntermediateResources();
+
+	return model;
+}
+
+void Engine::DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color) {
+	int index = objDrawIndices_[model]++;
+	model->SetTextureHandle(TextureManager::GetSRVHandle(model->GetTextureName()));
+	model->Draw(dXCommon_->GetCommandList(), transform, cameraTransform, color, index);
 }
 
 void Engine::Finalize() {
@@ -156,7 +161,6 @@ void Engine::Finalize() {
 
 	TextureManager::Finalize();
 	delete defaultSphere_;
-	delete defaultObjModel_;
 	delete defaultSprite_;
 	delete defaultTriangle_;
 	delete dxcManager_;

@@ -15,6 +15,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	std::string currentTexture = "uvChecker";
 	std::string monsterBallTexture = "monsterBall";
+
+	// ObjModelの読み込み
+	ObjModel* planeModel = engine->LoadObj("resources", "axis.obj");
+
 	/*==========
 	変数の宣言
 	===========*/
@@ -40,7 +44,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/*==================================
 		　　　　　更新処理
 		===================================*/
-		//transform.rotate.y += 0.03f;
+		transform.rotate.y += 0.03f;
 
 
 #ifdef USE_IMGUI
@@ -93,15 +97,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===================================*/
 		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
 
-		engine->DrawObj(transform, cameraTransform, triangleColor, textureName);
+		engine->DrawObj(planeModel, transform, cameraTransform, triangleColor);
 
-		//engine->DrawSprite(spriteTransform,uvTransform,triangleColor, currentTexture);
+
 		
 		// フレーム終了
 		engine->EndFrame();
 	}//ループ終わり
 
 	// ライブラリの終了
+
+	delete planeModel;
 	engine->Finalize();
 	delete engine;
 

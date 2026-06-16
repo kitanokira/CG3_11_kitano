@@ -36,7 +36,7 @@ ObjModel::ObjModel(ID3D12Device* device, const std::string& directoryPath, const
     // OBJファイルを読み込む
     modelData_ = LoadObjFile(directoryPath, filename);
     vertexCount_ = static_cast<uint32_t>(modelData_.vertices.size());
-
+    textureName_ = modelData_.material.textrueFilePath;
 
     VertexResource(device);
     WvpResource(device);
@@ -100,7 +100,10 @@ void ObjModel::Update(const Transform& transform, const Transform& cameraTransfo
 }
 
 // ─── 描画処理 ───
-void ObjModel::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
+void ObjModel::Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Transform& cameraTransform, const Vector4& color, int index) {
+
+    Update(transform, cameraTransform,index);
+
     materialDatas_[index]->color = color;
 
     commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
@@ -108,4 +111,5 @@ void ObjModel::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color
     commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
     commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
     commandList->DrawInstanced(vertexCount_, 1, 0, 0);
+
 }
