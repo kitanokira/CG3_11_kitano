@@ -61,6 +61,12 @@
     <Filter Include="DirectX\Sphere">
       <UniqueIdentifier>{716d9574-bb22-4ede-a1af-aefd7f5b1fc7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ObjLoader">
+      <UniqueIdentifier>{6b7af83c-0440-4981-84b1-dc356cac4a84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\ObjModel">
+      <UniqueIdentifier>{e597cef4-bdbc-44ed-98de-3a88d2c32897}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -131,6 +137,15 @@
     </ClCompile>
     <ClCompile Include="DirectX\Sphere\Sphere.cpp">
       <Filter>DirectX\Sphere</Filter>
+    </ClCompile>
+    <ClCompile Include="ObjLoader.cpp">
+      <Filter>ObjLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\ObjModel\ObjModel.cpp">
+      <Filter>DirectX\ObjModel</Filter>
+    </ClCompile>
+    <ClCompile Include="MtlLoader.cpp">
+      <Filter>ObjLoader</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -215,6 +230,15 @@
     </ClInclude>
     <ClInclude Include="DirectX\Sphere\Sphere.h">
       <Filter>DirectX\Sphere</Filter>
+    </ClInclude>
+    <ClInclude Include="ObjLoader.h">
+      <Filter>ObjLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\ObjModel\ObjModel.h">
+      <Filter>DirectX\ObjModel</Filter>
+    </ClInclude>
+    <ClInclude Include="MtlLoader.h">
+      <Filter>ObjLoader</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
