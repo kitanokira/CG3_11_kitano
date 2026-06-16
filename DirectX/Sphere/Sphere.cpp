@@ -69,6 +69,9 @@ void Sphere::MaterialResource(ID3D12Device* device) {
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 		materialDatas_[i]->enableLighting = true;
+		materialDatas_[i]->padding[0] = 0.0f;
+		materialDatas_[i]->padding[1] = 0.0f;
+		materialDatas_[i]->padding[2] = 0.0f;
 		materialDatas_[i]->uvTransform = MakeIdentity4x4();
 	}
 }
@@ -143,7 +146,7 @@ void Sphere::VertexResource(ID3D12Device* device) {
 }
 
 // ─── 更新処理 ───
-void Sphere::Update(const Transform& transform, const Transform& cameraTransform, int index) {
+void Sphere::Update(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, int index) {
 	// 行列の再計算と書き込み
 	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 	Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
@@ -154,6 +157,12 @@ void Sphere::Update(const Transform& transform, const Transform& cameraTransform
 	wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
 	wvpDatas_[index]->World = worldMatrix;
 
+	// UV変換行列の更新
+	materialDatas_[index]->uvTransform = MakeAffineMatrix(
+		uvTransform.scale,
+		uvTransform.rotate,
+		uvTransform.translate
+	);
 }
 
 

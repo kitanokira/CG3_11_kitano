@@ -79,7 +79,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===================================*/
 		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
 		// 3D三角形の描画
-		engine->DrawSphere(transform, cameraTransform, triangleColor, textureName);
+		engine->DrawSphere(transform, cameraTransform, uvTransform, triangleColor, textureName);
 
 		engine->DrawSprite(spriteTransform,uvTransform,triangleColor, currentTexture);
 		// フレーム終了

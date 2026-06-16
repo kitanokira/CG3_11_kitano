@@ -98,12 +98,12 @@ void Engine::LoadTexture(const std::string& textureName, const std::string& file
 }
 
 void Engine::DrawTriangle(
-	const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName) {
+	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
 	//ハンドルを取ってきて三角形に渡す
 	defaultTriangle_->SetTexture(TextureManager::GetSRVHandle(textureName));
 
 	// 内部のTriangleのUpdateとDrawを連続で呼ぶ
-	defaultTriangle_->Update(transform, cameraTransform, triangleIndex_);
+	defaultTriangle_->Update(transform, cameraTransform, uvTransform,triangleIndex_);
 	defaultTriangle_->Draw(dXCommon_->GetCommandList(), color, triangleIndex_);
 	triangleIndex_++;
 }
@@ -123,12 +123,12 @@ void Engine::DrawSprite(
 }
 
 void Engine::DrawSphere(
-	const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName) {
+	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
 
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
 
 	defaultSphere_->SetTextureHandle(handle);
-	defaultSphere_->Update(transform, cameraTransform, sphereIndex_);
+	defaultSphere_->Update(transform, cameraTransform, uvTransform, sphereIndex_);
 	defaultSphere_->Draw(dXCommon_->GetCommandList(), color, sphereIndex_);
 	sphereIndex_++;
 }

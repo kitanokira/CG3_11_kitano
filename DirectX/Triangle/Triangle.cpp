@@ -66,7 +66,7 @@ void Triangle::finalize() {
 	if (vertexShaderBlob_) vertexShaderBlob_->Release();
 }
 
-void Triangle::Update(const Transform& transform, const  Transform& cameraTransform, int index) {
+void Triangle::Update(const Transform& transform, const  Transform& cameraTransform, const Transform& uvTransform, int index) {
 	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 	Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
 	Matrix4x4 viewMatrix = Inverse(cameraMatrix);
@@ -76,6 +76,13 @@ void Triangle::Update(const Transform& transform, const  Transform& cameraTransf
 	wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
 
 	wvpDatas_[index]->World = worldMatrix;
+
+	// UV変換行列の更新
+	materialDatas_[index]->uvTransform = MakeAffineMatrix(
+		uvTransform.scale,
+		uvTransform.rotate,
+		uvTransform.translate
+	);
 }
 
 //PipelineStateの設定
@@ -340,6 +347,9 @@ void Triangle::MaterialResource(ID3D12Device* device) {
 		//色を書き込む
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 		materialDatas_[i]->enableLighting = true;
+		materialDatas_[i]->padding[0] = 0.0f;
+		materialDatas_[i]->padding[1] = 0.0f;
+		materialDatas_[i]->padding[2] = 0.0f;
 		materialDatas_[i]->uvTransform = MakeIdentity4x4();
 	}
 }

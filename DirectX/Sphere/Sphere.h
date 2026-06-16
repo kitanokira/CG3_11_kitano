@@ -9,7 +9,7 @@ public:
 	Sphere(ID3D12Device* device);
 	~Sphere();
 
-	void Update(const Transform& transform, const Transform& cameraTransform, int index);
+	void Update(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, int index);
 
     void SetTextureHandle(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) {
         textureHandle_ = textureHandle;
