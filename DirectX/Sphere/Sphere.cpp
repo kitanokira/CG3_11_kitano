@@ -89,6 +89,8 @@ void Sphere::SetDirectionalLight(const Vector4& color, const Vector3& direction,
 	directionalLightData_->color = color;
 	directionalLightData_->direction = direction;
 	directionalLightData_->intensity = intensity;
+}
+
 // ─── インデックスリソースの作成 ───
 void Sphere::IndexResource(ID3D12Device* device) {
 	indexResource_ = CreateBufferResource(device, sizeof(uint32_t) * kIndexCount);
