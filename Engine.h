@@ -40,12 +40,12 @@ public:
 	void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
 
 	// 三角形を描画する
-	void DrawTriangle(const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName);
+	void DrawTriangle(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName);
 	// スプライトを描画する
 	void DrawSprite(const Transform& transform, const Transform& uvTransform, const Vector4& color, const std::string& textureName);
 
 	// 球を描画する
-	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Vector4& color, const std::string& textureName);
+	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName);
 
 	//objモデル構造体を作る
 	ObjModel* LoadObj(const std::string& directoryPath, const std::string& filename);

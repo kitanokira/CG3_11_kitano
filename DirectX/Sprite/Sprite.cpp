@@ -107,6 +107,9 @@ void Sprite::MaterialResource(ID3D12Device* device) {
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 
 		materialDatas_[i]->enableLighting = false;
+		materialDatas_[i]->padding[0] = 0.0f;
+		materialDatas_[i]->padding[1] = 0.0f;
+		materialDatas_[i]->padding[2] = 0.0f;
 		//単位行列で初期化
 		materialDatas_[i]->uvTransform = MakeIdentity4x4();
 	}
