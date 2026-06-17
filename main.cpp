@@ -15,11 +15,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	std::string currentTexture = "uvChecker";
 	std::string monsterBallTexture = "monsterBall";
+
+	// ObjModelの読み込み
+	ObjModel* planeModel = engine->LoadObj("resources", "axis.obj");
+
 	/*==========
 	変数の宣言
 	===========*/
 	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,1.0f} };
-	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-5.0f} };
+	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
 	Transform spriteTransform{ {0.6f,0.6f,0.6f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 	Transform uvTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 
@@ -45,6 +49,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");
+		//カメラ
+		if (ImGui::CollapsingHeader("Camera")) {
+			ImGui::DragFloat3("CameraTranslate", &cameraTransform.translate.x, 0.01f, -100.0f, 100.0f);
+			ImGui::SliderAngle("CameraRotateX", &cameraTransform.rotate.x);
+			ImGui::SliderAngle("CameraRotateY", &cameraTransform.rotate.y);
+			ImGui::SliderAngle("CameraRotateZ", &cameraTransform.rotate.z);
+		}
+
+		if (ImGui::CollapsingHeader("obj")) {
+			ImGui::SliderAngle("ObjRotateX", &transform.rotate.x);
+			ImGui::SliderAngle("ObjRotateY", &transform.rotate.y);
+			ImGui::SliderAngle("ObjRotateZ", &transform.rotate.z);
+		}
+
 		//カラー変更
 		if (ImGui::CollapsingHeader("Color Settings")) {
 			ImGui::ColorEdit4("Triangle Color", &triangleColor.x);
@@ -78,15 +96,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　描画処理
 		===================================*/
 		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
-		// 3D三角形の描画
-		engine->DrawSphere(transform, cameraTransform, uvTransform, triangleColor, textureName);
 
-		engine->DrawSprite(spriteTransform,uvTransform,triangleColor, currentTexture);
+		engine->DrawObj(planeModel, transform, cameraTransform, triangleColor);
+
+
+		
 		// フレーム終了
 		engine->EndFrame();
 	}//ループ終わり
 
 	// ライブラリの終了
+
+	delete planeModel;
 	engine->Finalize();
 	delete engine;
 

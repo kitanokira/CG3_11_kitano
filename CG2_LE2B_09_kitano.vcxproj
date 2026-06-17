@@ -104,6 +104,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="DirectX\Debug\DebugLayer.cpp" />
     <ClCompile Include="DirectX\DirectXCommon.cpp" />
     <ClCompile Include="DirectX\DXCManager\DXCManager.cpp" />
+    <ClCompile Include="DirectX\ObjModel\ObjModel.cpp" />
     <ClCompile Include="DirectX\Sphere\Sphere.cpp" />
     <ClCompile Include="DirectX\Sprite\Sprite.cpp" />
     <ClCompile Include="DirectX\TextureManager\TextureManager.cpp" />
@@ -135,6 +136,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Math\Matrix\Matrix4x4.cpp" />
     <ClCompile Include="Math\Transform.cpp" />
+    <ClCompile Include="MtlLoader.cpp" />
+    <ClCompile Include="ObjLoader.cpp" />
     <ClCompile Include="Utility\StringUtil.cpp" />
     <ClCompile Include="WIndow\WinApp\WinApp.cpp" />
     <ClCompile Include="WIndow\WindowProc.cpp" />
@@ -159,6 +162,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="DirectX\Debug\DebugLayer.h" />
     <ClInclude Include="DirectX\DirectXCommon.h" />
     <ClInclude Include="DirectX\DXCManager\DXCManager.h" />
+    <ClInclude Include="DirectX\ObjModel\ObjModel.h" />
     <ClInclude Include="DirectX\Sphere\Sphere.h" />
     <ClInclude Include="DirectX\Sprite\Sprite.h" />
     <ClInclude Include="DirectX\TextureManager\TextureManager.h" />
@@ -178,6 +182,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Math\Struct.h" />
     <ClInclude Include="Math\Transform.h" />
     <ClInclude Include="Math\Vector.h" />
+    <ClInclude Include="MtlLoader.h" />
+    <ClInclude Include="ObjLoader.h" />
     <ClInclude Include="Utility\StringUtil.h" />
     <ClInclude Include="WIndow\WinApp\WinApp.h" />
     <ClInclude Include="WIndow\WindowConfig.h" />
