@@ -12,6 +12,7 @@ struct Material
 {
     float4 color;
     int enableLighting;
+    float3 padding;
     float4x4 uvTransform;
 };
  
