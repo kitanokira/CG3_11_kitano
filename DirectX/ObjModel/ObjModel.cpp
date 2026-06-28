@@ -4,7 +4,7 @@
 #include "../../Window/WindowConfig.h"
 
 // ─── バッファ作成用のヘルパー関数 ───
-static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes) {
+static Microsoft::WRL::ComPtr<ID3D12Resource> CreateBufferResource(ID3D12Device* device, size_t sizeInBytes) {
     D3D12_HEAP_PROPERTIES uploadHeapProperties{};
     uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;
 
@@ -18,7 +18,7 @@ static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInB
     resourceDesc.SampleDesc.Count = 1;
     resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-    ID3D12Resource* resource = nullptr;
+    Microsoft::WRL::ComPtr<ID3D12Resource> resource = nullptr;
     HRESULT hr = device->CreateCommittedResource(
         &uploadHeapProperties,
         D3D12_HEAP_FLAG_NONE,
@@ -45,11 +45,7 @@ ObjModel::ObjModel(ID3D12Device* device, const std::string& directoryPath, const
 
 // ─── デストラクタ ───
 ObjModel::~ObjModel() {
-    if (vertexResource_) vertexResource_->Release();
-    for (int i = 0; i < kMaxDrawCount; i++) {
-        if (wvpResources_[i])      wvpResources_[i]->Release();
-        if (materialResources_[i]) materialResources_[i]->Release();
-    }
+    // すべてComPtrが自動で解放してくれるので何もしなくてOK
 }
 
 // ─── 頂点リソースの作成 ───

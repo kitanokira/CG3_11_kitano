@@ -1,9 +1,20 @@
 #include<Windows.h>
 #include"Engine.h"
 #include <../externals/imgui/imgui.h>
+#include "DirectX/Debug/DebugLayer.h"
+
+// リソースリークを検出するための仕組み
+// mainの一番最初に作ることで、一番最後にデストラクタが呼ばれるようにする
+struct D3DResourceLeakChecker {
+	~D3DResourceLeakChecker() {
+		ReportLiveObjects();
+	}
+};
 
 //Windowsアプリでエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
+
+	D3DResourceLeakChecker leakCheck;
 
 	// 1. エンジンの初期化
 	Engine* engine = new Engine();

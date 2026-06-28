@@ -2,7 +2,6 @@
 #include "Dump/ExceptionHandler.h"
 #include "DirectX/TextureManager/TextureManager.h"
 #include "externals/imgui/ImguiManager.h"
-#include"DirectX/Debug/DebugLayer.h"
 #include "DirectX/Triangle/Triangle.h" 
 #include "DirectX/Sprite/Sprite.h" 
 #include"DirectX/Sphere/Sphere.h"
@@ -30,28 +29,19 @@ void Engine::Initialize(const wchar_t* title) {
 	======================*/
 	dxcManager_ = new DXCManager();
 
-	/*=====================
-	 4. TextureManager初期化
-	======================*/
-	TextureManager::Initialize(
-		dXCommon_->GetDevice(),
-		dXCommon_->GetCommandList(),
-		dXCommon_->GetSrvDescriptorHeap()
-	);
-
-	// 5. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
-	defaultTriangle_ = new Triangle(dXCommon_->GetDevice(), dxcManager_);
-	defaultSprite_ = new Sprite(dXCommon_->GetDevice());
-	defaultSphere_ = new Sphere(dXCommon_->GetDevice());
+	// 4. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
+	defaultTriangle_ = new Triangle(dXCommon_->GetDevice().Get(), dxcManager_);
+	defaultSprite_ = new Sprite(dXCommon_->GetDevice().Get());
+	defaultSphere_ = new Sphere(dXCommon_->GetDevice().Get());
 
 	// 6. ImGuiの初期化をエンジンに隠蔽！
 #ifdef USE_IMGUI
 	InitializeImGui(
 		winApp_->GetHwnd(),
-		dXCommon_->GetDevice(),
+		dXCommon_->GetDevice().Get(),
 		2,
 		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
-		dXCommon_->GetSrvDescriptorHeap()
+		dXCommon_->GetSrvDescriptorHeap().Get()
 	);
 #endif
 }
@@ -69,7 +59,7 @@ void Engine::BeginFrame() {
 	dXCommon_->PreDraw();
 
 	//PSOを一度だけセット
-	defaultTriangle_->SetPipelineState(dXCommon_->GetCommandList());
+	defaultTriangle_->SetPipelineState(dXCommon_->GetCommandList().Get());
 
 	//フレーム開始時に自動でImGuiの受付も始める
 #ifdef USE_IMGUI
@@ -90,66 +80,66 @@ void Engine::EndFrame() {
 
 void Engine::LoadTexture(const std::string& textureName, const std::string& filePath) {
 	// 1. 画像ファイルを読み込む
-	TextureManager::Load(textureName, filePath);
+	dXCommon_->GetTextureManager()->Load(textureName, filePath);
 
 	// 2. 読み込み用のコマンドを即座にGPUに送って実行する（元々mainにあった処理）
 	dXCommon_->ExecuteCommandList();
 
 	// 3. 読み込みに使った一時的なゴミ（中間リソース）を綺麗に片付ける
-	TextureManager::ReleaseIntermediateResources();
+	dXCommon_->GetTextureManager()->ReleaseIntermediateResources();
 }
 
 void Engine::DrawTriangle(
 	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
 	//ハンドルを取ってきて三角形に渡す
-	defaultTriangle_->SetTexture(TextureManager::GetSRVHandle(textureName));
+	defaultTriangle_->SetTexture(dXCommon_->GetTextureManager()->GetSRVHandle(textureName));
 
 	// 内部のTriangleのUpdateとDrawを連続で呼ぶ
 	defaultTriangle_->Update(transform, cameraTransform, uvTransform,triangleIndex_);
-	defaultTriangle_->Draw(dXCommon_->GetCommandList(), color, triangleIndex_);
+	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, triangleIndex_);
 	triangleIndex_++;
 }
 
 void Engine::DrawSprite(
 	const Transform& transform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
 	//1.引数の文字列からテクスチャハンドルを取得
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(textureName);
 
 	// 2. 【新機能】スプライトにテクスチャハンドルを渡す！
 	defaultSprite_->SetTextureHandle(handle);
 
 	// 3. 更新して描画
 	defaultSprite_->Update(transform, uvTransform, spriteIndex_);
-	defaultSprite_->Draw(dXCommon_->GetCommandList(), color, spriteIndex_);
+	defaultSprite_->Draw(dXCommon_->GetCommandList().Get(), color, spriteIndex_);
 	spriteIndex_++;
 }
 
 void Engine::DrawSphere(
 	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
 
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = TextureManager::GetSRVHandle(textureName);
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(textureName);
 
 	defaultSphere_->SetTextureHandle(handle);
 	defaultSphere_->Update(transform, cameraTransform, uvTransform, sphereIndex_);
-	defaultSphere_->Draw(dXCommon_->GetCommandList(), color, sphereIndex_);
+	defaultSphere_->Draw(dXCommon_->GetCommandList().Get(), color, sphereIndex_);
 	sphereIndex_++;
 }
 
 ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& filename) {
-	ObjModel* model = new ObjModel(dXCommon_->GetDevice(), directoryPath, filename);
+	ObjModel* model = new ObjModel(dXCommon_->GetDevice().Get(), directoryPath, filename);
 
 	// テクスチャを自動で読み込む
-	TextureManager::Load(model->GetTextureName(), model->GetTextureName());
+	dXCommon_->GetTextureManager()->Load(model->GetTextureName(), model->GetTextureName());
 	dXCommon_->ExecuteCommandList();
-	TextureManager::ReleaseIntermediateResources();
+	dXCommon_->GetTextureManager()->ReleaseIntermediateResources();
 
 	return model;
 }
 
 void Engine::DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color) {
 	int index = objDrawIndices_[model]++;
-	model->SetTextureHandle(TextureManager::GetSRVHandle(model->GetTextureName()));
-	model->Draw(dXCommon_->GetCommandList(), transform, cameraTransform, color, index);
+	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(model->GetTextureName()));
+	model->Draw(dXCommon_->GetCommandList().Get(), transform, cameraTransform, color, index);
 }
 
 void Engine::Finalize() {
@@ -159,7 +149,6 @@ void Engine::Finalize() {
 	FinalizeImGui();
 #endif
 
-	TextureManager::Finalize();
 	delete defaultSphere_;
 	delete defaultSprite_;
 	delete defaultTriangle_;
@@ -169,8 +158,6 @@ void Engine::Finalize() {
 
 	// COMの終了処理
 	CoUninitialize();
-
-	void ReportLiveObjects();
 }
 
 

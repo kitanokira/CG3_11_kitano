@@ -3,7 +3,7 @@
 #include"../../WIndow/WindowConfig.h"
 
 // ─── バッファ作成用のヘルパー関数 ───
-static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInBytes) {
+static Microsoft::WRL::ComPtr<ID3D12Resource> CreateBufferResource(ID3D12Device* device, size_t sizeInBytes) {
 	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
 	uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;
 
@@ -17,7 +17,7 @@ static ID3D12Resource* CreateBufferResource(ID3D12Device* device, size_t sizeInB
 	resourceDesc.SampleDesc.Count = 1;
 	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-	ID3D12Resource* resource = nullptr;
+	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
 	HRESULT hr = device->CreateCommittedResource(
 		&uploadHeapProperties,
 		D3D12_HEAP_FLAG_NONE,
@@ -42,20 +42,15 @@ Sprite::Sprite(ID3D12Device* device) {
 
 // ─── デストラクタ ───
 Sprite::~Sprite() {
-	if (vertexResource_) {
-		vertexResource_->Release();
-	}
-	if (indexResource_) { 
-		indexResource_->Release();
-	}
+
 	for (int i = 0; i < kMaxDrawCount; i++) {
 		if (transformationMatrixResources_[i]) {
 			transformationMatrixResources_[i]->Unmap(0, nullptr);
-			transformationMatrixResources_[i]->Release();
+
 		}
 		if (materialResources_[i]) {
 			materialResources_[i]->Unmap(0, nullptr);
-			materialResources_[i]->Release();
+
 		}
 	}
 }
@@ -84,7 +79,7 @@ void Sprite::VertexResource(ID3D12Device* device) {
 	vertexData[3].position = { 640.0f,0.0f,0.0f,1.0f };//右上
 	vertexData[3].texcoord = { 1.0f,0.0f };
 	vertexData[3].normal = { 0.0f, 0.0f, -1.0f };
-	
+
 
 	vertexResource_->Unmap(0, nullptr); // マップ解除しておくとより安全です
 }
@@ -137,7 +132,7 @@ void Sprite::IndexResource(ID3D12Device* device) {
 }
 
 // ─── 更新処理 ───
-void Sprite::Update(const Transform& transform,const Transform& uvTransform, int index) {
+void Sprite::Update(const Transform& transform, const Transform& uvTransform, int index) {
 	// 行列の再計算と書き込み
 	Matrix4x4 worldMatrixSprite = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 	Matrix4x4 viewMatrixSprite = MakeIdentity4x4();
@@ -175,5 +170,5 @@ void Sprite::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, 
 	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
 
 	// 4. 描画　６個のインデックスを使用すし１つのインスタンスを描画
-	commandList->DrawIndexedInstanced(6, 1, 0, 0,0);
+	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
 }

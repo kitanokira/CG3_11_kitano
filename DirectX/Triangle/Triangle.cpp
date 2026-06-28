@@ -50,21 +50,9 @@ Triangle::Triangle(ID3D12Device* device,
 }
 
 Triangle::~Triangle() {
-	finalize();
+	
 }
 
-void Triangle::finalize() {
-	for (int i = 0; i < kMaxDrawCount; i++) {
-		if (wvpResources_[i])      wvpResources_[i]->Release();
-		if (materialResources_[i]) materialResources_[i]->Release();
-	}
-	if (directionalLightResource_)directionalLightResource_->Release();
-	if (vertexResource_) vertexResource_->Release();
-	if (graphicsPipelineState_) graphicsPipelineState_->Release();
-	if (rootSignature_) rootSignature_->Release();
-	if (pixelShaderBlob_) pixelShaderBlob_->Release();
-	if (vertexShaderBlob_) vertexShaderBlob_->Release();
-}
 
 void Triangle::Update(const Transform& transform, const  Transform& cameraTransform, const Transform& uvTransform, int index) {
 	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
@@ -131,8 +119,8 @@ void Triangle::PipelineState(
 	descriptionRootSignature.NumParameters = _countof(rootParameters); //配列の長さ
 
 	//シリアライズしてバイナリする
-	ID3DBlob* signatureBlob = nullptr;
-	ID3DBlob* errorBlob = nullptr;
+	Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob;
+	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
 
 	//StaticSamplerの設定
 	D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
@@ -160,8 +148,6 @@ void Triangle::PipelineState(
 		if (errorBlob) {
 			Log(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
 
-			errorBlob->Release();
-			errorBlob = nullptr;
 		}
 
 		assert(false);
@@ -177,14 +163,6 @@ void Triangle::PipelineState(
 	);
 
 	assert(SUCCEEDED(hr));
-
-	signatureBlob->Release();
-	signatureBlob = nullptr;
-	// 成功失敗関係なく解放
-	if (errorBlob) {
-		errorBlob->Release();
-		errorBlob = nullptr;
-	}
 
 #pragma endregion
 
@@ -246,7 +224,7 @@ void Triangle::PipelineState(
 
 #pragma region PSOを生成する
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC graphicsPipelineStateDesc{};
-	graphicsPipelineStateDesc.pRootSignature = rootSignature_;//RootSignature
+	graphicsPipelineStateDesc.pRootSignature = rootSignature_.Get();//RootSignature
 	graphicsPipelineStateDesc.InputLayout = inputLayoutDesc;// InputLayout
 	graphicsPipelineStateDesc.VS = { vertexShaderBlob_->GetBufferPointer(),
 	vertexShaderBlob_->GetBufferSize() };//VertexShader
@@ -384,7 +362,7 @@ void Triangle::DirectionalLightResource(ID3D12Device* device) {
 }
 
 //BufferResourceを生成する関数
-ID3D12Resource* Triangle::CreateBufferResource(
+Microsoft::WRL::ComPtr<ID3D12Resource> Triangle::CreateBufferResource(
 	ID3D12Device* device, size_t sizeInBytes) {
 	HRESULT hr;
 	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
@@ -401,8 +379,9 @@ ID3D12Resource* Triangle::CreateBufferResource(
 	vertexResourceDesc.SampleDesc.Count = 1;
 	//バッファの場合はこれにする決まり
 	vertexResourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
 	//実際に頂点リソースを作る
-	ID3D12Resource* resource = nullptr;
+	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
 	hr = device->CreateCommittedResource(&uploadHeapProperties, D3D12_HEAP_FLAG_NONE,
 		&vertexResourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
 		IID_PPV_ARGS(&resource));
@@ -448,8 +427,8 @@ void Triangle::SetPipelineState(
 	commandList->RSSetScissorRects(1, &scissorRect_);//Scissorの設定
 
 	//RootSignatureを設定。PSOで設定しているけど別途設定が必要
-	commandList->SetGraphicsRootSignature(rootSignature_);
-	commandList->SetPipelineState(graphicsPipelineState_); //PSOを設定
+	commandList->SetGraphicsRootSignature(rootSignature_.Get());
+	commandList->SetPipelineState(graphicsPipelineState_.Get()); //PSOを設定
 
 	//形状を設定。PSOに設定してあるものとはまた別。同じ物を設定すると考えておけばよい
 	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
