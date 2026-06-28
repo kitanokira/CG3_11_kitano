@@ -15,14 +15,22 @@ DirectXCommon::DirectXCommon() {
 	//初期化完了
 	Log("Complete create D3D12Device\n");
 	//device確認
-	EnableBreakOnError(device_);
+	EnableBreakOnError(device_.Get());
 }
 
 //デストラクタ
 DirectXCommon::~DirectXCommon() {
 
-	finalize();
+	// 1. まずGPUの完了を待つ（動いている最中に消すとクラッシュします）
+	WaitForGPU();
 
+	// 2. 同期系（ComPtrで管理していないものだけ手動で解放）
+	if (fenceEvent_) {
+		CloseHandle(fenceEvent_);
+	}
+
+
+	// ComPtrで管理しているものはすべて自動で解放されるので何もしない
 }
 
 //DirectXの細かい設定
@@ -43,14 +51,14 @@ void DirectXCommon::Initializer(const HWND& hwnd) {
 	DescriptorHeap();
 
 	//SRV用のdescriptoHeapも作る
-	srvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
+	srvDescriptorHeap_ = CreateDescriptorHeap(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
 
 	// DepthStencilResourceを作る
-	depthStencilResource_ = CreateDepthStencilTextureResource(device_, kClientWidth, kClientHeight);
+	depthStencilResource_ = CreateDepthStencilTextureResource(device_.Get(), kClientWidth, kClientHeight);
 
 	// DSV用DescriptorHeapを作る
 	//ディスクリプタの数は１。DSVはShader内で触る物ではないのでShaderVisibleはfalse
-	dsvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
+	dsvDescriptorHeap_ = CreateDescriptorHeap(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
 
 	// DSVの設定
 	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
@@ -59,12 +67,17 @@ void DirectXCommon::Initializer(const HWND& hwnd) {
 
 	// DSVHeapの先頭にDSVを作る
 	device_->CreateDepthStencilView(
-		depthStencilResource_, &dsvDesc, dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart());
+		depthStencilResource_.Get(), &dsvDesc, dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart());
 
 
 	if (device_) {
 		OutputDebugStringA("Device取得成功\n");
 	}
+
+	// TextureManagerを生成する
+	// commandList_はまだPreDraw前なので、コマンド記録用のリストとしてそのまま渡せる
+	textureManager_ = std::make_unique<TextureManager>(
+		device_.Get(), commandList_.Get(), srvDescriptorHeap_.Get());
 
 }
 
@@ -83,8 +96,8 @@ void DirectXCommon::D3DInitializer() {
 	/*=========================
 	使用するアダプタ(GOU)を決定する
 	=========================*/
-	//使用するアダプタ用の変数。最初にnullptrを入れておく
-	IDXGIAdapter4* useAdapter = nullptr;
+	//使用するアダプタ用の変数。
+	Microsoft::WRL::ComPtr<IDXGIAdapter4> useAdapter;
 	//良い順にアダプタをを頼む
 	for (UINT i = 0; dxgiFactory_->EnumAdapterByGpuPreference(i,
 		DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&useAdapter)) !=
@@ -123,19 +136,13 @@ void DirectXCommon::D3DInitializer() {
 	//高い順に生成できるか試していく
 	for (size_t i = 0; i < _countof(featureLevels); ++i) {
 		//採用したアダプタでデバイスを生成
-		hr = D3D12CreateDevice(useAdapter, featureLevels[i], IID_PPV_ARGS(&device_));
+		hr = D3D12CreateDevice(useAdapter.Get(), featureLevels[i], IID_PPV_ARGS(&device_));
 		//指定した機能レベルでデバイスが生成できたかを確認
 		if (SUCCEEDED(hr)) {
 			//生成できたのでログ出力を行ってループを抜ける
 			Log(std::format("Featurelevel :{}\n", featureLevelStrings[i]));
 			break;
 		}
-	}
-
-	//ここでアダプタを解放する
-	if (useAdapter) {
-		useAdapter->Release();
-		useAdapter = nullptr;
 	}
 
 	//デバイス生成が上手くいかなかったので起動できない
@@ -158,12 +165,11 @@ void DirectXCommon::CommandQueue() {
 	assert(SUCCEEDED(hr));
 
 	//コマンドロケータを生成できる
-
 	hr = device_->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator_));
 	assert(SUCCEEDED(hr));
 
 	//コマンドリストを作成
-	hr = device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator_, nullptr,
+	hr = device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator_.Get(), nullptr,
 		IID_PPV_ARGS(&commandList_));
 	assert(SUCCEEDED(hr));
 
@@ -192,7 +198,7 @@ void DirectXCommon::SwapChain(const HWND& hwnd) {
 	swapChainDesc.BufferCount = 2;//ダブルバッファ
 	swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;//モニターに写したら、中身を廃棄
 	//コマンドキュー、ウィンドウハンドル,設定を渡して生成する
-	hr = dxgiFactory_->CreateSwapChainForHwnd(commandQueue_, hwnd, &swapChainDesc, nullptr, nullptr, reinterpret_cast<IDXGISwapChain1**>(&swapChain_));
+	hr = dxgiFactory_->CreateSwapChainForHwnd(commandQueue_.Get(), hwnd, &swapChainDesc, nullptr, nullptr, reinterpret_cast<IDXGISwapChain1**>(swapChain_.GetAddressOf()));
 	assert(SUCCEEDED(hr));
 }
 
@@ -200,7 +206,7 @@ void DirectXCommon::SwapChain(const HWND& hwnd) {
 void DirectXCommon::DescriptorHeap() {
 	HRESULT hr;
 
-	rtvDescriptorHeap_ = CreateDescriptorHeap(device_, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
+	rtvDescriptorHeap_ = CreateDescriptorHeap(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
 
 	//SwapChainからResourceを引っ張ってくる
 	hr = swapChain_->GetBuffer(0, IID_PPV_ARGS(&swapChainResources_[0]));
@@ -217,10 +223,10 @@ void DirectXCommon::DescriptorHeap() {
 
 	//まず１つ目を作る。１つ目は最初のところに作る。作る場所をこちらで指定してあげる必要がある。
 	rtvHandles_[0] = rtvStartHandle;
-	device_->CreateRenderTargetView(swapChainResources_[0], &rtvDesc, rtvHandles_[0]);
+	device_->CreateRenderTargetView(swapChainResources_[0].Get(), &rtvDesc, rtvHandles_[0]);
 	rtvHandles_[1].ptr = rtvHandles_[0].ptr + device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	//2つ目を作る
-	device_->CreateRenderTargetView(swapChainResources_[1], &rtvDesc, rtvHandles_[1]);
+	device_->CreateRenderTargetView(swapChainResources_[1].Get(), &rtvDesc, rtvHandles_[1]);
 }
 
 //DescriptorHeap作成関数
@@ -236,7 +242,7 @@ void DirectXCommon::PreDraw() {
 	//Noneにしておく
 	barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
 	//バリアを張る張る対象のリソース。現在のバックバッファに対して行う
-	barrier.Transition.pResource = swapChainResources_[backBufferIndex];
+	barrier.Transition.pResource = swapChainResources_[backBufferIndex].Get();
 	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 	//遷移前(現在)のResourceState
 	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
@@ -264,7 +270,7 @@ void DirectXCommon::PreDraw() {
 		dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 	// SRVヒープはBeginFrameで一度だけ設定すればO
-	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap_ };
+	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap_.Get()};
 	commandList_->SetDescriptorHeaps(1, descriptorHeaps);
 
 }
@@ -276,7 +282,7 @@ void DirectXCommon::PostDraw() {
 	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
 
 #ifdef USE_IMGUI
-	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_);
+	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_.Get());
 #endif
 
 #pragma region  RENDER_TARGET から PRESENT
@@ -284,7 +290,7 @@ void DirectXCommon::PostDraw() {
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
-	barrier.Transition.pResource = swapChainResources_[backBufferIndex];
+	barrier.Transition.pResource = swapChainResources_[backBufferIndex].Get();
 	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
 
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
@@ -298,7 +304,7 @@ void DirectXCommon::PostDraw() {
 	assert(SUCCEEDED(hr));
 
 	//GPUにコマンドリストの実行を行わせる
-	ID3D12CommandList* commandLists[] = { commandList_ };
+	ID3D12CommandList* commandLists[] = { commandList_.Get()};
 
 	commandQueue_->ExecuteCommandLists(1, commandLists);
 
@@ -312,7 +318,7 @@ void DirectXCommon::PostDraw() {
 	hr = commandAllocator_->Reset();
 	assert(SUCCEEDED(hr));
 
-	hr = commandList_->Reset(commandAllocator_, nullptr);
+	hr = commandList_->Reset(commandAllocator_.Get(), nullptr);
 	assert(SUCCEEDED(hr));
 
 }
@@ -321,11 +327,11 @@ void DirectXCommon::PostDraw() {
 void DirectXCommon::ExecuteCommandList() {
 
 	commandList_->Close();
-	ID3D12CommandList* commandLists[] = { commandList_ };
+	ID3D12CommandList* commandLists[] = { commandList_.Get()};
 	commandQueue_->ExecuteCommandLists(1, commandLists);
 	WaitForGPU(); // 待つ
 	commandAllocator_->Reset();
-	commandList_->Reset(commandAllocator_, nullptr);
+	commandList_->Reset(commandAllocator_.Get(), nullptr);
 }
 
 //GPU待ち処理
@@ -333,7 +339,7 @@ void DirectXCommon::WaitForGPU() {
 	//fenceの値を更新
 	fenceValue_++;
 	//GPUがここまでたどり着いたとき、Fenceの値を指定した値に代入するようにsignalを送る
-	commandQueue_->Signal(fence_, fenceValue_);
+	commandQueue_->Signal(fence_.Get(), fenceValue_);
 
 	//fenceの値が指定したSignal値にたどり着いているかを確認する
 	//GetCompletedValueの初期値はFence作成時に渡した初期値
@@ -346,86 +352,26 @@ void DirectXCommon::WaitForGPU() {
 	}
 }
 
-//finalize処理 リソースの解放
-void DirectXCommon::finalize() {
-	// 1. まずGPUの完了を待つ（動いている最中に消すとクラッシュします）
-	WaitForGPU();
-
-	// 2. コマンド・リソース系
-	//CommandListのRelease
-	if (commandList_) {
-		commandList_->Release();
-	}
-	//CommandListのRelease
-	if (commandAllocator_) {
-		commandAllocator_->Release();
-	}
-
-	// 3. バックバッファ (GetBufferしたもの)
-	//SwapChainResourcesのRelease
-	for (int i = 0; i < 2; i++) {
-		if (swapChainResources_[i]) {
-			swapChainResources_[i]->Release();
-		}
-	}
-
-	// 4. ヒープ・表示系
-	//RtvDescriptorHeapのRelease
-	if (dsvDescriptorHeap_) {
-		dsvDescriptorHeap_->Release();
-	}
-	if (depthStencilResource_) {
-		depthStencilResource_->Release();
-	}
-	if (rtvDescriptorHeap_) {
-		rtvDescriptorHeap_->Release();
-	}
-	if (srvDescriptorHeap_) {
-		srvDescriptorHeap_->Release();
-	}
-
-	//SwapChainのRelease
-	if (swapChain_) {
-		swapChain_->Release();
-	}
-	//CommandQueueのRelease
-	if (commandQueue_) {
-		commandQueue_->Release();
-	}
-
-	// 5. 同期系
-	//FenceのRelease
-	if (fence_) {
-		fence_->Release();
-	}
-	//FenceEventのRelease
-	if (fenceEvent_) {
-		CloseHandle(fenceEvent_);
-	}
-
-	// 6. 基盤系（最後！）
-	//DeviceのRelease
-	if (device_) {
-		device_->Release();
-	}
-	//DxgiFactoryのRelease
-	if (dxgiFactory_) {
-		dxgiFactory_->Release();
-	}
-}
-
+//================================================================
 //Get関数
-ID3D12Device* DirectXCommon::GetDevice() const {
+
+const Microsoft::WRL::ComPtr<ID3D12Device> DirectXCommon::GetDevice() const {
 	return device_;
 }
 
-//Get関数
-ID3D12DescriptorHeap* DirectXCommon::GetSrvDescriptorHeap() const {
+
+const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>DirectXCommon::GetSrvDescriptorHeap() const {
 	return srvDescriptorHeap_;
 }
 
+const Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> DirectXCommon::GetCommandList() const {
+	return commandList_;
+}
+
+
+//==================================================================
 //DescriptorHeap作成関数
-ID3D12DescriptorHeap* DirectXCommon::CreateDescriptorHeap(
+Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> DirectXCommon::CreateDescriptorHeap(
 	ID3D12Device* device,
 	D3D12_DESCRIPTOR_HEAP_TYPE heapType,
 	UINT numDescriptors,
@@ -443,8 +389,10 @@ ID3D12DescriptorHeap* DirectXCommon::CreateDescriptorHeap(
 	return descriptorHeap;
 }
 
+
+//==================================================================
 //バックバッファのリソースを作る関数
-ID3D12Resource* DirectXCommon::CreateDepthStencilTextureResource(
+Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureResource(
 	ID3D12Device* device, int32_t width, int32_t height) {
 
 	//生成するリソースの設定

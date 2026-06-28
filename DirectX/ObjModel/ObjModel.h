@@ -1,6 +1,7 @@
 #pragma once
 #include <d3d12.h>
 #include <string>
+#include <wrl.h> 
 #include "../../Math/Transform.h"
 #include"../../ObjLoader.h"
 #include "../TextureManager/TextureManager.h"
@@ -40,15 +41,15 @@ private:
 	D3D12_GPU_DESCRIPTOR_HANDLE textureHandle_{};
 
 	// 頂点バッファ関連
-	ID3D12Resource* vertexResource_ = nullptr;
+	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
 
 	// WVP行列バッファ関連
-	ID3D12Resource* wvpResources_[kMaxDrawCount] = {};
+	Microsoft::WRL::ComPtr<ID3D12Resource> wvpResources_[kMaxDrawCount];
 	TransformationMatrix* wvpDatas_[kMaxDrawCount] = {};
 
 	// マテリアルバッファ関連
-	ID3D12Resource* materialResources_[kMaxDrawCount] = {};
+	Microsoft::WRL::ComPtr<ID3D12Resource> materialResources_[kMaxDrawCount];
 	Material* materialDatas_[kMaxDrawCount] = {};
 
 };

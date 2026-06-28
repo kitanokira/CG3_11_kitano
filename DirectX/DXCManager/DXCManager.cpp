@@ -22,20 +22,10 @@ DXCManager::DXCManager() {
 //デストラクタ
 DXCManager::~DXCManager() {
 
-	if (includeHandler_) {
-		includeHandler_->Release();
-	}
-
-	if (dxcCompiler_) {
-		dxcCompiler_->Release();
-	}
-
-	if (dxcUtils_) {
-		dxcUtils_->Release();
-	}
+	
 }
 
-IDxcBlob* DXCManager::CompileShader(
+Microsoft::WRL::ComPtr<IDxcBlob> DXCManager::CompileShader(
 	//CompilerするShaderファイルへのパス
 	const std::wstring& filePath,
 	//Compilerに使用するProfile
@@ -46,7 +36,7 @@ IDxcBlob* DXCManager::CompileShader(
 	//これからシェーダーをコンパイルする旨をログに出す
 	Log(ConvertString(std::format(L"Begin CompileShader, path:{},profile{}\n", filePath, profile)));
 	//hlslファイルを読み込む
-	IDxcBlobEncoding* shaderSource = nullptr;
+	Microsoft::WRL::ComPtr<IDxcBlobEncoding> shaderSource;
 
 	HRESULT hr = dxcUtils_->LoadFile(filePath.c_str(), nullptr, &shaderSource);
 
@@ -70,19 +60,19 @@ IDxcBlob* DXCManager::CompileShader(
 	};
 
 	//実際にShaderをコンパイルする
-	IDxcResult* shaderResult = nullptr;
+	Microsoft::WRL::ComPtr<IDxcResult> shaderResult;
 	hr = dxcCompiler_->Compile(
 		&shaderSourceBuffer, //読み込んだファイル
 		arguments,           //コンパイルオプション
 		_countof(arguments),//コンパイルオプションの数
-		includeHandler_,    //includeを含んだ諸々
+		includeHandler_.Get(),    //includeを含んだ諸々
 		IID_PPV_ARGS(&shaderResult)//コンパイルの結果
 	);
 	//コンパイルエラーではなくDXCが起動できない致命的な状況
 	assert(SUCCEEDED(hr));
 
 	//3.警告・エラーが出てないか確認する
-	IDxcBlobUtf8* shaderError = nullptr;
+	Microsoft::WRL::ComPtr<IDxcBlobUtf8> shaderError;
 	shaderResult->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&shaderError), nullptr);
 	if (shaderError != nullptr && shaderError->GetStringLength() != 0) {
 		Log(shaderError->GetStringPointer());
@@ -93,16 +83,11 @@ IDxcBlob* DXCManager::CompileShader(
 
 	//4.Compile結果を受け取って返す
 	//コンパイル結果から実行用のバイナリ部分を取得
-	IDxcBlob* shaderBlob = nullptr;
+	Microsoft::WRL::ComPtr<IDxcBlob> shaderBlob;
 	hr = shaderResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBlob), nullptr);
 	assert(SUCCEEDED(hr));
 	//成功したらLogを出す
 	Log(ConvertString(std::format(L"Compile Succeeded, path:{},profile:{}\n", filePath, profile)));
-
-	//もう使わないリソースを解放
-	shaderSource->Release();
-	shaderResult->Release();
-	shaderError->Release();
 
 	//実行用のバイナリを返却
 	return shaderBlob;
