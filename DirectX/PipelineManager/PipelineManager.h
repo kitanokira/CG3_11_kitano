@@ -1,0 +1,51 @@
+#pragma once
+#pragma once
+#include <d3d12.h>
+#include <dxcapi.h>
+#include <wrl.h>
+
+//前方宣言
+class DXCManager;
+
+enum class PipelineKind {
+	Object3D, // Triangle, Sphere共通（Material, WVP, Texture, DirectionalLightの4パラメータ）
+	Sprite,   // Sprite用（Material, WVP, Textureの3パラメータ）
+};
+
+class PipelineManager {
+public:
+
+	// Pipelineの初期化
+	void Initialize(ID3D12Device* device, DXCManager* dxcManager);
+
+	// commandListに対し、指定種類のPSO/RootSignatureが既に設定済みでなければセットする
+	void Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind);
+
+	void ResetBoundState() {
+		boundKind_ = PipelineKind::Object3D; firstBind_ = true;
+	}
+
+private:
+	/// <summary>
+	/// グラフィックパイプライン生成
+	/// </summary>
+	
+	void CreateObject3DPipeline(ID3D12Device* device, DXCManager* dxcManager);//3D　Object描画パイプライン生成
+	void CreateSpritePipeline(ID3D12Device* device, DXCManager* dxcManager);//2D　Sprite描画パイプライン生成
+
+	struct PipelineSet {
+		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
+		Microsoft::WRL::ComPtr<ID3D12PipelineState> pipelineState;
+		Microsoft::WRL::ComPtr<IDxcBlob> vertexShaderBlob;
+		Microsoft::WRL::ComPtr<IDxcBlob> pixelShaderBlob;
+	};
+
+	PipelineSet object3DPipeline_;
+	PipelineSet spritePipeline_;
+
+	D3D12_VIEWPORT viewport_{};
+	D3D12_RECT scissorRect_{};
+
+	PipelineKind boundKind_ = PipelineKind::Object3D;
+	bool firstBind_ = true;
+};

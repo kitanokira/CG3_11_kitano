@@ -16,8 +16,7 @@ class DXCManager;//前方宣言
 class Triangle
 {
 public:
-	Triangle(ID3D12Device* device,
-		DXCManager* dxcManager);
+	Triangle(ID3D12Device* device);
 	~Triangle();
 
 	//3D三角形の更新（行列計算などはクラス内でやってもらう）
@@ -28,22 +27,15 @@ public:
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 
-	//PSOの設定　毎フレーム描画コマンド毎に実行
-	void SetPipelineState(ID3D12GraphicsCommandList* commandList);
-
 	void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
 		directionalLightData_->color = color;
 		directionalLightData_->direction = direction;
 		directionalLightData_->intensity = intensity;
 	}
+
 private:
 	//描画上限
 	static constexpr int kMaxDrawCount = 128;
-
-	void PipelineState(
-		ID3D12Device* device,
-		DXCManager* dxcManager
-	);
 
 	void VertexResource(
 		ID3D12Device* device
@@ -66,9 +58,6 @@ private:
 	/*==========
 	メンバー変数
 	============*/
-	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature_;
-	Microsoft::WRL::ComPtr<ID3D12PipelineState> graphicsPipelineState_;
-
 	Microsoft::WRL::ComPtr<IDxcBlob> vertexShaderBlob_;
 	Microsoft::WRL::ComPtr<IDxcBlob> pixelShaderBlob_;
 
