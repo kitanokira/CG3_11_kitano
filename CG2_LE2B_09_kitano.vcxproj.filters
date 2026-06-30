@@ -67,6 +67,9 @@
     <Filter Include="DirectX\ObjModel">
       <UniqueIdentifier>{e597cef4-bdbc-44ed-98de-3a88d2c32897}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\PipelineManager">
+      <UniqueIdentifier>{67829c6c-f988-4b59-8019-e31a859be525}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -147,10 +150,14 @@
     <ClCompile Include="MtlLoader.cpp">
       <Filter>ObjLoader</Filter>
     </ClCompile>
+    <ClCompile Include="DirectX\PipelineManager\PipelineManager.cpp">
+      <Filter>DirectX\PipelineManager</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl" />
     <FxCompile Include="Object3d.VS.hlsl" />
+    <FxCompile Include="Sprite.PS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="WIndow\WindowConfig.h">
@@ -239,6 +246,9 @@
     </ClInclude>
     <ClInclude Include="MtlLoader.h">
       <Filter>ObjLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\PipelineManager\PipelineManager.h">
+      <Filter>DirectX\PipelineManager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -30,7 +30,9 @@ void Engine::Initialize(const wchar_t* title) {
 	dxcManager_ = new DXCManager();
 
 	// 4. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
-	defaultTriangle_ = new Triangle(dXCommon_->GetDevice().Get(), dxcManager_);
+	pipelineManager_.Initialize(dXCommon_->GetDevice().Get(), dxcManager_);
+
+	defaultTriangle_ = new Triangle(dXCommon_->GetDevice().Get());
 	defaultSprite_ = new Sprite(dXCommon_->GetDevice().Get());
 	defaultSphere_ = new Sphere(dXCommon_->GetDevice().Get());
 
@@ -58,8 +60,7 @@ void Engine::BeginFrame() {
 	//描画処理前
 	dXCommon_->PreDraw();
 
-	//PSOを一度だけセット
-	defaultTriangle_->SetPipelineState(dXCommon_->GetCommandList().Get());
+	pipelineManager_.ResetBoundState(); //フレーム頭でバインド状態をリセット
 
 	//フレーム開始時に自動でImGuiの受付も始める
 #ifdef USE_IMGUI
@@ -91,10 +92,13 @@ void Engine::LoadTexture(const std::string& textureName, const std::string& file
 
 void Engine::DrawTriangle(
 	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
-	//ハンドルを取ってきて三角形に渡す
-	defaultTriangle_->SetTexture(dXCommon_->GetTextureManager()->GetSRVHandle(textureName));
 
-	// 内部のTriangleのUpdateとDrawを連続で呼ぶ
+	//PSOとrootsignaterの設定
+	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+	// スプライトにテクスチャハンドルを渡す
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(textureName);
+	defaultTriangle_->SetTexture(handle);
+	//更新して描画
 	defaultTriangle_->Update(transform, cameraTransform, uvTransform,triangleIndex_);
 	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, triangleIndex_);
 	triangleIndex_++;
@@ -102,27 +106,32 @@ void Engine::DrawTriangle(
 
 void Engine::DrawSprite(
 	const Transform& transform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
-	//1.引数の文字列からテクスチャハンドルを取得
+
+	//PSOとrootsignaterの設定
+	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Sprite);
+	// スプライトにテクスチャハンドルを渡す
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(textureName);
-
-	// 2. 【新機能】スプライトにテクスチャハンドルを渡す！
 	defaultSprite_->SetTextureHandle(handle);
-
-	// 3. 更新して描画
+	//更新して描画
 	defaultSprite_->Update(transform, uvTransform, spriteIndex_);
 	defaultSprite_->Draw(dXCommon_->GetCommandList().Get(), color, spriteIndex_);
 	spriteIndex_++;
+
 }
 
 void Engine::DrawSphere(
 	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
 
+	//PSOとrootsignaterの設定
+	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+	// スプライトにテクスチャハンドルを渡す
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(textureName);
-
 	defaultSphere_->SetTextureHandle(handle);
+	//更新して描画
 	defaultSphere_->Update(transform, cameraTransform, uvTransform, sphereIndex_);
 	defaultSphere_->Draw(dXCommon_->GetCommandList().Get(), color, sphereIndex_);
 	sphereIndex_++;
+
 }
 
 ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& filename) {
@@ -137,6 +146,8 @@ ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& f
 }
 
 void Engine::DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color) {
+	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+
 	int index = objDrawIndices_[model]++;
 	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(model->GetTextureName()));
 	model->Draw(dXCommon_->GetCommandList().Get(), transform, cameraTransform, color, index);

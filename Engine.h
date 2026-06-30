@@ -7,6 +7,7 @@
 #include "DirectX/DirectXCommon.h"
 #include "DirectX/DXCManager/DXCManager.h"
 #include"DirectX/ObjModel/ObjModel.h"
+#include"DirectX/PipelineManager/PipelineManager.h"
 
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
@@ -58,6 +59,7 @@ private:
 	WinApp* winApp_ = nullptr;
 	DirectXCommon* dXCommon_ = nullptr;
 	DXCManager* dxcManager_ = nullptr;
+	PipelineManager pipelineManager_;
 
 	// エンジンが内部で使い回す「描画の仕組み」
 	Triangle* defaultTriangle_ = nullptr;

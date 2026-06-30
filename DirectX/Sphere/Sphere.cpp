@@ -136,7 +136,7 @@ void Sphere::VertexResource(ID3D12Device* device) {
 
 		//経度の方向に分割しながら線を描く
 		for (uint32_t lonIndex = 0; lonIndex <= kSubdivision; ++lonIndex) {
-			float lon = lonIndex * kLonEvery; // φ
+			float lon = lonIndex * kLonEvery + (pi / 2.0f); // 90度オフセットを加えて正面に合わせる // φ
 
 			
 			// texcoord
@@ -183,6 +183,5 @@ void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, 
 	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
 	commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource_->GetGPUVirtualAddress());
-	commandList->DrawInstanced(kVertexCount, 1, 0, 0);
 	commandList->DrawIndexedInstanced(kIndexCount, 1, 0, 0, 0);
 }

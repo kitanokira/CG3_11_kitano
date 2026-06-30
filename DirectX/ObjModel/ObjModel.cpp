@@ -41,6 +41,7 @@ ObjModel::ObjModel(ID3D12Device* device, const std::string& directoryPath, const
     VertexResource(device);
     WvpResource(device);
     MaterialResource(device);
+    DirectionalLightResource(device);
 }
 
 // ─── デストラクタ ───
@@ -84,6 +85,21 @@ void ObjModel::MaterialResource(ID3D12Device* device) {
     }
 }
 
+// ─── ライトリソースの作成 ───
+void ObjModel::DirectionalLightResource(ID3D12Device* device) {
+    directionalLightResource_ = CreateBufferResource(device, sizeof(DirectionalLight));
+    directionalLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&directionalLightData_));
+    directionalLightData_->color = { 1.0f, 1.0f, 1.0f, 1.0f };
+    directionalLightData_->direction = { 0.0f, -1.0f, 0.0f };
+    directionalLightData_->intensity = 1.0f;
+}
+
+void ObjModel::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
+    directionalLightData_->color = color;
+    directionalLightData_->direction = direction;
+    directionalLightData_->intensity = intensity;
+}
+
 // ─── 更新処理 ───
 void ObjModel::Update(const Transform& transform, const Transform& cameraTransform, int index) {
     Matrix4x4 worldMatrix      = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
@@ -106,6 +122,7 @@ void ObjModel::Draw(ID3D12GraphicsCommandList* commandList, const Transform& tra
     commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
     commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
     commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
+    commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource_->GetGPUVirtualAddress());
     commandList->DrawInstanced(vertexCount_, 1, 0, 0);
 
 }
