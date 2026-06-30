@@ -108,8 +108,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===================================*/
 		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
 
-		engine->DrawObj(planeModel, transform, cameraTransform, triangleColor);
+		//engine->DrawObj(planeModel, transform, cameraTransform, triangleColor);
 
+		engine->DrawSphere(transform, cameraTransform, uvTransform, triangleColor, textureName);
 
 		
 		// フレーム終了
