@@ -10,7 +10,6 @@
 #pragma comment(lib,"dxcompiler.lib")
 
 
-
 class DXCManager;//前方宣言
 
 class Triangle
