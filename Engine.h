@@ -8,6 +8,7 @@
 #include "DirectX/DXCManager/DXCManager.h"
 #include"DirectX/ObjModel/ObjModel.h"
 #include"DirectX/PipelineManager/PipelineManager.h"
+#include"DirectX/SoundManager/SoundManager.h"
 
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
@@ -34,12 +35,13 @@ public:
 	void BeginFrame();
 	void EndFrame();
 
-	/// 画像ファイルを読み込む
-	void LoadTexture(const std::string& textureName, const std::string& filePath);
 
 	//Lightの調節した値を受け取る
 	void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
 
+	/*========
+	Draw関数
+	=========*/
 	// 三角形を描画する
 	void DrawTriangle(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName);
 	// スプライトを描画する
@@ -47,12 +49,23 @@ public:
 
 	// 球を描画する
 	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName);
+	//任意のモデルを描画する
+	void DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color);
 
+
+	/*=========
+	Load関数
+	==========*/
 	//objモデル構造体を作る
 	ObjModel* LoadObj(const std::string& directoryPath, const std::string& filename);
 
-	//任意のモデルを描画する
-	void DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color);
+	/// 画像ファイルを読み込む
+	void LoadTexture(const std::string& textureName, const std::string& filePath);
+
+	/// WAV音声読み込み
+	int LoadSound(const std::string& filePath);
+	/// 音声再生
+	void PlayAudio(int soundHandle);
 
 private:
 	// エンジンが内部で隠し持つシステム
@@ -60,6 +73,7 @@ private:
 	DirectXCommon* dXCommon_ = nullptr;
 	DXCManager* dxcManager_ = nullptr;
 	PipelineManager pipelineManager_;
+	SoundManager soundManager_;
 
 	// エンジンが内部で使い回す「描画の仕組み」
 	Triangle* defaultTriangle_ = nullptr;

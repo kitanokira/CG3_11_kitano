@@ -1,6 +1,21 @@
 #include"SoundManager.h"
 #include<cassert>
 
+
+//==================================================
+// 終了：読み込んだ全音声データをまとめて解放
+SoundManager::~SoundManager() {
+	// XAudio2解放
+	xAudio2_.Reset();
+
+	for (auto& soundData : soundDataContainer_) {
+		Unload(&soundData);
+	}
+	soundDataContainer_.clear();
+}
+
+//==================================================
+// XAudio2の初期化
 void SoundManager::Initialize() {
 	HRESULT result;
 	//XAudioエンジンのインスタンスを生成
@@ -12,14 +27,57 @@ void SoundManager::Initialize() {
 	assert(SUCCEEDED(result));
 }
 
-SoundData SoundManager::LoadWave(const char* filename) {
+//==================================================
+// 音声データを読み込み、ハンドル(index)を返す
+uint32_t SoundManager::LoadWave(const std::string& filePath) {
+	// 実際のファイル読み込み・パース処理
+	SoundData soundData = LoadWaveFile(filePath);
+
+	// 現在の要素数がそのまま新しいハンドル(index)になる
+	uint32_t handle = static_cast<uint32_t>(soundDataContainer_.size());
+	soundDataContainer_.push_back(soundData);
+
+	return handle;
+}
+
+//==================================================
+// ハンドルを指定して再生する
+void SoundManager::PlayWave(uint32_t soundHandle) {
+	// 存在チェック(範囲外のハンドルを指定したらassertで止める)
+	assert(soundHandle < soundDataContainer_.size());
+	const SoundData& soundData = soundDataContainer_[soundHandle];
+
 	HRESULT result;
+
+	//波形フォーマットを先にSourceVoiceの生成
+	IXAudio2SourceVoice* pSourceVoice = nullptr;//<<「個々の音1つ1つを鳴らすための入り口」
+	result = xAudio2_->CreateSourceVoice(&pSourceVoice, &soundData.wfex);//「このフォーマットの音声を再生できるボイス」を作ってもらう
+	assert(SUCCEEDED(result));
+
+	//再生する波形データの設定
+	XAUDIO2_BUFFER buf{};//<<「どのデータを、どれだけ再生するか」を指定するための構造体
+	buf.pAudioData = soundData.pBuffer;//波形データの先頭アドレス
+	buf.AudioBytes = soundData.bufferSize;//「このボイスに、このデータを流し込む」の準備
+	buf.Flags = XAUDIO2_END_OF_STREAM;//「このバッファがデータの最後です」というフラグ
+
+	//波形データの再生
+	result = pSourceVoice->SubmitSourceBuffer(&buf);
+	result = pSourceVoice->Start();
+}
+
+/*=====================
+privateな内部処理
+======================*/
+
+//==================================================
+// .wavファイルを読み込んでSoundDataとして返す
+SoundData SoundManager::LoadWaveFile(const std::string& filePath) {
 
 	//-----ファイルオープン-----
 	//ファイル入力ストリームのインスタンス
 	std::ifstream file;
 	//.wavファイルをバイナリモードで開く
-	file.open(filename, std::ios_base::binary);
+	file.open(filePath, std::ios_base::binary);
 	//ファイルオープン失敗を検出
 	assert(file.is_open());
 
@@ -77,11 +135,13 @@ SoundData SoundManager::LoadWave(const char* filename) {
 	return soundData;
 }
 
+//==================================================
+// 1つの音声データを解放する
 void SoundManager::Unload(SoundData* soundData) {
 	// バッファのメモリを解放
 	delete[] soundData->pBuffer;
 
-	soundData->pBuffer = nullptr; // 0ではなくnullptrを推奨(後述)
+	soundData->pBuffer = nullptr;
 	soundData->bufferSize = 0;
 	soundData->wfex = {};
 }

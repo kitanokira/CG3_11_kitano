@@ -21,14 +21,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	engine->Initialize(L"CG2");
 
 	// 読み込み	
-	engine->LoadTexture("uvChecker", "resources/uvChecker.png");
-	engine->LoadTexture("monsterBall", "resources/monsterBall.png");
+	engine->LoadTexture("uvChecker", "Resources/uvChecker.png");
+	engine->LoadTexture("monsterBall", "Resources/monsterBall.png");
 
 	std::string currentTexture = "uvChecker";
 	std::string monsterBallTexture = "monsterBall";
 
 	// ObjModelの読み込み
-	ObjModel* planeModel = engine->LoadObj("resources", "axis.obj");
+	ObjModel* planeModel = engine->LoadObj("Resources", "axis.obj");
+
+	// 音声データの読み込み(起動時、1回だけ)
+	int bgmHandle = engine->LoadSound("Resources/Alarm01.wav");
 
 	/*==========
 	変数の宣言
@@ -57,6 +60,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===================================*/
 		//transform.rotate.y += 0.03f;
 
+		//サウンド再生
+		engine->PlayAudio(bgmHandle);
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");
@@ -109,9 +114,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
 
 
-		engine->DrawSphere(transform, cameraTransform, uvTransform, triangleColor, textureName);
-
-		engine->DrawSprite(spriteTransform, uvTransform,triangleColor, textureName);
+		
 
 		
 		// フレーム終了

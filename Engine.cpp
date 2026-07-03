@@ -36,6 +36,9 @@ void Engine::Initialize(const wchar_t* title) {
 	defaultSprite_ = new Sprite(dXCommon_->GetDevice().Get());
 	defaultSphere_ = new Sphere(dXCommon_->GetDevice().Get());
 
+	//サウンド管理を初期化
+	soundManager_.Initialize();
+
 	// 6. ImGuiの初期化をエンジンに隠蔽！
 #ifdef USE_IMGUI
 	InitializeImGui(
@@ -48,9 +51,28 @@ void Engine::Initialize(const wchar_t* title) {
 #endif
 }
 
+void Engine::Finalize() {
+
+	// 終了処理
+#ifdef USE_IMGUI
+	FinalizeImGui();
+#endif
+
+	delete defaultSphere_;
+	delete defaultSprite_;
+	delete defaultTriangle_;
+	delete dxcManager_;
+	delete dXCommon_;
+	delete winApp_;
+
+	// COMの終了処理
+	CoUninitialize();
+}
+
 bool Engine::ProcessMessage() {
 	return winApp_->ProcessMessage();
 }
+
 
 void Engine::BeginFrame() {
 	triangleIndex_ = 0;
@@ -152,24 +174,14 @@ void Engine::DrawObj(ObjModel* model, const Transform& transform, const Transfor
 	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(model->GetTextureName()));
 	model->Draw(dXCommon_->GetCommandList().Get(), transform, cameraTransform, color, index);
 }
-
-void Engine::Finalize() {
-
-	// 終了処理
-#ifdef USE_IMGUI
-	FinalizeImGui();
-#endif
-
-	delete defaultSphere_;
-	delete defaultSprite_;
-	delete defaultTriangle_;
-	delete dxcManager_;
-	delete dXCommon_;
-	delete winApp_;
-
-	// COMの終了処理
-	CoUninitialize();
+int Engine::LoadSound(const std::string& filePath) {
+	return static_cast<int>(soundManager_.LoadWave(filePath));
 }
+
+void Engine::PlayAudio(int soundHandle) {
+	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle));
+}
+
 
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
