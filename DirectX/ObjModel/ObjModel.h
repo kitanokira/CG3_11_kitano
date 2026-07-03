@@ -4,7 +4,7 @@
 #include <wrl.h> 
 #include "../../Math/Transform.h"
 #include"../../ObjLoader.h"
-#include "../TextureManager/TextureManager.h"
+//#include "../TextureManager/TextureManager.h"
 
 class ObjModel
 {

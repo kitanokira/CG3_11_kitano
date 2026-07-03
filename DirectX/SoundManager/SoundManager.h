@@ -3,7 +3,7 @@
 #include<fstream>
 #include <wrl.h>
 #include<vector>
-#include"../../ComPtr.h"
+#include"../ComPtr.h"
 #include"SoundData.h"
 
 #pragma comment(lib,"xaudio2.lib")

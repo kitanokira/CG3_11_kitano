@@ -20,18 +20,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Engine* engine = new Engine();
 	engine->Initialize(L"CG2");
 
-	// 読み込み	
-	engine->LoadTexture("uvChecker", "Resources/uvChecker.png");
-	engine->LoadTexture("monsterBall", "Resources/monsterBall.png");
-
-	std::string currentTexture = "uvChecker";
-	std::string monsterBallTexture = "monsterBall";
 
 	// ObjModelの読み込み
-	ObjModel* planeModel = engine->LoadObj("Resources", "axis.obj");
+	ObjModel* planeModel = engine->LoadObj("resources", "axis.obj");
 
 	// 音声データの読み込み(起動時、1回だけ)
-	int bgmHandle = engine->LoadSound("Resources/Alarm01.wav");
+	int bgmHandle = engine->LoadSound("Resources/shining_star.wav");
+	//int sanpoHandle = engine->LoadSound("Resources/sanpo.wav");
 
 	/*==========
 	変数の宣言
@@ -41,15 +36,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Transform spriteTransform{ {0.6f,0.6f,0.6f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 	Transform uvTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 
-	Vector4 triangleColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+	Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 	Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
 	float   lightIntensity = 1.0f;
 
-	// ループ前に変数追加
-	bool useMonsterBall = true;
-
+	//サウンド再生
+	engine->PlayAudio(bgmHandle);
 	//ウィンドウのxボタンがおされるまでループ
 	while (engine->ProcessMessage()) {
 
@@ -59,9 +53,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　更新処理
 		===================================*/
 		//transform.rotate.y += 0.03f;
-
-		//サウンド再生
-		engine->PlayAudio(bgmHandle);
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");
@@ -81,19 +72,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		//カラー変更
 		if (ImGui::CollapsingHeader("Color Settings")) {
-			ImGui::ColorEdit4("Triangle Color", &triangleColor.x);
+			ImGui::ColorEdit4("Triangle Color", &color.x);
 		}
 
-		//テクスチャ変更
-		if (ImGui::CollapsingHeader("Texture")) {
-			ImGui::Checkbox("useMonsterBall", &useMonsterBall);
-		}
 
 		//uv
 		if (ImGui::CollapsingHeader("Sprite UV")) {
-			ImGui::DragFloat2("UBTransform",&uvTransform.translate.x,0.01f,-10.0f,10.0f);
-			ImGui::DragFloat2("UVScale",&uvTransform.scale.x,0.01f,-10.0f,10.0f);
-			ImGui::SliderAngle("UVRotate",&uvTransform.rotate.z);
+			ImGui::DragFloat2("UBTransform", &uvTransform.translate.x, 0.01f, -10.0f, 10.0f);
+			ImGui::DragFloat2("UVScale", &uvTransform.scale.x, 0.01f, -10.0f, 10.0f);
+			ImGui::SliderAngle("UVRotate", &uvTransform.rotate.z);
 		}
 
 		if (ImGui::CollapsingHeader("Light")) {
@@ -111,12 +98,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/*==================================
 		　　　　　描画処理
 		===================================*/
-		std::string textureName = useMonsterBall ? "monsterBall" : "uvChecker";
-
-
 		
+		engine->DrawObj(planeModel, transform, cameraTransform, color);
 
-		
+
 		// フレーム終了
 		engine->EndFrame();
 	}//ループ終わり

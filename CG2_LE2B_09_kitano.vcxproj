@@ -172,7 +172,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ComPtr.h" />
+    <ClInclude Include="DirectX\ComPtr.h" />
     <ClInclude Include="DirectX\Debug\DebugLayer.h" />
     <ClInclude Include="DirectX\DirectXCommon.h" />
     <ClInclude Include="DirectX\DXCManager\DXCManager.h" />

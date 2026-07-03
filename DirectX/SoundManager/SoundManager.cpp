@@ -108,15 +108,19 @@ SoundData SoundManager::LoadWaveFile(const std::string& filePath) {
 	//Dataチャンクの読み込み
 	ChunkHeader data;
 	file.read((char*)&data, sizeof(data));
-	//JUNKチャンクを検出した場合
-	if (strncmp(data.id,"JUNK",4)==0){
-		//読み取り位置をJUNKチャンクの終わりまで進める
+
+	// "data"チャンクに出会うまで、未知のチャンク(JUNK, LIST, factなど)は全て読み飛ばす
+	while (strncmp(data.id, "data", 4) != 0) {
+		// 読み取り位置を、今のチャンクの終わりまで進める
 		file.seekg(data.size, std::ios_base::cur);
-		//再度読み込み
+
+		// 次のチャンクヘッダを読み込む
 		file.read((char*)&data, sizeof(data));
-	}
-	if (strncmp(data.id, "data", 4) != 0) {
-		assert(0);
+
+		// ファイルの終端まで来てしまった場合は異常
+		if (file.eof()) {
+			assert(0);
+		}
 	}
 
 	//Dataチャンクのデータ部(波形データ)の読み込み

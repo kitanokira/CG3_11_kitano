@@ -262,11 +262,11 @@
     <ClInclude Include="DirectX\SoundManager\SoundManager.h">
       <Filter>DirectX\SoundManager</Filter>
     </ClInclude>
-    <ClInclude Include="ComPtr.h">
-      <Filter>DirectX</Filter>
-    </ClInclude>
     <ClInclude Include="DirectX\SoundManager\SoundData.h">
       <Filter>DirectX\SoundManager</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\ComPtr.h">
+      <Filter>DirectX</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

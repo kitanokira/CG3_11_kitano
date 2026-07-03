@@ -27,10 +27,12 @@ TextureManager::~TextureManager() {
 
 //===================================================
 // テクスチャを名前付きで読み込む
-void TextureManager::Load(const std::string& name, const std::string& filePath) {
-	// すでに同じ名前で読み込まれていたら何もしない
-	if (textures_.contains(name)) {
-		return;
+uint32_t TextureManager::Load(const std::string& filePath) {
+
+	// すでに読み込み済みなら、キャッシュされたハンドルをそのまま返す
+	auto it = pathToHandle_.find(filePath);
+	if (it != pathToHandle_.end()) {
+		return it->second;
 	}
 
 	// 1. ファイルを読み込む
@@ -52,18 +54,24 @@ void TextureManager::Load(const std::string& name, const std::string& filePath) 
 	TextureData data;
 	data.resource = textureResource;
 	data.srvHandleGPU = gpuHandle;
-	textures_[name] = data;
+	// 現在の要素数がそのまま新しいハンドル(index)になる
+	uint32_t handle = static_cast<uint32_t>(textures_.size());
+	textures_.push_back(data);
+
+	// 今回読み込んだファイルパスとハンドルの対応を記録しておく
+	pathToHandle_[filePath] = handle;
 
 	// 6. 次のSRVのために番号を進める
 	srvIndex_++;
+
+	return handle;
 }
 
 //===================================================
 // 名前でSRVハンドルを取得する
-D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSRVHandle(const std::string& name) {
-	// 存在チェック（存在しない名前を指定したらassertで止める）
-	assert(textures_.contains(name));
-	return textures_[name].srvHandleGPU;
+D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSRVHandle(uint32_t textureHandle) {
+	assert(textureHandle < textures_.size());
+	return textures_[textureHandle].srvHandleGPU;
 }
 
 //===================================================

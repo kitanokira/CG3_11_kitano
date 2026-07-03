@@ -43,12 +43,12 @@ public:
 	Draw関数
 	=========*/
 	// 三角形を描画する
-	void DrawTriangle(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName);
+	void DrawTriangle(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, int textureHandle);
 	// スプライトを描画する
-	void DrawSprite(const Transform& transform, const Transform& uvTransform, const Vector4& color, const std::string& textureName);
+	void DrawSprite(const Transform& transform, const Transform& uvTransform, const Vector4& color, int textureHandle);
 
 	// 球を描画する
-	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName);
+	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, int textureHandle);
 	//任意のモデルを描画する
 	void DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color);
 
@@ -59,8 +59,8 @@ public:
 	//objモデル構造体を作る
 	ObjModel* LoadObj(const std::string& directoryPath, const std::string& filename);
 
-	/// 画像ファイルを読み込む
-	void LoadTexture(const std::string& textureName, const std::string& filePath);
+	/// 画像ファイルを読み込み、ハンドルを返す
+	int LoadTexture(const std::string& filePath);
 
 	/// WAV音声読み込み
 	int LoadSound(const std::string& filePath);
@@ -84,5 +84,7 @@ private:
 	int spriteIndex_ = 0;
 	int sphereIndex_ = 0;
 	std::unordered_map<ObjModel*, int> objDrawIndices_;
+	// モデルごとに読み込んだテクスチャのハンドルを保持
+	std::unordered_map<ObjModel*, int> objTextureHandles_;
 
 };

@@ -101,24 +101,26 @@ void Engine::EndFrame() {
 	dXCommon_->PostDraw();
 }
 
-void Engine::LoadTexture(const std::string& textureName, const std::string& filePath) {
+int Engine::LoadTexture(const std::string& filePath) {
 	// 1. 画像ファイルを読み込む
-	dXCommon_->GetTextureManager()->Load(textureName, filePath);
+	uint32_t handle = dXCommon_->GetTextureManager()->Load(filePath);
 
 	// 2. 読み込み用のコマンドを即座にGPUに送って実行する（元々mainにあった処理）
 	dXCommon_->ExecuteCommandList();
 
 	// 3. 読み込みに使った一時的なゴミ（中間リソース）を綺麗に片付ける
 	dXCommon_->GetTextureManager()->ReleaseIntermediateResources();
+
+	return static_cast<int>(handle);
 }
 
 void Engine::DrawTriangle(
-	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
+	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, int textureHandle) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
 	// スプライトにテクスチャハンドルを渡す
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(textureName);
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultTriangle_->SetTexture(handle);
 	//更新して描画
 	defaultTriangle_->Update(transform, cameraTransform, uvTransform,triangleIndex_);
@@ -127,12 +129,12 @@ void Engine::DrawTriangle(
 }
 
 void Engine::DrawSprite(
-	const Transform& transform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
+	const Transform& transform, const Transform& uvTransform, const Vector4& color, int textureHandle) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Sprite);
 	// スプライトにテクスチャハンドルを渡す
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(textureName);
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultSprite_->SetTextureHandle(handle);
 	//更新して描画
 	defaultSprite_->Update(transform, uvTransform, spriteIndex_);
@@ -142,12 +144,12 @@ void Engine::DrawSprite(
 }
 
 void Engine::DrawSphere(
-	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, const std::string& textureName) {
+	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, int textureHandle) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
 	// スプライトにテクスチャハンドルを渡す
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(textureName);
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultSphere_->SetTextureHandle(handle);
 	//更新して描画
 	defaultSphere_->Update(transform, cameraTransform, uvTransform, sphereIndex_);
@@ -159,10 +161,12 @@ void Engine::DrawSphere(
 ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& filename) {
 	ObjModel* model = new ObjModel(dXCommon_->GetDevice().Get(), directoryPath, filename);
 
-	// テクスチャを自動で読み込む
-	dXCommon_->GetTextureManager()->Load(model->GetTextureName(), model->GetTextureName());
+	// テクスチャを自動で読み込み、モデルごとにハンドルを保持しておく
+	uint32_t handle = dXCommon_->GetTextureManager()->Load(model->GetTextureName());
 	dXCommon_->ExecuteCommandList();
 	dXCommon_->GetTextureManager()->ReleaseIntermediateResources();
+
+	objTextureHandles_[model] = static_cast<int>(handle);
 
 	return model;
 }
@@ -171,7 +175,8 @@ void Engine::DrawObj(ObjModel* model, const Transform& transform, const Transfor
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
 
 	int index = objDrawIndices_[model]++;
-	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(model->GetTextureName()));
+	int textureHandle = objTextureHandles_[model];
+	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle)));
 	model->Draw(dXCommon_->GetCommandList().Get(), transform, cameraTransform, color, index);
 }
 int Engine::LoadSound(const std::string& filePath) {
