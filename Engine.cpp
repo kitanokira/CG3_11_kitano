@@ -179,6 +179,7 @@ void Engine::DrawObj(ObjModel* model, const Transform& transform, const Transfor
 	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle)));
 	model->Draw(dXCommon_->GetCommandList().Get(), transform, cameraTransform, color, index);
 }
+
 int Engine::LoadSound(const std::string& filePath) {
 	return static_cast<int>(soundManager_.LoadWave(filePath));
 }
@@ -187,7 +188,9 @@ void Engine::PlayAudio(int soundHandle, bool loopFlag) {
 	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle), loopFlag);
 }
 
-
+void Engine::StopAudio(int soundHandle) {
+	soundManager_.StopWave(static_cast<uint32_t>(soundHandle));
+}
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
 	defaultTriangle_->SetDirectionalLight(color, direction, intensity);

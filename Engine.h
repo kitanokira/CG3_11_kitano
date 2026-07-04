@@ -66,6 +66,8 @@ public:
 	int LoadSound(const std::string& filePath);
 	/// 音声再生
 	void PlayAudio(int soundHandle, bool loopFlag = false);
+	//音声停止
+	void StopAudio(int soundHandle);
 
 private:
 	// エンジンが内部で隠し持つシステム

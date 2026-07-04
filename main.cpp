@@ -54,7 +54,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===================================*/
 		//transform.rotate.y += 0.03f;
 
-		
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");
@@ -100,7 +99,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/*==================================
 		　　　　　描画処理
 		===================================*/
-		
+
 		engine->DrawObj(planeModel, transform, cameraTransform, color);
 
 

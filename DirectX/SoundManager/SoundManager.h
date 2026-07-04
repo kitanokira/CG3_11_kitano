@@ -30,6 +30,11 @@ public:
 	/// <param name="loopFlag">ループ再生フラグ(true:ループする, false:1回だけ再生)</param>
 	void PlayWave(uint32_t soundHandle, bool loopFlag = false);
 
+	/// <summary>
+	/// ハンドルを指定して再生を停止する
+	/// </summary>
+	/// <param name="soundHandle">停止する音声のハンドル</param>
+	void StopWave(uint32_t soundHandle);
 private:
 	ComPtr<IXAudio2> xAudio2_;
 	IXAudio2MasteringVoice* masterVoice_ = nullptr;

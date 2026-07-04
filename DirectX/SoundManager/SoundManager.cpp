@@ -107,6 +107,23 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag){
 	activeVoices_[soundHandle] = pSourceVoice;
 }
 
+//================================================= 
+// ハンドルを指定して再生を停止する
+void SoundManager::StopWave(uint32_t soundHandle) {
+	assert(soundHandle < soundDataContainer_.size());
+
+	// このハンドルがまだ一度も再生されていない場合は何もしない
+	if (soundHandle >= activeVoices_.size() || activeVoices_[soundHandle] == nullptr) {
+		return;
+	}
+
+	// 再生を停止する
+	activeVoices_[soundHandle]->Stop();
+
+	// すでに送信済みのバッファをクリアする
+	activeVoices_[soundHandle]->FlushSourceBuffers();
+}
+
 /*=====================
 privateな内部処理
 ======================*/
