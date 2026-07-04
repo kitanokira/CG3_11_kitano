@@ -184,12 +184,20 @@ int Engine::LoadSound(const std::string& filePath) {
 	return static_cast<int>(soundManager_.LoadWave(filePath));
 }
 
-void Engine::PlayAudio(int soundHandle, bool loopFlag, float volume) {
-	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle), loopFlag, volume);
+void Engine::PlayAudio(int soundHandle, bool loopFlag, float volume,float pitch) {
+	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle), loopFlag, volume,pitch);
 }
 
 void Engine::StopAudio(int soundHandle) {
 	soundManager_.StopWave(static_cast<uint32_t>(soundHandle));
+}
+
+void Engine::PauseAudio(int soundHandle) {
+	soundManager_.PauseWave(static_cast<uint32_t>(soundHandle));
+}
+
+void Engine::ResumeAudio(int soundHandle) {
+	soundManager_.ResumeWave(static_cast<uint32_t>(soundHandle));
 }
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {

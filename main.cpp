@@ -43,7 +43,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	float   lightIntensity = 1.0f;
 
 	//サウンド再生
-	engine->PlayAudio(bgmHandle);
+	engine->PlayAudio(bgmHandle,false,0.8f,1.5f);
 	//ウィンドウのxボタンがおされるまでループ
 	while (engine->ProcessMessage()) {
 

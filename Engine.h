@@ -65,9 +65,13 @@ public:
 	/// WAV音声読み込み
 	int LoadSound(const std::string& filePath);
 	/// 音声再生
-	void PlayAudio(int soundHandle, bool loopFlag = false,float volume = 1.0f);
+	void PlayAudio(int soundHandle, bool loopFlag = false,float volume = 1.0f,float pitch = 1.0f);
 	//音声停止
 	void StopAudio(int soundHandle);
+	//一時停止　(ResumeAUdioとセット使用)
+	void PauseAudio(int soundHandle);
+	//一時停止から再開 (PauseAudioとセット使用)
+	void ResumeAudio(int soundHandle);
 
 private:
 	// エンジンが内部で隠し持つシステム

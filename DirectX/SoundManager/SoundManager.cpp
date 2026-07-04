@@ -51,7 +51,7 @@ uint32_t SoundManager::LoadWave(const std::string& filePath) {
 
 //==================================================
 // ハンドルを指定して再生する
-void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume){
+void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume, float pitch){
 	// 存在チェック(範囲外のハンドルを指定したらassertで止める)
 	assert(soundHandle < soundDataContainer_.size());
 
@@ -76,6 +76,7 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume){
 		buf.LoopCount = loopCount;
 
 		activeVoices_[soundHandle]->SetVolume(volume);
+		activeVoices_[soundHandle]->SetFrequencyRatio(pitch);
 		activeVoices_[soundHandle]->SubmitSourceBuffer(&buf);
 		activeVoices_[soundHandle]->Start();
 		return;
@@ -99,6 +100,7 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume){
 
 	//波形データの再生
 	pSourceVoice->SetVolume(volume);
+	pSourceVoice->SetFrequencyRatio(pitch);
 	result = pSourceVoice->SubmitSourceBuffer(&buf);
 	result = pSourceVoice->Start();
 
@@ -125,6 +127,35 @@ void SoundManager::StopWave(uint32_t soundHandle) {
 	// すでに送信済みのバッファをクリアする
 	activeVoices_[soundHandle]->FlushSourceBuffers();
 }
+
+//==================================================
+// ハンドルを指定して一時停止する
+void SoundManager::PauseWave(uint32_t soundHandle) {
+	assert(soundHandle < soundDataContainer_.size());
+
+	// このハンドルがまだ一度も再生されていない場合は何もしない
+	if (soundHandle >= activeVoices_.size() || activeVoices_[soundHandle] == nullptr) {
+		return;
+	}
+
+	// 再生を止めるだけ(バッファは破棄しない)
+	activeVoices_[soundHandle]->Stop();
+}
+
+//==================================================
+// ハンドルを指定して一時停止中の再生を再開する
+void SoundManager::ResumeWave(uint32_t soundHandle) {
+	assert(soundHandle < soundDataContainer_.size());
+
+	// このハンドルがまだ一度も再生されていない場合は何もしない
+	if (soundHandle >= activeVoices_.size() || activeVoices_[soundHandle] == nullptr) {
+		return;
+	}
+
+	// 止まっていた位置から再生を再開する
+	activeVoices_[soundHandle]->Start();
+}
+
 
 /*=====================
 privateな内部処理
