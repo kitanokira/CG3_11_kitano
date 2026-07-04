@@ -183,8 +183,8 @@ int Engine::LoadSound(const std::string& filePath) {
 	return static_cast<int>(soundManager_.LoadWave(filePath));
 }
 
-void Engine::PlayAudio(int soundHandle) {
-	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle));
+void Engine::PlayAudio(int soundHandle, bool loopFlag) {
+	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle), loopFlag);
 }
 
 

@@ -14,7 +14,7 @@ public:
 	~SoundManager();
 
 	void Initialize();
-	
+
 
 	/// <summary>
 	/// 音声データの読み込み
@@ -24,10 +24,11 @@ public:
 	uint32_t LoadWave(const std::string& filePath);
 
 	/// <summary>
-	/// 音声再生
+	/// ハンドルを指定して再生する
 	/// </summary>
-	/// <param name="soundHandle"></param>
-	void PlayWave(uint32_t soundHandle);
+	/// <param name="soundHandle">再生する音声のハンドル</param>
+	/// <param name="loopFlag">ループ再生フラグ(true:ループする, false:1回だけ再生)</param>
+	void PlayWave(uint32_t soundHandle, bool loopFlag = false);
 
 private:
 	ComPtr<IXAudio2> xAudio2_;
@@ -35,6 +36,9 @@ private:
 
 	// 読み込んだ音声データをまとめて保持(indexがそのままハンドルになる)
 	std::vector<SoundData> soundDataContainer_;
+
+	// ハンドルごとに、現在再生に使っているSourceVoiceを保持
+	std::vector<IXAudio2SourceVoice*> activeVoices_;
 
 	// 内部の実読み込み処理(構造体パースのみ担当)
 	SoundData LoadWaveFile(const std::string& filePath);

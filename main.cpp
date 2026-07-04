@@ -25,7 +25,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	ObjModel* planeModel = engine->LoadObj("resources", "axis.obj");
 
 	// 音声データの読み込み(起動時、1回だけ)
-	int bgmHandle = engine->LoadSound("Resources/shining_star.wav");
+	int bgmHandle = engine->LoadSound("Resources/sanpo.wav");
 	//int sanpoHandle = engine->LoadSound("Resources/sanpo.wav");
 
 	/*==========
@@ -53,6 +53,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　更新処理
 		===================================*/
 		//transform.rotate.y += 0.03f;
+
+		
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");

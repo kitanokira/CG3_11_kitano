@@ -5,7 +5,16 @@
 //==================================================
 // 終了：読み込んだ全音声データをまとめて解放
 SoundManager::~SoundManager() {
+	// アクティブな全Voiceを破棄
+	for (auto& voice : activeVoices_) {
+		if (voice != nullptr) {
+			voice->DestroyVoice();
+		}
+	}
+
 	// XAudio2解放
+	 // 再生中データを先に解放すると異常停止する可能性があるため、
+	// 必ずXAudio2自体のインスタンスを解放してから、全音声データを解放する
 	xAudio2_.Reset();
 
 	for (auto& soundData : soundDataContainer_) {
@@ -42,9 +51,35 @@ uint32_t SoundManager::LoadWave(const std::string& filePath) {
 
 //==================================================
 // ハンドルを指定して再生する
-void SoundManager::PlayWave(uint32_t soundHandle) {
+void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag){
 	// 存在チェック(範囲外のハンドルを指定したらassertで止める)
 	assert(soundHandle < soundDataContainer_.size());
+
+	// ループ回数の決定(true なら無限ループ、false なら1回だけ)
+	UINT32 loopCount = loopFlag ? XAUDIO2_LOOP_INFINITE : 0;
+
+	// すでに同じハンドルの音が再生中かチェック
+	if (soundHandle < activeVoices_.size() && activeVoices_[soundHandle] != nullptr) {
+		XAUDIO2_VOICE_STATE state;
+		activeVoices_[soundHandle]->GetState(&state);
+		if (state.BuffersQueued > 0) {
+			// まだ再生中なので、何もせず終了(多重再生を防止)
+			return;
+		}
+
+		// 再生が終わっているので、同じVoiceを使い回して再生し直す
+		const SoundData& soundData = soundDataContainer_[soundHandle];
+		XAUDIO2_BUFFER buf{};
+		buf.pAudioData = soundData.pBuffer;
+		buf.AudioBytes = soundData.bufferSize;
+		buf.Flags = XAUDIO2_END_OF_STREAM;
+		buf.LoopCount = loopCount;
+
+		activeVoices_[soundHandle]->SubmitSourceBuffer(&buf);
+		activeVoices_[soundHandle]->Start();
+		return;
+	}
+
 	const SoundData& soundData = soundDataContainer_[soundHandle];
 
 	HRESULT result;
@@ -59,10 +94,17 @@ void SoundManager::PlayWave(uint32_t soundHandle) {
 	buf.pAudioData = soundData.pBuffer;//波形データの先頭アドレス
 	buf.AudioBytes = soundData.bufferSize;//「このボイスに、このデータを流し込む」の準備
 	buf.Flags = XAUDIO2_END_OF_STREAM;//「このバッファがデータの最後です」というフラグ
+	buf.LoopCount = loopCount;
 
 	//波形データの再生
 	result = pSourceVoice->SubmitSourceBuffer(&buf);
 	result = pSourceVoice->Start();
+
+	// activeVoices_のサイズが足りなければ広げておく
+	if (activeVoices_.size() <= soundHandle) {
+		activeVoices_.resize(soundHandle + 1, nullptr);
+	}
+	activeVoices_[soundHandle] = pSourceVoice;
 }
 
 /*=====================

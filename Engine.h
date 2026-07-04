@@ -65,7 +65,7 @@ public:
 	/// WAV音声読み込み
 	int LoadSound(const std::string& filePath);
 	/// 音声再生
-	void PlayAudio(int soundHandle);
+	void PlayAudio(int soundHandle, bool loopFlag = false);
 
 private:
 	// エンジンが内部で隠し持つシステム
