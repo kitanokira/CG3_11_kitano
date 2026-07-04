@@ -24,9 +24,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// ObjModelの読み込み
 	ObjModel* planeModel = engine->LoadObj("resources", "axis.obj");
 
-	// 音声データの読み込み(起動時、1回だけ)
-	int bgmHandle = engine->LoadSound("Resources/LT129_BPM76_LONG.mp3");
-	//int sanpoHandle = engine->LoadSound("Resources/sanpo.wav");
+	// 音声データの読み込み
+	int bgmHandle = engine->LoadSound("Resources/maou_14_shining_star.mp3");
 
 	/*==========
 	変数の宣言
@@ -43,7 +42,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	float   lightIntensity = 1.0f;
 
 	//サウンド再生
-	engine->PlayAudio(bgmHandle,false,0.8f,1.5f);
+	engine->PlayAudio(bgmHandle, true, 0.8f, 1.0f);
 	//ウィンドウのxボタンがおされるまでループ
 	while (engine->ProcessMessage()) {
 
@@ -53,7 +52,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　更新処理
 		===================================*/
 		//transform.rotate.y += 0.03f;
-
+		
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");
@@ -101,7 +100,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===================================*/
 
 		engine->DrawObj(planeModel, transform, cameraTransform, color);
-
 
 		// フレーム終了
 		engine->EndFrame();

@@ -44,24 +44,8 @@ void SoundManager::Initialize() {
 //==================================================
 // 音声データを読み込み、ハンドル(index)を返す
 uint32_t SoundManager::LoadWave(const std::string& filePath) {
-	// 拡張子を取得(小文字化して判定)
-	std::string ext;
-	size_t dotPos = filePath.find_last_of('.');
-	if (dotPos != std::string::npos) {
-		ext = filePath.substr(dotPos + 1);
-		for (auto& c : ext) c = static_cast<char>(tolower(c));
-	}
-
-	SoundData soundData{};
-	// 実際のファイル読み込み・パース処理
-	if (ext == "mp3") {
-		soundData = LoadMp3File(filePath);
-	}
-	else {
-		// デフォルトはwav扱い
-		soundData = LoadWaveFile(filePath);
-	}
 	
+	SoundData soundData = LoadAudioFile(filePath);	
 
 	// 現在の要素数がそのまま新しいハンドル(index)になる
 	uint32_t handle = static_cast<uint32_t>(soundDataContainer_.size());
@@ -183,78 +167,8 @@ privateな内部処理
 ======================*/
 
 //==================================================
-// .wavファイルを読み込んでSoundDataとして返す
-SoundData SoundManager::LoadWaveFile(const std::string& filePath) {
-
-	//-----ファイルオープン-----
-	//ファイル入力ストリームのインスタンス
-	std::ifstream file;
-	//.wavファイルをバイナリモードで開く
-	file.open(filePath, std::ios_base::binary);
-	//ファイルオープン失敗を検出
-	assert(file.is_open());
-
-	//-----.wavデータ読み込み-----
-	//RIFFヘッダ読み込み
-	RiffHeader riff;
-	file.read((char*)&riff, sizeof(riff));
-	//ファイルがRIFFかチェック
-	if (strncmp(riff.chunk.id, "RIFF", 4) != 0) {
-		assert(0);
-	}
-	//ファイルがWAVEかチェック
-	if (strncmp(riff.type, "WAVE", 4) != 0) {
-		assert(0);
-	}
-	//Formatチャンクの読み込み
-	FormatChunk format = {};
-	//チャンクヘッダーの確認
-	file.read((char*)&format, sizeof(ChunkHeader));
-	if (strncmp(format.chunk.id, "fmt ", 4) != 0) {
-		assert(0);
-	}
-
-	//チャンク本体の読み込み
-	assert(format.chunk.size <= sizeof(format.fmt));
-	file.read((char*)&format.fmt, format.chunk.size);
-
-	//Dataチャンクの読み込み
-	ChunkHeader data;
-	file.read((char*)&data, sizeof(data));
-
-	// "data"チャンクに出会うまで、未知のチャンク(JUNK, LIST, factなど)は全て読み飛ばす
-	while (strncmp(data.id, "data", 4) != 0) {
-		// 読み取り位置を、今のチャンクの終わりまで進める
-		file.seekg(data.size, std::ios_base::cur);
-
-		// 次のチャンクヘッダを読み込む
-		file.read((char*)&data, sizeof(data));
-
-		// ファイルの終端まで来てしまった場合は異常
-		if (file.eof()) {
-			assert(0);
-		}
-	}
-
-	//Dataチャンクのデータ部(波形データ)の読み込み
-	char* pBuffer = new char[data.size];
-	file.read(pBuffer, data.size);
-	//Waveファイルを閉じる
-	file.close();
-
-	//-----読み込んだ音声データをreurn
-	//returnするための音声データ
-	SoundData soundData = {};
-	soundData.wfex = format.fmt;
-	soundData.pBuffer = reinterpret_cast<BYTE*>(pBuffer);
-	soundData.bufferSize = data.size;
-
-	return soundData;
-}
-
-//==================================================
 // .mp3ファイルを読み込んでSoundDataとして返す
-SoundData SoundManager::LoadMp3File(const std::string& filePath) {
+SoundData SoundManager::LoadAudioFile(const std::string& filePath) {
 	// std::string → std::wstring変換(Media FoundationはWパス)
 	std::wstring wFilePath(filePath.begin(), filePath.end());
 

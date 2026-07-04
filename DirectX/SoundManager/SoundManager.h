@@ -70,8 +70,7 @@ private:
 	std::vector<IXAudio2SourceVoice*> activeVoices_;
 
 	// 内部の実読み込み処理(構造体パースのみ担当)
-	SoundData LoadWaveFile(const std::string& filePath);
-	SoundData LoadMp3File(const std::string& filePath);
+	SoundData LoadAudioFile(const std::string& filePath);
 
 	/// <summary>
 	/// サウンドデータの解放
