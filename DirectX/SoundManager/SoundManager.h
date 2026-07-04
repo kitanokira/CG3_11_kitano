@@ -1,5 +1,10 @@
 #pragma once
 #include<xaudio2.h>
+
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
+
 #include<fstream>
 #include <wrl.h>
 #include<vector>
@@ -7,6 +12,10 @@
 #include"SoundData.h"
 
 #pragma comment(lib,"xaudio2.lib")
+
+#pragma comment(lib, "mfplat.lib")
+#pragma comment(lib, "mfreadwrite.lib")
+#pragma comment(lib, "mfuuid.lib")
 
 class SoundManager {
 public:
@@ -17,7 +26,7 @@ public:
 
 
 	/// <summary>
-	/// 音声データの読み込み
+	/// 音声データの読み込み(拡張子で.wav / .mp3を自動判定)
 	/// </summary>
 	/// <param name="filePath"></param>
 	/// <returns></returns>ハンドル(int)を返す
@@ -62,6 +71,7 @@ private:
 
 	// 内部の実読み込み処理(構造体パースのみ担当)
 	SoundData LoadWaveFile(const std::string& filePath);
+	SoundData LoadMp3File(const std::string& filePath);
 
 	/// <summary>
 	/// サウンドデータの解放
