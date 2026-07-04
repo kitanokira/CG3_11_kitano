@@ -51,7 +51,7 @@ uint32_t SoundManager::LoadWave(const std::string& filePath) {
 
 //==================================================
 // ハンドルを指定して再生する
-void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag){
+void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume){
 	// 存在チェック(範囲外のハンドルを指定したらassertで止める)
 	assert(soundHandle < soundDataContainer_.size());
 
@@ -75,6 +75,7 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag){
 		buf.Flags = XAUDIO2_END_OF_STREAM;
 		buf.LoopCount = loopCount;
 
+		activeVoices_[soundHandle]->SetVolume(volume);
 		activeVoices_[soundHandle]->SubmitSourceBuffer(&buf);
 		activeVoices_[soundHandle]->Start();
 		return;
@@ -97,6 +98,7 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag){
 	buf.LoopCount = loopCount;
 
 	//波形データの再生
+	pSourceVoice->SetVolume(volume);
 	result = pSourceVoice->SubmitSourceBuffer(&buf);
 	result = pSourceVoice->Start();
 

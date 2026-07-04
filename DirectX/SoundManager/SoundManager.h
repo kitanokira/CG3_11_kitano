@@ -28,7 +28,8 @@ public:
 	/// </summary>
 	/// <param name="soundHandle">再生する音声のハンドル</param>
 	/// <param name="loopFlag">ループ再生フラグ(true:ループする, false:1回だけ再生)</param>
-	void PlayWave(uint32_t soundHandle, bool loopFlag = false);
+	/// <param name="volume">音量(0.0f:無音 ～ 1.0f:元の音量。1.0fより大きい値も指定可能)</param>
+	void PlayWave(uint32_t soundHandle, bool loopFlag = false,float volume = 1.0f);
 
 	/// <summary>
 	/// ハンドルを指定して再生を停止する
