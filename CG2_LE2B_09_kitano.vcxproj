@@ -104,8 +104,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="DirectX\Debug\DebugLayer.cpp" />
     <ClCompile Include="DirectX\DirectXCommon.cpp" />
     <ClCompile Include="DirectX\DXCManager\DXCManager.cpp" />
+    <ClCompile Include="DirectX\InputManager\GamePad\GaemPad.cpp" />
     <ClCompile Include="DirectX\InputManager\InputManager.cpp" />
-    <ClCompile Include="DirectX\InputManager\Keyboard.cpp" />
+    <ClCompile Include="DirectX\InputManager\Keyboard\Keyboard.cpp" />
     <ClCompile Include="DirectX\ObjModel\ObjModel.cpp" />
     <ClCompile Include="DirectX\PipelineManager\PipelineManager.cpp" />
     <ClCompile Include="DirectX\SoundManager\SoundManager.cpp" />
@@ -177,9 +178,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="DirectX\Debug\DebugLayer.h" />
     <ClInclude Include="DirectX\DirectXCommon.h" />
     <ClInclude Include="DirectX\DXCManager\DXCManager.h" />
+    <ClInclude Include="DirectX\InputManager\GamePad\GaemPad.h" />
     <ClInclude Include="DirectX\InputManager\IInputDevice.h" />
     <ClInclude Include="DirectX\InputManager\InputManager.h" />
-    <ClInclude Include="DirectX\InputManager\keyboard.h" />
+    <ClInclude Include="DirectX\InputManager\Keyboard\Keyboard.h" />
     <ClInclude Include="DirectX\ObjModel\ObjModel.h" />
     <ClInclude Include="DirectX\PipelineManager\PipelineManager.h" />
     <ClInclude Include="DirectX\SoundManager\SoundData.h" />

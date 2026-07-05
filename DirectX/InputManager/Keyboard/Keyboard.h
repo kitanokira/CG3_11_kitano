@@ -1,6 +1,6 @@
 #pragma once
-#include"IInputDevice.h"
-#include"../ComPtr.h"
+#include"../IInputDevice.h"
+#include"../../ComPtr.h"
 #define DIRECTINPUT_VERSION 0x0800  //DirectInputのバージョン指定
 #include <dinput.h>
 

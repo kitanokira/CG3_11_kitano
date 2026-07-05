@@ -76,6 +76,12 @@
     <Filter Include="DirectX\InputManager">
       <UniqueIdentifier>{39aac923-adb4-40a2-9319-26691f149c09}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\InputManager\GamePad">
+      <UniqueIdentifier>{3de4dfe6-c6f5-489a-8cf7-4837b3ca628c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\InputManager\KeyBoard">
+      <UniqueIdentifier>{8f70860a-c9e5-4698-8611-392118ddae82}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -162,11 +168,14 @@
     <ClCompile Include="DirectX\SoundManager\SoundManager.cpp">
       <Filter>DirectX\SoundManager</Filter>
     </ClCompile>
-    <ClCompile Include="DirectX\InputManager\Keyboard.cpp">
-      <Filter>DirectX\InputManager</Filter>
-    </ClCompile>
     <ClCompile Include="DirectX\InputManager\InputManager.cpp">
       <Filter>DirectX\InputManager</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\InputManager\Keyboard\Keyboard.cpp">
+      <Filter>DirectX\InputManager\KeyBoard</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\InputManager\GamePad\GaemPad.cpp">
+      <Filter>DirectX\InputManager\GamePad</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -280,8 +289,11 @@
     <ClInclude Include="DirectX\InputManager\InputManager.h">
       <Filter>DirectX\InputManager</Filter>
     </ClInclude>
-    <ClInclude Include="DirectX\InputManager\keyboard.h">
-      <Filter>DirectX\InputManager</Filter>
+    <ClInclude Include="DirectX\InputManager\Keyboard\Keyboard.h">
+      <Filter>DirectX\InputManager\KeyBoard</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\InputManager\GamePad\GaemPad.h">
+      <Filter>DirectX\InputManager\GamePad</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

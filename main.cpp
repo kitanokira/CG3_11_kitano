@@ -51,13 +51,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/*==================================
 		　　　　　更新処理
 		===================================*/
-		//transform.rotate.y += 0.03f;
+		
 		if (engine->IsKeyTrigger(DIK_SPACE)) {
-			engine->PauseAudio(bgmHandle);
+			engine->PauseAudio(bgmHandle);//一時停止
 		}
 
 		if (engine->IsKeyTrigger(DIK_RETURN)) {
-			engine->ResumeAudio(bgmHandle);
+			engine->ResumeAudio(bgmHandle);//再生開始
 		}
 
 #ifdef USE_IMGUI

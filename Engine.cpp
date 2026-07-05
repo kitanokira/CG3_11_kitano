@@ -125,6 +125,7 @@ int Engine::LoadTexture(const std::string& filePath) {
 	return static_cast<int>(handle);
 }
 
+// ---- 般的なDraw関数関連 ----
 void Engine::DrawTriangle(
 	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, int textureHandle) {
 
@@ -169,6 +170,7 @@ void Engine::DrawSphere(
 
 }
 
+// ---- 3Dモデル関連 ----
 ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& filename) {
 	ObjModel* model = new ObjModel(dXCommon_->GetDevice().Get(), directoryPath, filename);
 
@@ -191,6 +193,8 @@ void Engine::DrawObj(ObjModel* model, const Transform& transform, const Transfor
 	model->Draw(dXCommon_->GetCommandList().Get(), transform, cameraTransform, color, index);
 }
 
+
+// ---- サウンド関連 ----
 int Engine::LoadSound(const std::string& filePath) {
 	return static_cast<int>(soundManager_.LoadWave(filePath));
 }
@@ -211,7 +215,7 @@ void Engine::ResumeAudio(int soundHandle) {
 	soundManager_.ResumeWave(static_cast<uint32_t>(soundHandle));
 }
 
-
+// ---- キーボード関連 ----
 bool Engine::IsKeyDown(BYTE keyNumber) const {
 	return inputManager_->IsKeyDown(keyNumber);
 }
@@ -226,6 +230,45 @@ bool Engine::IsKeyTrigger(BYTE keyNumber) const {
 
 bool Engine::IsKeyRelease(BYTE keyNumber) const {
 	return inputManager_->IsKeyRelease(keyNumber);
+}
+
+// ---- ゲームパッド関連(ボタン) ----
+bool Engine::IsPadButtonDown(WORD button) const {
+	return inputManager_->IsPadButtonDown(button);
+}
+bool Engine::IsPadButtonTrigger(WORD button) const {
+	return inputManager_->IsPadButtonTrigger(button);
+}
+bool Engine::IsPadButtonRelease(WORD button) const {
+	return inputManager_->IsPadButtonRelease(button);
+}
+
+// ---- ゲームパッド関連(トリガー: uint8_t → BYTEに変換) ----
+bool Engine::IsLeftTriggerDown(uint8_t threshold) const {
+	return inputManager_->IsLeftTriggerDown(static_cast<BYTE>(threshold));
+}
+bool Engine::IsRightTriggerDown(uint8_t threshold) const {
+	return inputManager_->IsRightTriggerDown(static_cast<BYTE>(threshold));
+}
+BYTE Engine::GetLeftTriggerValue() const {
+	return inputManager_->GetLeftTriggerValue();
+}
+BYTE Engine::GetRightTriggerValue() const {
+	return inputManager_->GetRightTriggerValue();
+}
+
+// ---- ゲームパッド関連(スティック: uint16_t → SHORTに変換) ----
+float Engine::GetLeftStickX(uint16_t deadZone) const {
+	return inputManager_->GetLeftStickX(static_cast<SHORT>(deadZone));
+}
+float Engine::GetLeftStickY(uint16_t deadZone) const {
+	return inputManager_->GetLeftStickY(static_cast<SHORT>(deadZone));
+}
+float Engine::GetRightStickX(uint16_t deadZone) const {
+	return inputManager_->GetRightStickX(static_cast<SHORT>(deadZone));
+}
+float Engine::GetRightStickY(uint16_t deadZone) const {
+	return inputManager_->GetRightStickY(static_cast<SHORT>(deadZone));
 }
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {

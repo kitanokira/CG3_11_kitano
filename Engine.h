@@ -87,6 +87,23 @@ public:
 	bool IsKeyTrigger(BYTE keyNumber) const;
 	bool IsKeyRelease(BYTE keyNumber) const;
 
+	// ---- ゲームパッド関連(ボタン) ----
+	bool IsPadButtonDown(WORD button) const;
+	bool IsPadButtonTrigger(WORD button) const;
+	bool IsPadButtonRelease(WORD button) const;
+
+	// ---- ゲームパッド関連(トリガー: LT/RT) ----
+	bool IsLeftTriggerDown(uint8_t threshold = 30) const;
+	bool IsRightTriggerDown(uint8_t threshold = 30) const;
+	BYTE GetLeftTriggerValue() const;
+	BYTE GetRightTriggerValue() const;
+
+	// ---- ゲームパッド関連(スティック) ----
+	float GetLeftStickX(uint16_t deadZone = 8000) const;
+	float GetLeftStickY(uint16_t deadZone = 8000) const;
+	float GetRightStickX(uint16_t deadZone = 8000) const;
+	float GetRightStickY(uint16_t deadZone = 8000) const;
+
 private:
 	// エンジンが内部で隠し持つシステム
 	WinApp* winApp_ = nullptr;
