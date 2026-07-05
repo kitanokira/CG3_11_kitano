@@ -52,7 +52,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　更新処理
 		===================================*/
 		//transform.rotate.y += 0.03f;
-		
+		if (engine->IsKeyTrigger(DIK_SPACE)) {
+			engine->PauseAudio(bgmHandle);
+		}
+
+		if (engine->IsKeyTrigger(DIK_RETURN)) {
+			engine->ResumeAudio(bgmHandle);
+		}
 
 #ifdef USE_IMGUI
 		ImGui::Begin("Triangle Inspector");

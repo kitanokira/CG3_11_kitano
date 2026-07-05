@@ -25,6 +25,12 @@ void Engine::Initialize(const wchar_t* title) {
 	dXCommon_->Initializer(winApp_->GetHwnd());
 
 	/*=====================
+	 2.5 入力初期化   ← ここがスライドの「DirectX初期化処理の末尾」に対応
+	======================*/
+	inputManager_ = new InputManager(winApp_->GetHwnd());
+	inputManager_->Initialize();
+
+	/*=====================
 	 3. DXC初期化
 	======================*/
 	dxcManager_ = new DXCManager();
@@ -61,6 +67,7 @@ void Engine::Finalize() {
 	delete defaultSphere_;
 	delete defaultSprite_;
 	delete defaultTriangle_;
+	delete inputManager_;
 	delete dxcManager_;
 	delete dXCommon_;
 	delete winApp_;
@@ -79,6 +86,10 @@ void Engine::BeginFrame() {
 	spriteIndex_ = 0;
 	sphereIndex_ = 0;
 	objDrawIndices_.clear();
+
+	//入力情報の更新
+	inputManager_->Update();
+
 	//描画処理前
 	dXCommon_->PreDraw();
 
@@ -123,7 +134,7 @@ void Engine::DrawTriangle(
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultTriangle_->SetTexture(handle);
 	//更新して描画
-	defaultTriangle_->Update(transform, cameraTransform, uvTransform,triangleIndex_);
+	defaultTriangle_->Update(transform, cameraTransform, uvTransform, triangleIndex_);
 	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, triangleIndex_);
 	triangleIndex_++;
 }
@@ -184,8 +195,8 @@ int Engine::LoadSound(const std::string& filePath) {
 	return static_cast<int>(soundManager_.LoadWave(filePath));
 }
 
-void Engine::PlayAudio(int soundHandle, bool loopFlag, float volume,float pitch) {
-	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle), loopFlag, volume,pitch);
+void Engine::PlayAudio(int soundHandle, bool loopFlag, float volume, float pitch) {
+	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle), loopFlag, volume, pitch);
 }
 
 void Engine::StopAudio(int soundHandle) {
@@ -198,6 +209,23 @@ void Engine::PauseAudio(int soundHandle) {
 
 void Engine::ResumeAudio(int soundHandle) {
 	soundManager_.ResumeWave(static_cast<uint32_t>(soundHandle));
+}
+
+
+bool Engine::IsKeyDown(BYTE keyNumber) const {
+	return inputManager_->IsKeyDown(keyNumber);
+}
+
+bool Engine::IsKeyUp(BYTE keyNumber) const {
+	return inputManager_->IsKeyUp(keyNumber);
+}
+
+bool Engine::IsKeyTrigger(BYTE keyNumber) const {
+	return inputManager_->IsKeyTrigger(keyNumber);
+}
+
+bool Engine::IsKeyRelease(BYTE keyNumber) const {
+	return inputManager_->IsKeyRelease(keyNumber);
 }
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {

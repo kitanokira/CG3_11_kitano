@@ -73,6 +73,9 @@
     <Filter Include="DirectX\SoundManager">
       <UniqueIdentifier>{a6e6d495-a486-44d3-8b59-5ba091b116eb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\InputManager">
+      <UniqueIdentifier>{39aac923-adb4-40a2-9319-26691f149c09}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -159,8 +162,11 @@
     <ClCompile Include="DirectX\SoundManager\SoundManager.cpp">
       <Filter>DirectX\SoundManager</Filter>
     </ClCompile>
-    <ClCompile Include="DirectX\SoundManager\SaundData.cpp">
-      <Filter>DirectX\SoundManager</Filter>
+    <ClCompile Include="DirectX\InputManager\Keyboard.cpp">
+      <Filter>DirectX\InputManager</Filter>
+    </ClCompile>
+    <ClCompile Include="DirectX\InputManager\InputManager.cpp">
+      <Filter>DirectX\InputManager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -267,6 +273,15 @@
     </ClInclude>
     <ClInclude Include="DirectX\ComPtr.h">
       <Filter>DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\InputManager\IInputDevice.h">
+      <Filter>DirectX\InputManager</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\InputManager\InputManager.h">
+      <Filter>DirectX\InputManager</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\InputManager\keyboard.h">
+      <Filter>DirectX\InputManager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
