@@ -9,6 +9,7 @@
 #include"DirectX/ObjModel/ObjModel.h"
 #include"DirectX/PipelineManager/PipelineManager.h"
 #include"DirectX/SoundManager/SoundManager.h"
+#include"DirectX/InputManager/InputManager.h"
 
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
@@ -64,14 +65,44 @@ public:
 
 	/// WAV音声読み込み
 	int LoadSound(const std::string& filePath);
+
+	/*========
+	音声関数
+	=========-*/
 	/// 音声再生
-	void PlayAudio(int soundHandle, bool loopFlag = false,float volume = 1.0f,float pitch = 1.0f);
+	void PlayAudio(int soundHandle, bool loopFlag = false, float volume = 1.0f, float pitch = 1.0f);
 	//音声停止
 	void StopAudio(int soundHandle);
 	//一時停止　(ResumeAUdioとセット使用)
 	void PauseAudio(int soundHandle);
 	//一時停止から再開 (PauseAudioとセット使用)
 	void ResumeAudio(int soundHandle);
+
+	/*=========
+	入力関数
+	=========*/
+	// ---- キーボード関連 ----
+	bool IsKeyDown(BYTE keyNumber) const;
+	bool IsKeyUp(BYTE keyNumber) const;
+	bool IsKeyTrigger(BYTE keyNumber) const;
+	bool IsKeyRelease(BYTE keyNumber) const;
+
+	// ---- ゲームパッド関連(ボタン) ----
+	bool IsPadButtonDown(WORD button) const;
+	bool IsPadButtonTrigger(WORD button) const;
+	bool IsPadButtonRelease(WORD button) const;
+
+	// ---- ゲームパッド関連(トリガー: LT/RT) ----
+	bool IsLeftTriggerDown(uint8_t threshold = 30) const;
+	bool IsRightTriggerDown(uint8_t threshold = 30) const;
+	BYTE GetLeftTriggerValue() const;
+	BYTE GetRightTriggerValue() const;
+
+	// ---- ゲームパッド関連(スティック) ----
+	float GetLeftStickX(uint16_t deadZone = 8000) const;
+	float GetLeftStickY(uint16_t deadZone = 8000) const;
+	float GetRightStickX(uint16_t deadZone = 8000) const;
+	float GetRightStickY(uint16_t deadZone = 8000) const;
 
 private:
 	// エンジンが内部で隠し持つシステム
@@ -80,6 +111,7 @@ private:
 	DXCManager* dxcManager_ = nullptr;
 	PipelineManager pipelineManager_;
 	SoundManager soundManager_;
+	InputManager* inputManager_ = nullptr;
 
 	// エンジンが内部で使い回す「描画の仕組み」
 	Triangle* defaultTriangle_ = nullptr;
