@@ -13,10 +13,10 @@ public:
 
     // ゲッター
     const Matrix4x4& GetViewMatrix() const {
-        return viewMatrix_;
+        return matView;
     }
     const Matrix4x4& GetProjectionMatrix() const {
-        return projectionMatrix_;
+        return matProjection;
     }
     Transform& GetTransform() {
         return transform_;
@@ -32,7 +32,9 @@ public:
     // 深度限界（奥側）
     float farZ_ = 100.0f;
 
+    // ビュー行列
+    Matrix4x4 matView;
+    // 射影行列
+    Matrix4x4 matProjection;
 private:
-    Matrix4x4 viewMatrix_;
-    Matrix4x4 projectionMatrix_;
 };

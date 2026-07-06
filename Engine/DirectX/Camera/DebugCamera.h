@@ -1,6 +1,7 @@
 #pragma once
 #include "Camera.h"
 
+
 class DebugCamera {
 public:
     /// <summary>

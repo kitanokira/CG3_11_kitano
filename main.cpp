@@ -58,15 +58,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　更新処理
 		===================================*/
 
-		if (Input::IsTriggerMouse(0)) {
+		if (Input::IsKeyTrigger(DIK_1)) {
 			engine->PauseAudio(bgmHandle);//一時停止
 		}
 
-		if (Input::IsTriggerMouse(1)) {
+		if (Input::IsKeyTrigger(DIK_2)) {
 			engine->ResumeAudio(bgmHandle);//再生開始
 		}
 
-		if (Input::IsKeyTrigger(DIK_F1)) {
+		if (Input::IsKeyTrigger(DIK_SPACE)) {
 			isDebugCameraActive = !isDebugCameraActive;
 		}
 
@@ -109,6 +109,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif
 		if (isDebugCameraActive) {
 			debugCamera.Update();
+
+			// デバッグカメラの行列だけをcameraにコピーする
+			camera.matView = debugCamera.GetCamera().matView;
+			camera.matProjection = debugCamera.GetCamera().matProjection;
 
 		}
 		else {
