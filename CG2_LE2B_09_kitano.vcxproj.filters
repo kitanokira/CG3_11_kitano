@@ -85,6 +85,9 @@
     <Filter Include="DirectX\Camera">
       <UniqueIdentifier>{6a7a4b78-a674-463d-85ee-2f5b24a4ee0b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\InputManager\Mouse">
+      <UniqueIdentifier>{9011dbc3-c0b5-4529-a08f-dd0820cec586}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -185,6 +188,9 @@
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Camera\Camera.cpp">
       <Filter>DirectX\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\InputManager\Mouse\Mouse.cpp">
+      <Filter>DirectX\InputManager\Mouse</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -309,6 +315,9 @@
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Camera\Camera.h">
       <Filter>DirectX\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\InputManager\Mouse\Mouse.h">
+      <Filter>DirectX\InputManager\Mouse</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

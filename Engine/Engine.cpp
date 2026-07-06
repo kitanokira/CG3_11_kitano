@@ -27,8 +27,7 @@ void Engine::Initialize(const wchar_t* title) {
 	/*=====================
 	 2.5 入力初期化   ← ここがスライドの「DirectX初期化処理の末尾」に対応
 	======================*/
-	inputManager_ = new InputManager(winApp_->GetHwnd());
-	inputManager_->Initialize();
+	Input::Initialize(winApp_->GetHwnd());
 
 	/*=====================
 	 3. DXC初期化
@@ -67,7 +66,6 @@ void Engine::Finalize() {
 	delete defaultSphere_;
 	delete defaultSprite_;
 	delete defaultTriangle_;
-	delete inputManager_;
 	delete dxcManager_;
 	delete dXCommon_;
 	delete winApp_;
@@ -88,7 +86,7 @@ void Engine::BeginFrame() {
 	objDrawIndices_.clear();
 
 	//入力情報の更新
-	inputManager_->Update();
+	Input::Update();
 
 	//描画処理前
 	dXCommon_->PreDraw();
@@ -127,7 +125,7 @@ int Engine::LoadTexture(const std::string& filePath) {
 
 // ---- 般的なDraw関数関連 ----
 void Engine::DrawTriangle(
-	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, int textureHandle) {
+	const Transform& transform,const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
@@ -135,7 +133,7 @@ void Engine::DrawTriangle(
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultTriangle_->SetTexture(handle);
 	//更新して描画
-	defaultTriangle_->Update(transform, cameraTransform, uvTransform, triangleIndex_);
+	defaultTriangle_->Update(transform, camera, uvTransform, triangleIndex_);
 	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, triangleIndex_);
 	triangleIndex_++;
 }
@@ -156,7 +154,7 @@ void Engine::DrawSprite(
 }
 
 void Engine::DrawSphere(
-	const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, int textureHandle) {
+	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
@@ -164,7 +162,7 @@ void Engine::DrawSphere(
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultSphere_->SetTextureHandle(handle);
 	//更新して描画
-	defaultSphere_->Update(transform, cameraTransform, uvTransform, sphereIndex_);
+	defaultSphere_->Update(transform, camera, uvTransform, sphereIndex_);
 	defaultSphere_->Draw(dXCommon_->GetCommandList().Get(), color, sphereIndex_);
 	sphereIndex_++;
 
@@ -215,61 +213,6 @@ void Engine::ResumeAudio(int soundHandle) {
 	soundManager_.ResumeWave(static_cast<uint32_t>(soundHandle));
 }
 
-// ---- キーボード関連 ----
-bool Engine::IsKeyDown(BYTE keyNumber) const {
-	return inputManager_->IsKeyDown(keyNumber);
-}
-
-bool Engine::IsKeyUp(BYTE keyNumber) const {
-	return inputManager_->IsKeyUp(keyNumber);
-}
-
-bool Engine::IsKeyTrigger(BYTE keyNumber) const {
-	return inputManager_->IsKeyTrigger(keyNumber);
-}
-
-bool Engine::IsKeyRelease(BYTE keyNumber) const {
-	return inputManager_->IsKeyRelease(keyNumber);
-}
-
-// ---- ゲームパッド関連(ボタン) ----
-bool Engine::IsPadButtonDown(WORD button) const {
-	return inputManager_->IsPadButtonDown(button);
-}
-bool Engine::IsPadButtonTrigger(WORD button) const {
-	return inputManager_->IsPadButtonTrigger(button);
-}
-bool Engine::IsPadButtonRelease(WORD button) const {
-	return inputManager_->IsPadButtonRelease(button);
-}
-
-// ---- ゲームパッド関連(トリガー: uint8_t → BYTEに変換) ----
-bool Engine::IsLeftTriggerDown(uint8_t threshold) const {
-	return inputManager_->IsLeftTriggerDown(static_cast<BYTE>(threshold));
-}
-bool Engine::IsRightTriggerDown(uint8_t threshold) const {
-	return inputManager_->IsRightTriggerDown(static_cast<BYTE>(threshold));
-}
-BYTE Engine::GetLeftTriggerValue() const {
-	return inputManager_->GetLeftTriggerValue();
-}
-BYTE Engine::GetRightTriggerValue() const {
-	return inputManager_->GetRightTriggerValue();
-}
-
-// ---- ゲームパッド関連(スティック: uint16_t → SHORTに変換) ----
-float Engine::GetLeftStickX(uint16_t deadZone) const {
-	return inputManager_->GetLeftStickX(static_cast<SHORT>(deadZone));
-}
-float Engine::GetLeftStickY(uint16_t deadZone) const {
-	return inputManager_->GetLeftStickY(static_cast<SHORT>(deadZone));
-}
-float Engine::GetRightStickX(uint16_t deadZone) const {
-	return inputManager_->GetRightStickX(static_cast<SHORT>(deadZone));
-}
-float Engine::GetRightStickY(uint16_t deadZone) const {
-	return inputManager_->GetRightStickY(static_cast<SHORT>(deadZone));
-}
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
 	defaultTriangle_->SetDirectionalLight(color, direction, intensity);

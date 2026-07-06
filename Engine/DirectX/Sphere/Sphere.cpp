@@ -1,6 +1,7 @@
 #include"Sphere.h"
 #include <cassert>
 #include <cmath>
+#include"../Camera/Camera.h"
 #include"../../WIndow/WindowConfig.h"
 
 // ─── バッファ作成用のヘルパー関数 ───
@@ -154,15 +155,12 @@ void Sphere::VertexResource(ID3D12Device* device) {
 }
 
 // ─── 更新処理 ───
-void Sphere::Update(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, int index) {
+void Sphere::Update(const Transform& transform, const Camera& camera, const Transform& uvTransform, int index) {
 	// 行列の再計算と書き込み
 	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
-	Matrix4x4 cameraMatrix = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
-	Matrix4x4 viewMatrix = Inverse(cameraMatrix);
-	Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 
 	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+	wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(camera.GetViewMatrix(), camera.GetProjectionMatrix()));
 	wvpDatas_[index]->World = worldMatrix;
 
 	// UV変換行列の更新

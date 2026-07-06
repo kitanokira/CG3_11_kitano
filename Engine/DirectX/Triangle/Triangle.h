@@ -11,6 +11,7 @@
 
 
 class DXCManager;//前方宣言
+class Camera;
 
 class Triangle
 {
@@ -19,7 +20,7 @@ public:
 	~Triangle();
 
 	//3D三角形の更新（行列計算などはクラス内でやってもらう）
-	void Update(const Transform& transform, const  Transform& cameraTransform, const Transform& uvTransform, int index);
+	void Update(const Transform& transform, const Camera& camera, const Transform& uvTransform, int index);
 
 	//三角形の描画
 	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);

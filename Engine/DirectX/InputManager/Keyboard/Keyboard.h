@@ -11,8 +11,9 @@
 class Keyboard : public IInputDevice
 {
 public:
-	Keyboard(HWND hWnd)
-		: m_hWnd(hWnd) {
+	Keyboard(ComPtr<IDirectInput8> directInput,HWND hWnd)
+		: m_directInput(directInput)
+		,m_hWnd(hWnd) {
 	}
 
 	/// <summary>

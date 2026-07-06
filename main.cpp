@@ -27,10 +27,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 音声データの読み込み
 	int bgmHandle = engine->LoadSound("Resources/maou_14_shining_star.mp3");
 
+	int uvChecker = engine->LoadTexture("Resources/uvChecker.png");
 	/*==========
 	変数の宣言
 	===========*/
 	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
+	//Transform cameraTransform = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
 	Transform spriteTransform{ {0.6f,0.6f,0.6f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 	Transform uvTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 
@@ -41,6 +43,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	float   lightIntensity = 1.0f;
 
 	Camera camera;
+	DebugCamera debugCamera;
+	bool isDebugCameraActive = false;
 	camera.transform_ = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
 
 	//サウンド再生
@@ -54,12 +58,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　更新処理
 		===================================*/
 
-		if (engine->IsKeyTrigger(DIK_SPACE)) {
+		if (Input::IsTriggerMouse(0)) {
 			engine->PauseAudio(bgmHandle);//一時停止
 		}
 
-		if (engine->IsKeyTrigger(DIK_RETURN)) {
+		if (Input::IsTriggerMouse(1)) {
 			engine->ResumeAudio(bgmHandle);//再生開始
+		}
+
+		if (Input::IsKeyTrigger(DIK_F1)) {
+			isDebugCameraActive = !isDebugCameraActive;
 		}
 
 #ifdef USE_IMGUI
@@ -99,8 +107,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		ImGui::End();
 #endif
+		if (isDebugCameraActive) {
+			debugCamera.Update();
 
-		camera.Update();
+		}
+		else {
+			camera.Update(); // ImGuiで直接camera.transform_をいじる
+		}
 
 		engine->SetDirectionalLight(lightColor, Normalize(lightDirection), lightIntensity);
 
@@ -108,6 +121,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　描画処理
 		===================================*/
 
+		engine->DrawSphere(transform, camera, uvTransform, color, uvChecker);
 		engine->DrawObj(planeModel, transform, camera, color);
 
 		// フレーム終了

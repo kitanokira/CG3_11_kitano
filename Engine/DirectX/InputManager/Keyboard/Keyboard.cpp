@@ -3,17 +3,8 @@
 
 void Keyboard::Initialize() {
 
-	//DirectInputの初期化
-	HRESULT result = DirectInput8Create(
-		GetModuleHandle(nullptr),
-		DIRECTINPUT_VERSION,
-		IID_IDirectInput8,
-		(void**)&m_directInput,
-		nullptr);
-	assert(SUCCEEDED(result));
-
 	// キーボードデバイスの生成
-	result = m_directInput->CreateDevice(GUID_SysKeyboard, &m_keyboardDevice, NULL);
+	HRESULT result = m_directInput->CreateDevice(GUID_SysKeyboard, &m_keyboardDevice, NULL);
 	assert(SUCCEEDED(result));
 	// 入力データ形式のセット
 	result = m_keyboardDevice->SetDataFormat(&c_dfDIKeyboard);   // 標準形式

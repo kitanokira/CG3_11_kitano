@@ -109,6 +109,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\DirectX\InputManager\GamePad\GamePad.cpp" />
     <ClCompile Include="Engine\DirectX\InputManager\InputManager.cpp" />
     <ClCompile Include="Engine\DirectX\InputManager\Keyboard\Keyboard.cpp" />
+    <ClCompile Include="Engine\DirectX\InputManager\Mouse\Mouse.cpp" />
     <ClCompile Include="Engine\DirectX\ObjModel\Loader\MtlLoader.cpp" />
     <ClCompile Include="Engine\DirectX\ObjModel\Loader\ObjLoader.cpp" />
     <ClCompile Include="Engine\DirectX\ObjModel\ObjModel.cpp" />
@@ -186,6 +187,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\DirectX\InputManager\IInputDevice.h" />
     <ClInclude Include="Engine\DirectX\InputManager\InputManager.h" />
     <ClInclude Include="Engine\DirectX\InputManager\Keyboard\Keyboard.h" />
+    <ClInclude Include="Engine\DirectX\InputManager\Mouse\Mouse.h" />
     <ClInclude Include="Engine\DirectX\ObjModel\Loader\MtlLoader.h" />
     <ClInclude Include="Engine\DirectX\ObjModel\Loader\ObjLoader.h" />
     <ClInclude Include="Engine\DirectX\ObjModel\ObjModel.h" />
