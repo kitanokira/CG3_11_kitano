@@ -114,9 +114,6 @@
     <ClCompile Include="DirectX\DirectXCommon.cpp">
       <Filter>DirectX</Filter>
     </ClCompile>
-    <ClCompile Include="DirectX\Debug\DebugLayer.cpp">
-      <Filter>DirectX\Debug</Filter>
-    </ClCompile>
     <ClCompile Include="externals\imgui\imgui_tables.cpp">
       <Filter>imgui</Filter>
     </ClCompile>
@@ -177,6 +174,9 @@
     <ClCompile Include="DirectX\InputManager\GamePad\GaemPad.cpp">
       <Filter>DirectX\InputManager\GamePad</Filter>
     </ClCompile>
+    <ClCompile Include="DirectX\Debug\DebugLayer.cpp">
+      <Filter>DirectX\Debug</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl" />
@@ -216,9 +216,6 @@
     </ClInclude>
     <ClInclude Include="DirectX\DirectXCommon.h">
       <Filter>DirectX</Filter>
-    </ClInclude>
-    <ClInclude Include="DirectX\Debug\DebugLayer.h">
-      <Filter>DirectX\Debug</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imstb_rectpack.h">
       <Filter>imgui</Filter>
@@ -294,6 +291,9 @@
     </ClInclude>
     <ClInclude Include="DirectX\InputManager\GamePad\GaemPad.h">
       <Filter>DirectX\InputManager\GamePad</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectX\Debug\DebugLayer.h">
+      <Filter>DirectX\Debug</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
