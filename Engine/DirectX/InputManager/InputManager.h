@@ -1,6 +1,6 @@
 #pragma once
 #include "Keyboard/Keyboard.h"
-#include"GamePad/GaemPad.h"
+#include"GamePad/GamePad.h"
 
 class InputManager
 {

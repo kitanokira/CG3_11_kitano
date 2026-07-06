@@ -1,7 +1,7 @@
 #include<Windows.h>
-#include"Engine.h"
+#include"Engine/Engine.h"
 #include <../externals/imgui/imgui.h>
-#include "DirectX/Debug/DebugLayer.h"
+#include "Engine/DirectX/Debug/DebugLayer.h"
 
 // リソースリークを検出するための仕組み
 // mainの一番最初に作ることで、一番最後にデストラクタが呼ばれるようにする
@@ -30,8 +30,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	/*==========
 	変数の宣言
 	===========*/
-	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,1.0f} };
-	Transform cameraTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
+	Transform transform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 	Transform spriteTransform{ {0.6f,0.6f,0.6f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 	Transform uvTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 
@@ -40,6 +39,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 	Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
 	float   lightIntensity = 1.0f;
+
+	Camera camera;
+	camera.transform_ = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
 
 	//サウンド再生
 	engine->PlayAudio(bgmHandle, true, 0.8f, 1.0f);
@@ -51,7 +53,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/*==================================
 		　　　　　更新処理
 		===================================*/
-		
+
 		if (engine->IsKeyTrigger(DIK_SPACE)) {
 			engine->PauseAudio(bgmHandle);//一時停止
 		}
@@ -64,10 +66,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ImGui::Begin("Triangle Inspector");
 		//カメラ
 		if (ImGui::CollapsingHeader("Camera")) {
-			ImGui::DragFloat3("CameraTranslate", &cameraTransform.translate.x, 0.01f, -100.0f, 100.0f);
-			ImGui::SliderAngle("CameraRotateX", &cameraTransform.rotate.x);
-			ImGui::SliderAngle("CameraRotateY", &cameraTransform.rotate.y);
-			ImGui::SliderAngle("CameraRotateZ", &cameraTransform.rotate.z);
+			ImGui::DragFloat3("CameraTranslate", &camera.transform_.translate.x, 0.01f, -100.0f, 100.0f);
+			ImGui::SliderAngle("CameraRotateX", &camera.transform_.rotate.x);
+			ImGui::SliderAngle("CameraRotateY", &camera.transform_.rotate.y);
+			ImGui::SliderAngle("CameraRotateZ", &camera.transform_.rotate.z);
 		}
 
 		if (ImGui::CollapsingHeader("obj")) {
@@ -96,16 +98,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 
 		ImGui::End();
-
-
 #endif
+
+		camera.Update();
+
 		engine->SetDirectionalLight(lightColor, Normalize(lightDirection), lightIntensity);
 
 		/*==================================
 		　　　　　描画処理
 		===================================*/
 
-		engine->DrawObj(planeModel, transform, cameraTransform, color);
+		engine->DrawObj(planeModel, transform, camera, color);
 
 		// フレーム終了
 		engine->EndFrame();

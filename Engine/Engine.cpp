@@ -1,7 +1,7 @@
 #include"Engine.h"
 #include "Dump/ExceptionHandler.h"
 #include "DirectX/TextureManager/TextureManager.h"
-#include "externals/imgui/ImguiManager.h"
+#include "../externals/imgui/ImguiManager.h"
 #include "DirectX/Triangle/Triangle.h" 
 #include "DirectX/Sprite/Sprite.h" 
 #include"DirectX/Sphere/Sphere.h"
@@ -184,13 +184,13 @@ ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& f
 	return model;
 }
 
-void Engine::DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color) {
+void Engine::DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color) {
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
 
 	int index = objDrawIndices_[model]++;
 	int textureHandle = objTextureHandles_[model];
 	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle)));
-	model->Draw(dXCommon_->GetCommandList().Get(), transform, cameraTransform, color, index);
+	model->Draw(dXCommon_->GetCommandList().Get(), transform, camera, color, index);
 }
 
 

@@ -10,6 +10,8 @@
 #include"DirectX/PipelineManager/PipelineManager.h"
 #include"DirectX/SoundManager/SoundManager.h"
 #include"DirectX/InputManager/InputManager.h"
+#include"DirectX/Camera/Camera.h"
+#include"DirectX/Camera/DebugCamera.h"
 
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
@@ -51,7 +53,7 @@ public:
 	// 球を描画する
 	void DrawSphere(const Transform& transform, const Transform& cameraTransform, const Transform& uvTransform, const Vector4& color, int textureHandle);
 	//任意のモデルを描画する
-	void DrawObj(ObjModel* model, const Transform& transform, const Transform& cameraTransform, const Vector4& color);
+	void DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color);
 
 
 	/*=========
