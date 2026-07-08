@@ -1,4 +1,4 @@
-#include"GaemPad.h"
+#include"GamePad.h"
 
 
 

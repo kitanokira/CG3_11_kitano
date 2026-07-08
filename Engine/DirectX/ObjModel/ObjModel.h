@@ -3,8 +3,9 @@
 #include <string>
 #include <wrl.h> 
 #include "../../Math/Transform.h"
-#include"../../ObjLoader.h"
-//#include "../TextureManager/TextureManager.h"
+#include"Loader/ObjLoader.h"
+
+class Camera;
 
 class ObjModel
 {
@@ -13,7 +14,7 @@ public:
 	~ObjModel();
 
 	// TransformとカメラだけでDrawできる形に
-	void Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Transform& cameraTransform, const Vector4& color, int index);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Camera& camera, const Vector4& color, int index);
 
 	std::string GetTextureName() const {
 		return textureName_;
@@ -28,7 +29,7 @@ public:
 private:
 	static constexpr int kMaxDrawCount = 128;
 
-	void Update(const Transform& transform, const Transform& cameraTransform, int index);
+	void Update(const Transform& transform, const Camera& camera, int index);
 
 	void VertexResource(ID3D12Device* device);
 	void WvpResource(ID3D12Device* device);

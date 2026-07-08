@@ -1,6 +1,7 @@
 #include"ObjModel.h"
 #include <cassert>
 #include <cstring>
+#include"../Camera/Camera.h"
 #include "../../Window/WindowConfig.h"
 
 // ─── バッファ作成用のヘルパー関数 ───
@@ -101,20 +102,17 @@ void ObjModel::SetDirectionalLight(const Vector4& color, const Vector3& directio
 }
 
 // ─── 更新処理 ───
-void ObjModel::Update(const Transform& transform, const Transform& cameraTransform, int index) {
+void ObjModel::Update(const Transform& transform, const Camera& camera, int index) {
     Matrix4x4 worldMatrix      = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
-    Matrix4x4 cameraMatrix     = MakeAffineMatrix(cameraTransform.scale, cameraTransform.rotate, cameraTransform.translate);
-    Matrix4x4 viewMatrix       = Inverse(cameraMatrix);
-    Matrix4x4 projectionMatrix = MakePerspectiveFovMatrix(0.45f, float(kClientWidth) / float(kClientHeight), 0.1f, 100.0f);
 
-    wvpDatas_[index]->WVP   = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+    wvpDatas_[index]->WVP   = Multiply(worldMatrix, Multiply(camera.GetViewMatrix(), camera.GetProjectionMatrix()));
     wvpDatas_[index]->World = worldMatrix;
 }
 
 // ─── 描画処理 ───
-void ObjModel::Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Transform& cameraTransform, const Vector4& color, int index) {
+void ObjModel::Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Camera& camera, const Vector4& color, int index) {
 
-    Update(transform, cameraTransform,index);
+    Update(transform, camera,index);
 
     materialDatas_[index]->color = color;
 
