@@ -2,7 +2,7 @@
 #include "../InputManager/InputManager.h"
 
 namespace {
-	constexpr float kWheelSensitivity = 0.001f; // 前後の速さ係数
+	constexpr float kWheelSensitivity = 0.005f; // 前後の速さ係数
 	constexpr float kMoveSensitivity = 0.01f;//左右上下移動の速さ係数
 	constexpr float kRotateSensitivity = 0.001f;// 回転の速さ係数
 	constexpr int32_t kMouseButtonRight = 1;  // DirectInput準拠: 0=左, 1=右, 2=中
@@ -14,15 +14,8 @@ void DebugCamera::Update() {
 	// ─── 1. 前後移動(マウスホイール) ───
 	int32_t wheel = Input::GetWheel();
 	if (wheel != 0) {
-		float speed = static_cast<float>(wheel) * kWheelSensitivity; // ホイールの単位に合わせて調整
-		// カメラ移動ベクトル(ローカルのZ方向)
-		Vector3 move = { 0.0f, 0.0f, speed };
-
-		// 移動ベクトルを角度分だけ回転させる(平行移動なしの回転行列)
-		move = VectorTransform(move, matRot_);
-
-		// 移動ベクトル分だけ座標を加算する
-		translation_ += move;
+		distance_ -= static_cast<float>(wheel) * kWheelSensitivity; // ホイールの単位に合わせて調整
+		if (distance_ < 5.0f) distance_ = 5.0f; // 近づきすぎ防止
 	}
 
 	// ─── 2. 左右・上下移動(中ボタンドラッグ) ───
@@ -39,7 +32,7 @@ void DebugCamera::Update() {
 		move = VectorTransform(move, matRot_);
 
 		// 移動ベクトル分だけ座標を加算する
-		translation_ += move;
+		pivot_ += move;
 	}
 
 	// ─── 3. 回転(右ドラッグ) ───
@@ -53,8 +46,13 @@ void DebugCamera::Update() {
 		matRot_ = Multiply(matRotDelta, matRot_);
 	}
 
-	// ─── 4. camera_の行列を更新 ───
-	Matrix4x4 translateMatrix = MakeTranslateMatrix(translation_);
+	// ─── 4. カメラの位置を計算(ピボットから距離分だけ、現在の向きの逆方向に離れた位置) ───
+	Vector3 offset = { 0.0f, 0.0f, -distance_ };
+	offset = VectorTransform(offset, matRot_);
+	Vector3 cameraPos = pivot_ + offset;
+
+	// ─── 5. ビュー行列の更新 ───
+	Matrix4x4 translateMatrix = MakeTranslateMatrix(cameraPos);
 	Matrix4x4 worldMatrix = Multiply(matRot_, translateMatrix);
 	camera_.matView = Inverse(worldMatrix);
 

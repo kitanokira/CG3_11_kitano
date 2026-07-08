@@ -18,6 +18,8 @@ private:
 
     // 累積回転行列(オイラー角の代わり)
     Matrix4x4 matRot_ = MakeIdentity4x4();
-    // カメラのローカル座標
-    Vector3 translation_ = { 0, 0, -20 };
+    // 注視点(ピボットポイント)
+    Vector3 pivot_ = { 0, 0, 0 };
+    // ピボットからカメラまでの距離
+    float distance_ = 30.0f;
 };
