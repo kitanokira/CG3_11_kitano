@@ -23,16 +23,9 @@ public:
 	void Update(const Transform& transform, const Camera& camera, const Transform& uvTransform, int index);
 
 	//三角形の描画
-	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index);
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
-
-	void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
-		directionalLightData_->color = color;
-		directionalLightData_->direction = direction;
-		directionalLightData_->intensity = intensity;
-	}
-
 private:
 	//描画上限
 	static constexpr int kMaxDrawCount = 128;
@@ -45,14 +38,7 @@ private:
 		ID3D12Device* device
 	);
 
-	void DirectionalLightResource(
-		ID3D12Device* device
-	);
-
 	void MaterialResource(ID3D12Device* device);
-
-	//vertexResource作成関数
-	Microsoft::WRL::ComPtr<ID3D12Resource> CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
 
 
 	/*==========
@@ -66,9 +52,6 @@ private:
 
 	D3D12_VIEWPORT viewport_{};
 	D3D12_RECT scissorRect_{};
-
-	Microsoft::WRL::ComPtr<ID3D12Resource> directionalLightResource_;
-	DirectionalLight* directionalLightData_ = {};
 
 	// CBufferを配列にする
 	Microsoft::WRL::ComPtr<ID3D12Resource> wvpResources_[kMaxDrawCount];

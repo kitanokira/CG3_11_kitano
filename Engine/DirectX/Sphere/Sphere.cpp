@@ -1,43 +1,16 @@
 #include"Sphere.h"
-#include <cassert>
 #include <cmath>
-#include"../Camera/Camera.h"
+#include"../Renderer/Camera/Camera.h"
 #include"../../WIndow/WindowConfig.h"
+#include"..\D3D12ResourceUtils.h"
 
-// ─── バッファ作成用のヘルパー関数 ───
-static Microsoft::WRL::ComPtr < ID3D12Resource> CreateBufferResource(ID3D12Device* device, size_t sizeInBytes) {
-	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
-	uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;
-
-	D3D12_RESOURCE_DESC resourceDesc{};
-	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-	resourceDesc.Width = sizeInBytes;
-	resourceDesc.Height = 1;
-	resourceDesc.DepthOrArraySize = 1;
-	resourceDesc.MipLevels = 1;
-	resourceDesc.Format = DXGI_FORMAT_UNKNOWN;
-	resourceDesc.SampleDesc.Count = 1;
-	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-
-	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-	HRESULT hr = device->CreateCommittedResource(
-		&uploadHeapProperties,
-		D3D12_HEAP_FLAG_NONE,
-		&resourceDesc,
-		D3D12_RESOURCE_STATE_GENERIC_READ,
-		nullptr,
-		IID_PPV_ARGS(&resource)
-	);
-	assert(SUCCEEDED(hr));
-	return resource;
-}
+using namespace DX12Util;
 
 Sphere::Sphere(ID3D12Device* device) {
 	VertexResource(device);
 	WvpResource(device);
 	IndexResource(device);
 	MaterialResource(device);
-	DirectionalLightResource(device);
 }
 
 Sphere::~Sphere() {
@@ -61,27 +34,13 @@ void Sphere::MaterialResource(ID3D12Device* device) {
 		materialResources_[i] = CreateBufferResource(device, sizeof(Material));
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
-		materialDatas_[i]->enableLighting = true;
+		materialDatas_[i]->lightingMode =
+			static_cast<int32_t>(LightingMode::HalfLambert);
 		materialDatas_[i]->padding[0] = 0.0f;
 		materialDatas_[i]->padding[1] = 0.0f;
 		materialDatas_[i]->padding[2] = 0.0f;
 		materialDatas_[i]->uvTransform = MakeIdentity4x4();
 	}
-}
-
-// ─── DirectionalLightリソースの作成 ───
-void Sphere::DirectionalLightResource(ID3D12Device* device) {
-	directionalLightResource_ = CreateBufferResource(device, sizeof(DirectionalLight));
-	directionalLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&directionalLightData_));
-	directionalLightData_->color = { 1.0f, 1.0f, 1.0f, 1.0f };
-	directionalLightData_->direction = { 0.0f, -1.0f, 0.0f };
-	directionalLightData_->intensity = 1.0f;
-}
-
-void Sphere::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
-	directionalLightData_->color = color;
-	directionalLightData_->direction = direction;
-	directionalLightData_->intensity = intensity;
 }
 
 // ─── インデックスリソースの作成 ───
@@ -172,14 +131,15 @@ void Sphere::Update(const Transform& transform, const Camera& camera, const Tran
 }
 
 
-void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
+void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index) {
 	materialDatas_[index]->color = color;
 
+	materialDatas_[index]->lightingMode =
+		static_cast<int32_t>(lightingMode);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
 	commandList->IASetIndexBuffer(&indexBufferView_);
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
 	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
-	commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource_->GetGPUVirtualAddress());
 	commandList->DrawIndexedInstanced(kIndexCount, 1, 0, 0, 0);
 }

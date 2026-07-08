@@ -1,8 +1,8 @@
 #include"DirectXCommon.h"
-#include "../Utility/StringUtil.h"
-#include"../WIndow/WindowConfig.h"
-#include"Debug/DebugLayer.h"
-#include"Triangle/Triangle.h"
+#include "../../Utility/StringUtil.h"
+#include"../../WIndow/WindowConfig.h"
+#include"../Debug/DebugLayer.h"
+#include"../Triangle/Triangle.h"
 #include "../externals/imgui/imgui.h"
 #include "../externals/imgui/imgui_impl_dx12.h"
 

@@ -36,6 +36,8 @@ void Engine::Initialize(const wchar_t* title) {
 
 	// 4. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
 	pipelineManager_.Initialize(dXCommon_->GetDevice().Get(), dxcManager_);
+	//全体共有ライト
+	lightManager_.Initialize(dXCommon_->GetDevice().Get());
 
 	defaultTriangle_ = new Triangle(dXCommon_->GetDevice().Get());
 	defaultSprite_ = new Sprite(dXCommon_->GetDevice().Get());
@@ -125,16 +127,18 @@ int Engine::LoadTexture(const std::string& filePath) {
 
 // ---- 般的なDraw関数関連 ----
 void Engine::DrawTriangle(
-	const Transform& transform,const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle) {
+	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+	//ライトの設定
+	lightManager_.Bind(dXCommon_->GetCommandList().Get());
 	// スプライトにテクスチャハンドルを渡す
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultTriangle_->SetTexture(handle);
 	//更新して描画
 	defaultTriangle_->Update(transform, camera, uvTransform, triangleIndex_);
-	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, triangleIndex_);
+	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, lightingMode, triangleIndex_);
 	triangleIndex_++;
 }
 
@@ -154,16 +158,18 @@ void Engine::DrawSprite(
 }
 
 void Engine::DrawSphere(
-	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle) {
+	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+	//ライトの設定
+	lightManager_.Bind(dXCommon_->GetCommandList().Get());
 	// スプライトにテクスチャハンドルを渡す
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultSphere_->SetTextureHandle(handle);
 	//更新して描画
 	defaultSphere_->Update(transform, camera, uvTransform, sphereIndex_);
-	defaultSphere_->Draw(dXCommon_->GetCommandList().Get(), color, sphereIndex_);
+	defaultSphere_->Draw(dXCommon_->GetCommandList().Get(), color, lightingMode, sphereIndex_);
 	sphereIndex_++;
 
 }
@@ -182,13 +188,13 @@ ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& f
 	return model;
 }
 
-void Engine::DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color) {
+void Engine::DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode) {
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
-
+	lightManager_.Bind(dXCommon_->GetCommandList().Get());
 	int index = objDrawIndices_[model]++;
 	int textureHandle = objTextureHandles_[model];
 	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle)));
-	model->Draw(dXCommon_->GetCommandList().Get(), transform, camera, color, index);
+	model->Draw(dXCommon_->GetCommandList().Get(), transform, camera, color, lightingMode,index);
 }
 
 
@@ -215,6 +221,8 @@ void Engine::ResumeAudio(int soundHandle) {
 
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
-	defaultTriangle_->SetDirectionalLight(color, direction, intensity);
-	defaultSphere_->SetDirectionalLight(color, direction, intensity);
+	lightManager_.SetDirectionalLight(
+		color,
+		direction,
+		intensity);
 }

@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <wrl.h> 
 #include <memory>  
-#include"TextureManager/TextureManager.h"
+#include"../TextureManager/TextureManager.h"
 
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")

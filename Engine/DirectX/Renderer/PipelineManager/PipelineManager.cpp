@@ -1,7 +1,7 @@
 #include "PipelineManager.h"
 #include "../DXCManager/DXCManager.h"
-#include "../../Window/WindowConfig.h"
-#include"../../Utility/StringUtil.h"
+#include"../../../WIndow/WindowConfig.h"
+#include"../../../Utility/StringUtil.h"
 #include <cassert>
 
 void PipelineManager::Initialize(ID3D12Device* device, DXCManager* dxcManager) {
@@ -149,6 +149,8 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	assert(SUCCEEDED(hr));
 }
 
+//======================================================================================--
+//sprite用
 void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxcManager) {
 	HRESULT hr;
 

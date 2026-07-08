@@ -14,7 +14,7 @@ public:
 	~ObjModel();
 
 	// TransformとカメラだけでDrawできる形に
-	void Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Camera& camera, const Vector4& color, int index);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode, int index);
 
 	std::string GetTextureName() const {
 		return textureName_;
@@ -24,7 +24,6 @@ public:
 		textureHandle_ = textureHandle;
 	}
 
-	void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
 
 private:
 	static constexpr int kMaxDrawCount = 128;
@@ -41,11 +40,6 @@ private:
 	std::string textureName_;
 
 	D3D12_GPU_DESCRIPTOR_HANDLE textureHandle_{};
-
-	void DirectionalLightResource(ID3D12Device* device);
-
-	Microsoft::WRL::ComPtr<ID3D12Resource> directionalLightResource_;
-	DirectionalLight* directionalLightData_ = nullptr;
 
 	// 頂点バッファ関連
 	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;

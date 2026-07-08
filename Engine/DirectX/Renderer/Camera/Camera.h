@@ -1,6 +1,6 @@
 #pragma once
-#include"../../Math/Transform.h"
-#include"../../WIndow/WindowConfig.h"
+#include"../../../Math/Transform.h"
+#include"../../../WIndow/WindowConfig.h"
 
 class Camera {
 public:
