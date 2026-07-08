@@ -15,4 +15,9 @@ public:
 
 private:
     Camera camera_;
+
+    // 累積回転行列(オイラー角の代わり)
+    Matrix4x4 matRot_ = MakeIdentity4x4();
+    // カメラのローカル座標
+    Vector3 translation_ = { 0, 0, -20 };
 };

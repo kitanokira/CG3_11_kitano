@@ -19,41 +19,45 @@ void DebugCamera::Update() {
 		Vector3 move = { 0.0f, 0.0f, speed };
 
 		// 移動ベクトルを角度分だけ回転させる(平行移動なしの回転行列)
-		Matrix4x4 rotateMatrix = MakeAffineMatrix({ 1,1,1 }, camera_.transform_.rotate, { 0,0,0 });
-		move = VectorTransform(move, rotateMatrix);
+		move = VectorTransform(move, matRot_);
 
 		// 移動ベクトル分だけ座標を加算する
-		camera_.transform_.translate = camera_.transform_.translate + move;
+		translation_ += move;
 	}
+
 	// ─── 2. 左右・上下移動(中ボタンドラッグ) ───
 	if (Input::IsPressMouse(kMouseButtonMiddle)) {
 		MouseMove mouseMove = Input::GetMouseMove();
 
-		float speedX = static_cast<float>(mouseMove.x) * kMoveSensitivity;
-		float speedY = static_cast<float>(-mouseMove.y) * kMoveSensitivity; // 上方向がプラスになるよう反転
+		float speedX = static_cast<float>(-mouseMove.x) * kMoveSensitivity;
+		float speedY = static_cast<float>(mouseMove.y) * kMoveSensitivity; // 上方向がプラスになるよう反転
 
 		// カメラ移動ベクトル(ローカルのX・Y方向)
 		Vector3 move = { speedX, speedY, 0.0f };
 
 		// 移動ベクトルを角度分だけ回転させる
-		Matrix4x4 rotateMatrix = MakeAffineMatrix({ 1,1,1 }, camera_.transform_.rotate, { 0,0,0 });
-		move = VectorTransform(move, rotateMatrix);
+		move = VectorTransform(move, matRot_);
 
 		// 移動ベクトル分だけ座標を加算する
-		camera_.transform_.translate = camera_.transform_.translate + move;
+		translation_ += move;
 	}
 
 	// ─── 3. 回転(右ドラッグ) ───
 	if (Input::IsPressMouse(kMouseButtonRight)) {
 		MouseMove mouseMove = Input::GetMouseMove();
 
-		// X軸周り回転(縦方向のドラッグ)
-		camera_.transform_.rotate.x += static_cast<float>(mouseMove.y) * kRotateSensitivity;
-		// Y軸周り回転(横方向のドラッグ)
-		camera_.transform_.rotate.y += static_cast<float>(mouseMove.x) * kRotateSensitivity;
-		// Z軸周り回転は今回未使用(必要ならホイールクリック+横ドラッグ等を後で割り当て)
+		Matrix4x4 matRotDelta = MakeIdentity4x4();
+		matRotDelta = Multiply(matRotDelta, MakeRotateXMatrix(static_cast<float>(mouseMove.y) * kRotateSensitivity));
+		matRotDelta = Multiply(matRotDelta, MakeRotateYMatrix(static_cast<float>(mouseMove.x) * kRotateSensitivity));
+
+		matRot_ = Multiply(matRotDelta, matRot_);
 	}
 
-	// ─── ビュー・射影行列の更新 ───
-	camera_.Update();
+	// ─── 4. camera_の行列を更新 ───
+	Matrix4x4 translateMatrix = MakeTranslateMatrix(translation_);
+	Matrix4x4 worldMatrix = Multiply(matRot_, translateMatrix);
+	camera_.matView = Inverse(worldMatrix);
+
+	camera_.matProjection = MakePerspectiveFovMatrix(
+		camera_.fovY_, camera_.aspectRatio_, camera_.nearZ_, camera_.farZ_);
 }
