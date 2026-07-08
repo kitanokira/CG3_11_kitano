@@ -19,8 +19,6 @@ public:
     }
 
     void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index);
-
-    void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
   
 private:
     //描画上限
@@ -28,7 +26,6 @@ private:
     void VertexResource(ID3D12Device* device);
     void WvpResource(ID3D12Device* device);
     void MaterialResource(ID3D12Device* device);
-    void DirectionalLightResource(ID3D12Device* device);
     
     void IndexResource(ID3D12Device* device);
  
@@ -45,8 +42,6 @@ private:
     D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
    
     // メンバ変数追加
-    Microsoft::WRL::ComPtr<ID3D12Resource>directionalLightResource_;
-    DirectionalLight* directionalLightData_ = nullptr;
     // インデックスバッファ関連（追加）
     Microsoft::WRL::ComPtr<ID3D12Resource> indexResource_;
     D3D12_INDEX_BUFFER_VIEW indexBufferView_{};

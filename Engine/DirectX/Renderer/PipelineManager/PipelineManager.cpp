@@ -149,6 +149,8 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	assert(SUCCEEDED(hr));
 }
 
+//======================================================================================--
+//sprite用
 void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxcManager) {
 	HRESULT hr;
 

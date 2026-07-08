@@ -36,6 +36,8 @@ void Engine::Initialize(const wchar_t* title) {
 
 	// 4. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
 	pipelineManager_.Initialize(dXCommon_->GetDevice().Get(), dxcManager_);
+	//全体共有ライト
+	lightManager_.Initialize(dXCommon_->GetDevice().Get());
 
 	defaultTriangle_ = new Triangle(dXCommon_->GetDevice().Get());
 	defaultSprite_ = new Sprite(dXCommon_->GetDevice().Get());
@@ -129,6 +131,8 @@ void Engine::DrawTriangle(
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+	//ライトの設定
+	lightManager_.Bind(dXCommon_->GetCommandList().Get());
 	// スプライトにテクスチャハンドルを渡す
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultTriangle_->SetTexture(handle);
@@ -158,6 +162,8 @@ void Engine::DrawSphere(
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+	//ライトの設定
+	lightManager_.Bind(dXCommon_->GetCommandList().Get());
 	// スプライトにテクスチャハンドルを渡す
 	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
 	defaultSphere_->SetTextureHandle(handle);
@@ -184,7 +190,7 @@ ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& f
 
 void Engine::DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode) {
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
-
+	lightManager_.Bind(dXCommon_->GetCommandList().Get());
 	int index = objDrawIndices_[model]++;
 	int textureHandle = objTextureHandles_[model];
 	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle)));
@@ -215,6 +221,8 @@ void Engine::ResumeAudio(int soundHandle) {
 
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
-	defaultTriangle_->SetDirectionalLight(color, direction, intensity);
-	defaultSphere_->SetDirectionalLight(color, direction, intensity);
+	lightManager_.SetDirectionalLight(
+		color,
+		direction,
+		intensity);
 }

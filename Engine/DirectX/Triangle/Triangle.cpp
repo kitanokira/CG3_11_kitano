@@ -1,8 +1,10 @@
 #include"Triangle.h"
-#include <cassert>
-#include"../Camera/Camera.h"
+#include"../Renderer/Camera/Camera.h"
 #include"../../Utility/StringUtil.h"
 #include"../../Window/WindowConfig.h"
+#include"../D3D12ResourceUtils.h"
+
+using namespace DX12Util;
 
 Triangle::Triangle(ID3D12Device* device) {
 	
@@ -16,11 +18,6 @@ Triangle::Triangle(ID3D12Device* device) {
 	WvpResourceの設定
 	==================*/
 	WvpResource(device);
-
-	/*==================
-	DirectionalLightResourceの設定
-	==================*/
-	DirectionalLightResource(device);
 
 	/*==========
 	VertexResource生成
@@ -136,46 +133,6 @@ void Triangle::WvpResource(ID3D12Device* device) {
 	}
 }
 
-//DirectionalLightResourcの設定
-void Triangle::DirectionalLightResource(ID3D12Device* device) {
-	directionalLightResource_ = CreateBufferResource(device, sizeof(DirectionalLight));
-	directionalLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&directionalLightData_));
-
-	//デフォルト値
-	directionalLightData_->color = { 1.0f, 1.0f, 1.0f, 1.0f };
-	directionalLightData_->direction = { 0.0f, -1.0f, 0.0f };
-	directionalLightData_->intensity = 1.0f;
-}
-
-//BufferResourceを生成する関数
-Microsoft::WRL::ComPtr<ID3D12Resource> Triangle::CreateBufferResource(
-	ID3D12Device* device, size_t sizeInBytes) {
-	HRESULT hr;
-	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
-	uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;//UploadHeapを使う
-	//頂点リソースの設定
-	D3D12_RESOURCE_DESC resourceDesc{};
-	//バッファリソース。テクスチャの場合はまた別の設定をする
-	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-	resourceDesc.Width = sizeInBytes;// リソースのサイズ。今回はVector4を３頂点分
-	//バッファの場合はこれからは１にする決まり
-	resourceDesc.Height = 1;
-	resourceDesc.DepthOrArraySize = 1;
-	resourceDesc.MipLevels = 1;
-	resourceDesc.SampleDesc.Count = 1;
-	//バッファの場合はこれにする決まり
-	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-
-	//実際に頂点リソースを作る
-	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-	hr = device->CreateCommittedResource(&uploadHeapProperties, D3D12_HEAP_FLAG_NONE,
-		&resourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-		IID_PPV_ARGS(&resource));
-	assert(SUCCEEDED(hr));
-
-	return resource;
-}
-
 void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 	textureSrvHandleGPU_ = srvHandle;
 }
@@ -203,7 +160,6 @@ void Triangle::Draw(
 
 	//SRVのDescriptorTableの先頭を設定。2はrootOarameter[2]である。
 	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
-	commandList->SetGraphicsRootConstantBufferView(3, directionalLightResource_->GetGPUVirtualAddress());
 	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。
 	commandList->DrawInstanced(6, 1, 0, 0);
 

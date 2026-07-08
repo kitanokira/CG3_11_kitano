@@ -91,6 +91,9 @@
     <Filter Include="DirectX\Renderer\PipelineManager">
       <UniqueIdentifier>{67829c6c-f988-4b59-8019-e31a859be525}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\Renderer\LightManager">
+      <UniqueIdentifier>{feb4019e-bff2-4d55-82e3-c5415d4d0f52}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -180,9 +183,6 @@
     <ClCompile Include="Engine\DirectX\InputManager\Mouse\Mouse.cpp">
       <Filter>DirectX\InputManager\Mouse</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\DirectX\DirectXCommon.cpp">
-      <Filter>DirectX\Renderer</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\DirectX\Renderer\Camera\Camera.cpp">
       <Filter>DirectX\Renderer\Camera</Filter>
     </ClCompile>
@@ -194,6 +194,15 @@
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.cpp">
       <Filter>DirectX\Renderer\PipelineManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Renderer\DirectXCommon.cpp">
+      <Filter>DirectX\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Renderer\LightManager\LightManager.cpp">
+      <Filter>DirectX\Renderer\LightManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\D3D12ResourceUtils.cpp">
+      <Filter>DirectX</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -307,9 +316,6 @@
     <ClInclude Include="Engine\DirectX\InputManager\Mouse\Mouse.h">
       <Filter>DirectX\InputManager\Mouse</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\DirectX\DirectXCommon.h">
-      <Filter>DirectX\Renderer</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\DirectX\Renderer\Camera\Camera.h">
       <Filter>DirectX\Renderer\Camera</Filter>
     </ClInclude>
@@ -321,6 +327,15 @@
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.h">
       <Filter>DirectX\Renderer\PipelineManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Renderer\DirectXCommon.h">
+      <Filter>DirectX\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Renderer\LightManager\LightManager.h">
+      <Filter>DirectX\Renderer\LightManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\D3D12ResourceUtils.h">
+      <Filter>DirectX</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

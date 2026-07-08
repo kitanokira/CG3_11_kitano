@@ -4,14 +4,15 @@
 #include <unordered_map>
 #include "WIndow/WinApp/WinApp.h"
 #include"Math/Transform.h"
-#include "DirectX/DirectXCommon.h"
-#include "DirectX/DXCManager/DXCManager.h"
+#include "DirectX/Renderer/DirectXCommon.h"
+#include "DirectX/Renderer/DXCManager/DXCManager.h"
 #include"DirectX/ObjModel/ObjModel.h"
-#include"DirectX/PipelineManager/PipelineManager.h"
+#include"DirectX/Renderer/PipelineManager/PipelineManager.h"
 #include"DirectX/SoundManager/SoundManager.h"
 #include"DirectX/InputManager/InputManager.h"
-#include"DirectX/Camera/Camera.h"
-#include"DirectX/Camera/DebugCamera.h"
+#include"DirectX/Renderer/Camera/Camera.h"
+#include"DirectX/Renderer/Camera/DebugCamera.h"
+#include"DirectX/Renderer/LightManager/LightManager.h"
 
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
@@ -88,6 +89,7 @@ private:
 	DXCManager* dxcManager_ = nullptr;
 	PipelineManager pipelineManager_;
 	SoundManager soundManager_;
+	LightManager lightManager_;
 
 	// エンジンが内部で使い回す「描画の仕組み」
 	Triangle* defaultTriangle_ = nullptr;
