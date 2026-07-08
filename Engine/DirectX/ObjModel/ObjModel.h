@@ -14,7 +14,7 @@ public:
 	~ObjModel();
 
 	// TransformとカメラだけでDrawできる形に
-	void Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Camera& camera, const Vector4& color, int index);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode, int index);
 
 	std::string GetTextureName() const {
 		return textureName_;

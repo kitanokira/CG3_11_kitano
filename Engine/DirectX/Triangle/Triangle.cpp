@@ -115,7 +115,8 @@ void Triangle::MaterialResource(ID3D12Device* device) {
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
 		//色を書き込む
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
-		materialDatas_[i]->enableLighting = true;
+		materialDatas_[i]->lightingMode =
+			static_cast<int32_t>(LightingMode::HalfLambert);
 		materialDatas_[i]->padding[0] = 0.0f;
 		materialDatas_[i]->padding[1] = 0.0f;
 		materialDatas_[i]->padding[2] = 0.0f;
@@ -181,11 +182,13 @@ void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 
 
 void Triangle::Draw(
-	ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
+	ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index) {
 
 	// 毎フレーム色を上書き（GPUに即反映）
 	materialDatas_[index]->color = color;
 
+	materialDatas_[index]->lightingMode =
+		static_cast<int32_t>(lightingMode);
 #pragma region コマンドを積む
 	/*========================================================================
 	  1. 3D三角形の描画処理

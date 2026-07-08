@@ -125,7 +125,7 @@ int Engine::LoadTexture(const std::string& filePath) {
 
 // ---- 般的なDraw関数関連 ----
 void Engine::DrawTriangle(
-	const Transform& transform,const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle) {
+	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
@@ -134,7 +134,7 @@ void Engine::DrawTriangle(
 	defaultTriangle_->SetTexture(handle);
 	//更新して描画
 	defaultTriangle_->Update(transform, camera, uvTransform, triangleIndex_);
-	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, triangleIndex_);
+	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, lightingMode, triangleIndex_);
 	triangleIndex_++;
 }
 
@@ -154,7 +154,7 @@ void Engine::DrawSprite(
 }
 
 void Engine::DrawSphere(
-	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle) {
+	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode) {
 
 	//PSOとrootsignaterの設定
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
@@ -163,7 +163,7 @@ void Engine::DrawSphere(
 	defaultSphere_->SetTextureHandle(handle);
 	//更新して描画
 	defaultSphere_->Update(transform, camera, uvTransform, sphereIndex_);
-	defaultSphere_->Draw(dXCommon_->GetCommandList().Get(), color, sphereIndex_);
+	defaultSphere_->Draw(dXCommon_->GetCommandList().Get(), color, lightingMode, sphereIndex_);
 	sphereIndex_++;
 
 }
@@ -182,13 +182,13 @@ ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& f
 	return model;
 }
 
-void Engine::DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color) {
+void Engine::DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode) {
 	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
 
 	int index = objDrawIndices_[model]++;
 	int textureHandle = objTextureHandles_[model];
 	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle)));
-	model->Draw(dXCommon_->GetCommandList().Get(), transform, camera, color, index);
+	model->Draw(dXCommon_->GetCommandList().Get(), transform, camera, color, lightingMode,index);
 }
 
 

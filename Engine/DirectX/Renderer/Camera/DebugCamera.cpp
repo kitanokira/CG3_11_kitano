@@ -1,5 +1,5 @@
 #include "DebugCamera.h"
-#include "../InputManager/InputManager.h"
+#include "../../InputManager/InputManager.h"
 
 namespace {
 	constexpr float kWheelSensitivity = 0.005f; // 前後の速さ係数

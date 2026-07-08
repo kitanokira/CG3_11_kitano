@@ -61,7 +61,8 @@ void Sphere::MaterialResource(ID3D12Device* device) {
 		materialResources_[i] = CreateBufferResource(device, sizeof(Material));
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
-		materialDatas_[i]->enableLighting = true;
+		materialDatas_[i]->lightingMode =
+			static_cast<int32_t>(LightingMode::HalfLambert);
 		materialDatas_[i]->padding[0] = 0.0f;
 		materialDatas_[i]->padding[1] = 0.0f;
 		materialDatas_[i]->padding[2] = 0.0f;
@@ -172,9 +173,11 @@ void Sphere::Update(const Transform& transform, const Camera& camera, const Tran
 }
 
 
-void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index) {
+void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index) {
 	materialDatas_[index]->color = color;
 
+	materialDatas_[index]->lightingMode =
+		static_cast<int32_t>(lightingMode);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
 	commandList->IASetIndexBuffer(&indexBufferView_);
 	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());

@@ -81,7 +81,8 @@ void ObjModel::MaterialResource(ID3D12Device* device) {
         materialResources_[i] = CreateBufferResource(device, sizeof(Material));
         materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
         materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
-        materialDatas_[i]->enableLighting = true;
+        materialDatas_[i]->lightingMode =
+            static_cast<int32_t>(LightingMode::HalfLambert);
         materialDatas_[i]->uvTransform = MakeIdentity4x4();
     }
 }
@@ -110,11 +111,14 @@ void ObjModel::Update(const Transform& transform, const Camera& camera, int inde
 }
 
 // ─── 描画処理 ───
-void ObjModel::Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Camera& camera, const Vector4& color, int index) {
+void ObjModel::Draw(ID3D12GraphicsCommandList* commandList, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode, int index) {
 
     Update(transform, camera,index);
 
     materialDatas_[index]->color = color;
+
+    materialDatas_[index]->lightingMode =
+        static_cast<int32_t>(lightingMode);
 
     commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
     commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());

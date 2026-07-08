@@ -18,7 +18,7 @@ public:
         textureHandle_ = textureHandle;
     }
 
-    void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
+    void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index);
 
     void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
   

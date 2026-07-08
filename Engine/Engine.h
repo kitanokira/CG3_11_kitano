@@ -46,14 +46,14 @@ public:
 	Draw関数
 	=========*/
 	// 三角形を描画する
-	void DrawTriangle(const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle);
+	void DrawTriangle(const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode = LightingMode::HalfLambert);
 	// スプライトを描画する
 	void DrawSprite(const Transform& transform, const Transform& uvTransform, const Vector4& color, int textureHandle);
 
 	// 球を描画する
-	void DrawSphere(const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle);
+	void DrawSphere(const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode = LightingMode::HalfLambert);
 	//任意のモデルを描画する
-	void DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color);
+	void DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode = LightingMode::HalfLambert);
 
 
 	/*=========

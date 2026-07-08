@@ -23,7 +23,7 @@ public:
 	void Update(const Transform& transform, const Camera& camera, const Transform& uvTransform, int index);
 
 	//三角形の描画
-	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
+	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index);
 
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 

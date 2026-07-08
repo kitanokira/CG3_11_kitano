@@ -101,7 +101,8 @@ void Sprite::MaterialResource(ID3D12Device* device) {
 		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
 		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
 
-		materialDatas_[i]->enableLighting = false;
+		materialDatas_[i]->lightingMode =
+			static_cast<int32_t>(LightingMode::None);
 		materialDatas_[i]->padding[0] = 0.0f;
 		materialDatas_[i]->padding[1] = 0.0f;
 		materialDatas_[i]->padding[2] = 0.0f;

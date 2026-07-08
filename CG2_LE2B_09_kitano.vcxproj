@@ -101,11 +101,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\DirectX\Camera\Camera.cpp" />
-    <ClCompile Include="Engine\DirectX\Camera\DebugCamera.cpp" />
     <ClCompile Include="Engine\DirectX\Debug\DebugLayer.cpp" />
     <ClCompile Include="Engine\DirectX\DirectXCommon.cpp" />
-    <ClCompile Include="Engine\DirectX\DXCManager\DXCManager.cpp" />
     <ClCompile Include="Engine\DirectX\InputManager\GamePad\GamePad.cpp" />
     <ClCompile Include="Engine\DirectX\InputManager\InputManager.cpp" />
     <ClCompile Include="Engine\DirectX\InputManager\Keyboard\Keyboard.cpp" />
@@ -113,7 +110,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\DirectX\ObjModel\Loader\MtlLoader.cpp" />
     <ClCompile Include="Engine\DirectX\ObjModel\Loader\ObjLoader.cpp" />
     <ClCompile Include="Engine\DirectX\ObjModel\ObjModel.cpp" />
-    <ClCompile Include="Engine\DirectX\PipelineManager\PipelineManager.cpp" />
+    <ClCompile Include="Engine\DirectX\Renderer\Camera\Camera.cpp" />
+    <ClCompile Include="Engine\DirectX\Renderer\Camera\DebugCamera.cpp" />
+    <ClCompile Include="Engine\DirectX\Renderer\DXCManager\DXCManager.cpp" />
+    <ClCompile Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.cpp" />
     <ClCompile Include="Engine\DirectX\SoundManager\SoundManager.cpp" />
     <ClCompile Include="Engine\DirectX\Sphere\Sphere.cpp" />
     <ClCompile Include="Engine\DirectX\Sprite\Sprite.cpp" />
@@ -177,12 +177,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\DirectX\Camera\Camera.h" />
-    <ClInclude Include="Engine\DirectX\Camera\DebugCamera.h" />
     <ClInclude Include="Engine\DirectX\ComPtr.h" />
     <ClInclude Include="Engine\DirectX\Debug\DebugLayer.h" />
     <ClInclude Include="Engine\DirectX\DirectXCommon.h" />
-    <ClInclude Include="Engine\DirectX\DXCManager\DXCManager.h" />
     <ClInclude Include="Engine\DirectX\InputManager\GamePad\GamePad.h" />
     <ClInclude Include="Engine\DirectX\InputManager\IInputDevice.h" />
     <ClInclude Include="Engine\DirectX\InputManager\InputManager.h" />
@@ -191,7 +188,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\DirectX\ObjModel\Loader\MtlLoader.h" />
     <ClInclude Include="Engine\DirectX\ObjModel\Loader\ObjLoader.h" />
     <ClInclude Include="Engine\DirectX\ObjModel\ObjModel.h" />
-    <ClInclude Include="Engine\DirectX\PipelineManager\PipelineManager.h" />
+    <ClInclude Include="Engine\DirectX\Renderer\Camera\Camera.h" />
+    <ClInclude Include="Engine\DirectX\Renderer\Camera\DebugCamera.h" />
+    <ClInclude Include="Engine\DirectX\Renderer\DXCManager\DXCManager.h" />
+    <ClInclude Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.h" />
     <ClInclude Include="Engine\DirectX\SoundManager\SoundData.h" />
     <ClInclude Include="Engine\DirectX\SoundManager\SoundManager.h" />
     <ClInclude Include="Engine\DirectX\Sphere\Sphere.h" />

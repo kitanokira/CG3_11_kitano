@@ -31,9 +31,6 @@
     <Filter Include="DirectX">
       <UniqueIdentifier>{b16634b6-c557-45f1-a3e2-e132768c6ee1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\DXCManager">
-      <UniqueIdentifier>{3645dcd3-9182-4795-bfed-1e5bafbeab94}</UniqueIdentifier>
-    </Filter>
     <Filter Include="DirectX\Triangle">
       <UniqueIdentifier>{009546bf-7b21-4b5e-9639-e68f517c6f00}</UniqueIdentifier>
     </Filter>
@@ -64,9 +61,6 @@
     <Filter Include="DirectX\ObjModel">
       <UniqueIdentifier>{e597cef4-bdbc-44ed-98de-3a88d2c32897}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\PipelineManager">
-      <UniqueIdentifier>{67829c6c-f988-4b59-8019-e31a859be525}</UniqueIdentifier>
-    </Filter>
     <Filter Include="DirectX\SoundManager">
       <UniqueIdentifier>{a6e6d495-a486-44d3-8b59-5ba091b116eb}</UniqueIdentifier>
     </Filter>
@@ -82,11 +76,20 @@
     <Filter Include="Uitlty">
       <UniqueIdentifier>{66e202fa-1b93-4148-b9c4-637074dbcb64}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Camera">
-      <UniqueIdentifier>{6a7a4b78-a674-463d-85ee-2f5b24a4ee0b}</UniqueIdentifier>
-    </Filter>
     <Filter Include="DirectX\InputManager\Mouse">
       <UniqueIdentifier>{9011dbc3-c0b5-4529-a08f-dd0820cec586}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Renderer">
+      <UniqueIdentifier>{d0a30a62-1580-49c5-9b08-12ecb2bb2b5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Renderer\Camera">
+      <UniqueIdentifier>{6a7a4b78-a674-463d-85ee-2f5b24a4ee0b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Renderer\DXCManager">
+      <UniqueIdentifier>{3645dcd3-9182-4795-bfed-1e5bafbeab94}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Renderer\PipelineManager">
+      <UniqueIdentifier>{67829c6c-f988-4b59-8019-e31a859be525}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -132,12 +135,6 @@
     <ClCompile Include="Engine\DirectX\ObjModel\Loader\ObjLoader.cpp">
       <Filter>ObjLoader</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\DirectX\DirectXCommon.cpp">
-      <Filter>DirectX</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\DirectX\DXCManager\DXCManager.cpp">
-      <Filter>DirectX\DXCManager</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\DirectX\InputManager\InputManager.cpp">
       <Filter>DirectX\InputManager</Filter>
     </ClCompile>
@@ -149,9 +146,6 @@
     </ClCompile>
     <ClCompile Include="Engine\DirectX\ObjModel\ObjModel.cpp">
       <Filter>DirectX\ObjModel</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\DirectX\PipelineManager\PipelineManager.cpp">
-      <Filter>DirectX\PipelineManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\SoundManager\SoundManager.cpp">
       <Filter>DirectX\SoundManager</Filter>
@@ -183,14 +177,23 @@
     <ClCompile Include="Engine\Utility\StringUtil.cpp">
       <Filter>Uitlty</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\DirectX\Camera\DebugCamera.cpp">
-      <Filter>DirectX\Camera</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\DirectX\Camera\Camera.cpp">
-      <Filter>DirectX\Camera</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\DirectX\InputManager\Mouse\Mouse.cpp">
       <Filter>DirectX\InputManager\Mouse</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\DirectXCommon.cpp">
+      <Filter>DirectX\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Renderer\Camera\Camera.cpp">
+      <Filter>DirectX\Renderer\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Renderer\Camera\DebugCamera.cpp">
+      <Filter>DirectX\Renderer\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Renderer\DXCManager\DXCManager.cpp">
+      <Filter>DirectX\Renderer\DXCManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.cpp">
+      <Filter>DirectX\Renderer\PipelineManager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -247,12 +250,6 @@
     <ClInclude Include="Engine\DirectX\ComPtr.h">
       <Filter>DirectX</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\DirectX\DirectXCommon.h">
-      <Filter>DirectX</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\DirectX\DXCManager\DXCManager.h">
-      <Filter>DirectX\DXCManager</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\DirectX\InputManager\IInputDevice.h">
       <Filter>DirectX\InputManager</Filter>
     </ClInclude>
@@ -267,9 +264,6 @@
     </ClInclude>
     <ClInclude Include="Engine\DirectX\ObjModel\ObjModel.h">
       <Filter>DirectX\ObjModel</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\DirectX\PipelineManager\PipelineManager.h">
-      <Filter>DirectX\PipelineManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\SoundManager\SoundData.h">
       <Filter>DirectX\SoundManager</Filter>
@@ -310,14 +304,23 @@
     <ClInclude Include="Engine\Utility\StringUtil.h">
       <Filter>Uitlty</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\DirectX\Camera\DebugCamera.h">
-      <Filter>DirectX\Camera</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\DirectX\Camera\Camera.h">
-      <Filter>DirectX\Camera</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\DirectX\InputManager\Mouse\Mouse.h">
       <Filter>DirectX\InputManager\Mouse</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\DirectXCommon.h">
+      <Filter>DirectX\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Renderer\Camera\Camera.h">
+      <Filter>DirectX\Renderer\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Renderer\Camera\DebugCamera.h">
+      <Filter>DirectX\Renderer\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Renderer\DXCManager\DXCManager.h">
+      <Filter>DirectX\Renderer\DXCManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.h">
+      <Filter>DirectX\Renderer\PipelineManager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
