@@ -11,21 +11,6 @@ struct VertexData {
 	Vector3 normal;
 };
 
-enum class LightingMode : int32_t
-{
-	None = 0,
-	Lambert = 1,
-	HalfLambert = 2,
-};
-
-struct  Material
-{
-	Vector4 color;
-	int32_t lightingMode;
-	float padding[3];
-	Matrix4x4 uvTransform;
-};
-
 struct TransformationMatrix {
 	Matrix4x4 WVP;
 	Matrix4x4 World;
@@ -37,7 +22,7 @@ struct DirectionalLight {
 	float intensity;    // 輝度（明るさ）
 };
 
-struct  MaterialData
+struct  ObjMaterialData
 {
 	std::string textrueFilePath;
 };
@@ -45,6 +30,6 @@ struct  MaterialData
 // ModelData構造体
 struct ModelData {
 	std::vector<VertexData> vertices;
-	MaterialData material;
+	ObjMaterialData  material;
 };
 

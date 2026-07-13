@@ -7,13 +7,19 @@
 #include "DirectX/Renderer/DirectXCommon.h"
 #include "DirectX/Renderer/DXCManager/DXCManager.h"
 #include"DirectX/ObjModel/ObjModel.h"
+#include "DirectX/Sprite/Sprite.h" 
 #include"DirectX/Renderer/PipelineManager/PipelineManager.h"
 #include"DirectX/SoundManager/SoundManager.h"
 #include"DirectX/InputManager/InputManager.h"
 #include"DirectX/Renderer/Camera/Camera.h"
 #include"DirectX/Renderer/Camera/DebugCamera.h"
 #include"DirectX/Renderer/LightManager/LightManager.h"
+#include"Math/Material.h"
+#include"Math/WorldTransform.h"
 
+class Triangle;
+class Sprite;
+class Sphere;
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
 class Sprite;
@@ -22,85 +28,58 @@ class Sphere;
 class Engine
 {
 public:
-	Engine() = default;
-	~Engine() = default;
+	// インスタンス化を禁止(staticクラスとして使うため)
+	Engine() = delete;
+	~Engine() = delete;
+	Engine(const Engine&) = delete;
+	Engine& operator=(const Engine&) = delete;
 
-	// 初期化（mainにあった呪文を全部ここに入れる）
-	void Initialize(const wchar_t* title);
+	// 初期化
+	static void Initialize(const wchar_t* title);
 
 
 	// 終了処理（delete関係を全部ここでやる）
-	void Finalize();
+	static void Finalize();
 
 	// メインループの実行判定（WinAppのメッセージ処理を身代わりする）
-	bool ProcessMessage();
+	static bool ProcessMessage();
 
 	// フレームの前後処理
-	void BeginFrame();
-	void EndFrame();
+	static void BeginFrame();
+	static void EndFrame();
 
+	// ---- テクスチャ関連 ----
+	static int LoadTexture(const std::string& filePath);
 
-	//Lightの調節した値を受け取る
-	void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
+	// ---- 3D描画関連(Triangle/Sphereのみ。ObjModelは自分自身のDraw()を直接呼ぶ運用) ----
+	static void DrawTriangle(const WorldTransform& worldTransform, const Camera& camera,
+		const Material* material = nullptr, int textureHandle = -1);
 
-	/*========
-	Draw関数
-	=========*/
-	// 三角形を描画する
-	void DrawTriangle(const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode = LightingMode::HalfLambert);
-	// スプライトを描画する
-	void DrawSprite(const Transform& transform, const Transform& uvTransform, const Vector4& color, int textureHandle);
+	static void DrawSphere(const WorldTransform& worldTransform, const Camera& camera,
+		const Material* material = nullptr, int textureHandle = -1);
 
-	// 球を描画する
-	void DrawSphere(const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode = LightingMode::HalfLambert);
-	//任意のモデルを描画する
-	void DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode = LightingMode::HalfLambert);
-
-
-	/*=========
-	Load関数
-	==========*/
-	//objモデル構造体を作る
-	ObjModel* LoadObj(const std::string& directoryPath, const std::string& filename);
-
-	/// 画像ファイルを読み込み、ハンドルを返す
-	int LoadTexture(const std::string& filePath);
-
-	/// WAV音声読み込み
-	int LoadSound(const std::string& filePath);
-
-	/*========
-	音声関数
-	=========-*/
+	// ---- サウンド関連 ----
+	//音声読み込み
+	static int LoadSound(const std::string& filePath);
 	/// 音声再生
-	void PlayAudio(int soundHandle, bool loopFlag = false, float volume = 1.0f, float pitch = 1.0f);
+	static void PlayAudio(int soundHandle, bool loopFlag = false, float volume = 1.0f, float pitch = 1.0f);
 	//音声停止
-	void StopAudio(int soundHandle);
+	static void StopAudio(int soundHandle);
 	//一時停止　(ResumeAUdioとセット使用)
-	void PauseAudio(int soundHandle);
+	static void PauseAudio(int soundHandle);
 	//一時停止から再開 (PauseAudioとセット使用)
-	void ResumeAudio(int soundHandle);
+	static void ResumeAudio(int soundHandle);
 
-
+	// ---- ライト関連 ----
+	static void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
 private:
 	// エンジンが内部で隠し持つシステム
-	WinApp* winApp_ = nullptr;
-	DirectXCommon* dXCommon_ = nullptr;
-	DXCManager* dxcManager_ = nullptr;
-	PipelineManager pipelineManager_;
-	SoundManager soundManager_;
-	LightManager lightManager_;
+	static WinApp* winApp_;
+	static DXCManager* dxcManager_;
+	static SoundManager soundManager_;
 
 	// エンジンが内部で使い回す「描画の仕組み」
-	Triangle* defaultTriangle_ = nullptr;
-	Sprite* defaultSprite_ = nullptr;
-	Sphere* defaultSphere_ = nullptr;
-
-	int triangleIndex_ = 0;
-	int spriteIndex_ = 0;
-	int sphereIndex_ = 0;
-	std::unordered_map<ObjModel*, int> objDrawIndices_;
-	// モデルごとに読み込んだテクスチャのハンドルを保持
-	std::unordered_map<ObjModel*, int> objTextureHandles_;
+	static Triangle* defaultTriangle_;
+	static Sphere* defaultSphere_;
 
 };

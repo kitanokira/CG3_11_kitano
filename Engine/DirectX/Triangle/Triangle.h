@@ -1,68 +1,47 @@
 #pragma once
 #include <d3d12.h>
-#include <dxgi1_6.h>
-#include <dxcapi.h>
-#include <wrl.h>   
-#include"../../Math/Transform.h"
+#include <wrl.h>
+#include"../ComPtr.h"
+#include "../../Math/WorldTransform.h"
+#include "../../Math/Material.h"
 
-#pragma comment(lib,"d3d12.lib")
-#pragma comment(lib,"dxgi.lib")
-#pragma comment(lib,"dxcompiler.lib")
-
-
-class DXCManager;//前方宣言
-class Camera;
+class Camera; // 前方宣言
 
 class Triangle
 {
 public:
-	Triangle(ID3D12Device* device);
+	Triangle();
 	~Triangle();
 
-	//3D三角形の更新（行列計算などはクラス内でやってもらう）
-	void Update(const Transform& transform, const Camera& camera, const Transform& uvTransform, int index);
+	/// <summary>
+	/// デフォルトテクスチャの設定(初期化時などに呼ぶ、Draw時に省略した場合に使われる)
+	/// </summary>
+	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
+		defaultTextureSrvHandleGPU_ = srvHandle;
+	}
 
-	//三角形の描画
-	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index);
+	/// <summary>
+	/// 描画
+	/// </summary>
+	/// <param name="worldTransform">ワールドトランスフォーム(必須)</param>
+	/// <param name="camera">カメラ(必須)</param>
+	/// <param name="material">マテリアル。省略時は白色・UV変換なしのデフォルトが使われる</param>
+	/// <param name="textureHandle">テクスチャ。省略時はデフォルトテクスチャが使われる</param>
+	void Draw(const WorldTransform& worldTransform, const Camera& camera,
+		const Material* material = nullptr,
+		const D3D12_GPU_DESCRIPTOR_HANDLE* textureHandle = nullptr);
 
-	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle);
 private:
-	//描画上限
-	static constexpr int kMaxDrawCount = 128;
 
-	void VertexResource(
-		ID3D12Device* device
-	);
+	void VertexResource();
 
-	void WvpResource(
-		ID3D12Device* device
-	);
-
-	void MaterialResource(ID3D12Device* device);
-
-
-	/*==========
-	メンバー変数
-	============*/
-	Microsoft::WRL::ComPtr<IDxcBlob> vertexShaderBlob_;
-	Microsoft::WRL::ComPtr<IDxcBlob> pixelShaderBlob_;
-
-	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
+	// メッシュ関連(全インスタンス共有、コンストラクタで1回だけ生成)
+	ComPtr<ID3D12Resource> vertexResource_;
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_ = {};
 
-	D3D12_VIEWPORT viewport_{};
-	D3D12_RECT scissorRect_{};
+	// デフォルトテクスチャ(Draw時に省略された場合に使われる)
+	D3D12_GPU_DESCRIPTOR_HANDLE defaultTextureSrvHandleGPU_{};
 
-	// CBufferを配列にする
-	Microsoft::WRL::ComPtr<ID3D12Resource> wvpResources_[kMaxDrawCount];
-	Microsoft::WRL::ComPtr<ID3D12Resource> materialResources_[kMaxDrawCount];
-	TransformationMatrix* wvpDatas_[kMaxDrawCount] = {};
-	Material* materialDatas_[kMaxDrawCount] = {};
-
-	// 今フレーム何個目か
-	int drawIndex_ = 0;
-
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU_{};
-
+	// デフォルトマテリアル(白色・UV変換なし。Draw時にmaterial省略された場合に使われる)
+	Material defaultMaterial_;
 };
-

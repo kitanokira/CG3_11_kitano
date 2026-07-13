@@ -3,6 +3,19 @@
 
 using namespace DX12Util;
 
+std::unique_ptr<LightManager> LightManager::sInstance_ = nullptr;
+
+LightManager* LightManager::GetInstance() {
+	if (sInstance_ == nullptr) {
+		sInstance_ = std::unique_ptr<LightManager>(new LightManager());
+	}
+	return sInstance_.get();
+}
+
+void LightManager::Terminate() {
+	sInstance_.reset(); // ここで確実にComPtr達が解放される
+}
+
 void LightManager::Initialize(ID3D12Device* device) {
 	//ライトリソース作成
 	directionalLightResource_ = CreateBufferResource(device, sizeof(DirectionalLight));
@@ -24,6 +37,6 @@ void LightManager::SetDirectionalLight(
 
 void LightManager::Bind(ID3D12GraphicsCommandList* commandList) {
 	commandList->SetGraphicsRootConstantBufferView(
-		3,
+		4,
 		directionalLightResource_->GetGPUVirtualAddress());
 }

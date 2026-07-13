@@ -1,7 +1,34 @@
 #include "Camera.h"
+#include "../DirectXCommon.h"
+
+
+void Camera::Initialize() {
+    CreateConstBuffer();
+    Map();
+}
+
+void Camera::CreateConstBuffer() {
+    constBuffer_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(ConstBufferDataCamera));
+
+}
+
+void Camera::Map() {
+    constBuffer_->Map(0, nullptr, reinterpret_cast<void**>(&constMap_));
+}
+
+
+void Camera::UpdateMatrix() {
+	Matrix4x4 matWorld = MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
+	matView = Inverse(matWorld);
+	matProjection = MakePerspectiveFovMatrix(fovY_, aspectRatio_, nearZ_, farZ_);
+}
+
+void Camera::TransferMatrix() {
+	constMap_->view = matView;
+	constMap_->projection = matProjection;
+}
 
 void Camera::Update() {
-    Matrix4x4 cameraMatrix = MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
-    matView = Inverse(cameraMatrix);
-    matProjection = MakePerspectiveFovMatrix(fovY_, aspectRatio_, nearZ_, farZ_);
+	UpdateMatrix();
+	TransferMatrix();
 }

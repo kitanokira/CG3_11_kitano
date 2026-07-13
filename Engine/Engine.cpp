@@ -3,13 +3,23 @@
 #include "DirectX/TextureManager/TextureManager.h"
 #include "../externals/imgui/ImguiManager.h"
 #include "DirectX/Triangle/Triangle.h" 
-#include "DirectX/Sprite/Sprite.h" 
 #include"DirectX/Sphere/Sphere.h"
 #include <filesystem>
 
+// ─── staticメンバ変数の実体定義(追加分) ───
+WinApp* Engine::winApp_ = nullptr;
+DXCManager* Engine::dxcManager_ = nullptr;
+SoundManager Engine::soundManager_;
+
+Triangle* Engine::defaultTriangle_ = nullptr;
+Sphere* Engine::defaultSphere_ = nullptr;
+//=====================================================
+//初期化処理
 void Engine::Initialize(const wchar_t* title) {
 	SetExceptionHandler();
-	CoInitializeEx(0, COINIT_MULTITHREADED);
+	HRESULT hr = CoInitializeEx(0, COINIT_MULTITHREADED);
+	assert(SUCCEEDED(hr));
+
 	std::filesystem::create_directory("logs");
 
 	/*=====================
@@ -21,8 +31,12 @@ void Engine::Initialize(const wchar_t* title) {
 	/*=====================
 	 2. DirectX初期化
 	======================*/
-	dXCommon_ = new DirectXCommon();
-	dXCommon_->Initializer(winApp_->GetHwnd());
+	DirectXCommon::GetInstance()->Initializer(winApp_->GetHwnd());
+
+	TextureManager::GetInstance()->Initialize(
+		DirectXCommon::GetInstance()->GetDevice().Get(),
+		DirectXCommon::GetInstance()->GetCommandList().Get(),
+		DirectXCommon::GetInstance()->GetSrvDescriptorHeap().Get());
 
 	/*=====================
 	 2.5 入力初期化   ← ここがスライドの「DirectX初期化処理の末尾」に対応
@@ -35,13 +49,23 @@ void Engine::Initialize(const wchar_t* title) {
 	dxcManager_ = new DXCManager();
 
 	// 4. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
-	pipelineManager_.Initialize(dXCommon_->GetDevice().Get(), dxcManager_);
+	PipelineManager::GetInstance()->Initialize(DirectXCommon::GetInstance()->GetDevice().Get(), dxcManager_);
 	//全体共有ライト
-	lightManager_.Initialize(dXCommon_->GetDevice().Get());
+	LightManager::GetInstance()->Initialize(DirectXCommon::GetInstance()->GetDevice().Get());
 
-	defaultTriangle_ = new Triangle(dXCommon_->GetDevice().Get());
-	defaultSprite_ = new Sprite(dXCommon_->GetDevice().Get());
-	defaultSphere_ = new Sphere(dXCommon_->GetDevice().Get());
+	uint32_t whiteHandle = TextureManager::GetInstance()->CreateWhiteTexture1x1();
+	DirectXCommon::GetInstance()->ExecuteCommandList();
+	TextureManager::GetInstance()->ReleaseIntermediateResources();
+
+	D3D12_GPU_DESCRIPTOR_HANDLE whiteSrvHandle = TextureManager::GetInstance()->GetSRVHandle(whiteHandle);
+
+	defaultTriangle_ = new Triangle();
+	defaultTriangle_->SetTexture(whiteSrvHandle);
+
+	Sprite::StaticInitialize();
+
+	defaultSphere_ = new Sphere();
+	defaultSphere_->SetTexture(whiteSrvHandle);
 
 	//サウンド管理を初期化
 	soundManager_.Initialize();
@@ -50,14 +74,17 @@ void Engine::Initialize(const wchar_t* title) {
 #ifdef USE_IMGUI
 	InitializeImGui(
 		winApp_->GetHwnd(),
-		dXCommon_->GetDevice().Get(),
+		DirectXCommon::GetInstance()->GetDevice().Get(),
 		2,
 		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
-		dXCommon_->GetSrvDescriptorHeap().Get()
+		DirectXCommon::GetInstance()->GetSrvDescriptorHeap().Get()
 	);
 #endif
 }
 
+
+//======================================================
+//終了処理
 void Engine::Finalize() {
 
 	// 終了処理
@@ -66,10 +93,17 @@ void Engine::Finalize() {
 #endif
 
 	delete defaultSphere_;
-	delete defaultSprite_;
 	delete defaultTriangle_;
+
+	Sprite::StaticTerminate();
+
+	TextureManager::Terminate();
+	PipelineManager::Terminate();
+
+	LightManager::Terminate();
+
 	delete dxcManager_;
-	delete dXCommon_;
+	DirectXCommon::Terminate();
 	delete winApp_;
 
 	// COMの終了処理
@@ -82,18 +116,14 @@ bool Engine::ProcessMessage() {
 
 
 void Engine::BeginFrame() {
-	triangleIndex_ = 0;
-	spriteIndex_ = 0;
-	sphereIndex_ = 0;
-	objDrawIndices_.clear();
 
 	//入力情報の更新
 	Input::Update();
 
 	//描画処理前
-	dXCommon_->PreDraw();
+	DirectXCommon::GetInstance()->PreDraw();
 
-	pipelineManager_.ResetBoundState(); //フレーム頭でバインド状態をリセット
+	PipelineManager::GetInstance()->ResetBoundState(); //フレーム頭でバインド状態をリセット
 
 	//フレーム開始時に自動でImGuiの受付も始める
 #ifdef USE_IMGUI
@@ -109,94 +139,62 @@ void Engine::EndFrame() {
 #endif
 
 	// DirectX描画終了
-	dXCommon_->PostDraw();
+	DirectXCommon::GetInstance()->PostDraw();
 }
 
 int Engine::LoadTexture(const std::string& filePath) {
 	// 1. 画像ファイルを読み込む
-	uint32_t handle = dXCommon_->GetTextureManager()->Load(filePath);
+	uint32_t handle = TextureManager::GetInstance()->Load(filePath);
 
 	// 2. 読み込み用のコマンドを即座にGPUに送って実行する（元々mainにあった処理）
-	dXCommon_->ExecuteCommandList();
+	DirectXCommon::GetInstance()->ExecuteCommandList();
 
 	// 3. 読み込みに使った一時的なゴミ（中間リソース）を綺麗に片付ける
-	dXCommon_->GetTextureManager()->ReleaseIntermediateResources();
+	TextureManager::GetInstance()->ReleaseIntermediateResources();
 
 	return static_cast<int>(handle);
 }
 
 // ---- 般的なDraw関数関連 ----
-void Engine::DrawTriangle(
-	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode) {
+void Engine::DrawTriangle(const WorldTransform& worldTransform, const Camera& camera,
+	const Material* material, int textureHandle) {
 
 	//PSOとrootsignaterの設定
-	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+	PipelineManager::GetInstance()->Bind(DirectXCommon::GetInstance()->GetCommandList().Get(), PipelineKind::Object3D);
 	//ライトの設定
-	lightManager_.Bind(dXCommon_->GetCommandList().Get());
+	LightManager::GetInstance()->Bind(DirectXCommon::GetInstance()->GetCommandList().Get());
 	// スプライトにテクスチャハンドルを渡す
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
-	defaultTriangle_->SetTexture(handle);
-	//更新して描画
-	defaultTriangle_->Update(transform, camera, uvTransform, triangleIndex_);
-	defaultTriangle_->Draw(dXCommon_->GetCommandList().Get(), color, lightingMode, triangleIndex_);
-	triangleIndex_++;
+	if (textureHandle >= 0) {
+		// テクスチャが明示的に指定された場合のみSRVハンドルに変換して渡す
+		D3D12_GPU_DESCRIPTOR_HANDLE handle =
+			TextureManager::GetInstance()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
+		defaultTriangle_->Draw(worldTransform, camera, material, &handle);
+	}
+	else {
+		// 省略時はTriangle自身が持つデフォルトテクスチャ(白)にフォールバック
+		defaultTriangle_->Draw(worldTransform, camera, material, nullptr);
+	}
 }
 
-void Engine::DrawSprite(
-	const Transform& transform, const Transform& uvTransform, const Vector4& color, int textureHandle) {
+void Engine::DrawSphere(const WorldTransform& worldTransform, const Camera& camera,
+	const Material* material, int textureHandle) {
 
 	//PSOとrootsignaterの設定
-	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Sprite);
-	// スプライトにテクスチャハンドルを渡す
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
-	defaultSprite_->SetTextureHandle(handle);
-	//更新して描画
-	defaultSprite_->Update(transform, uvTransform, spriteIndex_);
-	defaultSprite_->Draw(dXCommon_->GetCommandList().Get(), color, spriteIndex_);
-	spriteIndex_++;
-
-}
-
-void Engine::DrawSphere(
-	const Transform& transform, const Camera& camera, const Transform& uvTransform, const Vector4& color, int textureHandle, LightingMode lightingMode) {
-
-	//PSOとrootsignaterの設定
-	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
+	PipelineManager::GetInstance()->Bind(DirectXCommon::GetInstance()->GetCommandList().Get(), PipelineKind::Object3D);
 	//ライトの設定
-	lightManager_.Bind(dXCommon_->GetCommandList().Get());
+	LightManager::GetInstance()->Bind(DirectXCommon::GetInstance()->GetCommandList().Get());
 	// スプライトにテクスチャハンドルを渡す
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
-	defaultSphere_->SetTextureHandle(handle);
-	//更新して描画
-	defaultSphere_->Update(transform, camera, uvTransform, sphereIndex_);
-	defaultSphere_->Draw(dXCommon_->GetCommandList().Get(), color, lightingMode, sphereIndex_);
-	sphereIndex_++;
+	if (textureHandle >= 0) {
+		// テクスチャが明示的に指定された場合のみSRVハンドルに変換して渡す
+		D3D12_GPU_DESCRIPTOR_HANDLE handle =
+			TextureManager::GetInstance()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
+		defaultSphere_->Draw(worldTransform, camera, material, &handle);
+	}
+	else {
+		defaultSphere_->Draw(worldTransform, camera, material, nullptr);
+	}
 
 }
-
-// ---- 3Dモデル関連 ----
-ObjModel* Engine::LoadObj(const std::string& directoryPath, const std::string& filename) {
-	ObjModel* model = new ObjModel(dXCommon_->GetDevice().Get(), directoryPath, filename);
-
-	// テクスチャを自動で読み込み、モデルごとにハンドルを保持しておく
-	uint32_t handle = dXCommon_->GetTextureManager()->Load(model->GetTextureName());
-	dXCommon_->ExecuteCommandList();
-	dXCommon_->GetTextureManager()->ReleaseIntermediateResources();
-
-	objTextureHandles_[model] = static_cast<int>(handle);
-
-	return model;
-}
-
-void Engine::DrawObj(ObjModel* model, const Transform& transform, const Camera& camera, const Vector4& color, LightingMode lightingMode) {
-	pipelineManager_.Bind(dXCommon_->GetCommandList().Get(), PipelineKind::Object3D);
-	lightManager_.Bind(dXCommon_->GetCommandList().Get());
-	int index = objDrawIndices_[model]++;
-	int textureHandle = objTextureHandles_[model];
-	model->SetTextureHandle(dXCommon_->GetTextureManager()->GetSRVHandle(static_cast<uint32_t>(textureHandle)));
-	model->Draw(dXCommon_->GetCommandList().Get(), transform, camera, color, lightingMode,index);
-}
-
 
 // ---- サウンド関連 ----
 int Engine::LoadSound(const std::string& filePath) {
@@ -221,7 +219,7 @@ void Engine::ResumeAudio(int soundHandle) {
 
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
-	lightManager_.SetDirectionalLight(
+	LightManager::GetInstance()->SetDirectionalLight(
 		color,
 		direction,
 		intensity);

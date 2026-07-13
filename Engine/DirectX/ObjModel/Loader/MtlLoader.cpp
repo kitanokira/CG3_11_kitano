@@ -4,11 +4,11 @@
 #include <sstream>
 
 
-MaterialData LoadMaterialTemplateFile(const std::string& directoryPath,
+ObjMaterialData LoadMaterialTemplateFile(const std::string& directoryPath,
 	const std::string& filename) {
 
 	//=======変数の宣言
-	MaterialData materialData;//構築するMaterialData
+	ObjMaterialData materialData;//構築するMaterialData
 	std::string line;//ファイルから読み込ん１行を格納するもの
 	//=======ファイルを開く
 	std::ifstream file(directoryPath + "/" + filename);

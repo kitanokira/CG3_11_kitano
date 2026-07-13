@@ -7,6 +7,7 @@
 #include <wrl.h> 
 #include <memory>  
 #include"../TextureManager/TextureManager.h"
+#include"../ComPtr.h"
 
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")
@@ -18,9 +19,9 @@ class DirectXCommon
 {
 public:
 
-	//D3DInitializerだけ起動してDirectXを初期化する
-	DirectXCommon();
-	~DirectXCommon();
+	static DirectXCommon* GetInstance();
+	static void Terminate();
+
 
 	//DirectXの細かい設定　3DInitializerのぞく
 	void Initializer(const HWND& hwnd);
@@ -42,11 +43,17 @@ public:
 	//SrvDescriptorHeapを渡す
 	const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> GetSrvDescriptorHeap() const;
 
-	//TextureManagerを渡す
-	TextureManager* GetTextureManager() const {
-		return textureManager_.get();
-	}
+	ComPtr<ID3D12Resource> CreateBufferResource(size_t sizeInBytes);
+
 private:
+
+	DirectXCommon(const DirectXCommon&) = delete;
+	DirectXCommon& operator=(const DirectXCommon&) = delete;
+	static std::unique_ptr<DirectXCommon> sInstance_;
+
+	DirectXCommon();
+	~DirectXCommon();
+	friend std::default_delete<DirectXCommon>;
 
 	void  D3DInitializer();
 	void CommandQueue();
@@ -102,6 +109,4 @@ private:
 	// 深度ステンシルビュー用のディスクリプタヒープ
 	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_;
 
-	// テクスチャ管理クラス
-	std::unique_ptr<TextureManager> textureManager_;
 };

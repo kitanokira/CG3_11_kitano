@@ -123,8 +123,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\DirectX\Triangle\Triangle.cpp" />
     <ClCompile Include="Engine\Dump\ExceptionHandler.cpp" />
     <ClCompile Include="Engine\Engine.cpp" />
+    <ClCompile Include="Engine\Math\Material.cpp" />
     <ClCompile Include="Engine\Math\Matrix\Matrix4x4.cpp" />
     <ClCompile Include="Engine\Math\Transform.cpp" />
+    <ClCompile Include="Engine\Math\WorldTransform.cpp" />
     <ClCompile Include="Engine\Utility\StringUtil.cpp" />
     <ClCompile Include="Engine\WIndow\WinApp\WinApp.cpp" />
     <ClCompile Include="Engine\WIndow\WindowProc.cpp" />
@@ -177,6 +179,14 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </FxCompile>
+    <FxCompile Include="Sprite.VS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.1</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.1</ShaderModel>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\DirectX\ComPtr.h" />
@@ -204,10 +214,12 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\DirectX\Triangle\Triangle.h" />
     <ClInclude Include="Engine\Dump\ExceptionHandler.h" />
     <ClInclude Include="Engine\Engine.h" />
+    <ClInclude Include="Engine\Math\Material.h" />
     <ClInclude Include="Engine\Math\Matrix\Matrix4x4.h" />
-    <ClInclude Include="Engine\Math\Struct.h" />
+    <ClInclude Include="Engine\Math\DirectStruct.h" />
     <ClInclude Include="Engine\Math\Transform.h" />
     <ClInclude Include="Engine\Math\Vector.h" />
+    <ClInclude Include="Engine\Math\WorldTransform.h" />
     <ClInclude Include="Engine\Utility\StringUtil.h" />
     <ClInclude Include="Engine\WIndow\WinApp\WinApp.h" />
     <ClInclude Include="Engine\WIndow\WindowConfig.h" />
