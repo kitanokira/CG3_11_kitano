@@ -2,10 +2,13 @@
 #include <d3d12.h>
 #include"../../ComPtr.h"
 #include"../../../Math/Transform.h"
+#include<memory>
 
 class LightManager
 {
 public:
+    static LightManager* GetInstance();
+    static void Terminate();
 
     void Initialize(ID3D12Device* device);
 
@@ -17,6 +20,15 @@ public:
     void Bind(ID3D12GraphicsCommandList* commandList);
 
 private:
+
+    LightManager(const LightManager&) = delete;
+    LightManager& operator=(const LightManager&) = delete;
+
+    static std::unique_ptr<LightManager> sInstance_;
+
+    LightManager() = default;
+    ~LightManager() = default;
+    friend std::default_delete<LightManager>;
 
     DirectionalLight directionalLight_;
 

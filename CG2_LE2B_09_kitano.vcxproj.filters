@@ -94,6 +94,12 @@
     <Filter Include="DirectX\Renderer\LightManager">
       <UniqueIdentifier>{feb4019e-bff2-4d55-82e3-c5415d4d0f52}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Math\WorldTransform">
+      <UniqueIdentifier>{c1f65192-12e6-4e3d-a683-dba7e48ba565}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math\Material">
+      <UniqueIdentifier>{0210b179-b46e-4648-8512-66fb89fdaacc}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -204,11 +210,18 @@
     <ClCompile Include="Engine\DirectX\D3D12ResourceUtils.cpp">
       <Filter>DirectX</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Math\WorldTransform.cpp">
+      <Filter>Math\WorldTransform</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Math\Material.cpp">
+      <Filter>Math\Material</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl" />
     <FxCompile Include="Object3d.VS.hlsl" />
     <FxCompile Include="Sprite.PS.hlsl" />
+    <FxCompile Include="Sprite.VS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_rectpack.h">
@@ -298,7 +311,7 @@
     <ClInclude Include="Engine\Math\Matrix\Matrix4x4.h">
       <Filter>Math\Matrix</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Struct.h">
+    <ClInclude Include="Engine\Math\DirectStruct.h">
       <Filter>Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Transform.h">
@@ -336,6 +349,12 @@
     </ClInclude>
     <ClInclude Include="Engine\DirectX\D3D12ResourceUtils.h">
       <Filter>DirectX</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\WorldTransform.h">
+      <Filter>Math\WorldTransform</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\Material.h">
+      <Filter>Math\Material</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

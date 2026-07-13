@@ -1,8 +1,8 @@
 #pragma once
-#pragma once
 #include <d3d12.h>
 #include <dxcapi.h>
 #include <wrl.h>
+#include <memory>
 
 //前方宣言
 class DXCManager;
@@ -15,6 +15,9 @@ enum class PipelineKind {
 class PipelineManager {
 public:
 
+	static PipelineManager* GetInstance();
+	static void Terminate();
+
 	// Pipelineの初期化
 	void Initialize(ID3D12Device* device, DXCManager* dxcManager);
 
@@ -26,10 +29,20 @@ public:
 	}
 
 private:
+
+	PipelineManager(const PipelineManager&) = delete;
+	PipelineManager& operator=(const PipelineManager&) = delete;
+
+	static std::unique_ptr<PipelineManager> sInstance_;
+
+	PipelineManager() = default;
+	~PipelineManager() = default;
+	friend std::default_delete<PipelineManager>;
+
 	/// <summary>
 	/// グラフィックパイプライン生成
 	/// </summary>
-	
+
 	void CreateObject3DPipeline(ID3D12Device* device, DXCManager* dxcManager);//3D　Object描画パイプライン生成
 	void CreateSpritePipeline(ID3D12Device* device, DXCManager* dxcManager);//2D　Sprite描画パイプライン生成
 

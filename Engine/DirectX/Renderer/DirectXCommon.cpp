@@ -6,6 +6,20 @@
 #include "../externals/imgui/imgui.h"
 #include "../externals/imgui/imgui_impl_dx12.h"
 
+
+std::unique_ptr<DirectXCommon> DirectXCommon::sInstance_ = nullptr;
+
+DirectXCommon* DirectXCommon::GetInstance() {
+	if (sInstance_ == nullptr) {
+		sInstance_ = std::unique_ptr<DirectXCommon>(new DirectXCommon());
+	}
+	return sInstance_.get();
+}
+
+void DirectXCommon::Terminate() {
+	sInstance_.reset();
+}
+
 //コンストラクタ
 DirectXCommon::DirectXCommon() {
 	//デバックレイヤー
@@ -74,11 +88,6 @@ void DirectXCommon::Initializer(const HWND& hwnd) {
 		OutputDebugStringA("Device取得成功\n");
 	}
 
-	// TextureManagerを生成する
-	// commandList_はまだPreDraw前なので、コマンド記録用のリストとしてそのまま渡せる
-	textureManager_ = std::make_unique<TextureManager>(
-		device_.Get(), commandList_.Get(), srvDescriptorHeap_.Get());
-
 }
 
 //D3Dの初期化
@@ -94,7 +103,7 @@ void DirectXCommon::D3DInitializer() {
 	assert(SUCCEEDED(hr));
 
 	/*=========================
-	使用するアダプタ(GOU)を決定する
+	使用するアダプタ(GPU)を決定する
 	=========================*/
 	//使用するアダプタ用の変数。
 	Microsoft::WRL::ComPtr<IDXGIAdapter4> useAdapter;
@@ -426,5 +435,32 @@ Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureR
 		IID_PPV_ARGS(&resource));//作成するResourceポインタへのポインタ
 	assert(SUCCEEDED(hr));
 
+	return resource;
+}
+
+ComPtr<ID3D12Resource>  DirectXCommon::CreateBufferResource(size_t sizeInBytes) {
+	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
+	uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;
+
+	D3D12_RESOURCE_DESC resourceDesc{};
+	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+	resourceDesc.Width = sizeInBytes;
+	resourceDesc.Height = 1;
+	resourceDesc.DepthOrArraySize = 1;
+	resourceDesc.MipLevels = 1;
+	resourceDesc.Format = DXGI_FORMAT_UNKNOWN;
+	resourceDesc.SampleDesc.Count = 1;
+	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+	HRESULT hr = device_->CreateCommittedResource(
+		&uploadHeapProperties,
+		D3D12_HEAP_FLAG_NONE,
+		&resourceDesc,
+		D3D12_RESOURCE_STATE_GENERIC_READ,
+		nullptr,
+		IID_PPV_ARGS(&resource)
+	);
+	assert(SUCCEEDED(hr));
 	return resource;
 }

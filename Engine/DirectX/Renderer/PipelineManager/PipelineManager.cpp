@@ -4,6 +4,18 @@
 #include"../../../Utility/StringUtil.h"
 #include <cassert>
 
+std::unique_ptr<PipelineManager> PipelineManager::sInstance_=nullptr;
+PipelineManager* PipelineManager::GetInstance() {
+	if (sInstance_ == nullptr) {
+		sInstance_ = std::unique_ptr<PipelineManager>(new PipelineManager());
+	}
+	return sInstance_.get();
+}
+
+void PipelineManager::Terminate() {
+	sInstance_.reset(); // ここで確実にComPtr達が解放される
+}
+
 void PipelineManager::Initialize(ID3D12Device* device, DXCManager* dxcManager) {
 	//PSOの設定
 	CreateObject3DPipeline(device, dxcManager);  //3dObeject対応
@@ -38,23 +50,27 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	descriptorRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV; //SRVを使用
 	descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-	D3D12_ROOT_PARAMETER params[4] = {};//RootParameter
+	D3D12_ROOT_PARAMETER params[5] = {};//RootParameter
 	params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // Material
 	params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShader
 	params[0].Descriptor.ShaderRegister = 0;//レジスタ番号０とバインド
 
-	params[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // WVP
-	params[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;//VertexShader
-	params[1].Descriptor.ShaderRegister = 0;//レジスタ番号０とバインド
+	params[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // WorldTransform
+	params[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+	params[1].Descriptor.ShaderRegister = 0; // b0 (VS)
 
-	params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; // Texture
-	params[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; // PixelShader
-	params[2].DescriptorTable.pDescriptorRanges = descriptorRange;
-	params[2].DescriptorTable.NumDescriptorRanges = _countof(descriptorRange);
+	params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // Camera
+	params[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+	params[2].Descriptor.ShaderRegister = 1; // b1 (VS)
 
-	params[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // DirectionalLight
-	params[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
-	params[3].Descriptor.ShaderRegister = 1;//レジスタ番号1とバインド
+	params[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; // Texture
+	params[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; // PixelShader
+	params[3].DescriptorTable.pDescriptorRanges = descriptorRange;
+	params[3].DescriptorTable.NumDescriptorRanges = _countof(descriptorRange);
+
+	params[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // DirectionalLight
+	params[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
+	params[4].Descriptor.ShaderRegister = 1;//レジスタ番号1とバインド
 
 	desc.pParameters = params;
 	desc.NumParameters = _countof(params);
@@ -109,7 +125,7 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	//BlendStateの設定
 	D3D12_BLEND_DESC blendDesc{};
 	//すべての色要素を書き込む
-	blendDesc.RenderTarget[0].RenderTargetWriteMask =D3D12_COLOR_WRITE_ENABLE_ALL;
+	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
 
 	D3D12_RASTERIZER_DESC raster{};//RasterizerStateの設定
 	//裏面(時計周り)を表示しない
@@ -133,7 +149,7 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	psoDesc.NumRenderTargets = 1;
 	psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
 	//利用するトポロジ(形状)のタイプ。三角形
-	psoDesc.PrimitiveTopologyType =D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 	//どのように画面に色を打ち込むかの設定(気にしなくていい)
 	psoDesc.SampleDesc.Count = 1;
 	psoDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
@@ -238,7 +254,7 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 	//三角形の中を塗りつぶす
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
 
-	spritePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Object3d.VS.hlsl", L"vs_6_0");
+	spritePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Sprite.VS.hlsl", L"vs_6_0");
 	spritePipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Sprite.PS.hlsl", L"ps_6_0");
 	assert(spritePipeline_.vertexShaderBlob && spritePipeline_.pixelShaderBlob);
 

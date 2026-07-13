@@ -1,11 +1,18 @@
-#include"Object3d.hlsli"
+#include "Object3d.hlsli"
 
-struct TransformationMatrix
+struct TransformationMatrix // b0 (VS) - WorldTransform由来
 {
-    float4x4 WVP;
     float4x4 World;
+    float4x4 worldInverseTranspose;
 };
-ConstantBuffer<TransformationMatrix> gTransformationMatrix : register(b0);
+ConstantBuffer<TransformationMatrix> gTransform : register(b0);
+
+struct CameraMatrix // b1 (VS) - Camera由来
+{
+    float4x4 view;
+    float4x4 projection;
+};
+ConstantBuffer<CameraMatrix> gCamera : register(b1);
 
 struct VertexShaderInput
 {
@@ -14,11 +21,14 @@ struct VertexShaderInput
     float3 normal : NORMAL0;
 };
 
+
 VertexShaderOutput main(VertexShaderInput input)
 {
     VertexShaderOutput output;
-    output.position = mul(input.position, gTransformationMatrix.WVP);
+    float4x4 worldViewProjection = mul(gTransform.World, mul(gCamera.view, gCamera.projection));
+    output.position = mul(input.position, worldViewProjection);
     output.texcoord = input.texcoord;
-    output.normal = normalize(mul(input.normal, (float3x3) gTransformationMatrix.World));
+    output.normal = normalize(mul(input.normal, (float3x3) gTransform.worldInverseTranspose));
+
     return output;
 }

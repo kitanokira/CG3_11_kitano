@@ -1,10 +1,25 @@
 #pragma once
 #include"../../../Math/Transform.h"
 #include"../../../WIndow/WindowConfig.h"
+#include"../../ComPtr.h"
+#include <d3d12.h>
+#include <wrl.h>
+
+// GPUに転送するデータ（view, projectionのみ）
+struct ConstBufferDataCamera {
+    Matrix4x4 view;
+    Matrix4x4 projection;
+};
 
 class Camera {
 public:
     Camera() = default;
+    ~Camera() = default;
+
+    /// <summary>
+      /// 定数バッファの生成・Mapを行う(最初に1回だけ呼ぶ)
+      /// </summary>
+    void Initialize();
 
     /// <summary>
     /// 行列を更新する(毎フレーム呼ぶ)
@@ -22,19 +37,31 @@ public:
         return transform_;
     }
 
+    /// <summary>
+    /// CBVのGPU仮想アドレスを取得(Draw時にbindするため)
+    /// </summary>
+    D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const {
+        return constBuffer_->GetGPUVirtualAddress();
+    }
+
     // ImGuiなどから直接いじれるように公開
     Transform transform_{ {1.0f,1.0f,1.0f}, {0.0f,0.0f,0.0f}, {0.0f,0.0f,-10.0f} };
     float fovY_ = 0.45f;
-    // ビューポートのアスペクト比
     float aspectRatio_ = float(kClientWidth) / float(kClientHeight);
-    // 深度限界（手前側）
     float nearZ_ = 0.1f;
-    // 深度限界（奥側）
     float farZ_ = 100.0f;
 
     // ビュー行列
     Matrix4x4 matView;
     // 射影行列
     Matrix4x4 matProjection;
+
 private:
+    // 定数バッファ本体(Upload Heap)
+    Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
+    // Map済みポインタ(ここに書き込むとGPUに反映される)
+    ConstBufferDataCamera* constMap_ = nullptr;
+
+    void CreateConstBuffer();
+    void Map();
 };

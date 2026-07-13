@@ -2,56 +2,28 @@
 #include"../Renderer/Camera/Camera.h"
 #include"../../Utility/StringUtil.h"
 #include"../../Window/WindowConfig.h"
-#include"../D3D12ResourceUtils.h"
+#include"../Renderer/DirectXCommon.h"
 
-using namespace DX12Util;
 
-Triangle::Triangle(ID3D12Device* device) {
+Triangle::Triangle() {
 	
-
-	/*==================
-	MaterialResourceの設定
-	==================*/
-	MaterialResource(device);
-
-	/*==================
-	WvpResourceの設定
-	==================*/
-	WvpResource(device);
-
 	/*==========
 	VertexResource生成
 	============*/
-	VertexResource(device);
+	VertexResource();
+
+	defaultMaterial_.Initialize();
 }
 
 Triangle::~Triangle() {
 	// ComPtrなので明示的なRelease不要。
 }
 
-
-void Triangle::Update(const Transform& transform, const Camera& camera, const Transform& uvTransform, int index) {
-	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
-
-	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(camera.GetViewMatrix(), camera.GetProjectionMatrix()));
-
-	wvpDatas_[index]->World = worldMatrix;
-
-	// UV変換行列の更新
-	materialDatas_[index]->uvTransform = MakeAffineMatrix(
-		uvTransform.scale,
-		uvTransform.rotate,
-		uvTransform.translate
-	);
-}
-
 //VertexResourceの設定
-void Triangle::VertexResource(
-	ID3D12Device* device) {
+void Triangle::VertexResource() {
 
 #pragma region VertexResourceを生成する
-	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * 6);
+	vertexResource_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(VertexData) * 6);
 
 #pragma endregion
 
@@ -101,68 +73,22 @@ void Triangle::VertexResource(
 #pragma endregion
 }
 
-//MaterialResourceの設定
-void Triangle::MaterialResource(ID3D12Device* device) {
-	for (int i = 0; i < kMaxDrawCount; i++) {
-		//マテリアル用のリソースを設定する。今回はcolor１つ分のサイズを用意する
-		materialResources_[i] = CreateBufferResource(device, sizeof(Material));
 
-		//マテリアルのデータを書き込む
-		//書き込むためのアドレスを取得
-		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
-		//色を書き込む
-		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
-		materialDatas_[i]->lightingMode =
-			static_cast<int32_t>(LightingMode::HalfLambert);
-		materialDatas_[i]->padding[0] = 0.0f;
-		materialDatas_[i]->padding[1] = 0.0f;
-		materialDatas_[i]->padding[2] = 0.0f;
-		materialDatas_[i]->uvTransform = MakeIdentity4x4();
-	}
-}
+void Triangle::Draw(const WorldTransform& worldTransform, const Camera& camera,
+	const Material* material, const D3D12_GPU_DESCRIPTOR_HANDLE* textureHandle) {
 
-//WvpResourceの設定
-void Triangle::WvpResource(ID3D12Device* device) {
-	for (int i = 0; i < kMaxDrawCount; i++) {
-		//Wvp用のリソースを設定する。Matrix4x4１つ分のサイズを用意する
-		wvpResources_[i] = CreateBufferResource(device, sizeof(TransformationMatrix));
-		//書き込むためのアドレスを取得
-		wvpResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&wvpDatas_[i]));
-		//単位行列を書き込む
-		wvpDatas_[i]->WVP = MakeIdentity4x4();
-	}
-}
+	auto commandList = DirectXCommon::GetInstance()->GetCommandList().Get();
 
-void Triangle::SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
-	textureSrvHandleGPU_ = srvHandle;
-}
+	const Material& useMaterial = material ? *material : defaultMaterial_;
+	D3D12_GPU_DESCRIPTOR_HANDLE useTexture = textureHandle ? *textureHandle : defaultTextureSrvHandleGPU_;
 
+	// material.TransferData(); ← 削除。Setter呼び出し時点で既にGPUへ反映済み
 
-void Triangle::Draw(
-	ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index) {
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
+	commandList->SetGraphicsRootConstantBufferView(0, useMaterial.GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(1, worldTransform.GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());
+	commandList->SetGraphicsRootDescriptorTable(3, useTexture);
 
-	// 毎フレーム色を上書き（GPUに即反映）
-	materialDatas_[index]->color = color;
-
-	materialDatas_[index]->lightingMode =
-		static_cast<int32_t>(lightingMode);
-#pragma region コマンドを積む
-	/*========================================================================
-	  1. 3D三角形の描画処理
-	========================================================================*/
-
-	// 3D用のVBVを設定（3D三角形用のデータ）
-	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);//VBVを設定
-	//wvp用のCbufferの場所を設定
-	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
-	//マテリアルCBufferの場所を設定
-	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
-
-	//SRVのDescriptorTableの先頭を設定。2はrootOarameter[2]である。
-	commandList->SetGraphicsRootDescriptorTable(2, textureSrvHandleGPU_);
-	//描画!(DrawCall/ドローコール)。３頂点で１つのインスタンス。
 	commandList->DrawInstanced(6, 1, 0, 0);
-
-#pragma endregion
 }
-

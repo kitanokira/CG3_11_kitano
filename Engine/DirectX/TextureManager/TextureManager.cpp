@@ -4,69 +4,75 @@
 #include"../../../externals/DirectXTex/d3dx12.h"
 #include<vector>
 
+std::unique_ptr<TextureManager> TextureManager::sInstance_ = nullptr;
 
-//==================================================
-//初期化：deviceなどを保持しておくだけ
-TextureManager::TextureManager(
-	ID3D12Device* device,
-	ID3D12GraphicsCommandList* commandList,
-	ID3D12DescriptorHeap* srvDescriptorHeap) {
+TextureManager* TextureManager::GetInstance() {
+	if (sInstance_ == nullptr) {
+		sInstance_ = std::unique_ptr<TextureManager>(new TextureManager());
+	}
+	return sInstance_.get();
+}
 
+void TextureManager::Terminate() {
+	sInstance_.reset();
+}
+
+void TextureManager::Initialize(ID3D12Device* device, ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap) {
 	device_ = device;
 	commandList_ = commandList;
 	srvDescriptorHeap_ = srvDescriptorHeap;
 	srvIndex_ = 1; // 0番はImGuiなので1から始める
 }
 
-//===================================================
-// 終了：全リソースをまとめてRelease
-TextureManager::~TextureManager() {
-	// すべてComPtrが自動で解放してくれるので何もしなくてOK
-	// textures_.clear(); は書いてもいいが、デストラクタでコンテナは自動破棄されるので不要
-}
 
 //===================================================
 // テクスチャを名前付きで読み込む
 uint32_t TextureManager::Load(const std::string& filePath) {
 
-	// すでに読み込み済みなら、キャッシュされたハンドルをそのまま返す
 	auto it = pathToHandle_.find(filePath);
 	if (it != pathToHandle_.end()) {
 		return it->second;
 	}
 
-	// 1. ファイルを読み込む
 	DirectX::ScratchImage mipImages = LoadTexture(filePath);
-	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
 
-	// 2. TextureResourceを作る
-	Microsoft::WRL::ComPtr<ID3D12Resource> textureResource = CreateTextureResource(metadata);
+	uint32_t handle = RegisterTexture(mipImages);
 
-	// 3. データを転送する
-	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = UploadTextureData(textureResource.Get(), mipImages);
-	// vectorに保持しておく
-	intermediateResources_.push_back(intermediateResource);
-
-	//4. SRVを作成する
-	D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = CreateSRV(textureResource.Get(), metadata);
-
-	// 5. TextureDataとして保存
-	TextureData data;
-	data.resource = textureResource;
-	data.srvHandleGPU = gpuHandle;
-	// 現在の要素数がそのまま新しいハンドル(index)になる
-	uint32_t handle = static_cast<uint32_t>(textures_.size());
-	textures_.push_back(data);
-
-	// 今回読み込んだファイルパスとハンドルの対応を記録しておく
 	pathToHandle_[filePath] = handle;
-
-	// 6. 次のSRVのために番号を進める
-	srvIndex_++;
 
 	return handle;
 }
 
+//===================================================
+// 1x1の白テクスチャを生成する(テクスチャ省略時のデフォルト用)
+uint32_t TextureManager::CreateWhiteTexture1x1() {
+
+	// 既に作成済みならそのハンドルを返す(重複生成防止)
+	if (hasWhiteTexture_) {
+		return whiteTextureHandle_;
+	}
+
+	// 1x1、RGBA各8bit、ミップマップなしの画像データを自前で用意する
+	DirectX::ScratchImage image{};
+	HRESULT hr = image.Initialize2D(DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, 1);
+	assert(SUCCEEDED(hr));
+
+	// 1ピクセル分の色データを書き込む(RGBA = 255,255,255,255 = 真っ白)
+	const DirectX::Image* img = image.GetImage(0, 0, 0);
+	uint8_t* pixel = img->pixels;
+	pixel[0] = 255; // R
+	pixel[1] = 255; // G
+	pixel[2] = 255; // B
+	pixel[3] = 255; // A
+
+	uint32_t handle = RegisterTexture(image);
+
+	// キャッシュしておく
+	hasWhiteTexture_ = true;
+	whiteTextureHandle_ = handle;
+
+	return handle;
+}
 //===================================================
 // 名前でSRVハンドルを取得する
 D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSRVHandle(uint32_t textureHandle) {
@@ -185,6 +191,34 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::CreateSRV(
 	return textureSrvHandleGPU;
 }
 
+//===================================================
+// ScratchImageからTextureDataを作り、textures_に登録する(Load/CreateWhiteTexture1x1共通処理)
+uint32_t TextureManager::RegisterTexture(const DirectX::ScratchImage& mipImages) {
+	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
+
+	// 1. TextureResourceを作る
+	Microsoft::WRL::ComPtr<ID3D12Resource> textureResource = CreateTextureResource(metadata);
+
+	// 2. データを転送する
+	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = UploadTextureData(textureResource.Get(), mipImages);
+	intermediateResources_.push_back(intermediateResource);
+
+	// 3. SRVを作成する
+	D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = CreateSRV(textureResource.Get(), metadata);
+
+	// 4. TextureDataとして保存
+	TextureData data;
+	data.resource = textureResource;
+	data.srvHandleGPU = gpuHandle;
+	uint32_t handle = static_cast<uint32_t>(textures_.size());
+	textures_.push_back(data);
+
+	srvIndex_++;
+
+	return handle;
+}
+
+//=======================================================
 //SRVを作るためのDescriptorHeapの場所を決める
 Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::CreateBufferResource(
 	ID3D12Device* device, size_t sizeInBytes) {

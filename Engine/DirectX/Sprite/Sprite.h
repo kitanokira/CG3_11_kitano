@@ -1,53 +1,139 @@
 #pragma once
 #include <d3d12.h>
 #include <wrl.h>
-#include "../../Math/Transform.h"
+#include "../../Math/Material.h"
 
+// GPUに転送するデータ(Sprite.VS.hlslのTransformationMatrixと一致)
+struct ConstBufferDataSpriteTransform {
+	Matrix4x4 WVP;
+	Matrix4x4 World;
+};
 
 class Sprite
 {
 public:
-	Sprite(ID3D12Device* device);
+	/// <summary>
+	/// 静的初期化(頂点・インデックスバッファを1回だけ生成する。Engine初期化時に呼ぶ)
+	/// </summary>
+	static void StaticInitialize();
+
+	/// <summary>
+	/// 静的終了処理(Engine終了時に呼ぶ)
+	/// </summary>
+	static void StaticTerminate();
+
+	/// <summary>
+	/// スプライト生成
+	/// </summary>
+	static Sprite* Create(uint32_t textureHandle, Vector2 position, Vector4 color = { 1,1,1,1 },
+		Vector2 anchorPoint = { 0.0f, 0.0f }, bool isFlipX = false, bool isFlipY = false);
+
 	~Sprite();
 
-	// 更新処理
-	void Update(const Transform& transform,const Transform& uvTransform, int index);
-
-	// 描画処理
-	void Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, int index);
-
-	void SetTextureHandle(D3D12_GPU_DESCRIPTOR_HANDLE textureHandle) {
+	void SetTextureHandle(uint32_t textureHandle) {
 		textureHandle_ = textureHandle;
 	}
+	uint32_t GetTextureHandle() const {
+		return textureHandle_;
+	}
+
+	void SetPosition(const Vector2& position) {
+		position_ = position; dirty_ = true;
+	}
+	const Vector2& GetPosition() const {
+		return position_;
+	}
+
+	void SetRotation(float rotation) {
+		rotation_ = rotation; dirty_ = true;
+	}
+	float GetRotation() const {
+		return rotation_;
+	}
+
+	void SetSize(const Vector2& size) {
+		size_ = size; dirty_ = true;
+	}
+	const Vector2& GetSize() const {
+		return size_;
+	}
+
+	void SetAnchorPoint(const Vector2& anchorPoint) {
+		anchorPoint_ = anchorPoint; dirty_ = true;
+	}
+	const Vector2& GetAnchorPoint() const {
+		return anchorPoint_;
+	}
+
+	void SetColor(const Vector4& color);
+	const Vector4& GetColor() const {
+		return color_;
+	}
+
+	void SetIsFlipX(bool isFlipX) {
+		isFlipX_ = isFlipX; dirty_ = true;
+	}
+	bool GetIsFlipX() const {
+		return isFlipX_;
+	}
+
+	void SetIsFlipY(bool isFlipY) {
+		isFlipY_ = isFlipY; dirty_ = true;
+	}
+	bool GetIsFlipY() const {
+		return isFlipY_;
+	}
+
+	void SetUVTransform(const Transform& uvTransform) {
+		uvTransform_ = uvTransform; dirty_ = true;
+	}
+	const Transform& GetUVTransform() const {
+		return uvTransform_;
+	}
+
+	/// <summary>
+	/// 描画(PSOのbindも内部で行う)
+	/// </summary>
+	void Draw();
 
 private:
-	//描画上限
-	static constexpr int kMaxDrawCount = 128;
+	Sprite() = default;
 
-	void VertexResource(ID3D12Device* device);//VertexResource作成関数
-	void TransformationMatrixResource(ID3D12Device* device);//トランスフォーム作成関数
-	void MaterialResource(ID3D12Device* device); //マテリアル作成関数
-	void IndexResource(ID3D12Device* device);//indexResource作成関数
+	void Initialize(uint32_t textureHandle, Vector2 position, Vector4 color,
+		Vector2 anchorPoint, bool isFlipX, bool isFlipY);
 
-	//セットされたハンドルを覚えておく変数
-	D3D12_GPU_DESCRIPTOR_HANDLE textureHandle_{};
+	// dirty_がtrueの時だけワールド行列・UV変換行列を再計算してCBに書き込む
+	void UpdateMatrixIfDirty();
 
-	// 頂点バッファ関連
-	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
-	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
+	static void CreateSharedVertexResource();
+	static void CreateSharedIndexResource();
 
-	// インデックスバッファ関連
-	Microsoft::WRL::ComPtr<ID3D12Resource> indexResource_;
-	D3D12_INDEX_BUFFER_VIEW indexBufferView_{};
+	void CreateTransformConstBuffer();
 
-	// CBufferを配列にする
-	// 
-	// WVP行列バッファ関連
-	Microsoft::WRL::ComPtr<ID3D12Resource> transformationMatrixResources_[kMaxDrawCount];
-	TransformationMatrix* transformationMatrixDatas_[kMaxDrawCount] = {};
-	//マテリアル(色)バッファ関連
-	Microsoft::WRL::ComPtr<ID3D12Resource> materialResources_[kMaxDrawCount];
-	Material* materialDatas_[kMaxDrawCount] = {};
+	// ─── 共有リソース(全インスタンス共通、static) ───
+	static Microsoft::WRL::ComPtr<ID3D12Resource> sVertexResource_;
+	static D3D12_VERTEX_BUFFER_VIEW sVertexBufferView_;
+	static Microsoft::WRL::ComPtr<ID3D12Resource> sIndexResource_;
+	static D3D12_INDEX_BUFFER_VIEW sIndexBufferView_;
 
+	// ─── インスタンス固有 ───
+	Microsoft::WRL::ComPtr<ID3D12Resource> transformConstBuffer_;
+	ConstBufferDataSpriteTransform* transformConstMap_ = nullptr;
+
+	Material material_; // 色・UV変換・ライティングモード(常にNone)を保持
+
+	uint32_t textureHandle_ = 0; // Engine側の管理番号(int)
+
+	Vector2 position_{};
+	float rotation_ = 0.0f;
+	Vector2 size_ = { 100.0f, 100.0f };
+	Vector2 anchorPoint_ = { 0.0f, 0.0f };
+	Vector4 color_ = { 1, 1, 1, 1 };
+	bool isFlipX_ = false;
+	bool isFlipY_ = false;
+
+	Transform uvTransform_{ {1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f} };
+
+	bool dirty_ = true;
 };
 

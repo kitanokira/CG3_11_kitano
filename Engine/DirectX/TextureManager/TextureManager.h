@@ -3,22 +3,37 @@
 #include <unordered_map>
 #include <d3d12.h>
 #include <wrl.h>
+#include<memory>
 #include"../ComPtr.h"
 #include <DirectXTex/DirectXTex.h>
 
 class TextureManager
 {
 public:
-	TextureManager(         
-		ID3D12Device* device,
-		ID3D12GraphicsCommandList* commandList,
-		ID3D12DescriptorHeap* srvDescriptorHeap);
-	~TextureManager();
-	
+
+	/// <summary>
+	/// シングルトンインスタンスの取得
+	/// </summary>
+	static TextureManager* GetInstance();
+
+	/// <summary>
+	/// 終了処理(Engineのfinalizeで呼ぶ)
+	/// </summary>
+	static void Terminate();
+
+
+	/// <summary>
+	/// 初期化(device等を渡す。最初に1回だけ呼ぶ)
+	/// </summary>
+	void Initialize(ID3D12Device* device, ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap);
 
 	// テクスチャを名前付きで読み込む
 	// 名前をキーにすることで後からGetSRVHandleで取得できる
 	uint32_t Load(const std::string& filePath);
+
+	// 1x1の白テクスチャを生成する(テクスチャ省略時のデフォルト用)
+	uint32_t CreateWhiteTexture1x1();
+
 
 	// 名前でSRVハンドルを取得する
 	D3D12_GPU_DESCRIPTOR_HANDLE GetSRVHandle(uint32_t textureHandle);
@@ -34,8 +49,17 @@ private:
 		D3D12_GPU_DESCRIPTOR_HANDLE srvHandleGPU{};
 	};
 
+	static std::unique_ptr<TextureManager> sInstance_;
+
+	// シングルトンなのでコピー禁止＋コンストラクタ/デストラクタを外から呼べないようにする
+	TextureManager() = default;
+	~TextureManager() = default;
+	TextureManager(const TextureManager&) = delete;
+	TextureManager& operator=(const TextureManager&) = delete;
+	friend std::default_delete<TextureManager>;
+
 	// コンストラクタで受け取ったものを保持しておく
-	ID3D12Device* device_ = nullptr;     
+	ID3D12Device* device_ = nullptr;
 	ID3D12GraphicsCommandList* commandList_ = nullptr;
 	ID3D12DescriptorHeap* srvDescriptorHeap_ = nullptr;
 
@@ -57,8 +81,9 @@ private:
 	/*=====================================
 	内部処理（privateにしてLoad()の中だけで使う）
 	=====================================*/
-	//Textureデータを読む
-	DirectX::ScratchImage LoadTexture(const std::string& filePath);
+
+	// ScratchImageからTextureDataを作ってtextures_に登録し、ハンドルを返す
+	uint32_t RegisterTexture(const DirectX::ScratchImage& image);
 	//TextureResourceを作る
 	ComPtr<ID3D12Resource> CreateTextureResource(const DirectX::TexMetadata& metadata);
 
@@ -72,11 +97,18 @@ private:
 		ID3D12Resource* textureResource,
 		const DirectX::TexMetadata& metadata);
 
+	//Textureデータを読む
+	DirectX::ScratchImage LoadTexture(const std::string& filePath);
+
 	//SRVを作るためのDescriptorHeapの場所を決める
 	ComPtr<ID3D12Resource> CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
 
 	//DescriptorHeapの場所を決めるのを関数化
-	D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap,uint32_t descriptorSize, uint32_t index);
-	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap,uint32_t descriptorSize, uint32_t index);
+	D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index);
+	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index);
+
+	// 白テクスチャのハンドルをキャッシュしておく(-1未満はまだ未生成の意味)
+	bool hasWhiteTexture_ = false;
+	uint32_t whiteTextureHandle_ = 0;
 };
 

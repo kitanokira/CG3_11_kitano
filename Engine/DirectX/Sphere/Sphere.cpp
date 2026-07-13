@@ -4,48 +4,31 @@
 #include"../../WIndow/WindowConfig.h"
 #include"..\D3D12ResourceUtils.h"
 
+#include "Sphere.h"
+#include <cmath>
+#include "../Renderer/DirectXCommon.h"
+#include "../Renderer/PipelineManager/PipelineManager.h"
+#include "../Renderer/LightManager/LightManager.h"
+#include "../Renderer/Camera/Camera.h"
+#include "../../WIndow/WindowConfig.h"
+
 using namespace DX12Util;
 
-Sphere::Sphere(ID3D12Device* device) {
-	VertexResource(device);
-	WvpResource(device);
-	IndexResource(device);
-	MaterialResource(device);
+Sphere::Sphere() {
+	VertexResource();
+	IndexResource();
+
+	// デフォルトマテリアルを初期化(白色・UV変換なしがデフォルト値のまま)
+	defaultMaterial_.Initialize();
 }
 
 Sphere::~Sphere() {
 	// すべてComPtrが自動で解放してくれるので何もしなくてOK
 }
 
-
-// ─── 行列リソースの作成 ───
-void Sphere::WvpResource(ID3D12Device* device) {
-	for (int i = 0; i < kMaxDrawCount; i++) {
-		wvpResources_[i] = CreateBufferResource(device, sizeof(TransformationMatrix));
-		wvpResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&wvpDatas_[i]));
-		wvpDatas_[i]->WVP = MakeIdentity4x4();
-	}
-}
-
-// ─── マテリアルリソースの作成 ───
-void Sphere::MaterialResource(ID3D12Device* device) {
-	for (int i = 0; i < kMaxDrawCount; i++) {
-		// Vector4（色データ）1個分のバッファを作る
-		materialResources_[i] = CreateBufferResource(device, sizeof(Material));
-		materialResources_[i]->Map(0, nullptr, reinterpret_cast<void**>(&materialDatas_[i]));
-		materialDatas_[i]->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 初期値は白
-		materialDatas_[i]->lightingMode =
-			static_cast<int32_t>(LightingMode::HalfLambert);
-		materialDatas_[i]->padding[0] = 0.0f;
-		materialDatas_[i]->padding[1] = 0.0f;
-		materialDatas_[i]->padding[2] = 0.0f;
-		materialDatas_[i]->uvTransform = MakeIdentity4x4();
-	}
-}
-
 // ─── インデックスリソースの作成 ───
-void Sphere::IndexResource(ID3D12Device* device) {
-	indexResource_ = CreateBufferResource(device, sizeof(uint32_t) * kIndexCount);
+void Sphere::IndexResource() {
+	indexResource_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(uint32_t) * kIndexCount);
 
 	indexBufferView_.BufferLocation = indexResource_->GetGPUVirtualAddress();
 	indexBufferView_.SizeInBytes = sizeof(uint32_t) * kIndexCount;
@@ -75,8 +58,8 @@ void Sphere::IndexResource(ID3D12Device* device) {
 }
 
 // ───Vertexリソースの作成 ───
-void Sphere::VertexResource(ID3D12Device* device) {
-	vertexResource_ = CreateBufferResource(device, sizeof(VertexData) * kVertexCount);
+void Sphere::VertexResource() {
+	vertexResource_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(VertexData) * kVertexCount);
 
 	vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
 	vertexBufferView_.SizeInBytes = sizeof(VertexData) * kVertexCount;
@@ -98,7 +81,7 @@ void Sphere::VertexResource(ID3D12Device* device) {
 		for (uint32_t lonIndex = 0; lonIndex <= kSubdivision; ++lonIndex) {
 			float lon = lonIndex * kLonEvery + (pi / 2.0f); // 90度オフセットを加えて正面に合わせる // φ
 
-			
+
 			// texcoord
 			float u = float(lonIndex) / float(kSubdivision);
 			float v = 1.0f - float(latIndex) / float(kSubdivision);
@@ -113,33 +96,23 @@ void Sphere::VertexResource(ID3D12Device* device) {
 	vertexResource_->Unmap(0, nullptr);
 }
 
-// ─── 更新処理 ───
-void Sphere::Update(const Transform& transform, const Camera& camera, const Transform& uvTransform, int index) {
-	// 行列の再計算と書き込み
-	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
 
-	//GPU上のバッファ（にMapされたメモリ）を直接書き換える
-	wvpDatas_[index]->WVP = Multiply(worldMatrix, Multiply(camera.GetViewMatrix(), camera.GetProjectionMatrix()));
-	wvpDatas_[index]->World = worldMatrix;
+void Sphere::Draw(const WorldTransform& worldTransform, const Camera& camera,
+	const Material* material, const D3D12_GPU_DESCRIPTOR_HANDLE* textureHandle) {
 
-	// UV変換行列の更新
-	materialDatas_[index]->uvTransform = MakeAffineMatrix(
-		uvTransform.scale,
-		uvTransform.rotate,
-		uvTransform.translate
-	);
-}
+	auto commandList = DirectXCommon::GetInstance()->GetCommandList().Get();
 
+	const Material& useMaterial = material ? *material : defaultMaterial_;
 
-void Sphere::Draw(ID3D12GraphicsCommandList* commandList, const Vector4& color, LightingMode lightingMode, int index) {
-	materialDatas_[index]->color = color;
+	D3D12_GPU_DESCRIPTOR_HANDLE useTexture = textureHandle ? *textureHandle : defaultTextureSrvHandleGPU_;
 
-	materialDatas_[index]->lightingMode =
-		static_cast<int32_t>(lightingMode);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
 	commandList->IASetIndexBuffer(&indexBufferView_);
-	commandList->SetGraphicsRootConstantBufferView(1, wvpResources_[index]->GetGPUVirtualAddress());
-	commandList->SetGraphicsRootConstantBufferView(0, materialResources_[index]->GetGPUVirtualAddress());
-	commandList->SetGraphicsRootDescriptorTable(2, textureHandle_);
+
+	commandList->SetGraphicsRootConstantBufferView(0, useMaterial.GetGPUVirtualAddress());       // Material (PS, b0)
+	commandList->SetGraphicsRootConstantBufferView(1, worldTransform.GetGPUVirtualAddress());    // WorldTransform (VS, b0)
+	commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());             // Camera (VS, b1)
+	commandList->SetGraphicsRootDescriptorTable(3, useTexture);                                   // Texture
+
 	commandList->DrawIndexedInstanced(kIndexCount, 1, 0, 0, 0);
 }
