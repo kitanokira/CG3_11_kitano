@@ -216,6 +216,9 @@
     <ClCompile Include="Engine\Math\Material.cpp">
       <Filter>Math\Material</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\DirectX\Debug\AxisIndicator.cpp">
+      <Filter>DirectX\Debug</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Object3d.PS.hlsl" />
@@ -355,6 +358,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Math\Material.h">
       <Filter>Math\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Debug\AxisIndicator.h">
+      <Filter>DirectX\Debug</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

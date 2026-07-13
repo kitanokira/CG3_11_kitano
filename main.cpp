@@ -84,7 +84,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// デバッグカメラの行列だけをcameraにコピーする
 				camera.matView = debugCamera.GetCamera().matView;
 				camera.matProjection = debugCamera.GetCamera().matProjection;
-
+				camera.TransferMatrix();
 			}
 			else {
 				camera.Update(); // ImGuiで直接camera.transform_をいじる
