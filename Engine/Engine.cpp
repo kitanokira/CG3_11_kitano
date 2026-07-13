@@ -3,7 +3,6 @@
 #include "DirectX/TextureManager/TextureManager.h"
 #include "../externals/imgui/ImguiManager.h"
 #include "DirectX/Triangle/Triangle.h" 
-#include "DirectX/Sprite/Sprite.h" 
 #include"DirectX/Sphere/Sphere.h"
 #include <filesystem>
 

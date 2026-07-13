@@ -26,6 +26,17 @@ public:
     /// </summary>
     void Update();
 
+
+    /// <summary>
+    /// transform_からmatView/matProjectionを計算するだけ(CBへは転送しない)
+    /// </summary>
+    void UpdateMatrix();
+
+    /// <summary>
+    /// 現在のmatView/matProjectionをCBへ転送するだけ(デバッグカメラ等、外部で行列を直接セットした場合に使う)
+    /// </summary>
+    void TransferMatrix();
+
     // ゲッター
     const Matrix4x4& GetViewMatrix() const {
         return matView;

@@ -18,7 +18,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	// 1. エンジンの初期化
 	Engine::Initialize(L"CG2");
-	{
 
 		// ObjModelの読み込み
 		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources", "axis.obj");
@@ -28,16 +27,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		int uvChecker = Engine::LoadTexture("Resources/monsterBall.png");
 
+		Sprite* sprite_ = nullptr;
+		sprite_ = Sprite::Create(uvChecker, { 100, 100 });
+
 		/*==========
 		変数の宣言
 		===========*/
 		WorldTransform baseTransform;
 		baseTransform.Initialize();
-		
-
-		//Transform spriteTransform{ {0.6f,0.6f,0.6f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 		Transform uvTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
-
+		Material material;
+		material.Initialize();
 
 		Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 		Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
@@ -60,6 +60,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			　　　　　更新処理
 			===================================*/
 
+			//サウンド
 			if (Input::IsKeyTrigger(DIK_1)) {
 				Engine::PauseAudio(bgmHandle);//一時停止
 			}
@@ -68,12 +69,30 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				Engine::ResumeAudio(bgmHandle);//再生開始
 			}
 
-			if (Input::IsKeyTrigger(DIK_SPACE)) {
-				isDebugCameraActive = !isDebugCameraActive;
-			}
 
 
 			baseTransform.TransferMatrix();
+			material.SetUVTransform(uvTransform);
+
+			//デバックカメラ
+			if (Input::IsKeyTrigger(DIK_SPACE)) {
+				isDebugCameraActive = !isDebugCameraActive;
+			}
+			if (isDebugCameraActive) {
+				debugCamera.Update();
+
+				// デバッグカメラの行列だけをcameraにコピーする
+				camera.matView = debugCamera.GetCamera().matView;
+				camera.matProjection = debugCamera.GetCamera().matProjection;
+
+			}
+			else {
+				camera.Update(); // ImGuiで直接camera.transform_をいじる
+			}
+
+			//ライト
+			Engine::SetDirectionalLight(lightColor, Normalize(lightDirection), lightIntensity);
+
 
 #ifdef USE_IMGUI
 			ImGui::Begin("Triangle Inspector");
@@ -91,12 +110,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				ImGui::SliderAngle("ObjRotateZ", &baseTransform.rotation_.z);
 			}
 
-			/*カラー変更
-			if (ImGui::CollapsingHeader("Color Settings")) {
-				ImGui::ColorEdit4("Triangle Color", &color.x);
-			}*/
-
-
+			
 			//uv
 			if (ImGui::CollapsingHeader("Sprite UV")) {
 				ImGui::DragFloat2("UBTransform", &uvTransform.translate.x, 0.01f, -10.0f, 10.0f);
@@ -112,34 +126,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			ImGui::End();
 #endif
-			if (isDebugCameraActive) {
-				debugCamera.Update();
-
-				// デバッグカメラの行列だけをcameraにコピーする
-				camera.matView = debugCamera.GetCamera().matView;
-				camera.matProjection = debugCamera.GetCamera().matProjection;
-
-			}
-			else {
-				camera.Update(); // ImGuiで直接camera.transform_をいじる
-			}
-
-			Engine::SetDirectionalLight(lightColor, Normalize(lightDirection), lightIntensity);
-
+		
 			/*==================================
 			　　　　　描画処理
 			===================================*/
-			planeModel->Draw(baseTransform,camera,uvChecker);
-			
+			sprite_->Draw();
+
+			planeModel->Draw(baseTransform, camera, uvChecker);
+
+			Engine::DrawSphere(baseTransform, camera, &material, uvChecker);
 			// フレーム終了
 			Engine::EndFrame();
 		}//ループ終わり
 
 		// ライブラリの終了
 
+		delete sprite_;
 		delete planeModel;
-
-	}
 
 	Engine::Finalize();
 

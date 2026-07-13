@@ -17,14 +17,18 @@ void Camera::Map() {
 }
 
 
+void Camera::UpdateMatrix() {
+	Matrix4x4 matWorld = MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
+	matView = Inverse(matWorld);
+	matProjection = MakePerspectiveFovMatrix(fovY_, aspectRatio_, nearZ_, farZ_);
+}
+
+void Camera::TransferMatrix() {
+	constMap_->view = matView;
+	constMap_->projection = matProjection;
+}
+
 void Camera::Update() {
-    // transform_からワールド行列を作り、その逆行列がView行列
-    Matrix4x4 matWorld = MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
-    matView = Inverse(matWorld);
-
-    matProjection = MakePerspectiveFovMatrix(fovY_, aspectRatio_, nearZ_, farZ_);
-
-    // CBに書き込み(GPUへ転送)
-    constMap_->view = matView;
-    constMap_->projection = matProjection;
+	UpdateMatrix();
+	TransferMatrix();
 }
