@@ -53,19 +53,18 @@ void Engine::Initialize(const wchar_t* title) {
 	//全体共有ライト
 	LightManager::GetInstance()->Initialize(DirectXCommon::GetInstance()->GetDevice().Get());
 
-	uint32_t whiteHandle = TextureManager::GetInstance()->CreateWhiteTexture1x1();
+	//White1x1を制作&保存しておく　これ以上前にモデルを作成してはならない!!
+	TextureManager::GetInstance()->CreateWhiteTexture1x1();
 	DirectXCommon::GetInstance()->ExecuteCommandList();
 	TextureManager::GetInstance()->ReleaseIntermediateResources();
 
-	D3D12_GPU_DESCRIPTOR_HANDLE whiteSrvHandle = TextureManager::GetInstance()->GetSRVHandle(whiteHandle);
-
 	defaultTriangle_ = new Triangle();
-	defaultTriangle_->SetTexture(whiteSrvHandle);
+	defaultTriangle_->SetTexture(TextureManager::GetInstance()->GetWhiteTextureSRVHandle());
 
 	Sprite::StaticInitialize();
 
 	defaultSphere_ = new Sphere();
-	defaultSphere_->SetTexture(whiteSrvHandle);
+	defaultSphere_->SetTexture(TextureManager::GetInstance()->GetWhiteTextureSRVHandle());
 
 	//サウンド管理を初期化
 	soundManager_.Initialize();

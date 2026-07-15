@@ -8,9 +8,24 @@
 
 class Camera;
 
+
+
 class ObjModel
 {
 public:
+	struct Mesh
+	{
+		uint32_t vertexCount = 0;
+
+		std::string textureName;
+
+		D3D12_GPU_DESCRIPTOR_HANDLE textureHandle{};
+
+		Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource;
+
+		D3D12_VERTEX_BUFFER_VIEW vertexBufferView{};
+	};
+
 	/// <summary>
 	/// OBJファイルを読み込んでモデルを生成する(KamataEngineのCreateFromOBJ相当)
 	/// </summary>
@@ -40,10 +55,6 @@ public:
 		int textureHandle,
 		const Material* material = nullptr);
 
-	std::string GetTextureName() const {
-		return textureName_;
-	}
-
 
 
 private:
@@ -55,20 +66,13 @@ private:
 	void DrawInternal(const WorldTransform& worldTransform, const Camera& camera,
 		int textureHandle, const Material* material);
 
-	void VertexResource();
+	void CreateVertexResource(Mesh& mesh, const MeshData& meshData);
 
 
 	// OBJから読んだデータ
 	ModelData modelData_;
-	uint32_t vertexCount_ = 0;
-	std::string textureName_;
 
-	// モデル自身が持つデフォルトテクスチャ(.objに紐づくテクスチャ、CreateFromOBJ時に自動ロード)
-	D3D12_GPU_DESCRIPTOR_HANDLE defaultTextureSrvHandleGPU_{};
-
-	// 頂点バッファ関連(全インスタンス共有、1回だけ生成)
-	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
-	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
+	std::vector<Mesh> meshes_;
 
 	// デフォルトマテリアル(白色・UV変換なし。material省略時に使われる)
 	Material defaultMaterial_;

@@ -68,11 +68,20 @@ uint32_t TextureManager::CreateWhiteTexture1x1() {
 	uint32_t handle = RegisterTexture(image);
 
 	// キャッシュしておく
-	hasWhiteTexture_ = true;
 	whiteTextureHandle_ = handle;
+	hasWhiteTexture_ = true;
 
 	return handle;
 }
+
+//==================================================
+// white1x1をSRVハンドルで返す
+D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetWhiteTextureSRVHandle()const {
+	assert(hasWhiteTexture_);
+
+	return textures_[whiteTextureHandle_].srvHandleGPU;
+}
+
 //===================================================
 // 名前でSRVハンドルを取得する
 D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSRVHandle(uint32_t textureHandle) {

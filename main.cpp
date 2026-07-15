@@ -21,7 +21,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	{
 
 		// ObjModelの読み込み multiMaterial suzanne
-		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "multiMesh.obj");
+		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "suzanne.obj");
 
 		// 音声データの読み込み
 		int bgmHandle = Engine::LoadSound("Resources/maou_14_shining_star.mp3");
@@ -54,7 +54,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 		//サウンド再生
-		Engine::PlayAudio(bgmHandle, true, 0.8f, 1.0f);
+		Engine::PlayAudio(bgmHandle, true, 0.2f, 1.0f);
 		//ウィンドウのxボタンがおされるまでループ
 		while (Engine::ProcessMessage()) {
 
@@ -143,7 +143,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			===================================*/
 			sprite_->Draw();
 
-			planeModel->Draw(baseTransform, camera,uvChecker);
+			planeModel->Draw(baseTransform, camera);
 
 
 			// フレーム終了
