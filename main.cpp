@@ -18,9 +18,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	// 1. エンジンの初期化
 	Engine::Initialize(L"CG2");
+	{
 
-		// ObjModelの読み込み
-		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources", "axis.obj");
+		// ObjModelの読み込み multiMaterial suzanne
+		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "multiMesh.obj");
 
 		// 音声データの読み込み
 		int bgmHandle = Engine::LoadSound("Resources/maou_14_shining_star.mp3");
@@ -35,6 +36,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===========*/
 		WorldTransform baseTransform;
 		baseTransform.Initialize();
+
+
 		Transform uvTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
 		Material material;
 		material.Initialize();
@@ -48,6 +51,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		bool isDebugCameraActive = false;
 		camera.Initialize();
 		camera.transform_ = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
+
 
 		//サウンド再生
 		Engine::PlayAudio(bgmHandle, true, 0.8f, 1.0f);
@@ -69,15 +73,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				Engine::ResumeAudio(bgmHandle);//再生開始
 			}
 
-
-
 			baseTransform.TransferMatrix();
+
 			material.SetUVTransform(uvTransform);
 
 			//デバックカメラ
 			if (Input::IsKeyTrigger(DIK_SPACE)) {
 				isDebugCameraActive = !isDebugCameraActive;
 			}
+
 			if (isDebugCameraActive) {
 				debugCamera.Update();
 
@@ -85,6 +89,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				camera.matView = debugCamera.GetCamera().matView;
 				camera.matProjection = debugCamera.GetCamera().matProjection;
 				camera.TransferMatrix();
+
+
 			}
 			else {
 				camera.Update(); // ImGuiで直接camera.transform_をいじる
@@ -105,12 +111,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 			if (ImGui::CollapsingHeader("obj")) {
+
+				ImGui::SliderAngle("ObjTranslationX", &baseTransform.translation_.x);
+				ImGui::SliderAngle("ObjTranslationY", &baseTransform.translation_.y);
+				ImGui::SliderAngle("ObjTranslationZ", &baseTransform.translation_.z);
+
 				ImGui::SliderAngle("ObjRotateX", &baseTransform.rotation_.x);
 				ImGui::SliderAngle("ObjRotateY", &baseTransform.rotation_.y);
 				ImGui::SliderAngle("ObjRotateZ", &baseTransform.rotation_.z);
 			}
 
-			
+
 			//uv
 			if (ImGui::CollapsingHeader("Sprite UV")) {
 				ImGui::DragFloat2("UBTransform", &uvTransform.translate.x, 0.01f, -10.0f, 10.0f);
@@ -126,15 +137,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			ImGui::End();
 #endif
-		
+
 			/*==================================
 			　　　　　描画処理
 			===================================*/
 			sprite_->Draw();
 
-			planeModel->Draw(baseTransform, camera, uvChecker);
+			planeModel->Draw(baseTransform, camera,uvChecker);
 
-			Engine::DrawSphere(baseTransform, camera, &material, uvChecker);
+
 			// フレーム終了
 			Engine::EndFrame();
 		}//ループ終わり
@@ -143,7 +154,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		delete sprite_;
 		delete planeModel;
-
+	}
 	Engine::Finalize();
 
 

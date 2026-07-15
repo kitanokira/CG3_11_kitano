@@ -102,7 +102,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Engine\DirectX\D3D12ResourceUtils.cpp" />
-    <ClCompile Include="Engine\DirectX\Debug\AxisIndicator.cpp" />
     <ClCompile Include="Engine\DirectX\Debug\DebugLayer.cpp" />
     <ClCompile Include="Engine\DirectX\InputManager\GamePad\GamePad.cpp" />
     <ClCompile Include="Engine\DirectX\InputManager\InputManager.cpp" />
@@ -192,7 +191,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
   <ItemGroup>
     <ClInclude Include="Engine\DirectX\ComPtr.h" />
     <ClInclude Include="Engine\DirectX\D3D12ResourceUtils.h" />
-    <ClInclude Include="Engine\DirectX\Debug\AxisIndicator.h" />
     <ClInclude Include="Engine\DirectX\Debug\DebugLayer.h" />
     <ClInclude Include="Engine\DirectX\InputManager\GamePad\GamePad.h" />
     <ClInclude Include="Engine\DirectX\InputManager\IInputDevice.h" />

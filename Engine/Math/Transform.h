@@ -9,7 +9,20 @@ struct Transform
 	Vector3 rotate;
 	Vector3 translate;
 
+	// 複合代入演算子 += （Vector3のoperator+=を利用）
+	Transform& operator+=(const Transform& other) {
+		scale += other.scale;
+		rotate += other.rotate;
+		translate += other.translate;
+		return *this;
+	}
 };
+
+// 非メンバの + （Vector3のoperator+を利用）
+inline Transform operator+(Transform lhs, const Transform& rhs) {
+	lhs += rhs;
+	return lhs;
+}
 
 //1. 平行移動行列
 Matrix4x4 MakeTranslateMatrix(const Vector3& translate);

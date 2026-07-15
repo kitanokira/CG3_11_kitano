@@ -4,11 +4,15 @@
 #include <sstream>
 
 
-ObjMaterialData LoadMaterialTemplateFile(const std::string& directoryPath,
+std::unordered_map<std::string, ObjMaterialData> LoadMaterialTemplateFile(const std::string& directoryPath,
 	const std::string& filename) {
 
 	//=======変数の宣言
-	ObjMaterialData materialData;//構築するMaterialData
+	std::unordered_map<std::string, ObjMaterialData> materials;//構築するMaterialData
+
+	ObjMaterialData currentMaterial;
+	std::string currentMaterialName;
+
 	std::string line;//ファイルから読み込ん１行を格納するもの
 	//=======ファイルを開く
 	std::ifstream file(directoryPath + "/" + filename);
@@ -20,12 +24,31 @@ ObjMaterialData LoadMaterialTemplateFile(const std::string& directoryPath,
 		std::istringstream s(line);//文字列を分解しながら読むためのクラス　空白を区切り文字として読む
 		s >> identifier;//先頭の識別子を読む
 
-		if (identifier == "map_Kd") {
-			std::string textureFilename;
-			s >> textureFilename;
-			//連結してファイルパスにする
-			materialData.textrueFilePath = directoryPath + "/" + textureFilename;
-		}
-	}
-	return materialData;
+        // Material開始
+        if (identifier == "newmtl") {
+            // 直前のMaterialを保存
+            if (!currentMaterialName.empty()) {
+                materials[currentMaterialName] = currentMaterial;
+            }
+
+            currentMaterial = ObjMaterialData{};
+            s >> currentMaterialName;
+        }
+
+        // テクスチャ
+        else if (identifier == "map_Kd") {
+            std::string textureFilename;
+            s >> textureFilename;
+
+            currentMaterial.textureFilePath =
+                directoryPath + "/" + textureFilename;
+        }
+    }
+
+    // 最後のMaterialも保存
+    if (!currentMaterialName.empty()) {
+        materials[currentMaterialName] = currentMaterial;
+    }
+
+    return materials;
 }

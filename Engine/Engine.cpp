@@ -80,14 +80,17 @@ void Engine::Initialize(const wchar_t* title) {
 		DirectXCommon::GetInstance()->GetSrvDescriptorHeap().Get()
 	);
 #endif
+
+	
 }
 
 
 //======================================================
 //終了処理
 void Engine::Finalize() {
-
 	// 終了処理
+
+
 #ifdef USE_IMGUI
 	FinalizeImGui();
 #endif

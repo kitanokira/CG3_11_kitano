@@ -10,6 +10,12 @@ ModelData LoadObjFile(
 
 	//======必要な変数宣言
 	ModelData modelData;//構築するモデルデータ
+
+	std::unordered_map<std::string, ObjMaterialData> materials;
+
+	MeshData currentMesh;
+	bool hasCurrentMesh = false;
+
 	std::vector<Vector4>positions;//位置
 	std::vector<Vector3>normals;//法線
 	std::vector<Vector2>texcoords;//テクスチャ座標
@@ -30,7 +36,7 @@ ModelData LoadObjFile(
 			s >> position.x >> position.y >> position.z;
 			position.w = 1.0f;
 			// x反転（右手系→左手系）
-			position.x *= -1.0f;
+			position.z *= -1.0f;
 			positions.push_back(position);
 		}
 		else if (identifier == "vt") {//頂点テクスチャ座標
@@ -42,7 +48,7 @@ ModelData LoadObjFile(
 		else if (identifier == "vn") {//頂点法線
 			Vector3 normal;
 			s >> normal.x >> normal.y >> normal.z;
-			normal.x *= -1.0f;
+			normal.z *= -1.0f;
 			normals.push_back(normal);
 		}
 		else if (identifier == "f") {//面
@@ -68,19 +74,49 @@ ModelData LoadObjFile(
 				triangle[faceVertex] = { position,texcoord,normal };
 			}
 			//頂点を逆順で登録することで、周り順を逆にする
-			modelData.vertices.push_back(triangle[2]);
-			modelData.vertices.push_back(triangle[1]);
-			modelData.vertices.push_back(triangle[0]);
+			currentMesh.vertices.push_back(triangle[2]);
+			currentMesh.vertices.push_back(triangle[1]);
+			currentMesh.vertices.push_back(triangle[0]);
 		}
+		//============================
+	   // mtllib
+	   //============================
 		else if (identifier == "mtllib") {//mtlファイル読み込み
 			//materialTemplateLibraryファイルの名前を取得する
 			std::string materialFilename;
 			s >> materialFilename;
 			//基本的にobjファイルと同一階層にmtlは存在するので、ディレクトリ名とファイル名を渡す
-			modelData.material = LoadMaterialTemplateFile(directoryPath,materialFilename);
+			materials =
+				LoadMaterialTemplateFile(directoryPath, materialFilename);
 
 		}
+		//============================
+		// usemtl
+		//============================
+		else if (identifier == "usemtl") {
 
+			// 前のMeshを保存
+			if (hasCurrentMesh) {
+				modelData.meshes.push_back(currentMesh);
+			}
+
+			// 新しいMesh開始
+			currentMesh = MeshData{};
+
+			std::string materialName;
+			s >> materialName;
+
+			currentMesh.material = materials.at(materialName);
+
+			hasCurrentMesh = true;
+		}
 	}
+
+	// 最後のMeshを保存
+	if (hasCurrentMesh) {
+		modelData.meshes.push_back(currentMesh);
+	}
+
+
 	return modelData;
 }

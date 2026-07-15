@@ -3,19 +3,22 @@
 #include <string>
 #include <unordered_map>
 #include "WIndow/WinApp/WinApp.h"
+
 #include"Math/Transform.h"
+#include"Math/Material.h"
+#include"Math/WorldTransform.h"
+
 #include "DirectX/Renderer/DirectXCommon.h"
 #include "DirectX/Renderer/DXCManager/DXCManager.h"
 #include"DirectX/ObjModel/ObjModel.h"
-#include "DirectX/Sprite/Sprite.h" 
+#include "DirectX/Sprite/Sprite.h"
 #include"DirectX/Renderer/PipelineManager/PipelineManager.h"
 #include"DirectX/SoundManager/SoundManager.h"
 #include"DirectX/InputManager/InputManager.h"
 #include"DirectX/Renderer/Camera/Camera.h"
 #include"DirectX/Renderer/Camera/DebugCamera.h"
 #include"DirectX/Renderer/LightManager/LightManager.h"
-#include"Math/Material.h"
-#include"Math/WorldTransform.h"
+
 
 class Triangle;
 class Sprite;

@@ -37,7 +37,7 @@ public:
 	/// <param name="textureHandle">差し替えたいテクスチャのSRVハンドル</param>
 	/// <param name="material">マテリアル。省略時は白色・UV変換なしのデフォルトが使われる</param>
 	void Draw(const WorldTransform& worldTransform, const Camera& camera,
-		int textureHandle = -1,
+		int textureHandle,
 		const Material* material = nullptr);
 
 	std::string GetTextureName() const {
