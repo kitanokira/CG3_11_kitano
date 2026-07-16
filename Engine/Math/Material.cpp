@@ -4,6 +4,9 @@ void Material::Initialize() {
     CreateConstBuffer();
     Map();
     uvTransform_ = MakeIdentity4x4();
+    uvTransformParameter_.scale = { 1.0f,1.0f,1.0f };
+    uvTransformParameter_.rotate = { 0.0f,0.0f,0.0f };
+    uvTransformParameter_.translate = { 0.0f,0.0f,0.0f };
    
     //デフォルト値を最初にGPUへ書き込んでおく
     constMap_->color = color_;

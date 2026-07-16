@@ -63,9 +63,9 @@ public:
     float farZ_ = 100.0f;
 
     // ビュー行列
-    Matrix4x4 matView;
+    Matrix4x4 matView = {};
     // 射影行列
-    Matrix4x4 matProjection;
+    Matrix4x4 matProjection = {};
 
 private:
     // 定数バッファ本体(Upload Heap)

@@ -19,26 +19,44 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 1. エンジンの初期化
 	Engine::Initialize(L"CG2");
 	{
-
-		// ObjModelの読み込み multiMaterial suzanne
-		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "suzanne.obj");
-
 		// 音声データの読み込み
 		int bgmHandle = Engine::LoadSound("Resources/maou_14_shining_star.mp3");
 
 		int uvChecker = Engine::LoadTexture("Resources/monsterBall.png");
 
-		Sprite* sprite_ = nullptr;
-		sprite_ = Sprite::Create(uvChecker, { 100, 100 });
-
 		/*==========
 		変数の宣言
 		===========*/
-		WorldTransform baseTransform;
-		baseTransform.Initialize();
+		//バニー
+		ObjModel* bunnyModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "bunny.obj");
+		WorldTransform bunnyTransform;
+		bunnyTransform.Initialize();
 
+		//ティーポット
+		ObjModel* teapotModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "teapot.obj");
+		WorldTransform teapotTransform;
+		teapotTransform.Initialize();
 
-		Transform uvTransform{ {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f} };
+		//マルチメッシュ
+		ObjModel* multiMeshlModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "multiMesh.obj");
+		WorldTransform multiMeshTransform;
+		multiMeshTransform.Initialize();
+
+		//マルチマテリアル
+		ObjModel* multiMaterialModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "multiMaterial.obj");
+		WorldTransform multiMaterialTransform;
+		multiMaterialTransform.Initialize();
+
+		//スザンヌ
+		ObjModel* suzanneModel = ObjModel::CreateFromOBJ("resources/evaluationTaskResources", "suzanne.obj");
+		WorldTransform suzanneTransform;
+		suzanneTransform.Initialize();
+
+		Sprite* sprite_ = nullptr;
+		sprite_ = Sprite::Create(uvChecker, { 125, 125 });
+
+		WorldTransform sphereTransform;
+		sphereTransform.Initialize();
 		Material material;
 		material.Initialize();
 
@@ -64,6 +82,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			　　　　　更新処理
 			===================================*/
 
+			//WorldTransformの更新
+			bunnyTransform.TransferMatrix();
+			teapotTransform.TransferMatrix();
+			multiMeshTransform.TransferMatrix();
+			multiMaterialTransform.TransferMatrix();
+			suzanneTransform.TransferMatrix();
+			sphereTransform.TransferMatrix();
+
 			//サウンド
 			if (Input::IsKeyTrigger(DIK_1)) {
 				Engine::PauseAudio(bgmHandle);//一時停止
@@ -73,9 +99,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				Engine::ResumeAudio(bgmHandle);//再生開始
 			}
 
-			baseTransform.TransferMatrix();
-
-			material.SetUVTransform(uvTransform);
 
 			//デバックカメラ
 			if (Input::IsKeyTrigger(DIK_SPACE)) {
@@ -110,25 +133,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				ImGui::SliderAngle("CameraRotateZ", &camera.transform_.rotate.z);
 			}
 
-			if (ImGui::CollapsingHeader("obj")) {
+			//マルチマテリアル
+			multiMaterialModel->DrawImGui(multiMaterialTransform, "MultiMaterial");
 
-				ImGui::SliderAngle("ObjTranslationX", &baseTransform.translation_.x);
-				ImGui::SliderAngle("ObjTranslationY", &baseTransform.translation_.y);
-				ImGui::SliderAngle("ObjTranslationZ", &baseTransform.translation_.z);
-
-				ImGui::SliderAngle("ObjRotateX", &baseTransform.rotation_.x);
-				ImGui::SliderAngle("ObjRotateY", &baseTransform.rotation_.y);
-				ImGui::SliderAngle("ObjRotateZ", &baseTransform.rotation_.z);
-			}
-
-
-			//uv
-			if (ImGui::CollapsingHeader("Sprite UV")) {
-				ImGui::DragFloat2("UBTransform", &uvTransform.translate.x, 0.01f, -10.0f, 10.0f);
-				ImGui::DragFloat2("UVScale", &uvTransform.scale.x, 0.01f, -10.0f, 10.0f);
-				ImGui::SliderAngle("UVRotate", &uvTransform.rotate.z);
-			}
-
+			//ライト
 			if (ImGui::CollapsingHeader("Light")) {
 				ImGui::ColorEdit4("LightColor", &lightColor.x);
 				ImGui::DragFloat3("LightDirection", &lightDirection.x, 0.01f, -1.0f, 1.0f);
@@ -143,7 +151,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			===================================*/
 			sprite_->Draw();
 
-			planeModel->Draw(baseTransform, camera);
+			Engine::DrawSphere(sphereTransform, camera, &material);
+
+			bunnyModel->Draw(bunnyTransform, camera);
+
+			teapotModel->Draw(teapotTransform, camera);
+
+			multiMeshlModel->Draw(multiMeshTransform, camera);
+
+			multiMaterialModel->Draw(multiMaterialTransform, camera);
+
+			suzanneModel->Draw(suzanneTransform, camera);
 
 
 			// フレーム終了
@@ -153,7 +171,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// ライブラリの終了
 
 		delete sprite_;
-		delete planeModel;
+
+		delete bunnyModel;
+		delete teapotModel;
+		delete multiMeshlModel;
+		delete multiMaterialModel;
+		delete suzanneModel;
 	}
 	Engine::Finalize();
 

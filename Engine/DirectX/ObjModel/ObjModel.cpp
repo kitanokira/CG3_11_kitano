@@ -6,6 +6,7 @@
 #include "../TextureManager/TextureManager.h"
 #include "../Renderer/Camera/Camera.h"
 #include "../../Window/WindowConfig.h"
+#include <../externals/imgui/imgui.h>
 
 // ─── ファクトリ ───
 ObjModel* ObjModel::CreateFromOBJ(const std::string& directoryPath, const std::string& filename) {
@@ -24,7 +25,10 @@ void ObjModel::Initialize(const std::string& directoryPath, const std::string& f
 	modelData_ = LoadObjFile(directoryPath, filename);
 
 	for (const auto& meshData : modelData_.meshes) {
-		Mesh mesh;
+		meshes_.emplace_back();
+
+		Mesh& mesh = meshes_.back();
+
 		// 頂点数
 		mesh.vertexCount =
 			static_cast<uint32_t>(meshData.vertices.size());
@@ -33,6 +37,8 @@ void ObjModel::Initialize(const std::string& directoryPath, const std::string& f
 		// テクスチャ
 		if (mesh.textureName.empty()) {
 			// mtlにテクスチャが無い場合
+			mesh.defaultTextureHandle =
+				TextureManager::GetInstance()->GetWhiteTextureSRVHandle();
 			mesh.textureHandle =
 				TextureManager::GetInstance()->GetWhiteTextureSRVHandle();
 		}
@@ -40,19 +46,19 @@ void ObjModel::Initialize(const std::string& directoryPath, const std::string& f
 			uint32_t handle =
 				TextureManager::GetInstance()->Load(mesh.textureName);
 
-			mesh.textureHandle =
+			mesh.defaultTextureHandle =
 				TextureManager::GetInstance()->GetSRVHandle(handle);
+
+			mesh.textureHandle =
+				mesh.defaultTextureHandle;
 		}
 
 		// VertexBuffer生成
 		CreateVertexResource(mesh, meshData);
 
-		// Meshを保存
-		meshes_.push_back(std::move(mesh));
+		// Material
+		mesh.material.Initialize();
 	}
-
-	// デフォルトマテリアルを初期化(白色・UV変換なし)
-	defaultMaterial_.Initialize();
 }
 
 // ─── 頂点リソースの作成 ───
@@ -82,6 +88,43 @@ void ObjModel::CreateVertexResource(Mesh& mesh, const MeshData& meshData) {
 	mesh.vertexResource->Unmap(0, nullptr);
 }
 
+// ───任意のメッシュをテクスチャ変更 ───
+void ObjModel::SetMeshTexture(
+	uint32_t meshIndex,
+	uint32_t textureHandle) {
+	if (meshIndex >= meshes_.size()) {
+		return;
+	}
+
+	meshes_[meshIndex].textureHandle =
+		TextureManager::GetInstance()->GetSRVHandle(textureHandle);
+}
+
+// ───任意のメッシュを元のテクスチャに戻す ───
+void ObjModel::ResetMeshTexture(
+	uint32_t meshIndex) {
+	if (meshIndex >= meshes_.size()) {
+		return;
+	}
+
+	meshes_[meshIndex].textureHandle =
+		meshes_[meshIndex].defaultTextureHandle;
+}
+
+Mesh& ObjModel::GetMesh(uint32_t meshIndex) {
+	assert(meshIndex < meshes_.size());
+	return meshes_[meshIndex];
+}
+
+const Mesh& ObjModel::GetMesh(uint32_t meshIndex) const {
+	assert(meshIndex < meshes_.size());
+	return meshes_[meshIndex];
+}
+
+uint32_t ObjModel::GetMeshCount() const {
+	return static_cast<uint32_t>(meshes_.size());
+}
+
 // ─── 描画(テクスチャ省略、自身のデフォルトテクスチャを使う) ───
 void ObjModel::Draw(const WorldTransform& worldTransform, const Camera& camera, const Material* material) {
 	DrawInternal(worldTransform, camera, -1, material);
@@ -102,9 +145,19 @@ void ObjModel::DrawInternal(const WorldTransform& worldTransform, const Camera& 
 	PipelineManager::GetInstance()->Bind(commandList, PipelineKind::Object3D);
 	LightManager::GetInstance()->Bind(commandList);
 
-	const Material& useMaterial = material ? *material : defaultMaterial_;
 
 	for (const auto& mesh : meshes_) {
+
+		const Material* useMaterial = nullptr;
+
+		if (material) {
+			// DrawでMaterialが渡されたら全Mesh共通で使う
+			useMaterial = material;
+		}
+		else {
+			// Mesh自身のMaterialを使う
+			useMaterial = &mesh.material;
+		}
 
 		D3D12_GPU_DESCRIPTOR_HANDLE useTexture = mesh.textureHandle;
 		if (textureHandle >= 0) {
@@ -113,11 +166,67 @@ void ObjModel::DrawInternal(const WorldTransform& worldTransform, const Camera& 
 
 		commandList->IASetVertexBuffers(0, 1, &mesh.vertexBufferView);
 
-		commandList->SetGraphicsRootConstantBufferView(0, useMaterial.GetGPUVirtualAddress());       // Material (PS, b0)
+		commandList->SetGraphicsRootConstantBufferView(0, useMaterial->GetGPUVirtualAddress());       // Material (PS, b0)
 		commandList->SetGraphicsRootConstantBufferView(1, worldTransform.GetGPUVirtualAddress());    // WorldTransform (VS, b0)
 		commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());             // Camera (VS, b1)
 		commandList->SetGraphicsRootDescriptorTable(3, useTexture);                                // Texture
 
 		commandList->DrawInstanced(mesh.vertexCount, 1, 0, 0);
 	}
+}
+
+
+// ─── ImGuiでMaterial編集 ───
+void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
+	ImGui::PushID(this);
+
+	if (ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen)) {
+
+
+		ImGui::DragFloat3("Translate", &worldTransform.translation_.x, 0.01f);
+		ImGui::DragFloat3("Rotate", &worldTransform.rotation_.x, 0.01f);
+		ImGui::DragFloat3("Scale", &worldTransform.scale_.x, 0.01f);
+
+
+		// ── Material(Meshごと) ──
+		for (uint32_t i = 0; i < meshes_.size(); ++i) {
+			Mesh& mesh = meshes_[i];
+
+			ImGui::PushID(static_cast<int>(i));
+
+			std::string headerLabel = "Material " + std::to_string(i + 1);
+
+			if (ImGui::CollapsingHeader(headerLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+
+				bool uvChanged = false;
+
+				// UVTransform
+				Transform& uv = mesh.material.GetUVTransform();
+				if (ImGui::DragFloat2("UVTranslate", &uv.translate.x, 0.01f)) uvChanged = true;
+				if (ImGui::DragFloat("UVRotate", &uv.rotate.z, 0.01f)) uvChanged = true;
+				if (ImGui::DragFloat2("UVScale", &uv.scale.x, 0.01f)) uvChanged = true;
+
+				if (uvChanged) {
+					mesh.material.SetUVTransform(uv);
+				}
+
+				// Color
+				Vector4 color = mesh.material.GetColor();
+				if (ImGui::ColorEdit4("color", &color.x)) {
+					mesh.material.SetColor(color);
+				}
+
+				// LightingMode
+				static const char* kLightingModeNames[] = { "None", "Lambert", "HalfLambert" };
+				int lightingMode = static_cast<int>(mesh.material.GetLightingMode());
+				if (ImGui::Combo("Lighting", &lightingMode, kLightingModeNames, IM_ARRAYSIZE(kLightingModeNames))) {
+					mesh.material.SetLightingMode(static_cast<LightingMode>(lightingMode));
+				}
+			}
+
+			ImGui::PopID();
+		}
+	}
+
+	ImGui::PopID();
 }
