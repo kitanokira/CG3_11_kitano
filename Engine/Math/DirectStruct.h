@@ -22,14 +22,16 @@ struct DirectionalLight {
 	float intensity;    // 輝度（明るさ）
 };
 
-struct  ObjMaterialData
-{
-	std::string textrueFilePath;
+struct ObjMaterialData {
+	std::string textureFilePath;
 };
 
-// ModelData構造体
-struct ModelData {
+struct MeshData {
 	std::vector<VertexData> vertices;
-	ObjMaterialData  material;
+	ObjMaterialData material;
+};
+
+struct ModelData {
+	std::vector<MeshData> meshes;
 };
 

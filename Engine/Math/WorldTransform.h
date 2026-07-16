@@ -43,7 +43,7 @@ public:
     const WorldTransform* parent_ = nullptr;
 
     // ローカル→ワールド変換行列(他クラスから参照したい場合用に公開)
-    Matrix4x4 matWorld_;
+    Matrix4x4 matWorld_ = {};
 
 private:
     // 定数バッファ本体(Upload Heap)

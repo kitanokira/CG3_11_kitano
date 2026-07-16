@@ -8,9 +8,43 @@
 
 class Camera;
 
+
+struct Mesh
+{
+	uint32_t vertexCount = 0;
+
+	std::string textureName;
+
+	// OBJ本来のテクスチャ
+	D3D12_GPU_DESCRIPTOR_HANDLE defaultTextureHandle{};
+	// 現在描画に使うテクスチャ
+	D3D12_GPU_DESCRIPTOR_HANDLE textureHandle{};
+
+	Material material;
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource;
+
+	D3D12_VERTEX_BUFFER_VIEW vertexBufferView{};
+};
+
 class ObjModel
 {
 public:
+
+	/// <summary>
+	/// メッシュを指定して任意のテクスチャに変更する
+	/// </summary>
+	/// <param name="meshIndex"></param>
+	/// <param name="textureHandle"></param>
+	void SetMeshTexture(uint32_t meshIndex,
+		uint32_t textureHandle);
+
+	/// <summary>
+	/// メッシュを指定してテクスチャをもとに戻す
+	/// </summary>
+	/// <param name="meshIndex"></param>
+	void ResetMeshTexture(uint32_t meshIndex);
+
 	/// <summary>
 	/// OBJファイルを読み込んでモデルを生成する(KamataEngineのCreateFromOBJ相当)
 	/// </summary>
@@ -37,14 +71,21 @@ public:
 	/// <param name="textureHandle">差し替えたいテクスチャのSRVハンドル</param>
 	/// <param name="material">マテリアル。省略時は白色・UV変換なしのデフォルトが使われる</param>
 	void Draw(const WorldTransform& worldTransform, const Camera& camera,
-		int textureHandle = -1,
+		int textureHandle,
 		const Material* material = nullptr);
 
-	std::string GetTextureName() const {
-		return textureName_;
-	}
 
+	Mesh& GetMesh(uint32_t meshIndex);
 
+	const Mesh& GetMesh(uint32_t meshIndex) const;
+
+	uint32_t GetMeshCount() const;
+
+	/// <summary>
+	/// ImGuiで全MeshのMaterialを編集するUIを表示する
+	/// </summary>
+	/// <param name="label">ウィンドウ内で表示するツリー名(モデル名など)</param>
+	void DrawImGui(WorldTransform& worldTransform, const char* label = "Model");
 
 private:
 	ObjModel() = default;
@@ -55,23 +96,13 @@ private:
 	void DrawInternal(const WorldTransform& worldTransform, const Camera& camera,
 		int textureHandle, const Material* material);
 
-	void VertexResource();
+	void CreateVertexResource(Mesh& mesh, const MeshData& meshData);
 
 
 	// OBJから読んだデータ
 	ModelData modelData_;
-	uint32_t vertexCount_ = 0;
-	std::string textureName_;
 
-	// モデル自身が持つデフォルトテクスチャ(.objに紐づくテクスチャ、CreateFromOBJ時に自動ロード)
-	D3D12_GPU_DESCRIPTOR_HANDLE defaultTextureSrvHandleGPU_{};
-
-	// 頂点バッファ関連(全インスタンス共有、1回だけ生成)
-	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
-	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
-
-	// デフォルトマテリアル(白色・UV変換なし。material省略時に使われる)
-	Material defaultMaterial_;
+	std::vector<Mesh> meshes_;
 
 };
 

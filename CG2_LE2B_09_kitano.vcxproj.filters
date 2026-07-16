@@ -55,9 +55,6 @@
     <Filter Include="DirectX\Sphere">
       <UniqueIdentifier>{716d9574-bb22-4ede-a1af-aefd7f5b1fc7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ObjLoader">
-      <UniqueIdentifier>{6b7af83c-0440-4981-84b1-dc356cac4a84}</UniqueIdentifier>
-    </Filter>
     <Filter Include="DirectX\ObjModel">
       <UniqueIdentifier>{e597cef4-bdbc-44ed-98de-3a88d2c32897}</UniqueIdentifier>
     </Filter>
@@ -100,6 +97,9 @@
     <Filter Include="Math\Material">
       <UniqueIdentifier>{0210b179-b46e-4648-8512-66fb89fdaacc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="DirectX\ObjModel\ObjLoader">
+      <UniqueIdentifier>{6b7af83c-0440-4981-84b1-dc356cac4a84}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -139,10 +139,10 @@
       <Filter>Window\WInApp</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\ObjModel\Loader\MtlLoader.cpp">
-      <Filter>ObjLoader</Filter>
+      <Filter>DirectX\ObjModel\ObjLoader</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\ObjModel\Loader\ObjLoader.cpp">
-      <Filter>ObjLoader</Filter>
+      <Filter>DirectX\ObjModel\ObjLoader</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\InputManager\InputManager.cpp">
       <Filter>DirectX\InputManager</Filter>
@@ -264,10 +264,10 @@
       <Filter>Window\WInApp</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\ObjModel\Loader\MtlLoader.h">
-      <Filter>ObjLoader</Filter>
+      <Filter>DirectX\ObjModel\ObjLoader</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\ObjModel\Loader\ObjLoader.h">
-      <Filter>ObjLoader</Filter>
+      <Filter>DirectX\ObjModel\ObjLoader</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\ComPtr.h">
       <Filter>DirectX</Filter>

@@ -33,7 +33,11 @@ public:
 
 	// 1x1の白テクスチャを生成する(テクスチャ省略時のデフォルト用)
 	uint32_t CreateWhiteTexture1x1();
-
+	//Get
+	uint32_t GetWhiteTextureHandle() const {
+		return whiteTextureHandle_;
+	}
+	D3D12_GPU_DESCRIPTOR_HANDLE GetWhiteTextureSRVHandle() const;
 
 	// 名前でSRVハンドルを取得する
 	D3D12_GPU_DESCRIPTOR_HANDLE GetSRVHandle(uint32_t textureHandle);
