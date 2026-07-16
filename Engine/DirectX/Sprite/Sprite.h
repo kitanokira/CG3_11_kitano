@@ -65,7 +65,10 @@ public:
 		return anchorPoint_;
 	}
 
-	void SetColor(const Vector4& color);
+	void SetColor(const Vector4& color) {
+		color_ = color;
+		material_.SetColor(color_); // 即GPU反映
+	}
 	const Vector4& GetColor() const {
 		return color_;
 	}
@@ -96,6 +99,10 @@ public:
 	/// </summary>
 	void Draw();
 
+	/// <summary>
+	/// ImGuiでSpriteのパラメータを編集するUIを表示する
+	/// </summary>
+	void DrawImGui(const char* label = "Sprite");
 private:
 	Sprite() = default;
 

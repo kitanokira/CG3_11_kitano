@@ -3,6 +3,7 @@
 #include "../Renderer/PipelineManager/PipelineManager.h"
 #include "../TextureManager/TextureManager.h"
 #include "../../WIndow/WindowConfig.h"
+#include <../externals/imgui/imgui.h>
 
 // ─── static実体定義 ───
 Microsoft::WRL::ComPtr<ID3D12Resource> Sprite::sVertexResource_;
@@ -108,11 +109,6 @@ void Sprite::CreateTransformConstBuffer() {
 	transformConstMap_->World = MakeIdentity4x4();
 }
 
-void Sprite::SetColor(const Vector4& color) {
-	color_ = color;
-	material_.SetColor(color_); // 即GPU反映
-}
-
 // ─── dirtyな時だけ行列を再計算 ───
 void Sprite::UpdateMatrixIfDirty() {
 	if (!dirty_) {
@@ -165,4 +161,62 @@ void Sprite::Draw() {
 	commandList->SetGraphicsRootDescriptorTable(2, srvHandle); // Texture
 
 	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
+}
+
+
+void Sprite::DrawImGui(const char* label) {
+	ImGui::PushID(this);
+
+	if (ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen)) {
+
+		// Position / Rotation / Size / AnchorPoint
+		Vector2 position = position_;
+		if (ImGui::DragFloat2("Position", &position.x, 1.0f)) {
+			SetPosition(position);
+		}
+
+		float rotation = rotation_;
+		if (ImGui::SliderAngle("Rotation", &rotation)) {
+			SetRotation(rotation);
+		}
+
+		Vector2 size = size_;
+		if (ImGui::DragFloat2("Size", &size.x, 1.0f)) {
+			SetSize(size);
+		}
+
+		Vector2 anchor = anchorPoint_;
+		if (ImGui::DragFloat2("AnchorPoint", &anchor.x, 0.01f, 0.0f, 1.0f)) {
+			SetAnchorPoint(anchor);
+		}
+
+		// Color
+		Vector4 color = color_;
+		if (ImGui::ColorEdit4("Color", &color.x)) {
+			SetColor(color);
+		}
+
+		// FlipX / FlipY
+		bool flipX = isFlipX_;
+		if (ImGui::Checkbox("FlipX", &flipX)) {
+			SetIsFlipX(flipX);
+		}
+		ImGui::SameLine();
+		bool flipY = isFlipY_;
+		if (ImGui::Checkbox("FlipY", &flipY)) {
+			SetIsFlipY(flipY);
+		}
+
+		// UVTransform
+		Transform uv = uvTransform_;
+		bool uvChanged = false;
+		if (ImGui::DragFloat2("UVTranslate", &uv.translate.x, 0.01f)) uvChanged = true;
+		if (ImGui::DragFloat("UVRotate", &uv.rotate.z, 0.01f)) uvChanged = true;
+		if (ImGui::DragFloat2("UVScale", &uv.scale.x, 0.01f)) uvChanged = true;
+		if (uvChanged) {
+			SetUVTransform(uv);
+		}
+	}
+
+	ImGui::PopID();
 }

@@ -195,33 +195,47 @@ void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
 			ImGui::PushID(static_cast<int>(i));
 
 			std::string headerLabel = "Material " + std::to_string(i + 1);
+			mesh.material.DrawImGui(headerLabel.c_str());
 
-			if (ImGui::CollapsingHeader(headerLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+			ImGui::PopID();
+		}
+	}
 
-				bool uvChanged = false;
+	ImGui::PopID();
+}
 
-				// UVTransform
-				Transform& uv = mesh.material.GetUVTransform();
-				if (ImGui::DragFloat2("UVTranslate", &uv.translate.x, 0.01f)) uvChanged = true;
-				if (ImGui::DragFloat("UVRotate", &uv.rotate.z, 0.01f)) uvChanged = true;
-				if (ImGui::DragFloat2("UVScale", &uv.scale.x, 0.01f)) uvChanged = true;
+void ObjModel::DrawTextureSwitchImGui(const std::vector<std::pair<std::string, uint32_t>>& textureOptions) {
+	ImGui::PushID(this);
 
-				if (uvChanged) {
-					mesh.material.SetUVTransform(uv);
-				}
+	if (ImGui::CollapsingHeader("Texture", ImGuiTreeNodeFlags_DefaultOpen)) {
 
-				// Color
-				Vector4 color = mesh.material.GetColor();
-				if (ImGui::ColorEdit4("color", &color.x)) {
-					mesh.material.SetColor(color);
-				}
+		for (uint32_t i = 0; i < meshes_.size(); ++i) {
+			ImGui::PushID(static_cast<int>(i));
 
-				// LightingMode
-				static const char* kLightingModeNames[] = { "None", "Lambert", "HalfLambert" };
-				int lightingMode = static_cast<int>(mesh.material.GetLightingMode());
-				if (ImGui::Combo("Lighting", &lightingMode, kLightingModeNames, IM_ARRAYSIZE(kLightingModeNames))) {
-					mesh.material.SetLightingMode(static_cast<LightingMode>(lightingMode));
-				}
+			std::string label = "Mesh " + std::to_string(i + 1);
+			ImGui::Text("%s", label.c_str());
+
+			// 選択中のインデックスを保持(-1は「デフォルトのまま」)
+			static std::vector<int> selectedIndex; // メッシュ数分の選択状態
+			if (selectedIndex.size() != meshes_.size()) {
+				selectedIndex.assign(meshes_.size(), -1);
+			}
+
+			// Comboの表示名リストを作る
+			std::vector<const char*> names;
+			for (auto& option : textureOptions) {
+				names.push_back(option.first.c_str());
+			}
+
+			if (ImGui::Combo("##TextureCombo", &selectedIndex[i], names.data(), static_cast<int>(names.size()))) {
+				uint32_t handle = textureOptions[selectedIndex[i]].second;
+				SetMeshTexture(i, handle);
+			}
+
+			ImGui::SameLine();
+			if (ImGui::Button("Reset")) {
+				ResetMeshTexture(i);
+				selectedIndex[i] = -1;
 			}
 
 			ImGui::PopID();

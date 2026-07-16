@@ -9,6 +9,25 @@
 #include "Keyboard/Keyboard.h"
 #include "Mouse/Mouse.h"
 #include "GamePad/GamePad.h"
+
+// ─────────────────────────────
+// XInputボタン定数 早見表(WORD button に渡す値)
+// ─────────────────────────────
+// XINPUT_GAMEPAD_DPAD_UP          0x0001  十字キー上
+// XINPUT_GAMEPAD_DPAD_DOWN        0x0002  十字キー下
+// XINPUT_GAMEPAD_DPAD_LEFT        0x0004  十字キー左
+// XINPUT_GAMEPAD_DPAD_RIGHT       0x0008  十字キー右
+// XINPUT_GAMEPAD_START            0x0010  START
+// XINPUT_GAMEPAD_BACK             0x0020  BACK/SELECT
+// XINPUT_GAMEPAD_LEFT_THUMB       0x0040  左スティック押し込み(L3)
+// XINPUT_GAMEPAD_RIGHT_THUMB      0x0080  右スティック押し込み(R3)
+// XINPUT_GAMEPAD_LEFT_SHOULDER    0x0100  LB
+// XINPUT_GAMEPAD_RIGHT_SHOULDER   0x0200  RB
+// XINPUT_GAMEPAD_A                0x1000  A
+// XINPUT_GAMEPAD_B                0x2000  B
+// XINPUT_GAMEPAD_X                0x4000  X
+// XINPUT_GAMEPAD_Y                0x8000  Y
+
 class Input
 {
 public:

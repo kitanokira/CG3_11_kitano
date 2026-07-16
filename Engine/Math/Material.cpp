@@ -1,5 +1,7 @@
 #include "Material.h"
 #include "../DirectX/Renderer/DirectXCommon.h"
+#include <../externals/imgui/imgui.h>
+
 void Material::Initialize() {
     CreateConstBuffer();
     Map();
@@ -29,4 +31,36 @@ void Material::TransferData() {
     constMap_->color = color_;
     constMap_->lightingMode = static_cast<int32_t>(lightingMode_);
     constMap_->uvTransform = uvTransform_;
+}
+
+void Material::DrawImGui(const char* label) {
+	ImGui::PushID(this);
+
+	if (ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen)) {
+
+		// UVTransform
+		bool uvChanged = false;
+		Transform uv = uvTransformParameter_;
+		if (ImGui::DragFloat2("UVTranslate", &uv.translate.x, 0.01f)) uvChanged = true;
+		if (ImGui::DragFloat("UVRotate", &uv.rotate.z, 0.01f)) uvChanged = true;
+		if (ImGui::DragFloat2("UVScale", &uv.scale.x, 0.01f)) uvChanged = true;
+		if (uvChanged) {
+			SetUVTransform(uv);
+		}
+
+		// Color
+		Vector4 color = color_;
+		if (ImGui::ColorEdit4("color", &color.x)) {
+			SetColor(color);
+		}
+
+		// LightingMode
+		static const char* kLightingModeNames[] = { "None", "Lambert", "HalfLambert" };
+		int lightingMode = static_cast<int>(lightingMode_);
+		if (ImGui::Combo("Lighting", &lightingMode, kLightingModeNames, IM_ARRAYSIZE(kLightingModeNames))) {
+			SetLightingMode(static_cast<LightingMode>(lightingMode));
+		}
+	}
+
+	ImGui::PopID();
 }

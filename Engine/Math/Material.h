@@ -44,6 +44,11 @@ public:
 		return constBuffer_->GetGPUVirtualAddress();
 	}
 
+	/// <summary>
+	/// ImGuiで色・UVTransform・LightingModeを編集するUIを表示する
+	/// </summary>
+	void DrawImGui(const char* label = "Material");
+
 public:
 	void SetColor(const Vector4& color) {
 		color_ = color;
