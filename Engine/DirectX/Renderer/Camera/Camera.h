@@ -47,6 +47,12 @@ public:
     Transform& GetTransform() {
         return transform_;
     }
+    /// <summary>
+    /// カメラのワールド座標を取得(Specular計算などに使う)
+    /// </summary>
+    const Vector3& GetWorldPosition() const {
+        return transform_.translate;
+    }
 
     /// <summary>
     /// CBVのGPU仮想アドレスを取得(Draw時にbindするため)

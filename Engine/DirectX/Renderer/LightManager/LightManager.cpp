@@ -23,6 +23,11 @@ void LightManager::Initialize(ID3D12Device* device) {
 	directionalLightData_->color = { 1.0f, 1.0f, 1.0f, 1.0f };
 	directionalLightData_->direction = { 0.0f, -1.0f, 0.0f };
 	directionalLightData_->intensity = 1.0f;
+	directionalLightData_->cameraWorldPosition = { 0.0f, 0.0f, 0.0f };
+}
+
+void LightManager::SetCameraWorldPosition(const Vector3& cameraWorldPosition) {
+	directionalLightData_->cameraWorldPosition = cameraWorldPosition;
 }
 
 void LightManager::SetDirectionalLight(

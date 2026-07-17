@@ -13,7 +13,8 @@ enum class LightingMode {
 struct MaterialData {
 	Vector4 color;
 	int32_t lightingMode;
-	float padding[3]; // 16byteアライメント調整
+	float shininess;        //Specularの鋭さ
+	float padding[2];       // 16byteアライメント調整(2つに変更)
 	Matrix4x4 uvTransform;
 };
 
@@ -73,6 +74,11 @@ public:
 		constMap_->uvTransform = uvTransform_;
 	}
 
+	void SetShininess(float shininess) {
+		shininess_ = shininess;
+		constMap_->shininess = shininess_;
+	}
+	
 	const Vector4& GetColor() const {
 		return color_;
 	}
@@ -89,11 +95,16 @@ public:
 		return uvTransformParameter_;
 	}
 
+	float GetShininess() const {
+		return shininess_;
+	}
+
 private:
 	Vector4 color_ = { 1.0f, 1.0f, 1.0f, 1.0f };
 	LightingMode lightingMode_ = LightingMode::HalfLambert;
 	Matrix4x4 uvTransform_ = {}; // Initializeで単位行列にする
 	Transform uvTransformParameter_ = {};
+	float shininess_ = 20.0f; // デフォルトのハイライトの鋭さ
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
 	MaterialData* constMap_ = nullptr;

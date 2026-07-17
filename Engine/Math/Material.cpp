@@ -15,7 +15,7 @@ void Material::Initialize() {
     constMap_->lightingMode = static_cast<int32_t>(lightingMode_);
     constMap_->padding[0] = 0.0f;
     constMap_->padding[1] = 0.0f;
-    constMap_->padding[2] = 0.0f;
+	constMap_->shininess = shininess_;
     constMap_->uvTransform = uvTransform_;
 }
 
@@ -31,6 +31,7 @@ void Material::TransferData() {
     constMap_->color = color_;
     constMap_->lightingMode = static_cast<int32_t>(lightingMode_);
     constMap_->uvTransform = uvTransform_;
+	constMap_->shininess = shininess_;
 }
 
 void Material::DrawImGui(const char* label) {
@@ -59,6 +60,12 @@ void Material::DrawImGui(const char* label) {
 		int lightingMode = static_cast<int>(lightingMode_);
 		if (ImGui::Combo("Lighting", &lightingMode, kLightingModeNames, IM_ARRAYSIZE(kLightingModeNames))) {
 			SetLightingMode(static_cast<LightingMode>(lightingMode));
+		}
+
+		// Shininess(Specularの鋭さ)
+		float shininess = shininess_;
+		if (ImGui::SliderFloat("Shininess", &shininess, 1.0f, 100.0f)) {
+			SetShininess(shininess);
 		}
 	}
 

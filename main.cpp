@@ -85,7 +85,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		bool isDebugCameraActive = false;
 		camera.Initialize();
 		camera.transform_ = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
-
+		Vector3 activeCameraWorldPosition = camera.transform_.translate;
 
 		//サウンド再生
 		Engine::PlayAudio(bgmHandle, true, 0.2f, 1.0f);
@@ -131,6 +131,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				camera.matProjection = debugCamera.GetCamera().matProjection;
 				camera.TransferMatrix();
 
+				activeCameraWorldPosition = debugCamera.GetCamera().GetWorldPosition();
 
 			}
 			else {
@@ -140,6 +141,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			//ライト
 			Engine::SetDirectionalLight(lightColor, Normalize(lightDirection), lightIntensity);
 
+			// ── Specular用: カメラのワールド座標をLightManagerへ渡す ──
+			LightManager::GetInstance()->SetCameraWorldPosition(activeCameraWorldPosition);
 
 #ifdef USE_IMGUI
 			// ── メインウィンドウ(カメラ・ライト・表示ON/OFF一覧) ──
@@ -158,7 +161,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				ImGui::SliderFloat("Intensity", &lightIntensity, 0.0f, 10.0f);
 			}
 
-			if (ImGui::CollapsingHeader("表示切り替え", ImGuiTreeNodeFlags_DefaultOpen)) {
+			if (ImGui::CollapsingHeader("Texture switching", ImGuiTreeNodeFlags_DefaultOpen)) {
 				ImGui::Checkbox("Sphere", &showSphere);
 				ImGui::Checkbox("Sprite", &showSprite);
 				ImGui::Checkbox("Utah Teapot", &showTeapot);

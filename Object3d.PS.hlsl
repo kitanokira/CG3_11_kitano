@@ -12,7 +12,8 @@ struct Material
 {
     float4 color;
     int lightingMode; // 0:なし 1:Lambert 2:HalfLambert
-    float3 padding;
+    float shininess; // ← 追加: Specularの鋭さ(累乗値)
+    float2 padding; // 16byteアライメント調整用に変更
     float4x4 uvTransform;
 };
  
@@ -21,6 +22,8 @@ struct DirectionalLight
     float4 color;
     float3 direction;
     float intensity;
+    float3 cameraWorldPosition;
+    float padding2;
 };
 
 ConstantBuffer<Material> gMaterial : register(b0);
@@ -59,11 +62,21 @@ PixelShaderOutput main(VertexShaderOutput input)
             intensity *= intensity;
         }
         
-        output.color =
-        baseColor *
-        gDirectionalLight.color *
-        intensity *
-        gDirectionalLight.intensity;
+        
+        // ── Specular(Blinn-Phong) ──
+        float3 toEye = normalize(gDirectionalLight.cameraWorldPosition - input.worldPosition);
+        float3 halfVector = normalize(-gDirectionalLight.direction + toEye);
+        float NdotH = dot(normal, halfVector);
+        float specularPow = pow(saturate(NdotH), gMaterial.shininess);
+
+        float3 diffuse =
+            baseColor.rgb * gDirectionalLight.color.rgb * intensity * gDirectionalLight.intensity;
+
+        // Specularは基本色に依らず光の色をそのまま反射させる(金属感を抑えた簡易版)
+        float3 specular =
+            gDirectionalLight.color.rgb * gDirectionalLight.intensity * specularPow;
+
+        output.color = float4(diffuse + specular, baseColor.a);
     }
     
   
