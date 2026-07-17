@@ -50,7 +50,7 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	descriptorRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV; //SRVを使用
 	descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-	D3D12_ROOT_PARAMETER params[5] = {};//RootParameter
+	D3D12_ROOT_PARAMETER params[6] = {};//RootParameter
 	params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // Material
 	params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShader
 	params[0].Descriptor.ShaderRegister = 0;//レジスタ番号０とバインド
@@ -71,6 +71,10 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	params[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // DirectionalLight
 	params[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;//PixelShaderで使う
 	params[4].Descriptor.ShaderRegister = 1;//レジスタ番号1とバインド
+
+	params[5].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+	params[5].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+	params[5].Descriptor.ShaderRegister = 2; // b2 (PS)
 
 	desc.pParameters = params;
 	desc.NumParameters = _countof(params);

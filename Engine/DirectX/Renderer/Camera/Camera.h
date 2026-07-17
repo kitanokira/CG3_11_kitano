@@ -11,6 +11,12 @@ struct ConstBufferDataCamera {
     Matrix4x4 projection;
 };
 
+// GPUに転送するデータ(カメラワールド座標のみ、PS用)
+struct ConstBufferDataCameraForPS {
+    Vector3 worldPosition;
+    float padding;
+};
+
 class Camera {
 public:
     Camera() = default;
@@ -60,6 +66,12 @@ public:
     D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const {
         return constBuffer_->GetGPUVirtualAddress();
     }
+    /// <summary>
+    /// PS用CBVのGPU仮想アドレスを取得(Specular計算などで使う)
+    /// </summary>
+    D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddressForPS() const {
+        return constBufferForPS_->GetGPUVirtualAddress();
+    }
 
     // ImGuiなどから直接いじれるように公開
     Transform transform_{ {1.0f,1.0f,1.0f}, {0.0f,0.0f,0.0f}, {0.0f,0.0f,-10.0f} };
@@ -78,6 +90,9 @@ private:
     Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
     // Map済みポインタ(ここに書き込むとGPUに反映される)
     ConstBufferDataCamera* constMap_ = nullptr;
+
+    Microsoft::WRL::ComPtr<ID3D12Resource> constBufferForPS_;
+    ConstBufferDataCameraForPS* constMapForPS_ = nullptr;
 
     void CreateConstBuffer();
     void Map();

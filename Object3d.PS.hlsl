@@ -23,13 +23,20 @@ struct DirectionalLight
     float4 color;
     float3 direction;
     float intensity;
-    float3 cameraWorldPosition;
     float padding2;
+};
+
+struct CameraForPS
+{
+    float3 worldPosition;
+    float padding;
 };
 
 ConstantBuffer<Material> gMaterial : register(b0);
   
 ConstantBuffer<DirectionalLight> gDirectionalLight : register(b1);
+
+ConstantBuffer<CameraForPS> gCamera : register(b2);
 
 PixelShaderOutput main(VertexShaderOutput input)
 {
@@ -65,7 +72,7 @@ PixelShaderOutput main(VertexShaderOutput input)
         
         
         // ── Specular(Blinn-Phong) ──
-        float3 toEye = normalize(gDirectionalLight.cameraWorldPosition - input.worldPosition);
+        float3 toEye = normalize(gCamera.worldPosition - input.worldPosition);
         float3 halfVector = normalize(-gDirectionalLight.direction + toEye);
         float NdotH = dot(normal, halfVector);
         float specularPow = pow(saturate(NdotH), gMaterial.shininess);

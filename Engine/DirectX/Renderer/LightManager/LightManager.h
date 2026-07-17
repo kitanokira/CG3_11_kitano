@@ -17,11 +17,6 @@ public:
         const Vector3& direction,
         float intensity);
 
-    /// <summary>
-    /// カメラのワールド座標をセットする(Specular計算用、毎フレーム呼ぶ)
-    /// </summary>
-    void SetCameraWorldPosition(const Vector3& cameraWorldPosition);
-
     void Bind(ID3D12GraphicsCommandList* commandList);
 
 private:

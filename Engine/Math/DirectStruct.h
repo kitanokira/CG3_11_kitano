@@ -20,8 +20,6 @@ struct DirectionalLight {
 	Vector4 color;      // ライトの色
 	Vector3 direction;  // ライトの向き
 	float intensity;    // 輝度（明るさ）
-	Vector3 cameraWorldPosition; // カメラのワールド座標(Specular計算用)
-	float padding;
 };
 
 struct ObjMaterialData {

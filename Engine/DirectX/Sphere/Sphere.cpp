@@ -113,6 +113,6 @@ void Sphere::Draw(const WorldTransform& worldTransform, const Camera& camera,
 	commandList->SetGraphicsRootConstantBufferView(1, worldTransform.GetGPUVirtualAddress());    // WorldTransform (VS, b0)
 	commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());             // Camera (VS, b1)
 	commandList->SetGraphicsRootDescriptorTable(3, useTexture);                                   // Texture
-
+	commandList->SetGraphicsRootConstantBufferView(5, camera.GetGPUVirtualAddressForPS());
 	commandList->DrawIndexedInstanced(kIndexCount, 1, 0, 0, 0);
 }

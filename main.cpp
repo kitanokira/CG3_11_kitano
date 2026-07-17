@@ -141,9 +141,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			//ライト
 			Engine::SetDirectionalLight(lightColor, Normalize(lightDirection), lightIntensity);
 
-			// ── Specular用: カメラのワールド座標をLightManagerへ渡す ──
-			LightManager::GetInstance()->SetCameraWorldPosition(activeCameraWorldPosition);
-
 #ifdef USE_IMGUI
 			// ── メインウィンドウ(カメラ・ライト・表示ON/OFF一覧) ──
 			ImGui::Begin("Scene Control");
