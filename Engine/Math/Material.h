@@ -13,8 +13,9 @@ enum class LightingMode {
 struct MaterialData {
 	Vector4 color;
 	int32_t lightingMode;
+	Vector3 specularColor;  //Specularの色・強さ(黒にすればテカリなし)
 	float shininess;        //Specularの鋭さ
-	float padding[2];       // 16byteアライメント調整(2つに変更)
+	float padding[3];          // 16byteアライメント調整用
 	Matrix4x4 uvTransform;
 };
 
@@ -79,6 +80,14 @@ public:
 		constMap_->shininess = shininess_;
 	}
 	
+	void SetSpecularColor(const Vector3& specularColor) {
+		specularColor_ = specularColor;
+		constMap_->specularColor = specularColor_;
+	}
+	const Vector3& GetSpecularColor() const {
+		return specularColor_;
+	}
+
 	const Vector4& GetColor() const {
 		return color_;
 	}
@@ -105,6 +114,7 @@ private:
 	Matrix4x4 uvTransform_ = {}; // Initializeで単位行列にする
 	Transform uvTransformParameter_ = {};
 	float shininess_ = 20.0f; // デフォルトのハイライトの鋭さ
+	Vector3 specularColor_ = { 1.0f, 1.0f, 1.0f };
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
 	MaterialData* constMap_ = nullptr;

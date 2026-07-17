@@ -13,9 +13,8 @@ void Material::Initialize() {
     //デフォルト値を最初にGPUへ書き込んでおく
     constMap_->color = color_;
     constMap_->lightingMode = static_cast<int32_t>(lightingMode_);
-    constMap_->padding[0] = 0.0f;
-    constMap_->padding[1] = 0.0f;
 	constMap_->shininess = shininess_;
+	constMap_->specularColor = specularColor_;
     constMap_->uvTransform = uvTransform_;
 }
 
@@ -32,6 +31,7 @@ void Material::TransferData() {
     constMap_->lightingMode = static_cast<int32_t>(lightingMode_);
     constMap_->uvTransform = uvTransform_;
 	constMap_->shininess = shininess_;
+	constMap_->specularColor = specularColor_;
 }
 
 void Material::DrawImGui(const char* label) {
@@ -67,6 +67,12 @@ void Material::DrawImGui(const char* label) {
 		if (ImGui::SliderFloat("Shininess", &shininess, 1.0f, 100.0f)) {
 			SetShininess(shininess);
 		}
+
+		Vector3 specularColor = specularColor_;
+		if (ImGui::ColorEdit3("SpecularColor", &specularColor.x)) {
+			SetSpecularColor(specularColor);
+		}
+
 	}
 
 	ImGui::PopID();

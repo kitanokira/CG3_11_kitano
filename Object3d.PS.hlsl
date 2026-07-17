@@ -11,9 +11,10 @@ struct PixelShaderOutput
 struct Material
 {
     float4 color;
-    int lightingMode; // 0:なし 1:Lambert 2:HalfLambert
-    float shininess; // ← 追加: Specularの鋭さ(累乗値)
-    float2 padding; // 16byteアライメント調整用に変更
+    int lightingMode;
+    float3 specularColor;
+    float shininess;
+    float3 padding; 
     float4x4 uvTransform;
 };
  
@@ -74,7 +75,7 @@ PixelShaderOutput main(VertexShaderOutput input)
 
         // Specularは基本色に依らず光の色をそのまま反射させる(金属感を抑えた簡易版)
         float3 specular =
-            gDirectionalLight.color.rgb * gDirectionalLight.intensity * specularPow;
+            gDirectionalLight.color.rgb * gDirectionalLight.intensity * specularPow * gMaterial.specularColor;
 
         output.color = float4(diffuse + specular, baseColor.a);
     }
