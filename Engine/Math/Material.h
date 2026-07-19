@@ -1,5 +1,6 @@
 #pragma once
 #include"Transform.h"
+#include"Color.h"
 #include <d3d12.h>
 #include <wrl.h>
 
@@ -13,7 +14,9 @@ enum class LightingMode {
 struct MaterialData {
 	Vector4 color;
 	int32_t lightingMode;
-	float padding[3]; // 16byteアライメント調整
+	Vector3 specularColor;  //Specularの色・強さ(黒にすればテカリなし)
+	float shininess;        //Specularの鋭さ
+	float padding[3];          // 16byteアライメント調整用
 	Matrix4x4 uvTransform;
 };
 
@@ -44,11 +47,20 @@ public:
 		return constBuffer_->GetGPUVirtualAddress();
 	}
 
+	/// <summary>
+	/// ImGuiで色・UVTransform・LightingModeを編集するUIを表示する
+	/// </summary>
+	void DrawImGui(const char* label = "Material");
+
 public:
 	void SetColor(const Vector4& color) {
 		color_ = color;
 		constMap_->color = color_;
 	}
+	void SetColor(uint32_t colorCode) {
+		SetColor(ColorCodeToVector4(colorCode));
+	}
+
 	void SetLightingMode(LightingMode mode) {
 		lightingMode_ = mode;
 		constMap_->lightingMode = static_cast<int32_t>(lightingMode_);
@@ -68,6 +80,19 @@ public:
 		constMap_->uvTransform = uvTransform_;
 	}
 
+	void SetShininess(float shininess) {
+		shininess_ = shininess;
+		constMap_->shininess = shininess_;
+	}
+
+	void SetSpecularColor(const Vector3& specularColor) {
+		specularColor_ = specularColor;
+		constMap_->specularColor = specularColor_;
+	}
+	const Vector3& GetSpecularColor() const {
+		return specularColor_;
+	}
+
 	const Vector4& GetColor() const {
 		return color_;
 	}
@@ -84,11 +109,17 @@ public:
 		return uvTransformParameter_;
 	}
 
+	float GetShininess() const {
+		return shininess_;
+	}
+
 private:
 	Vector4 color_ = { 1.0f, 1.0f, 1.0f, 1.0f };
 	LightingMode lightingMode_ = LightingMode::HalfLambert;
 	Matrix4x4 uvTransform_ = {}; // Initializeで単位行列にする
 	Transform uvTransformParameter_ = {};
+	float shininess_ = 20.0f; // デフォルトのハイライトの鋭さ
+	Vector3 specularColor_ = { 1.0f, 1.0f, 1.0f };
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
 	MaterialData* constMap_ = nullptr;

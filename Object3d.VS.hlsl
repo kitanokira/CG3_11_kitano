@@ -30,5 +30,8 @@ VertexShaderOutput main(VertexShaderInput input)
     output.texcoord = input.texcoord;
     output.normal = normalize(mul(input.normal, (float3x3) gTransform.worldInverseTranspose));
 
+     // ワールド座標を計算してPSへ渡す
+    output.worldPosition = mul(input.position, gTransform.World).xyz;
+    
     return output;
 }

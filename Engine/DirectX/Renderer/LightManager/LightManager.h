@@ -10,7 +10,7 @@ public:
     static LightManager* GetInstance();
     static void Terminate();
 
-    void Initialize(ID3D12Device* device);
+    void Initialize();
 
     void SetDirectionalLight(
         const Vector4& color,
@@ -30,9 +30,9 @@ private:
     ~LightManager() = default;
     friend std::default_delete<LightManager>;
 
-    DirectionalLight directionalLight_;
+    DirectionalLight directionalLight_ = {};
 
     ComPtr<ID3D12Resource> directionalLightResource_;
 
-    DirectionalLight* directionalLightData_;
+    DirectionalLight* directionalLightData_ = {};
 };

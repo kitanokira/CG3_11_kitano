@@ -31,9 +31,6 @@
     <Filter Include="DirectX">
       <UniqueIdentifier>{b16634b6-c557-45f1-a3e2-e132768c6ee1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Triangle">
-      <UniqueIdentifier>{009546bf-7b21-4b5e-9639-e68f517c6f00}</UniqueIdentifier>
-    </Filter>
     <Filter Include="DirectX\Debug">
       <UniqueIdentifier>{a441e298-0789-4cd3-9900-5f424af6902a}</UniqueIdentifier>
     </Filter>
@@ -46,17 +43,8 @@
     <Filter Include="DirectX\TextureManager">
       <UniqueIdentifier>{af6f4b8c-18bb-4573-8997-53b64e02ad79}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Sprite">
-      <UniqueIdentifier>{f3fd58eb-d1ae-4a00-afe6-c42ea2b6a77e}</UniqueIdentifier>
-    </Filter>
     <Filter Include="MyEngin">
       <UniqueIdentifier>{825f7d31-197a-4f18-bd93-6f489f666e17}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="DirectX\Sphere">
-      <UniqueIdentifier>{716d9574-bb22-4ede-a1af-aefd7f5b1fc7}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="DirectX\ObjModel">
-      <UniqueIdentifier>{e597cef4-bdbc-44ed-98de-3a88d2c32897}</UniqueIdentifier>
     </Filter>
     <Filter Include="DirectX\SoundManager">
       <UniqueIdentifier>{a6e6d495-a486-44d3-8b59-5ba091b116eb}</UniqueIdentifier>
@@ -97,8 +85,26 @@
     <Filter Include="Math\Material">
       <UniqueIdentifier>{0210b179-b46e-4648-8512-66fb89fdaacc}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\ObjModel\ObjLoader">
+    <Filter Include="DirectX\Draw">
+      <UniqueIdentifier>{87593eb4-57d4-4893-986a-d11fc4647f51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Draw\Sphere">
+      <UniqueIdentifier>{716d9574-bb22-4ede-a1af-aefd7f5b1fc7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Draw\Sprite">
+      <UniqueIdentifier>{f3fd58eb-d1ae-4a00-afe6-c42ea2b6a77e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Draw\Triangle">
+      <UniqueIdentifier>{009546bf-7b21-4b5e-9639-e68f517c6f00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Draw\Model">
+      <UniqueIdentifier>{e597cef4-bdbc-44ed-98de-3a88d2c32897}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Draw\Model\ObjLoader">
       <UniqueIdentifier>{6b7af83c-0440-4981-84b1-dc356cac4a84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\Draw\LineDrawer">
+      <UniqueIdentifier>{1c206eaa-8336-4a1e-94d8-a6b3ec8cd227}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -138,12 +144,6 @@
     <ClCompile Include="Engine\WIndow\WinApp\WinApp.cpp">
       <Filter>Window\WInApp</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\DirectX\ObjModel\Loader\MtlLoader.cpp">
-      <Filter>DirectX\ObjModel\ObjLoader</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\DirectX\ObjModel\Loader\ObjLoader.cpp">
-      <Filter>DirectX\ObjModel\ObjLoader</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\DirectX\InputManager\InputManager.cpp">
       <Filter>DirectX\InputManager</Filter>
     </ClCompile>
@@ -153,23 +153,11 @@
     <ClCompile Include="Engine\DirectX\InputManager\GamePad\GamePad.cpp">
       <Filter>DirectX\InputManager\GamePad</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\DirectX\ObjModel\ObjModel.cpp">
-      <Filter>DirectX\ObjModel</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\DirectX\SoundManager\SoundManager.cpp">
       <Filter>DirectX\SoundManager</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\DirectX\Sphere\Sphere.cpp">
-      <Filter>DirectX\Sphere</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\DirectX\Sprite\Sprite.cpp">
-      <Filter>DirectX\Sprite</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\DirectX\TextureManager\TextureManager.cpp">
       <Filter>DirectX\TextureManager</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\DirectX\Triangle\Triangle.cpp">
-      <Filter>DirectX\Triangle</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Debug\DebugLayer.cpp">
       <Filter>DirectX\Debug</Filter>
@@ -207,14 +195,32 @@
     <ClCompile Include="Engine\DirectX\Renderer\LightManager\LightManager.cpp">
       <Filter>DirectX\Renderer\LightManager</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\DirectX\D3D12ResourceUtils.cpp">
-      <Filter>DirectX</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Math\WorldTransform.cpp">
       <Filter>Math\WorldTransform</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\Material.cpp">
       <Filter>Math\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Draw\Model\ObjModel.cpp">
+      <Filter>DirectX\Draw\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Draw\Model\MtlLoader.cpp">
+      <Filter>DirectX\Draw\Model\ObjLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Draw\Model\ObjLoader.cpp">
+      <Filter>DirectX\Draw\Model\ObjLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Draw\Sphere\Sphere.cpp">
+      <Filter>DirectX\Draw\Sphere</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Draw\Sprite\Sprite.cpp">
+      <Filter>DirectX\Draw\Sprite</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Draw\Triangle\Triangle.cpp">
+      <Filter>DirectX\Draw\Triangle</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\DirectX\Draw\Line\LineDrawer.cpp">
+      <Filter>DirectX\Draw\LineDrawer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -222,6 +228,8 @@
     <FxCompile Include="Object3d.VS.hlsl" />
     <FxCompile Include="Sprite.PS.hlsl" />
     <FxCompile Include="Sprite.VS.hlsl" />
+    <FxCompile Include="PrimitivePS.hlsl" />
+    <FxCompile Include="PrimitiveVS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_rectpack.h">
@@ -263,12 +271,6 @@
     <ClInclude Include="Engine\WIndow\WinApp\WinApp.h">
       <Filter>Window\WInApp</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\DirectX\ObjModel\Loader\MtlLoader.h">
-      <Filter>DirectX\ObjModel\ObjLoader</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\DirectX\ObjModel\Loader\ObjLoader.h">
-      <Filter>DirectX\ObjModel\ObjLoader</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\DirectX\ComPtr.h">
       <Filter>DirectX</Filter>
     </ClInclude>
@@ -284,26 +286,14 @@
     <ClInclude Include="Engine\DirectX\InputManager\GamePad\GamePad.h">
       <Filter>DirectX\InputManager\GamePad</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\DirectX\ObjModel\ObjModel.h">
-      <Filter>DirectX\ObjModel</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\DirectX\SoundManager\SoundData.h">
       <Filter>DirectX\SoundManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\SoundManager\SoundManager.h">
       <Filter>DirectX\SoundManager</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\DirectX\Sphere\Sphere.h">
-      <Filter>DirectX\Sphere</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\DirectX\Sprite\Sprite.h">
-      <Filter>DirectX\Sprite</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\DirectX\TextureManager\TextureManager.h">
       <Filter>DirectX\TextureManager</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\DirectX\Triangle\Triangle.h">
-      <Filter>DirectX\Triangle</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Debug\DebugLayer.h">
       <Filter>DirectX\Debug</Filter>
@@ -347,13 +337,34 @@
     <ClInclude Include="Engine\DirectX\Renderer\LightManager\LightManager.h">
       <Filter>DirectX\Renderer\LightManager</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\DirectX\D3D12ResourceUtils.h">
-      <Filter>DirectX</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Math\WorldTransform.h">
       <Filter>Math\WorldTransform</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Material.h">
+      <Filter>Math\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Draw\Model\ObjModel.h">
+      <Filter>DirectX\Draw\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Draw\Model\MtlLoader.h">
+      <Filter>DirectX\Draw\Model\ObjLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Draw\Model\ObjLoader.h">
+      <Filter>DirectX\Draw\Model\ObjLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Draw\Sphere\Sphere.h">
+      <Filter>DirectX\Draw\Sphere</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Draw\Sprite\Sprite.h">
+      <Filter>DirectX\Draw\Sprite</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Draw\Triangle\Triangle.h">
+      <Filter>DirectX\Draw\Triangle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\DirectX\Draw\Line\LineDrawer.h">
+      <Filter>DirectX\Draw\LineDrawer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Math\Color.h">
       <Filter>Math\Material</Filter>
     </ClInclude>
   </ItemGroup>
@@ -364,5 +375,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Object3d.hlsli" />
+    <None Include="Primitive.hlsli" />
   </ItemGroup>
 </Project>

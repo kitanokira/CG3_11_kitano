@@ -2,8 +2,8 @@
 #include "Dump/ExceptionHandler.h"
 #include "DirectX/TextureManager/TextureManager.h"
 #include "../externals/imgui/ImguiManager.h"
-#include "DirectX/Triangle/Triangle.h" 
-#include"DirectX/Sphere/Sphere.h"
+#include "DirectX/Draw/Triangle/Triangle.h" 
+#include"DirectX/Draw/Sphere/Sphere.h"
 #include <filesystem>
 
 // ─── staticメンバ変数の実体定義(追加分) ───
@@ -44,14 +44,15 @@ void Engine::Initialize(const wchar_t* title) {
 	Input::Initialize(winApp_->GetHwnd());
 
 	/*=====================
-	 3. DXC初期化
+	 3. 初期化
 	======================*/
 	dxcManager_ = new DXCManager();
 
 	// 4. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
 	PipelineManager::GetInstance()->Initialize(DirectXCommon::GetInstance()->GetDevice().Get(), dxcManager_);
 	//全体共有ライト
-	LightManager::GetInstance()->Initialize(DirectXCommon::GetInstance()->GetDevice().Get());
+	LightManager::GetInstance()->Initialize();
+
 
 	//White1x1を制作&保存しておく　これ以上前にモデルを作成してはならない!!
 	TextureManager::GetInstance()->CreateWhiteTexture1x1();
@@ -61,10 +62,13 @@ void Engine::Initialize(const wchar_t* title) {
 	defaultTriangle_ = new Triangle();
 	defaultTriangle_->SetTexture(TextureManager::GetInstance()->GetWhiteTextureSRVHandle());
 
-	Sprite::StaticInitialize();
-
 	defaultSphere_ = new Sphere();
 	defaultSphere_->SetTexture(TextureManager::GetInstance()->GetWhiteTextureSRVHandle());
+
+	Sprite::StaticInitialize();
+
+	LineDrawer::GetInstance()->Initialize();
+	
 
 	//サウンド管理を初期化
 	soundManager_.Initialize();
@@ -96,13 +100,13 @@ void Engine::Finalize() {
 
 	delete defaultSphere_;
 	delete defaultTriangle_;
-
+	LineDrawer::Terminate();
 	Sprite::StaticTerminate();
 
-	TextureManager::Terminate();
+	LightManager::Terminate();
 	PipelineManager::Terminate();
 
-	LightManager::Terminate();
+	TextureManager::Terminate();
 
 	delete dxcManager_;
 	DirectXCommon::Terminate();
@@ -116,7 +120,8 @@ bool Engine::ProcessMessage() {
 	return winApp_->ProcessMessage();
 }
 
-
+//========================================================
+//フレーム開始処理
 void Engine::BeginFrame() {
 
 	//入力情報の更新
@@ -127,14 +132,18 @@ void Engine::BeginFrame() {
 
 	PipelineManager::GetInstance()->ResetBoundState(); //フレーム頭でバインド状態をリセット
 
+	LineDrawer::GetInstance()->Reset();
 	//フレーム開始時に自動でImGuiの受付も始める
 #ifdef USE_IMGUI
 	FrameStartImGui();
 #endif
 }
 
+//=============================================
+//フレーム終了処理
 void Engine::EndFrame() {
 
+	LineDrawer::GetInstance()->Draw();
 	// 画面を切り替える直前に、溜まったImGuiのコマンドをレンダリングする
 #ifdef USE_IMGUI
 	ImGui::Render();
@@ -144,6 +153,8 @@ void Engine::EndFrame() {
 	DirectXCommon::GetInstance()->PostDraw();
 }
 
+//===============================================
+//描画処理
 int Engine::LoadTexture(const std::string& filePath) {
 	// 1. 画像ファイルを読み込む
 	uint32_t handle = TextureManager::GetInstance()->Load(filePath);

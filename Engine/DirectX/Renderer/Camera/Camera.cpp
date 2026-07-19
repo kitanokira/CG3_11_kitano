@@ -10,10 +10,14 @@ void Camera::Initialize() {
 void Camera::CreateConstBuffer() {
     constBuffer_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(ConstBufferDataCamera));
 
+	constBufferForPS_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(ConstBufferDataCameraForPS));
+
 }
 
 void Camera::Map() {
     constBuffer_->Map(0, nullptr, reinterpret_cast<void**>(&constMap_));
+
+	constBufferForPS_->Map(0, nullptr, reinterpret_cast<void**>(&constMapForPS_));
 }
 
 
@@ -26,6 +30,8 @@ void Camera::UpdateMatrix() {
 void Camera::TransferMatrix() {
 	constMap_->view = matView;
 	constMap_->projection = matProjection;
+
+	constMapForPS_->worldPosition = transform_.translate;
 }
 
 void Camera::Update() {

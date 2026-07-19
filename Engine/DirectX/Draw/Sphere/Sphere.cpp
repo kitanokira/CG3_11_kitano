@@ -1,18 +1,13 @@
 #include"Sphere.h"
 #include <cmath>
-#include"../Renderer/Camera/Camera.h"
-#include"../../WIndow/WindowConfig.h"
-#include"..\D3D12ResourceUtils.h"
+#include"../../Renderer/Camera/Camera.h"
+#include"../../../WIndow/WindowConfig.h"
 
-#include "Sphere.h"
-#include <cmath>
-#include "../Renderer/DirectXCommon.h"
-#include "../Renderer/PipelineManager/PipelineManager.h"
-#include "../Renderer/LightManager/LightManager.h"
-#include "../Renderer/Camera/Camera.h"
-#include "../../WIndow/WindowConfig.h"
+#include "../../Renderer/DirectXCommon.h"
+#include "../../Renderer/PipelineManager/PipelineManager.h"
+#include "../../Renderer/LightManager/LightManager.h"
 
-using namespace DX12Util;
+
 
 Sphere::Sphere() {
 	VertexResource();
@@ -113,6 +108,6 @@ void Sphere::Draw(const WorldTransform& worldTransform, const Camera& camera,
 	commandList->SetGraphicsRootConstantBufferView(1, worldTransform.GetGPUVirtualAddress());    // WorldTransform (VS, b0)
 	commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());             // Camera (VS, b1)
 	commandList->SetGraphicsRootDescriptorTable(3, useTexture);                                   // Texture
-
+	commandList->SetGraphicsRootConstantBufferView(5, camera.GetGPUVirtualAddressForPS());
 	commandList->DrawIndexedInstanced(kIndexCount, 1, 0, 0, 0);
 }

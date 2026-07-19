@@ -8,6 +8,7 @@
 class GamePad : public IInputDevice
 {
 public:
+
 	GamePad(int playerIndex)
 		: m_playerIndex(playerIndex) {
 	}

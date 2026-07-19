@@ -8,8 +8,9 @@
 class DXCManager;
 
 enum class PipelineKind {
-	Object3D, // Triangle, Sphere共通（Material, WVP, Texture, DirectionalLightの4パラメータ）
-	Sprite,   // Sprite用（Material, WVP, Textureの3パラメータ）
+	Object3D, // Triangle, Sphere共通（Material, WVP, Camera,Texture, DirectionalLight,CameraForPS）
+	Sprite,   // Sprite用（Material, WVP, Texture）
+	Primitive,//Line,
 };
 
 class PipelineManager {
@@ -45,7 +46,7 @@ private:
 
 	void CreateObject3DPipeline(ID3D12Device* device, DXCManager* dxcManager);//3D　Object描画パイプライン生成
 	void CreateSpritePipeline(ID3D12Device* device, DXCManager* dxcManager);//2D　Sprite描画パイプライン生成
-
+	void CreatePrimitivePipeline(ID3D12Device* device, DXCManager* dxcManager);
 	struct PipelineSet {
 		Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature;
 		Microsoft::WRL::ComPtr<ID3D12PipelineState> pipelineState;
@@ -55,6 +56,7 @@ private:
 
 	PipelineSet object3DPipeline_;
 	PipelineSet spritePipeline_;
+	PipelineSet primitivePipeline_;
 
 	D3D12_VIEWPORT viewport_{};
 	D3D12_RECT scissorRect_{};

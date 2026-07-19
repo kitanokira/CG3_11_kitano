@@ -58,4 +58,7 @@ void DebugCamera::Update() {
 
 	camera_.matProjection = MakePerspectiveFovMatrix(
 		camera_.fovY_, camera_.aspectRatio_, camera_.nearZ_, camera_.farZ_);
+
+	// ─── 6. ワールド座標もtransform_に反映(Specular計算などで使うため) ───
+	camera_.transform_.translate = cameraPos;
 }

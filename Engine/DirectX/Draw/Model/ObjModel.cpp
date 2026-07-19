@@ -1,11 +1,11 @@
 #include "ObjModel.h"
 #include <cstring>
-#include "../Renderer/DirectXCommon.h"
-#include "../Renderer/PipelineManager/PipelineManager.h"
-#include "../Renderer/LightManager/LightManager.h"
-#include "../TextureManager/TextureManager.h"
-#include "../Renderer/Camera/Camera.h"
-#include "../../Window/WindowConfig.h"
+#include "../../Renderer/DirectXCommon.h"
+#include "../../Renderer/PipelineManager/PipelineManager.h"
+#include "../../Renderer/LightManager/LightManager.h"
+#include"../../TextureManager/TextureManager.h"
+#include "../../Renderer/Camera/Camera.h"
+#include "../../../Window/WindowConfig.h"
 #include <../externals/imgui/imgui.h>
 
 // ─── ファクトリ ───
@@ -170,7 +170,7 @@ void ObjModel::DrawInternal(const WorldTransform& worldTransform, const Camera& 
 		commandList->SetGraphicsRootConstantBufferView(1, worldTransform.GetGPUVirtualAddress());    // WorldTransform (VS, b0)
 		commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());             // Camera (VS, b1)
 		commandList->SetGraphicsRootDescriptorTable(3, useTexture);                                // Texture
-
+		commandList->SetGraphicsRootConstantBufferView(5, camera.GetGPUVirtualAddressForPS());
 		commandList->DrawInstanced(mesh.vertexCount, 1, 0, 0);
 	}
 }
@@ -195,38 +195,53 @@ void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
 			ImGui::PushID(static_cast<int>(i));
 
 			std::string headerLabel = "Material " + std::to_string(i + 1);
+			mesh.material.DrawImGui(headerLabel.c_str());
 
-			if (ImGui::CollapsingHeader(headerLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+			ImGui::PopID();
+		}
+	}
 
-				bool uvChanged = false;
+	ImGui::PopID();
+}
 
-				// UVTransform
-				Transform& uv = mesh.material.GetUVTransform();
-				if (ImGui::DragFloat2("UVTranslate", &uv.translate.x, 0.01f)) uvChanged = true;
-				if (ImGui::DragFloat("UVRotate", &uv.rotate.z, 0.01f)) uvChanged = true;
-				if (ImGui::DragFloat2("UVScale", &uv.scale.x, 0.01f)) uvChanged = true;
+void ObjModel::DrawTextureSwitchImGui(const std::vector<std::pair<std::string, uint32_t>>& textureOptions) {
+	ImGui::PushID(this);
 
-				if (uvChanged) {
-					mesh.material.SetUVTransform(uv);
-				}
+	if (ImGui::CollapsingHeader("Texture", ImGuiTreeNodeFlags_DefaultOpen)) {
 
-				// Color
-				Vector4 color = mesh.material.GetColor();
-				if (ImGui::ColorEdit4("color", &color.x)) {
-					mesh.material.SetColor(color);
-				}
+		// 選択状態の初期化はループの外で1回だけ、かつインスタンスごとに独立させる
+		if (textureSelectedIndex_.size() != meshes_.size()) {
+			textureSelectedIndex_.assign(meshes_.size(), -1);
+		}
 
-				// LightingMode
-				static const char* kLightingModeNames[] = { "None", "Lambert", "HalfLambert" };
-				int lightingMode = static_cast<int>(mesh.material.GetLightingMode());
-				if (ImGui::Combo("Lighting", &lightingMode, kLightingModeNames, IM_ARRAYSIZE(kLightingModeNames))) {
-					mesh.material.SetLightingMode(static_cast<LightingMode>(lightingMode));
-				}
+		// Comboの表示名リストもMesh共通なのでループの外で1回だけ作る
+		std::vector<const char*> names;
+		names.reserve(textureOptions.size());
+		for (auto& option : textureOptions) {
+			names.push_back(option.first.c_str());
+		}
+
+		for (uint32_t i = 0; i < meshes_.size(); ++i) {
+			ImGui::PushID(static_cast<int>(i));
+
+			std::string label = "Mesh " + std::to_string(i + 1);
+			ImGui::Text("%s", label.c_str());
+
+			if (ImGui::Combo("##TextureCombo", &textureSelectedIndex_[i], names.data(), static_cast<int>(names.size()))) {
+				uint32_t handle = textureOptions[textureSelectedIndex_[i]].second;
+				SetMeshTexture(i, handle);
+			}
+
+			ImGui::SameLine();
+			if (ImGui::Button("Reset")) {
+				ResetMeshTexture(i);
+				textureSelectedIndex_[i] = -1;
 			}
 
 			ImGui::PopID();
 		}
 	}
+
 
 	ImGui::PopID();
 }

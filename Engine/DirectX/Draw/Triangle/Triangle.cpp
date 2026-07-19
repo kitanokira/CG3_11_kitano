@@ -1,8 +1,8 @@
 #include"Triangle.h"
-#include"../Renderer/Camera/Camera.h"
-#include"../../Utility/StringUtil.h"
-#include"../../Window/WindowConfig.h"
-#include"../Renderer/DirectXCommon.h"
+#include"../../Renderer/Camera/Camera.h"
+#include"../../../Utility/StringUtil.h"
+#include"../../../Window/WindowConfig.h"
+#include"../../Renderer/DirectXCommon.h"
 
 
 Triangle::Triangle() {
@@ -89,6 +89,6 @@ void Triangle::Draw(const WorldTransform& worldTransform, const Camera& camera,
 	commandList->SetGraphicsRootConstantBufferView(1, worldTransform.GetGPUVirtualAddress());
 	commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());
 	commandList->SetGraphicsRootDescriptorTable(3, useTexture);
-
+	commandList->SetGraphicsRootConstantBufferView(5, camera.GetGPUVirtualAddressForPS());
 	commandList->DrawInstanced(6, 1, 0, 0);
 }

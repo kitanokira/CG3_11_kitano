@@ -2,11 +2,12 @@
 #include <d3d12.h>
 #include <string>
 #include <wrl.h>
-#include "../../Math/WorldTransform.h"
-#include "../../Math/Material.h"
-#include "Loader/ObjLoader.h"
+#include "../../../Math/WorldTransform.h"
+#include "../../../Math/Material.h"
+#include "ObjLoader.h"
 
 class Camera;
+
 
 
 struct Mesh
@@ -87,6 +88,12 @@ public:
 	/// <param name="label">ウィンドウ内で表示するツリー名(モデル名など)</param>
 	void DrawImGui(WorldTransform& worldTransform, const char* label = "Model");
 
+
+	/// <summary>
+	/// ImGuiでテクスチャを切り替えるUIを表示する
+	/// </summary>
+	/// <param name="textureOptions">選択肢として出すテクスチャ(表示名, ハンドル)のリスト</param>
+	void DrawTextureSwitchImGui(const std::vector<std::pair<std::string, uint32_t>>& textureOptions);
 private:
 	ObjModel() = default;
 	static constexpr int kMaxDrawCount = 128;
@@ -103,6 +110,8 @@ private:
 	ModelData modelData_;
 
 	std::vector<Mesh> meshes_;
+
+	std::vector<int> textureSelectedIndex_;
 
 };
 
