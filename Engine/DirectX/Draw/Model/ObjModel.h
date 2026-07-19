@@ -2,11 +2,12 @@
 #include <d3d12.h>
 #include <string>
 #include <wrl.h>
-#include "../../Math/WorldTransform.h"
-#include "../../Math/Material.h"
-#include "Loader/ObjLoader.h"
+#include "../../../Math/WorldTransform.h"
+#include "../../../Math/Material.h"
+#include "ObjLoader.h"
 
 class Camera;
+
 
 
 struct Mesh
@@ -109,6 +110,8 @@ private:
 	ModelData modelData_;
 
 	std::vector<Mesh> meshes_;
+
+	std::vector<int> textureSelectedIndex_;
 
 };
 

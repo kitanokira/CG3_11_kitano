@@ -1,5 +1,6 @@
 #pragma once
 #include"Transform.h"
+#include"Color.h"
 #include <d3d12.h>
 #include <wrl.h>
 
@@ -56,6 +57,10 @@ public:
 		color_ = color;
 		constMap_->color = color_;
 	}
+	void SetColor(uint32_t colorCode) {
+		SetColor(ColorCodeToVector4(colorCode));
+	}
+
 	void SetLightingMode(LightingMode mode) {
 		lightingMode_ = mode;
 		constMap_->lightingMode = static_cast<int32_t>(lightingMode_);
@@ -79,7 +84,7 @@ public:
 		shininess_ = shininess;
 		constMap_->shininess = shininess_;
 	}
-	
+
 	void SetSpecularColor(const Vector3& specularColor) {
 		specularColor_ = specularColor;
 		constMap_->specularColor = specularColor_;

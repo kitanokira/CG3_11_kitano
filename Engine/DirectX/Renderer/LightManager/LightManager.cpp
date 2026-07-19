@@ -1,7 +1,5 @@
 #include"LightManager.h"
-#include"../../D3D12ResourceUtils.h"
-
-using namespace DX12Util;
+#include"../DirectXCommon.h"
 
 std::unique_ptr<LightManager> LightManager::sInstance_ = nullptr;
 
@@ -16,9 +14,9 @@ void LightManager::Terminate() {
 	sInstance_.reset(); // ここで確実にComPtr達が解放される
 }
 
-void LightManager::Initialize(ID3D12Device* device) {
+void LightManager::Initialize() {
 	//ライトリソース作成
-	directionalLightResource_ = CreateBufferResource(device, sizeof(DirectionalLight));
+	directionalLightResource_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(DirectionalLight));
 	directionalLightResource_->Map(0, nullptr, reinterpret_cast<void**>(&directionalLightData_));
 	directionalLightData_->color = { 1.0f, 1.0f, 1.0f, 1.0f };
 	directionalLightData_->direction = { 0.0f, -1.0f, 0.0f };

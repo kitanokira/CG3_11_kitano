@@ -1,18 +1,13 @@
 #include"Sphere.h"
 #include <cmath>
-#include"../Renderer/Camera/Camera.h"
-#include"../../WIndow/WindowConfig.h"
-#include"..\D3D12ResourceUtils.h"
+#include"../../Renderer/Camera/Camera.h"
+#include"../../../WIndow/WindowConfig.h"
 
-#include "Sphere.h"
-#include <cmath>
-#include "../Renderer/DirectXCommon.h"
-#include "../Renderer/PipelineManager/PipelineManager.h"
-#include "../Renderer/LightManager/LightManager.h"
-#include "../Renderer/Camera/Camera.h"
-#include "../../WIndow/WindowConfig.h"
+#include "../../Renderer/DirectXCommon.h"
+#include "../../Renderer/PipelineManager/PipelineManager.h"
+#include "../../Renderer/LightManager/LightManager.h"
 
-using namespace DX12Util;
+
 
 Sphere::Sphere() {
 	VertexResource();

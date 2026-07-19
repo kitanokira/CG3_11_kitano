@@ -20,6 +20,7 @@ void PipelineManager::Initialize(ID3D12Device* device, DXCManager* dxcManager) {
 	//PSOの設定
 	CreateObject3DPipeline(device, dxcManager);  //3dObeject対応
 	CreateSpritePipeline(device, dxcManager);    //2dSprite対応
+	CreatePrimitivePipeline(device, dxcManager); //Primitive(線)対応
 
 	//ビューポート
 	//クライアント領域サイズと一緒にして画面全体に表示
@@ -291,17 +292,116 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 
 }
 
+//======================================================================================--
+//primitive(線分など)用
+void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager * dxcManager) {
+	HRESULT hr;
+
+	D3D12_ROOT_SIGNATURE_DESC desc{};//rootSignature
+	desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+
+	// Object3D/Spriteと違い、テクスチャもサンプラーも使わないので
+	// DescriptorRangeやStaticSamplerの設定は不要
+	D3D12_ROOT_PARAMETER params[1] = {};//RootParameter
+	params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // ViewProjection
+	params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;//VertexShaderのみで使う
+	params[0].Descriptor.ShaderRegister = 0;//レジスタ番号０とバインド(b0)
+
+	desc.pParameters = params;
+	desc.NumParameters = _countof(params);
+	// desc.pStaticSamplers / NumStaticSamplers は設定しない(サンプラー未使用のため)
+
+	//シリアライズしてバイナリする
+	Microsoft::WRL::ComPtr<ID3DBlob> sigBlob, errBlob;
+	hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
+	if (FAILED(hr)) {
+
+		if (errBlob) {
+			Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
+
+		}
+
+		assert(false);
+		return;
+	}
+	hr = device->CreateRootSignature(0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(), IID_PPV_ARGS(&primitivePipeline_.rootSignature));
+	assert(SUCCEEDED(hr));
+
+	//InputLayerの設定
+	//POSITION(float3) + COLOR(float4) の2要素のみ。Object3Dと違いTEXCOORD/NORMALは不要
+	D3D12_INPUT_ELEMENT_DESC inputElements[2] = {};
+	inputElements[0].SemanticName = "POSITION";
+	inputElements[0].SemanticIndex = 0;
+	inputElements[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+	inputElements[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+
+	inputElements[1].SemanticName = "COLOR";
+	inputElements[1].SemanticIndex = 0;
+	inputElements[1].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+	inputElements[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+
+	D3D12_INPUT_LAYOUT_DESC inputLayout{};
+	inputLayout.pInputElementDescs = inputElements;
+	inputLayout.NumElements = _countof(inputElements);
+
+	//BlendStateの設定
+	D3D12_BLEND_DESC blendDesc{};
+	//すべての色要素を書き込む
+	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+
+	D3D12_RASTERIZER_DESC raster{};//RasterizerStateの設定
+	//線には裏表の概念がないためカリングしない
+	raster.CullMode = D3D12_CULL_MODE_NONE;
+	raster.FillMode = D3D12_FILL_MODE_SOLID;
+
+	primitivePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"PrimitiveVS.hlsl", L"vs_6_0");
+	primitivePipeline_.pixelShaderBlob = dxcManager->CompileShader(L"PrimitivePS.hlsl", L"ps_6_0");
+	assert(primitivePipeline_.vertexShaderBlob && primitivePipeline_.pixelShaderBlob);
+
+
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc{};
+	psoDesc.pRootSignature = primitivePipeline_.rootSignature.Get();//RootSignature
+	psoDesc.InputLayout = inputLayout;// InputLayout
+	psoDesc.VS = { primitivePipeline_.vertexShaderBlob->GetBufferPointer(), primitivePipeline_.vertexShaderBlob->GetBufferSize() };//VertexShader
+	psoDesc.PS = { primitivePipeline_.pixelShaderBlob->GetBufferPointer(), primitivePipeline_.pixelShaderBlob->GetBufferSize() };// PixelShader
+	psoDesc.BlendState = blendDesc;//BlendState
+	psoDesc.RasterizerState = raster;//RasterizerState
+	//書き込むRTVの情報
+	psoDesc.NumRenderTargets = 1;
+	psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	//利用するトポロジ(形状)のタイプ 三角形ではなく線分
+	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
+	psoDesc.SampleDesc.Count = 1;
+	psoDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
+
+	D3D12_DEPTH_STENCIL_DESC depth{};//DepthStencilStateの設定
+	depth.DepthEnable = true;//Depthテストは有効(奥のオブジェクトに隠れさせたい)
+	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;//★Depth値は書き込まない(線が他の描画のZを汚さないように)
+	depth.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+	psoDesc.DepthStencilState = depth;
+	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+
+	hr = device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&primitivePipeline_.pipelineState));
+	assert(SUCCEEDED(hr));
+}
+
 void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind) {
 	// 同じ種類が連続している場合は何もしない（軽量化、必須ではないが安全）
 	if (!firstBind_ && boundKind_ == kind) return;
 
-	const PipelineSet& p = (kind == PipelineKind::Object3D) ? object3DPipeline_ : spritePipeline_;
+	const PipelineSet& p = 
+		(kind == PipelineKind::Object3D) ? object3DPipeline_ :
+		(kind == PipelineKind::Sprite) ? spritePipeline_ :
+		primitivePipeline_;
 
 	commandList->RSSetViewports(1, &viewport_);
 	commandList->RSSetScissorRects(1, &scissorRect_);
 	commandList->SetGraphicsRootSignature(p.rootSignature.Get());
 	commandList->SetPipelineState(p.pipelineState.Get());
-	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	commandList->IASetPrimitiveTopology(
+		kind == PipelineKind::Primitive
+		? D3D_PRIMITIVE_TOPOLOGY_LINELIST
+		: D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	boundKind_ = kind;
 	firstBind_ = false;

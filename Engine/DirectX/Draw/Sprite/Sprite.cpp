@@ -1,8 +1,8 @@
 #include "Sprite.h"
-#include "../Renderer/DirectXCommon.h"
-#include "../Renderer/PipelineManager/PipelineManager.h"
-#include "../TextureManager/TextureManager.h"
-#include "../../WIndow/WindowConfig.h"
+#include"../../Renderer/DirectXCommon.h"
+#include "../../Renderer/PipelineManager/PipelineManager.h"
+#include "../../TextureManager/TextureManager.h"
+#include "../../../WIndow/WindowConfig.h"
 #include <../externals/imgui/imgui.h>
 
 // ─── static実体定義 ───

@@ -37,7 +37,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		変数の宣言
 		===========*/
 		//バニー
-		ObjModel* bunnyModel = ObjModel::CreateFromOBJ("resources/3D", "bunny.obj");
+		ObjModel* bunnyModel = ObjModel::CreateFromOBJ("resources/3D","bunny.obj");
 		WorldTransform bunnyTransform;
 		bunnyTransform.Initialize();
 		bool showBunny = false;
@@ -87,8 +87,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		camera.transform_ = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
 		Vector3 activeCameraWorldPosition = camera.transform_.translate;
 
+
+		LineDrawer* lineDrawer = LineDrawer::GetInstance();
+		lineDrawer->SetCamera(&camera);
+
 		//サウンド再生
 		Engine::PlayAudio(bgmHandle, true, 0.2f, 1.0f);
+
 		//ウィンドウのxボタンがおされるまでループ
 		while (Engine::ProcessMessage()) {
 
@@ -105,6 +110,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			multiMaterialTransform.TransferMatrix();
 			suzanneTransform.TransferMatrix();
 			sphereTransform.TransferMatrix();
+
+			lineDrawer->AddLine(bunnyTransform.translation_, teapotTransform.translation_, 0xFF0000FF);
+			lineDrawer->AddLine(teapotTransform.translation_, multiMeshTransform.translation_, 0xFF0000FF);
 
 			//サウンド
 			//キービードの１or　padのA

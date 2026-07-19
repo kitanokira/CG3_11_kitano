@@ -10,7 +10,7 @@ public:
     static LightManager* GetInstance();
     static void Terminate();
 
-    void Initialize(ID3D12Device* device);
+    void Initialize();
 
     void SetDirectionalLight(
         const Vector4& color,

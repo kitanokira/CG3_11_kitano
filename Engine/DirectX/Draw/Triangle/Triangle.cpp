@@ -1,8 +1,8 @@
 #include"Triangle.h"
-#include"../Renderer/Camera/Camera.h"
-#include"../../Utility/StringUtil.h"
-#include"../../Window/WindowConfig.h"
-#include"../Renderer/DirectXCommon.h"
+#include"../../Renderer/Camera/Camera.h"
+#include"../../../Utility/StringUtil.h"
+#include"../../../Window/WindowConfig.h"
+#include"../../Renderer/DirectXCommon.h"
 
 
 Triangle::Triangle() {

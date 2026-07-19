@@ -1,11 +1,11 @@
 #include "ObjModel.h"
 #include <cstring>
-#include "../Renderer/DirectXCommon.h"
-#include "../Renderer/PipelineManager/PipelineManager.h"
-#include "../Renderer/LightManager/LightManager.h"
-#include "../TextureManager/TextureManager.h"
-#include "../Renderer/Camera/Camera.h"
-#include "../../Window/WindowConfig.h"
+#include "../../Renderer/DirectXCommon.h"
+#include "../../Renderer/PipelineManager/PipelineManager.h"
+#include "../../Renderer/LightManager/LightManager.h"
+#include"../../TextureManager/TextureManager.h"
+#include "../../Renderer/Camera/Camera.h"
+#include "../../../Window/WindowConfig.h"
 #include <../externals/imgui/imgui.h>
 
 // ─── ファクトリ ───
@@ -209,38 +209,39 @@ void ObjModel::DrawTextureSwitchImGui(const std::vector<std::pair<std::string, u
 
 	if (ImGui::CollapsingHeader("Texture", ImGuiTreeNodeFlags_DefaultOpen)) {
 
+		// 選択状態の初期化はループの外で1回だけ、かつインスタンスごとに独立させる
+		if (textureSelectedIndex_.size() != meshes_.size()) {
+			textureSelectedIndex_.assign(meshes_.size(), -1);
+		}
+
+		// Comboの表示名リストもMesh共通なのでループの外で1回だけ作る
+		std::vector<const char*> names;
+		names.reserve(textureOptions.size());
+		for (auto& option : textureOptions) {
+			names.push_back(option.first.c_str());
+		}
+
 		for (uint32_t i = 0; i < meshes_.size(); ++i) {
 			ImGui::PushID(static_cast<int>(i));
 
 			std::string label = "Mesh " + std::to_string(i + 1);
 			ImGui::Text("%s", label.c_str());
 
-			// 選択中のインデックスを保持(-1は「デフォルトのまま」)
-			static std::vector<int> selectedIndex; // メッシュ数分の選択状態
-			if (selectedIndex.size() != meshes_.size()) {
-				selectedIndex.assign(meshes_.size(), -1);
-			}
-
-			// Comboの表示名リストを作る
-			std::vector<const char*> names;
-			for (auto& option : textureOptions) {
-				names.push_back(option.first.c_str());
-			}
-
-			if (ImGui::Combo("##TextureCombo", &selectedIndex[i], names.data(), static_cast<int>(names.size()))) {
-				uint32_t handle = textureOptions[selectedIndex[i]].second;
+			if (ImGui::Combo("##TextureCombo", &textureSelectedIndex_[i], names.data(), static_cast<int>(names.size()))) {
+				uint32_t handle = textureOptions[textureSelectedIndex_[i]].second;
 				SetMeshTexture(i, handle);
 			}
 
 			ImGui::SameLine();
 			if (ImGui::Button("Reset")) {
 				ResetMeshTexture(i);
-				selectedIndex[i] = -1;
+				textureSelectedIndex_[i] = -1;
 			}
 
 			ImGui::PopID();
 		}
 	}
+
 
 	ImGui::PopID();
 }

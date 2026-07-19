@@ -1,7 +1,7 @@
 #pragma once
 #include <d3d12.h>
 #include <wrl.h>
-#include "../../Math/Material.h"
+#include "../../../Math/Material.h"
 
 // GPUに転送するデータ(Sprite.VS.hlslのTransformationMatrixと一致)
 struct ConstBufferDataSpriteTransform {

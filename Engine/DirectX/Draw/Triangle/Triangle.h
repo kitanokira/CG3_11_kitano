@@ -1,20 +1,20 @@
 #pragma once
 #include <d3d12.h>
-#include <stdint.h>
 #include <wrl.h>
-#include "../../Math/WorldTransform.h"
-#include "../../Math/Material.h"
+#include"../../ComPtr.h"
+#include "../../../Math/WorldTransform.h"
+#include "../../../Math/Material.h"
 
 class Camera; // 前方宣言
 
-class Sphere
+class Triangle
 {
 public:
-	Sphere();
-	~Sphere();
+	Triangle();
+	~Triangle();
 
 	/// <summary>
-	/// デフォルトテクスチャの設定(初期化時に呼ぶ、Draw時にテクスチャ省略した場合に使われる)
+	/// デフォルトテクスチャの設定(初期化時などに呼ぶ、Draw時に省略した場合に使われる)
 	/// </summary>
 	void SetTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle) {
 		defaultTextureSrvHandleGPU_ = srvHandle;
@@ -32,21 +32,12 @@ public:
 		const D3D12_GPU_DESCRIPTOR_HANDLE* textureHandle = nullptr);
 
 private:
+
 	void VertexResource();
-	void IndexResource();
 
-	//分割数
-	static constexpr uint32_t kSubdivision = 16;
-	static constexpr uint32_t kVertexCount = (kSubdivision + 1) * (kSubdivision + 1);
-	static constexpr uint32_t kIndexCount = kSubdivision * kSubdivision * 6;
-
-	// 頂点バッファ関連(全インスタンス共有、コンストラクタで1回だけ生成)
-	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_;
-	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
-
-	// インデックスバッファ関連(全インスタンス共有、コンストラクタで1回だけ生成)
-	Microsoft::WRL::ComPtr<ID3D12Resource> indexResource_;
-	D3D12_INDEX_BUFFER_VIEW indexBufferView_{};
+	// メッシュ関連(全インスタンス共有、コンストラクタで1回だけ生成)
+	ComPtr<ID3D12Resource> vertexResource_;
+	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_ = {};
 
 	// デフォルトテクスチャ(Draw時に省略された場合に使われる)
 	D3D12_GPU_DESCRIPTOR_HANDLE defaultTextureSrvHandleGPU_{};
