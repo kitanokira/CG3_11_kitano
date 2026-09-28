@@ -46,12 +46,14 @@ PixelShaderOutput main(VertexShaderOutput input)
     
     PixelShaderOutput output;
     
-    float4 baseColor = gMaterial.color * textureColor;
+    float3 baseColor = gMaterial.color.rgb * textureColor.rgb;
+    float baseα = gMaterial.color.a * textureColor.a;
     
     if (gMaterial.lightingMode == 0)
     {
         // Lightingなし
-        output.color = baseColor;
+        output.color.rgb = baseColor;
+        output.color.a = baseα;
     }
     else
     {
@@ -84,7 +86,9 @@ PixelShaderOutput main(VertexShaderOutput input)
         float3 specular =
             gDirectionalLight.color.rgb * gDirectionalLight.intensity * specularPow * gMaterial.specularColor;
 
-        output.color = float4(diffuse + specular, baseColor.a);
+        output.color.rgb = float3(diffuse + specular);
+        output.color.a = baseα;
+      
     }
     
   

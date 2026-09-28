@@ -19,62 +19,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 1. エンジンの初期化
 	Engine::Initialize(L"CG2");
 	{
-		// 音声データの読み込み
-		int bgmHandle = Engine::LoadSound("Resources/maou_14_shining_star.mp3");
 
 		int uvChecker = Engine::LoadTexture("Resources/2D/uvChecker.png");
-		int monsterBall = Engine::LoadTexture("Resources/2D/monsterBall.png");
-		int whiteWatercolor = Engine::LoadTexture("Resources/2D/WhiteWatercolor.png");
-
-		// 表示名とハンドルのペアでリスト化
-		std::vector<std::pair<std::string, uint32_t>> textureOptions = {
-			{ "UVChecker", static_cast<uint32_t>(uvChecker) },
-			{ "monsterBall", static_cast<uint32_t>(monsterBall) },
-			{ "whiteWatercolor", static_cast<uint32_t>(whiteWatercolor) },
-		};
+		
 
 		/*==========
 		変数の宣言
 		===========*/
-		//バニー
-		ObjModel* bunnyModel = ObjModel::CreateFromOBJ("resources/3D","bunny.obj");
-		WorldTransform bunnyTransform;
-		bunnyTransform.Initialize();
-		bool showBunny = false;
-
-		//ティーポット
-		ObjModel* teapotModel = ObjModel::CreateFromOBJ("resources/3D", "teapot.obj");
-		WorldTransform teapotTransform;
-		teapotTransform.Initialize();
-		bool showTeapot = false;
-
-		//マルチメッシュ
-		ObjModel* multiMeshlModel = ObjModel::CreateFromOBJ("resources/3D", "multiMesh.obj");
-		WorldTransform multiMeshTransform;
-		multiMeshTransform.Initialize();
-		bool showMultiMesh = false;
-
-		//マルチマテリアル
-		ObjModel* multiMaterialModel = ObjModel::CreateFromOBJ("resources/3D", "multiMaterial.obj");
-		WorldTransform multiMaterialTransform;
-		multiMaterialTransform.Initialize();
-		bool showMultiMaterial = false;
-
-		//スザンヌ
-		ObjModel* suzanneModel = ObjModel::CreateFromOBJ("resources/3D", "suzanne.obj");
-		WorldTransform suzanneTransform;
-		suzanneTransform.Initialize();
-		bool showSuzanne = false;
-
 		Sprite* sprite_ = nullptr;
 		sprite_ = Sprite::Create(uvChecker, { 125, 125 });
 		bool showSprite = true;
 
-		WorldTransform sphereTransform;
-		sphereTransform.Initialize();
-		Material material;
-		material.Initialize();
-		bool showSphere = true;
+		
+		//バニー
+		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources/3D", "plane.obj");
+		WorldTransform planeTransform;
+		planeTransform.Initialize();
+		bool showPlane = true;
 
 		Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 		Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
@@ -87,13 +48,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		camera.transform_ = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
 		Vector3 activeCameraWorldPosition = camera.transform_.translate;
 
-
-		LineDrawer* lineDrawer = LineDrawer::GetInstance();
-		lineDrawer->SetCamera(&camera);
-
-		//サウンド再生
-		Engine::PlayAudio(bgmHandle, true, 0.2f, 0.5f);
-
 		//ウィンドウのxボタンがおされるまでループ
 		while (Engine::ProcessMessage()) {
 
@@ -104,26 +58,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			===================================*/
 
 			//WorldTransformの更新
-			bunnyTransform.TransferMatrix();
-			teapotTransform.TransferMatrix();
-			multiMeshTransform.TransferMatrix();
-			multiMaterialTransform.TransferMatrix();
-			suzanneTransform.TransferMatrix();
-			sphereTransform.TransferMatrix();
-
-			lineDrawer->AddLine(bunnyTransform.translation_, teapotTransform.translation_, 0xFF0000FF);
-			lineDrawer->AddLine(teapotTransform.translation_, multiMeshTransform.translation_, 0xFF0000FF);
-
-			//サウンド
-			//キービードの１or　padのA
-			if (Input::IsKeyTrigger(DIK_1) || Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A)) {
-				Engine::PauseAudio(bgmHandle);//一時停止
-			}
-
-			//キービードの2or　padのB
-			if (Input::IsKeyTrigger(DIK_2) || Input::IsPadButtonTrigger(XINPUT_GAMEPAD_B)) {
-				Engine::ResumeAudio(bgmHandle);//再生開始
-			}
+			planeTransform.TransferMatrix();
 
 
 			//デバックカメラ
@@ -167,13 +102,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 			if (ImGui::CollapsingHeader("Texture switching", ImGuiTreeNodeFlags_DefaultOpen)) {
-				ImGui::Checkbox("Sphere", &showSphere);
+				ImGui::Checkbox("Sphere", &showPlane);
 				ImGui::Checkbox("Sprite", &showSprite);
-				ImGui::Checkbox("Utah Teapot", &showTeapot);
-				ImGui::Checkbox("Stanford Bunny", &showBunny);
-				ImGui::Checkbox("MultiMesh", &showMultiMesh);
-				ImGui::Checkbox("MultiMaterial", &showMultiMaterial);
-				ImGui::Checkbox("Suzanne", &showSuzanne);
+				
 			}
 
 			ImGui::End();
@@ -183,11 +114,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			if (ImGui::BeginTabBar("SceneTabs")) {
 
-				if (ImGui::BeginTabItem("Sphere")) {
-					ImGui::DragFloat3("Translate", &sphereTransform.translation_.x, 0.01f);
-					ImGui::DragFloat3("Rotate", &sphereTransform.rotation_.x, 0.01f);
-					ImGui::DragFloat3("Scale", &sphereTransform.scale_.x, 0.01f);
-					material.DrawImGui("Material");
+				if (ImGui::BeginTabItem("Plane")) {
+					planeModel->DrawImGui(planeTransform, "MultiMaterial");
 					ImGui::EndTabItem();
 				}
 
@@ -196,36 +124,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					ImGui::EndTabItem();
 				}
 
-				if (ImGui::BeginTabItem("Utah Teapot")) {
-					teapotModel->DrawImGui(teapotTransform, "Teapot");
-					teapotModel->DrawTextureSwitchImGui(textureOptions);
-					ImGui::EndTabItem();
-				}
-
-				if (ImGui::BeginTabItem("Stanford Bunny")) {
-					bunnyModel->DrawImGui(bunnyTransform, "Bunny");
-					bunnyModel->DrawTextureSwitchImGui(textureOptions);
-					ImGui::EndTabItem();
-				}
-
-				if (ImGui::BeginTabItem("MultiMesh")) {
-					multiMeshlModel->DrawImGui(multiMeshTransform, "MultiMesh");
-					multiMeshlModel->DrawTextureSwitchImGui(textureOptions);
-					ImGui::EndTabItem();
-				}
-
-				if (ImGui::BeginTabItem("MultiMaterial")) {
-					multiMaterialModel->DrawImGui(multiMaterialTransform, "MultiMaterial");
-					multiMaterialModel->DrawTextureSwitchImGui(textureOptions);
-					ImGui::EndTabItem();
-				}
-
-				if (ImGui::BeginTabItem("Suzanne")) {
-					suzanneModel->DrawImGui(suzanneTransform, "Suzanne");
-					suzanneModel->DrawTextureSwitchImGui(textureOptions);
-					ImGui::EndTabItem();
-				}
-
+			
 				ImGui::EndTabBar();
 			}
 
@@ -237,12 +136,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			　　　　　描画処理
 			===================================*/
 			if (showSprite)        sprite_->Draw();
-			if (showSphere)        Engine::DrawSphere(sphereTransform, camera, &material,uvChecker);
-			if (showBunny)         bunnyModel->Draw(bunnyTransform, camera);
-			if (showTeapot)        teapotModel->Draw(teapotTransform, camera);
-			if (showMultiMesh)     multiMeshlModel->Draw(multiMeshTransform, camera);
-			if (showMultiMaterial) multiMaterialModel->Draw(multiMaterialTransform, camera);
-			if (showSuzanne)       suzanneModel->Draw(suzanneTransform, camera);
+			if (showPlane)       planeModel->Draw(planeTransform,camera);
 
 
 			// フレーム終了
@@ -252,13 +146,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// ライブラリの終了
 
 		delete sprite_;
-
-		delete bunnyModel;
-		delete teapotModel;
-		delete multiMeshlModel;
-		delete multiMaterialModel;
-		delete suzanneModel;
+		delete planeModel;
+		
 	}
+
 	Engine::Finalize();
 
 
