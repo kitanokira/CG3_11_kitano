@@ -92,7 +92,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		lineDrawer->SetCamera(&camera);
 
 		//サウンド再生
-		Engine::PlayAudio(bgmHandle, true, 0.2f, 1.0f);
+		Engine::PlayAudio(bgmHandle, true, 0.2f, 0.5f);
 
 		//ウィンドウのxボタンがおされるまでループ
 		while (Engine::ProcessMessage()) {

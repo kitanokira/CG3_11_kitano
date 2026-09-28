@@ -20,6 +20,9 @@ void Engine::Initialize(const wchar_t* title) {
 	HRESULT hr = CoInitializeEx(0, COINIT_MULTITHREADED);
 	assert(SUCCEEDED(hr));
 
+	//コンソールをUTF-8にする
+	system("chcp 65001>nul");
+
 	std::filesystem::create_directory("logs");
 
 	/*=====================
@@ -68,7 +71,7 @@ void Engine::Initialize(const wchar_t* title) {
 	Sprite::StaticInitialize();
 
 	LineDrawer::GetInstance()->Initialize();
-	
+
 
 	//サウンド管理を初期化
 	soundManager_.Initialize();
@@ -84,7 +87,7 @@ void Engine::Initialize(const wchar_t* title) {
 	);
 #endif
 
-	
+
 }
 
 
