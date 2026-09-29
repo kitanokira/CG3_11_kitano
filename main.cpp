@@ -20,22 +20,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Engine::Initialize(L"CG2");
 	{
 
-		int uvChecker = Engine::LoadTexture("Resources/2D/uvChecker.png");
-		
+	
 
 		/*==========
 		変数の宣言
 		===========*/
-		Sprite* sprite_ = nullptr;
-		sprite_ = Sprite::Create(uvChecker, { 125, 125 });
-		bool showSprite = true;
-
-		
-		//バニー
-		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources/3D", "plane.obj");
-		WorldTransform planeTransform;
-		planeTransform.Initialize();
-		bool showPlane = true;
+	
 
 		Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 		Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
@@ -57,8 +47,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			　　　　　更新処理
 			===================================*/
 
-			//WorldTransformの更新
-			planeTransform.TransferMatrix();
 
 
 			//デバックカメラ
@@ -101,42 +89,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				ImGui::SliderFloat("Intensity", &lightIntensity, 0.0f, 10.0f);
 			}
 
-			if (ImGui::CollapsingHeader("Texture switching", ImGuiTreeNodeFlags_DefaultOpen)) {
-				ImGui::Checkbox("Sphere", &showPlane);
-				ImGui::Checkbox("Sprite", &showSprite);
-				
-			}
 
 			ImGui::End();
 
-			// ── シーンごとのウィンドウ(タブで切り替え) ──
-			ImGui::Begin("Scene Inspector");
-
-			if (ImGui::BeginTabBar("SceneTabs")) {
-
-				if (ImGui::BeginTabItem("Plane")) {
-					planeModel->DrawImGui(planeTransform, "MultiMaterial");
-					ImGui::EndTabItem();
-				}
-
-				if (ImGui::BeginTabItem("Sprite")) {
-					sprite_->DrawImGui("Sprite");
-					ImGui::EndTabItem();
-				}
-
-			
-				ImGui::EndTabBar();
-			}
-
-			ImGui::End();
 #endif
 
 
 			/*==================================
 			　　　　　描画処理
 			===================================*/
-			if (showSprite)        sprite_->Draw();
-			if (showPlane)       planeModel->Draw(planeTransform,camera);
 
 
 			// フレーム終了
@@ -144,9 +105,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}//ループ終わり
 
 		// ライブラリの終了
-
-		delete sprite_;
-		delete planeModel;
 		
 	}
 
