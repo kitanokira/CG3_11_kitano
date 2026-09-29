@@ -6,7 +6,7 @@
 #include"../../TextureManager/TextureManager.h"
 #include "../../Renderer/Camera/Camera.h"
 #include "../../../Window/WindowConfig.h"
-#ifdef _DEBUG
+#ifdef USE_IMGUI
 #include <../externals/imgui/imgui.h>
 #endif
 
@@ -180,7 +180,7 @@ void ObjModel::DrawInternal(const WorldTransform& worldTransform, const Camera& 
 
 // ─── ImGuiでMaterial編集 ───
 void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
-#ifdef _DEBUG
+#ifdef USE_IMGUI
 
 	ImGui::PushID(this);
 
@@ -210,7 +210,7 @@ void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
 }
 
 void ObjModel::DrawTextureSwitchImGui(const std::vector<std::pair<std::string, uint32_t>>& textureOptions) {
-#ifdef _DEBUG
+#ifdef USE_IMGUI
 
 	ImGui::PushID(this);
 

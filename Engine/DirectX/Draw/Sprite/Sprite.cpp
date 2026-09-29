@@ -3,7 +3,7 @@
 #include "../../Renderer/PipelineManager/PipelineManager.h"
 #include "../../TextureManager/TextureManager.h"
 #include "../../../WIndow/WindowConfig.h"
-#ifdef _DEBUG
+#ifdef USE_IMGUI
 #include <../externals/imgui/imgui.h>
 #endif
 
@@ -167,7 +167,7 @@ void Sprite::Draw() {
 
 
 void Sprite::DrawImGui(const char* label) {
-#ifdef _DEBUG
+#ifdef USE_IMGUI
 	ImGui::PushID(this);
 
 	if (ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -222,5 +222,7 @@ void Sprite::DrawImGui(const char* label) {
 	}
 
 	ImGui::PopID();
+#else
+	(void)label;   // 未使用警告を消す
 #endif
 }

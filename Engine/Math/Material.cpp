@@ -1,6 +1,6 @@
 #include "Material.h"
 #include "../DirectX/Renderer/DirectXCommon.h"
-#ifdef _DEBUG
+#ifdef USE_IMGUI
 #include <../externals/imgui/imgui.h>
 #endif
 
@@ -37,7 +37,7 @@ void Material::TransferData() {
 }
 
 void Material::DrawImGui(const char* label) {
-#ifdef _DEBUG
+#ifdef USE_IMGUI
 	
 	ImGui::PushID(this);
 

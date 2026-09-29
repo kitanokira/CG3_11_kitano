@@ -1,6 +1,8 @@
 #include<Windows.h>
 #include"Engine/Engine.h"
+#ifdef USE_IMGUI
 #include <../externals/imgui/imgui.h>
+#endif
 #include "Engine/DirectX/Debug/DebugLayer.h"
 
 // リソースリークを検出するための仕組み
@@ -20,12 +22,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Engine::Initialize(L"CG2");
 	{
 
-	
+
 
 		/*==========
 		変数の宣言
 		===========*/
-	
+
 
 		Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 		Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
@@ -35,8 +37,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		DebugCamera debugCamera;
 		bool isDebugCameraActive = false;
 		camera.Initialize();
-		camera.transform_ = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
+		camera.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
 		Vector3 activeCameraWorldPosition = camera.transform_.translate;
+
+		assert(false&& "assertのテスト");
 
 		//ウィンドウのxボタンがおされるまでループ
 		while (Engine::ProcessMessage()) {
@@ -105,7 +109,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}//ループ終わり
 
 		// ライブラリの終了
-		
+
 	}
 
 	Engine::Finalize();
