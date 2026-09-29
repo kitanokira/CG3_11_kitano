@@ -40,8 +40,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		camera.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
 		Vector3 activeCameraWorldPosition = camera.transform_.translate;
 
-		assert(false&& "assertのテスト");
-
+	
 		//ウィンドウのxボタンがおされるまでループ
 		while (Engine::ProcessMessage()) {
 
