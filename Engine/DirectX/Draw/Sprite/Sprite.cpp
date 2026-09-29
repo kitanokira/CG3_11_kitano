@@ -3,7 +3,9 @@
 #include "../../Renderer/PipelineManager/PipelineManager.h"
 #include "../../TextureManager/TextureManager.h"
 #include "../../../WIndow/WindowConfig.h"
+#ifdef _DEBUG
 #include <../externals/imgui/imgui.h>
+#endif
 
 // ─── static実体定義 ───
 Microsoft::WRL::ComPtr<ID3D12Resource> Sprite::sVertexResource_;
@@ -165,6 +167,7 @@ void Sprite::Draw() {
 
 
 void Sprite::DrawImGui(const char* label) {
+#ifdef _DEBUG
 	ImGui::PushID(this);
 
 	if (ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -219,4 +222,5 @@ void Sprite::DrawImGui(const char* label) {
 	}
 
 	ImGui::PopID();
+#endif
 }

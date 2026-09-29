@@ -6,7 +6,9 @@
 #include"../../TextureManager/TextureManager.h"
 #include "../../Renderer/Camera/Camera.h"
 #include "../../../Window/WindowConfig.h"
+#ifdef _DEBUG
 #include <../externals/imgui/imgui.h>
+#endif
 
 // ─── ファクトリ ───
 ObjModel* ObjModel::CreateFromOBJ(const std::string& directoryPath, const std::string& filename) {
@@ -178,6 +180,8 @@ void ObjModel::DrawInternal(const WorldTransform& worldTransform, const Camera& 
 
 // ─── ImGuiでMaterial編集 ───
 void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
+#ifdef _DEBUG
+
 	ImGui::PushID(this);
 
 	if (ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -202,9 +206,12 @@ void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
 	}
 
 	ImGui::PopID();
+#endif
 }
 
 void ObjModel::DrawTextureSwitchImGui(const std::vector<std::pair<std::string, uint32_t>>& textureOptions) {
+#ifdef _DEBUG
+
 	ImGui::PushID(this);
 
 	if (ImGui::CollapsingHeader("Texture", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -244,4 +251,5 @@ void ObjModel::DrawTextureSwitchImGui(const std::vector<std::pair<std::string, u
 
 
 	ImGui::PopID();
+#endif
 }

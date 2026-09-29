@@ -1,6 +1,8 @@
 #include "Material.h"
 #include "../DirectX/Renderer/DirectXCommon.h"
+#ifdef _DEBUG
 #include <../externals/imgui/imgui.h>
+#endif
 
 void Material::Initialize() {
     CreateConstBuffer();
@@ -35,6 +37,8 @@ void Material::TransferData() {
 }
 
 void Material::DrawImGui(const char* label) {
+#ifdef _DEBUG
+	
 	ImGui::PushID(this);
 
 	if (ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -76,4 +80,5 @@ void Material::DrawImGui(const char* label) {
 	}
 
 	ImGui::PopID();
+#endif
 }
