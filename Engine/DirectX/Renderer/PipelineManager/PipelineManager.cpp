@@ -145,8 +145,8 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	//三角形の中を塗りつぶす
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
 
-	object3DPipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Object3d.VS.hlsl", L"vs_6_0");
-	object3DPipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Object3d.PS.hlsl", L"ps_6_0");
+	object3DPipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/Object3d.VS.hlsl", L"vs_6_0");
+	object3DPipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/Object3d.PS.hlsl", L"ps_6_0");
 	assert(object3DPipeline_.vertexShaderBlob && object3DPipeline_.pixelShaderBlob);
 
 
@@ -266,8 +266,8 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 	//三角形の中を塗りつぶす
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
 
-	spritePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Sprite.VS.hlsl", L"vs_6_0");
-	spritePipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Sprite.PS.hlsl", L"ps_6_0");
+	spritePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/Sprite.VS.hlsl", L"vs_6_0");
+	spritePipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/Sprite.PS.hlsl", L"ps_6_0");
 	assert(spritePipeline_.vertexShaderBlob && spritePipeline_.pixelShaderBlob);
 
 
@@ -368,8 +368,8 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager 
 	raster.CullMode = D3D12_CULL_MODE_NONE;
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
 
-	primitivePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"PrimitiveVS.hlsl", L"vs_6_0");
-	primitivePipeline_.pixelShaderBlob = dxcManager->CompileShader(L"PrimitivePS.hlsl", L"ps_6_0");
+	primitivePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/PrimitiveVS.hlsl", L"vs_6_0");
+	primitivePipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/PrimitivePS.hlsl", L"ps_6_0");
 	assert(primitivePipeline_.vertexShaderBlob && primitivePipeline_.pixelShaderBlob);
 
 
