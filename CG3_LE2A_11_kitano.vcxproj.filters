@@ -13,101 +13,101 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Window">
-      <UniqueIdentifier>{82b638e1-569f-4f8c-bff4-d9684775826e}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Window\WInApp">
-      <UniqueIdentifier>{dbcd192f-fe1a-4149-a3e8-0d9fa6cae503}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Math">
-      <UniqueIdentifier>{c8be9760-d27e-4171-bac2-e70a6fbdbfa4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Math\Matrix">
-      <UniqueIdentifier>{476638e7-8b6a-4f88-92d2-44818cb22ab1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Dump">
-      <UniqueIdentifier>{7ab8d452-9b14-4328-a4f8-3d5010bf6a16}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="DirectX">
-      <UniqueIdentifier>{b16634b6-c557-45f1-a3e2-e132768c6ee1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="DirectX\Debug">
-      <UniqueIdentifier>{a441e298-0789-4cd3-9900-5f424af6902a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="imgui">
-      <UniqueIdentifier>{b85c5864-7cbf-4a17-b0e2-e16031315c3d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="imgui\Manager">
-      <UniqueIdentifier>{6d333974-97dd-4968-955c-faf24e7b2197}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="DirectX\TextureManager">
-      <UniqueIdentifier>{af6f4b8c-18bb-4573-8997-53b64e02ad79}</UniqueIdentifier>
-    </Filter>
     <Filter Include="MyEngin">
       <UniqueIdentifier>{825f7d31-197a-4f18-bd93-6f489f666e17}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\SoundManager">
-      <UniqueIdentifier>{a6e6d495-a486-44d3-8b59-5ba091b116eb}</UniqueIdentifier>
+    <Filter Include="MyEngin\Shaders">
+      <UniqueIdentifier>{6c119c11-fa97-469f-ab12-64fd09ed687e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\InputManager">
-      <UniqueIdentifier>{4246cc22-3d10-4830-a3f6-4e3c27fd4099}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="DirectX\InputManager\Keyboard">
-      <UniqueIdentifier>{1994b7e6-1d87-4474-92c4-9d74e2270249}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="DirectX\InputManager\GamePad">
-      <UniqueIdentifier>{c9728445-407e-4afc-be5e-bd834e181fe1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Uitlty">
+    <Filter Include="MyEngin\Uitlty">
       <UniqueIdentifier>{66e202fa-1b93-4148-b9c4-637074dbcb64}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\InputManager\Mouse">
-      <UniqueIdentifier>{9011dbc3-c0b5-4529-a08f-dd0820cec586}</UniqueIdentifier>
+    <Filter Include="MyEngin\Window">
+      <UniqueIdentifier>{82b638e1-569f-4f8c-bff4-d9684775826e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Renderer">
-      <UniqueIdentifier>{d0a30a62-1580-49c5-9b08-12ecb2bb2b5d}</UniqueIdentifier>
+    <Filter Include="MyEngin\Window\WInApp">
+      <UniqueIdentifier>{dbcd192f-fe1a-4149-a3e8-0d9fa6cae503}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Renderer\Camera">
-      <UniqueIdentifier>{6a7a4b78-a674-463d-85ee-2f5b24a4ee0b}</UniqueIdentifier>
+    <Filter Include="MyEngin\Math">
+      <UniqueIdentifier>{c8be9760-d27e-4171-bac2-e70a6fbdbfa4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Renderer\DXCManager">
-      <UniqueIdentifier>{3645dcd3-9182-4795-bfed-1e5bafbeab94}</UniqueIdentifier>
+    <Filter Include="MyEngin\Math\Matrix">
+      <UniqueIdentifier>{476638e7-8b6a-4f88-92d2-44818cb22ab1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Renderer\PipelineManager">
-      <UniqueIdentifier>{67829c6c-f988-4b59-8019-e31a859be525}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="DirectX\Renderer\LightManager">
-      <UniqueIdentifier>{feb4019e-bff2-4d55-82e3-c5415d4d0f52}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Math\WorldTransform">
+    <Filter Include="MyEngin\Math\WorldTransform">
       <UniqueIdentifier>{c1f65192-12e6-4e3d-a683-dba7e48ba565}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Math\Material">
+    <Filter Include="MyEngin\Math\Material">
       <UniqueIdentifier>{0210b179-b46e-4648-8512-66fb89fdaacc}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Draw">
+    <Filter Include="MyEngin\imgui">
+      <UniqueIdentifier>{b85c5864-7cbf-4a17-b0e2-e16031315c3d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\imgui\Manager">
+      <UniqueIdentifier>{6d333974-97dd-4968-955c-faf24e7b2197}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\Dump">
+      <UniqueIdentifier>{7ab8d452-9b14-4328-a4f8-3d5010bf6a16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX">
+      <UniqueIdentifier>{b16634b6-c557-45f1-a3e2-e132768c6ee1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\Debug">
+      <UniqueIdentifier>{a441e298-0789-4cd3-9900-5f424af6902a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\TextureManager">
+      <UniqueIdentifier>{af6f4b8c-18bb-4573-8997-53b64e02ad79}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\SoundManager">
+      <UniqueIdentifier>{a6e6d495-a486-44d3-8b59-5ba091b116eb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\InputManager">
+      <UniqueIdentifier>{4246cc22-3d10-4830-a3f6-4e3c27fd4099}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\InputManager\Keyboard">
+      <UniqueIdentifier>{1994b7e6-1d87-4474-92c4-9d74e2270249}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\InputManager\GamePad">
+      <UniqueIdentifier>{c9728445-407e-4afc-be5e-bd834e181fe1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\InputManager\Mouse">
+      <UniqueIdentifier>{9011dbc3-c0b5-4529-a08f-dd0820cec586}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\Renderer">
+      <UniqueIdentifier>{d0a30a62-1580-49c5-9b08-12ecb2bb2b5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\Renderer\Camera">
+      <UniqueIdentifier>{6a7a4b78-a674-463d-85ee-2f5b24a4ee0b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\Renderer\DXCManager">
+      <UniqueIdentifier>{3645dcd3-9182-4795-bfed-1e5bafbeab94}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\Renderer\PipelineManager">
+      <UniqueIdentifier>{67829c6c-f988-4b59-8019-e31a859be525}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\Renderer\LightManager">
+      <UniqueIdentifier>{feb4019e-bff2-4d55-82e3-c5415d4d0f52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MyEngin\DirectX\Draw">
       <UniqueIdentifier>{87593eb4-57d4-4893-986a-d11fc4647f51}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Draw\Sphere">
+    <Filter Include="MyEngin\DirectX\Draw\Sphere">
       <UniqueIdentifier>{716d9574-bb22-4ede-a1af-aefd7f5b1fc7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Draw\Sprite">
+    <Filter Include="MyEngin\DirectX\Draw\Sprite">
       <UniqueIdentifier>{f3fd58eb-d1ae-4a00-afe6-c42ea2b6a77e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Draw\Triangle">
+    <Filter Include="MyEngin\DirectX\Draw\Triangle">
       <UniqueIdentifier>{009546bf-7b21-4b5e-9639-e68f517c6f00}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Draw\Model">
+    <Filter Include="MyEngin\DirectX\Draw\Model">
       <UniqueIdentifier>{e597cef4-bdbc-44ed-98de-3a88d2c32897}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Draw\Model\ObjLoader">
+    <Filter Include="MyEngin\DirectX\Draw\Model\ObjLoader">
       <UniqueIdentifier>{6b7af83c-0440-4981-84b1-dc356cac4a84}</UniqueIdentifier>
     </Filter>
-    <Filter Include="DirectX\Draw\LineDrawer">
+    <Filter Include="MyEngin\DirectX\Draw\LineDrawer">
       <UniqueIdentifier>{1c206eaa-8336-4a1e-94d8-a6b3ec8cd227}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Shaders">
-      <UniqueIdentifier>{6c119c11-fa97-469f-ab12-64fd09ed687e}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -115,285 +115,285 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_tables.cpp">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_widgets.cpp">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui.cpp">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_demo.cpp">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_draw.cpp">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_impl_dx12.cpp">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui_impl_win32.cpp">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\ImguiManager.cpp">
-      <Filter>imgui\Manager</Filter>
+      <Filter>MyEngin\imgui\Manager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Engine.cpp">
       <Filter>MyEngin</Filter>
     </ClCompile>
     <ClCompile Include="Engine\WIndow\WindowProc.cpp">
-      <Filter>Window</Filter>
+      <Filter>MyEngin\Window</Filter>
     </ClCompile>
     <ClCompile Include="Engine\WIndow\WinApp\WinApp.cpp">
-      <Filter>Window\WInApp</Filter>
+      <Filter>MyEngin\Window\WInApp</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\InputManager\InputManager.cpp">
-      <Filter>DirectX\InputManager</Filter>
+      <Filter>MyEngin\DirectX\InputManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\InputManager\Keyboard\Keyboard.cpp">
-      <Filter>DirectX\InputManager\Keyboard</Filter>
+      <Filter>MyEngin\DirectX\InputManager\Keyboard</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\InputManager\GamePad\GamePad.cpp">
-      <Filter>DirectX\InputManager\GamePad</Filter>
+      <Filter>MyEngin\DirectX\InputManager\GamePad</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\SoundManager\SoundManager.cpp">
-      <Filter>DirectX\SoundManager</Filter>
+      <Filter>MyEngin\DirectX\SoundManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\TextureManager\TextureManager.cpp">
-      <Filter>DirectX\TextureManager</Filter>
+      <Filter>MyEngin\DirectX\TextureManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Debug\DebugLayer.cpp">
-      <Filter>DirectX\Debug</Filter>
+      <Filter>MyEngin\DirectX\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\Matrix\Matrix4x4.cpp">
-      <Filter>Math\Matrix</Filter>
+      <Filter>MyEngin\Math\Matrix</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\Transform.cpp">
-      <Filter>Math</Filter>
+      <Filter>MyEngin\Math</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Dump\ExceptionHandler.cpp">
-      <Filter>Dump</Filter>
+      <Filter>MyEngin\Dump</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Utility\StringUtil.cpp">
-      <Filter>Uitlty</Filter>
+      <Filter>MyEngin\Uitlty</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\InputManager\Mouse\Mouse.cpp">
-      <Filter>DirectX\InputManager\Mouse</Filter>
+      <Filter>MyEngin\DirectX\InputManager\Mouse</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Renderer\Camera\Camera.cpp">
-      <Filter>DirectX\Renderer\Camera</Filter>
+      <Filter>MyEngin\DirectX\Renderer\Camera</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Renderer\Camera\DebugCamera.cpp">
-      <Filter>DirectX\Renderer\Camera</Filter>
+      <Filter>MyEngin\DirectX\Renderer\Camera</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Renderer\DXCManager\DXCManager.cpp">
-      <Filter>DirectX\Renderer\DXCManager</Filter>
+      <Filter>MyEngin\DirectX\Renderer\DXCManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.cpp">
-      <Filter>DirectX\Renderer\PipelineManager</Filter>
+      <Filter>MyEngin\DirectX\Renderer\PipelineManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Renderer\DirectXCommon.cpp">
-      <Filter>DirectX\Renderer</Filter>
+      <Filter>MyEngin\DirectX\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Renderer\LightManager\LightManager.cpp">
-      <Filter>DirectX\Renderer\LightManager</Filter>
+      <Filter>MyEngin\DirectX\Renderer\LightManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\WorldTransform.cpp">
-      <Filter>Math\WorldTransform</Filter>
+      <Filter>MyEngin\Math\WorldTransform</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Math\Material.cpp">
-      <Filter>Math\Material</Filter>
+      <Filter>MyEngin\Math\Material</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Draw\Model\ObjModel.cpp">
-      <Filter>DirectX\Draw\Model</Filter>
+      <Filter>MyEngin\DirectX\Draw\Model</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Draw\Model\MtlLoader.cpp">
-      <Filter>DirectX\Draw\Model\ObjLoader</Filter>
+      <Filter>MyEngin\DirectX\Draw\Model\ObjLoader</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Draw\Model\ObjLoader.cpp">
-      <Filter>DirectX\Draw\Model\ObjLoader</Filter>
+      <Filter>MyEngin\DirectX\Draw\Model\ObjLoader</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Draw\Sphere\Sphere.cpp">
-      <Filter>DirectX\Draw\Sphere</Filter>
+      <Filter>MyEngin\DirectX\Draw\Sphere</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Draw\Sprite\Sprite.cpp">
-      <Filter>DirectX\Draw\Sprite</Filter>
+      <Filter>MyEngin\DirectX\Draw\Sprite</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Draw\Triangle\Triangle.cpp">
-      <Filter>DirectX\Draw\Triangle</Filter>
+      <Filter>MyEngin\DirectX\Draw\Triangle</Filter>
     </ClCompile>
     <ClCompile Include="Engine\DirectX\Draw\Line\LineDrawer.cpp">
-      <Filter>DirectX\Draw\LineDrawer</Filter>
+      <Filter>MyEngin\DirectX\Draw\LineDrawer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="externals\imgui\imstb_rectpack.h">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imstb_textedit.h">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imstb_truetype.h">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imconfig.h">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui.h">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui_impl_dx12.h">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui_impl_win32.h">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui_internal.h">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\ImguiManager.h">
-      <Filter>imgui\Manager</Filter>
+      <Filter>MyEngin\imgui\Manager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Engine.h">
       <Filter>MyEngin</Filter>
     </ClInclude>
     <ClInclude Include="Engine\WIndow\WindowConfig.h">
-      <Filter>Window</Filter>
+      <Filter>MyEngin\Window</Filter>
     </ClInclude>
     <ClInclude Include="Engine\WIndow\WindowProc.h">
-      <Filter>Window</Filter>
+      <Filter>MyEngin\Window</Filter>
     </ClInclude>
     <ClInclude Include="Engine\WIndow\WinApp\WinApp.h">
-      <Filter>Window\WInApp</Filter>
+      <Filter>MyEngin\Window\WInApp</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\ComPtr.h">
-      <Filter>DirectX</Filter>
+      <Filter>MyEngin\DirectX</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\InputManager\IInputDevice.h">
-      <Filter>DirectX\InputManager</Filter>
+      <Filter>MyEngin\DirectX\InputManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\InputManager\InputManager.h">
-      <Filter>DirectX\InputManager</Filter>
+      <Filter>MyEngin\DirectX\InputManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\InputManager\Keyboard\Keyboard.h">
-      <Filter>DirectX\InputManager\Keyboard</Filter>
+      <Filter>MyEngin\DirectX\InputManager\Keyboard</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\InputManager\GamePad\GamePad.h">
-      <Filter>DirectX\InputManager\GamePad</Filter>
+      <Filter>MyEngin\DirectX\InputManager\GamePad</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\SoundManager\SoundData.h">
-      <Filter>DirectX\SoundManager</Filter>
+      <Filter>MyEngin\DirectX\SoundManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\SoundManager\SoundManager.h">
-      <Filter>DirectX\SoundManager</Filter>
+      <Filter>MyEngin\DirectX\SoundManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\TextureManager\TextureManager.h">
-      <Filter>DirectX\TextureManager</Filter>
+      <Filter>MyEngin\DirectX\TextureManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Debug\DebugLayer.h">
-      <Filter>DirectX\Debug</Filter>
+      <Filter>MyEngin\DirectX\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Matrix\Matrix4x4.h">
-      <Filter>Math\Matrix</Filter>
+      <Filter>MyEngin\Math\Matrix</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\DirectStruct.h">
-      <Filter>Math</Filter>
+      <Filter>MyEngin\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Transform.h">
-      <Filter>Math</Filter>
+      <Filter>MyEngin\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Vector.h">
-      <Filter>Math</Filter>
+      <Filter>MyEngin\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Dump\ExceptionHandler.h">
-      <Filter>Dump</Filter>
+      <Filter>MyEngin\Dump</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Utility\StringUtil.h">
-      <Filter>Uitlty</Filter>
+      <Filter>MyEngin\Uitlty</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\InputManager\Mouse\Mouse.h">
-      <Filter>DirectX\InputManager\Mouse</Filter>
+      <Filter>MyEngin\DirectX\InputManager\Mouse</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Renderer\Camera\Camera.h">
-      <Filter>DirectX\Renderer\Camera</Filter>
+      <Filter>MyEngin\DirectX\Renderer\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Renderer\Camera\DebugCamera.h">
-      <Filter>DirectX\Renderer\Camera</Filter>
+      <Filter>MyEngin\DirectX\Renderer\Camera</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Renderer\DXCManager\DXCManager.h">
-      <Filter>DirectX\Renderer\DXCManager</Filter>
+      <Filter>MyEngin\DirectX\Renderer\DXCManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.h">
-      <Filter>DirectX\Renderer\PipelineManager</Filter>
+      <Filter>MyEngin\DirectX\Renderer\PipelineManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Renderer\DirectXCommon.h">
-      <Filter>DirectX\Renderer</Filter>
+      <Filter>MyEngin\DirectX\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Renderer\LightManager\LightManager.h">
-      <Filter>DirectX\Renderer\LightManager</Filter>
+      <Filter>MyEngin\DirectX\Renderer\LightManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\WorldTransform.h">
-      <Filter>Math\WorldTransform</Filter>
+      <Filter>MyEngin\Math\WorldTransform</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Material.h">
-      <Filter>Math\Material</Filter>
+      <Filter>MyEngin\Math\Material</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Draw\Model\ObjModel.h">
-      <Filter>DirectX\Draw\Model</Filter>
+      <Filter>MyEngin\DirectX\Draw\Model</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Draw\Model\MtlLoader.h">
-      <Filter>DirectX\Draw\Model\ObjLoader</Filter>
+      <Filter>MyEngin\DirectX\Draw\Model\ObjLoader</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Draw\Model\ObjLoader.h">
-      <Filter>DirectX\Draw\Model\ObjLoader</Filter>
+      <Filter>MyEngin\DirectX\Draw\Model\ObjLoader</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Draw\Sphere\Sphere.h">
-      <Filter>DirectX\Draw\Sphere</Filter>
+      <Filter>MyEngin\DirectX\Draw\Sphere</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Draw\Sprite\Sprite.h">
-      <Filter>DirectX\Draw\Sprite</Filter>
+      <Filter>MyEngin\DirectX\Draw\Sprite</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Draw\Triangle\Triangle.h">
-      <Filter>DirectX\Draw\Triangle</Filter>
+      <Filter>MyEngin\DirectX\Draw\Triangle</Filter>
     </ClInclude>
     <ClInclude Include="Engine\DirectX\Draw\Line\LineDrawer.h">
-      <Filter>DirectX\Draw\LineDrawer</Filter>
+      <Filter>MyEngin\DirectX\Draw\LineDrawer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Color.h">
-      <Filter>Math\Material</Filter>
+      <Filter>MyEngin\Math\Material</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt">
-      <Filter>imgui</Filter>
+      <Filter>MyEngin\imgui</Filter>
     </Text>
   </ItemGroup>
   <ItemGroup>
     <None Include="Engine\Shaders\Object3d.hlsli">
-      <Filter>Shaders</Filter>
+      <Filter>MyEngin\Shaders</Filter>
     </None>
     <None Include="Engine\Shaders\Primitive.hlsli">
-      <Filter>Shaders</Filter>
+      <Filter>MyEngin\Shaders</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Engine\Shaders\Object3d.PS.hlsl">
-      <Filter>Shaders</Filter>
+      <Filter>MyEngin\Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Engine\Shaders\Object3d.VS.hlsl">
-      <Filter>Shaders</Filter>
+      <Filter>MyEngin\Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Engine\Shaders\PrimitivePS.hlsl">
-      <Filter>Shaders</Filter>
+      <Filter>MyEngin\Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Engine\Shaders\PrimitiveVS.hlsl">
-      <Filter>Shaders</Filter>
+      <Filter>MyEngin\Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Engine\Shaders\Sprite.PS.hlsl">
-      <Filter>Shaders</Filter>
+      <Filter>MyEngin\Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Engine\Shaders\Sprite.VS.hlsl">
-      <Filter>Shaders</Filter>
+      <Filter>MyEngin\Shaders</Filter>
     </FxCompile>
   </ItemGroup>
 </Project>
