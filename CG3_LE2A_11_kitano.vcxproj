@@ -77,7 +77,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)externals;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Engine;$(ProjectDir)externals;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -107,7 +107,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)externals;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Engine;$(ProjectDir)externals;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -130,7 +130,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)externals;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Engine;$(ProjectDir)externals;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <Optimization>Disabled</Optimization>
       <WholeProgramOptimization>false</WholeProgramOptimization>
       <TreatWarningAsError>true</TreatWarningAsError>
@@ -146,35 +146,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\DirectX\Debug\DebugLayer.cpp" />
-    <ClCompile Include="Engine\DirectX\Draw\Line\LineDrawer.cpp" />
-    <ClCompile Include="Engine\DirectX\Draw\Model\MtlLoader.cpp" />
-    <ClCompile Include="Engine\DirectX\Draw\Model\ObjLoader.cpp" />
-    <ClCompile Include="Engine\DirectX\Draw\Model\ObjModel.cpp" />
-    <ClCompile Include="Engine\DirectX\Draw\Sphere\Sphere.cpp" />
-    <ClCompile Include="Engine\DirectX\Draw\Sprite\Sprite.cpp" />
-    <ClCompile Include="Engine\DirectX\Draw\Triangle\Triangle.cpp" />
-    <ClCompile Include="Engine\DirectX\InputManager\GamePad\GamePad.cpp" />
-    <ClCompile Include="Engine\DirectX\InputManager\InputManager.cpp" />
-    <ClCompile Include="Engine\DirectX\InputManager\Keyboard\Keyboard.cpp" />
-    <ClCompile Include="Engine\DirectX\InputManager\Mouse\Mouse.cpp" />
-    <ClCompile Include="Engine\DirectX\Renderer\Camera\Camera.cpp" />
-    <ClCompile Include="Engine\DirectX\Renderer\Camera\DebugCamera.cpp" />
-    <ClCompile Include="Engine\DirectX\Renderer\DirectXCommon.cpp" />
-    <ClCompile Include="Engine\DirectX\Renderer\DXCManager\DXCManager.cpp" />
-    <ClCompile Include="Engine\DirectX\Renderer\LightManager\LightManager.cpp" />
-    <ClCompile Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.cpp" />
-    <ClCompile Include="Engine\DirectX\SoundManager\SoundManager.cpp" />
-    <ClCompile Include="Engine\DirectX\TextureManager\TextureManager.cpp" />
-    <ClCompile Include="Engine\Dump\ExceptionHandler.cpp" />
-    <ClCompile Include="Engine\Engine.cpp" />
-    <ClCompile Include="Engine\Math\Material.cpp" />
-    <ClCompile Include="Engine\Math\Matrix\Matrix4x4.cpp" />
-    <ClCompile Include="Engine\Math\Transform.cpp" />
-    <ClCompile Include="Engine\Math\WorldTransform.cpp" />
-    <ClCompile Include="Engine\Utility\StringUtil.cpp" />
-    <ClCompile Include="Engine\WIndow\WinApp\WinApp.cpp" />
-    <ClCompile Include="Engine\WIndow\WindowProc.cpp" />
     <ClCompile Include="externals\imgui\imgui.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">false</ExcludedFromBuild>
@@ -212,42 +183,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\DirectX\ComPtr.h" />
-    <ClInclude Include="Engine\DirectX\Debug\DebugLayer.h" />
-    <ClInclude Include="Engine\DirectX\Draw\Line\LineDrawer.h" />
-    <ClInclude Include="Engine\DirectX\Draw\Model\MtlLoader.h" />
-    <ClInclude Include="Engine\DirectX\Draw\Model\ObjLoader.h" />
-    <ClInclude Include="Engine\DirectX\Draw\Model\ObjModel.h" />
-    <ClInclude Include="Engine\DirectX\Draw\Sphere\Sphere.h" />
-    <ClInclude Include="Engine\DirectX\Draw\Sprite\Sprite.h" />
-    <ClInclude Include="Engine\DirectX\Draw\Triangle\Triangle.h" />
-    <ClInclude Include="Engine\DirectX\InputManager\GamePad\GamePad.h" />
-    <ClInclude Include="Engine\DirectX\InputManager\IInputDevice.h" />
-    <ClInclude Include="Engine\DirectX\InputManager\InputManager.h" />
-    <ClInclude Include="Engine\DirectX\InputManager\Keyboard\Keyboard.h" />
-    <ClInclude Include="Engine\DirectX\InputManager\Mouse\Mouse.h" />
-    <ClInclude Include="Engine\DirectX\Renderer\Camera\Camera.h" />
-    <ClInclude Include="Engine\DirectX\Renderer\Camera\DebugCamera.h" />
-    <ClInclude Include="Engine\DirectX\Renderer\DirectXCommon.h" />
-    <ClInclude Include="Engine\DirectX\Renderer\DXCManager\DXCManager.h" />
-    <ClInclude Include="Engine\DirectX\Renderer\LightManager\LightManager.h" />
-    <ClInclude Include="Engine\DirectX\Renderer\PipelineManager\PipelineManager.h" />
-    <ClInclude Include="Engine\DirectX\SoundManager\SoundData.h" />
-    <ClInclude Include="Engine\DirectX\SoundManager\SoundManager.h" />
-    <ClInclude Include="Engine\DirectX\TextureManager\TextureManager.h" />
-    <ClInclude Include="Engine\Dump\ExceptionHandler.h" />
-    <ClInclude Include="Engine\Engine.h" />
-    <ClInclude Include="Engine\Math\Color.h" />
-    <ClInclude Include="Engine\Math\Material.h" />
-    <ClInclude Include="Engine\Math\Matrix\Matrix4x4.h" />
-    <ClInclude Include="Engine\Math\DirectStruct.h" />
-    <ClInclude Include="Engine\Math\Transform.h" />
-    <ClInclude Include="Engine\Math\Vector.h" />
-    <ClInclude Include="Engine\Math\WorldTransform.h" />
-    <ClInclude Include="Engine\Utility\StringUtil.h" />
-    <ClInclude Include="Engine\WIndow\WinApp\WinApp.h" />
-    <ClInclude Include="Engine\WIndow\WindowConfig.h" />
-    <ClInclude Include="Engine\WIndow\WindowProc.h" />
     <ClInclude Include="externals\imgui\imconfig.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">false</ExcludedFromBuild>
     </ClInclude>
@@ -282,45 +217,12 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </Text>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="Engine\EngineLib.vcxproj">
+      <Project>{70453325-bfb5-4bc2-b4d1-c6eaf93908ee}</Project>
+    </ProjectReference>
     <ProjectReference Include="externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
       <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Engine\Shaders\Object3d.hlsli" />
-    <None Include="Engine\Shaders\Primitive.hlsli" />
-  </ItemGroup>
-  <ItemGroup>
-    <FxCompile Include="Engine\Shaders\Object3d.PS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </FxCompile>
-    <FxCompile Include="Engine\Shaders\Object3d.VS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </FxCompile>
-    <FxCompile Include="Engine\Shaders\PrimitivePS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </FxCompile>
-    <FxCompile Include="Engine\Shaders\PrimitiveVS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </FxCompile>
-    <FxCompile Include="Engine\Shaders\Sprite.PS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </FxCompile>
-    <FxCompile Include="Engine\Shaders\Sprite.VS.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
