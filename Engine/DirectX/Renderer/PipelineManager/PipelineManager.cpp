@@ -4,7 +4,7 @@
 #include"../../../Utility/StringUtil.h"
 #include <cassert>
 
-std::unique_ptr<PipelineManager> PipelineManager::sInstance_=nullptr;
+std::unique_ptr<PipelineManager> PipelineManager::sInstance_ = nullptr;
 PipelineManager* PipelineManager::GetInstance() {
 	if (sInstance_ == nullptr) {
 		sInstance_ = std::unique_ptr<PipelineManager>(new PipelineManager());
@@ -39,6 +39,61 @@ void PipelineManager::Initialize(ID3D12Device* device, DXCManager* dxcManager) {
 	scissorRect_.bottom = kClientHeight;
 }
 
+//======================================================================================--
+//  ブレンドモードからBlendStateを作る関数
+//   新しいブレンドモードを足したいときは、enumとここのcaseを1つ足すだけ
+D3D12_BLEND_DESC PipelineManager::MakeBlendDesc(BlendMode mode) {
+	D3D12_BLEND_DESC desc{};
+	auto& rt = desc.RenderTarget[0];
+
+	//すべての色要素を書き込む
+	rt.RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+
+	//αの設定は全モード共通
+	rt.SrcBlendAlpha = D3D12_BLEND_ONE;
+	rt.BlendOpAlpha = D3D12_BLEND_OP_ADD;
+	rt.DestBlendAlpha = D3D12_BLEND_ZERO;
+
+	//ブレンドなし
+	if (mode == kBlendModeNone) {
+		rt.BlendEnable = FALSE;
+		return desc;
+	}
+	rt.BlendEnable = TRUE;
+
+	switch (mode) {
+	case kBlendModeNormal:   // Src*SrcA + Dest*(1-SrcA)
+		rt.SrcBlend = D3D12_BLEND_SRC_ALPHA;
+		rt.BlendOp = D3D12_BLEND_OP_ADD;
+		rt.DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
+		break;
+	case kBlendModeAdd:      // Src*SrcA + Dest*1
+		rt.SrcBlend = D3D12_BLEND_SRC_ALPHA;
+		rt.BlendOp = D3D12_BLEND_OP_ADD;
+		rt.DestBlend = D3D12_BLEND_ONE;
+		break;
+	case kBlendModeSubtract: // Dest*1 - Src*SrcA  (REV_SUBTRACT = Dest - Src)
+		rt.SrcBlend = D3D12_BLEND_SRC_ALPHA;
+		rt.BlendOp = D3D12_BLEND_OP_REV_SUBTRACT;
+		rt.DestBlend = D3D12_BLEND_ONE;
+		break;
+	case kBlendModeMultiply: // Src*0 + Dest*Src
+		rt.SrcBlend = D3D12_BLEND_ZERO;
+		rt.BlendOp = D3D12_BLEND_OP_ADD;
+		rt.DestBlend = D3D12_BLEND_SRC_COLOR;
+		break;
+	case kBlendModeScreen:   // Src*(1-Dest) + Dest*1
+		rt.SrcBlend = D3D12_BLEND_INV_DEST_COLOR;
+		rt.BlendOp = D3D12_BLEND_OP_ADD;
+		rt.DestBlend = D3D12_BLEND_ONE;
+		break;
+	default:
+		break;
+	}
+	return desc;
+}
+
+//======================================================================================--
 void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* dxcManager) {
 	HRESULT hr;
 
@@ -127,17 +182,6 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	inputLayout.pInputElementDescs = inputElements;
 	inputLayout.NumElements = _countof(inputElements);
 
-	//BlendStateの設定
-	D3D12_BLEND_DESC blendDesc{};
-	//すべての色要素を書き込む　半透明が有効になるように設定
-	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
-	blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
-	blendDesc.RenderTarget[0].SrcBlendAlpha = D3D12_BLEND_ONE;
-	blendDesc.RenderTarget[0].BlendOpAlpha = D3D12_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_ZERO;
 
 	D3D12_RASTERIZER_DESC raster{};//RasterizerStateの設定
 	//裏面(時計周り)を表示しない
@@ -155,7 +199,7 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	psoDesc.InputLayout = inputLayout;// InputLayout
 	psoDesc.VS = { object3DPipeline_.vertexShaderBlob->GetBufferPointer(), object3DPipeline_.vertexShaderBlob->GetBufferSize() };//VertexShader
 	psoDesc.PS = { object3DPipeline_.pixelShaderBlob->GetBufferPointer(), object3DPipeline_.pixelShaderBlob->GetBufferSize() };// PixelShader
-	psoDesc.BlendState = blendDesc;//BlendState
+
 	psoDesc.RasterizerState = raster;//RasterizerState
 	//書き込むRTVの情報
 	psoDesc.NumRenderTargets = 1;
@@ -173,8 +217,14 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	psoDesc.DepthStencilState = depth;
 	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
 
-	hr = device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&object3DPipeline_.pipelineState));
-	assert(SUCCEEDED(hr));
+	// 母体をコピーして、BlendStateだけ差し替えてモードの数だけ作る
+	for (int i = 0; i < kCountOfBlendMode; ++i) {
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDescCopy = psoDesc;           // 母体をコピー
+		psoDescCopy.BlendState = MakeBlendDesc(static_cast<BlendMode>(i));  // ブレンドだけ差し替え
+		hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&object3DPipeline_.pipelineStates[i]));
+		assert(SUCCEEDED(hr));
+	}
+
 }
 
 //======================================================================================--
@@ -255,10 +305,7 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 	inputLayout.pInputElementDescs = inputElements;
 	inputLayout.NumElements = _countof(inputElements);
 
-	//BlendStateの設定
-	D3D12_BLEND_DESC blendDesc{};
-	//すべての色要素を書き込む
-	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+
 
 	D3D12_RASTERIZER_DESC raster{};//RasterizerStateの設定
 	//裏面(時計周り)を表示しない
@@ -276,7 +323,7 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 	psoDesc.InputLayout = inputLayout;// InputLayout
 	psoDesc.VS = { spritePipeline_.vertexShaderBlob->GetBufferPointer(), spritePipeline_.vertexShaderBlob->GetBufferSize() };//VertexShader
 	psoDesc.PS = { spritePipeline_.pixelShaderBlob->GetBufferPointer(), spritePipeline_.pixelShaderBlob->GetBufferSize() };// PixelShader
-	psoDesc.BlendState = blendDesc;//BlendState
+
 	psoDesc.RasterizerState = raster;//RasterizerState
 	//書き込むRTVの情報
 	psoDesc.NumRenderTargets = 1;
@@ -294,14 +341,19 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 	psoDesc.DepthStencilState = depth;
 	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
 
-	hr = device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&spritePipeline_.pipelineState));
-	assert(SUCCEEDED(hr));
+	// 母体をコピーして、BlendStateだけ差し替えてモードの数だけ作る
+	for (int i = 0; i < kCountOfBlendMode; ++i) {
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDescCopy = psoDesc;           // 母体をコピー
+		psoDescCopy.BlendState = MakeBlendDesc(static_cast<BlendMode>(i));  // ブレンドだけ差し替え
+		hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&spritePipeline_.pipelineStates[i]));
+		assert(SUCCEEDED(hr));
+	}
 
 }
 
 //======================================================================================--
 //primitive(線分など)用
-void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager * dxcManager) {
+void PipelineManager::CreatePrimitivePipeline(ID3D12Device* device, DXCManager* dxcManager) {
 	HRESULT hr;
 
 	D3D12_ROOT_SIGNATURE_DESC desc{};//rootSignature
@@ -351,17 +403,6 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager 
 	inputLayout.pInputElementDescs = inputElements;
 	inputLayout.NumElements = _countof(inputElements);
 
-	//BlendStateの設定
-	D3D12_BLEND_DESC blendDesc{};
-	//すべての色要素を書き込む 半透明が有効になるように設定
-	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
-	blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
-	blendDesc.RenderTarget[0].SrcBlendAlpha = D3D12_BLEND_ONE;
-	blendDesc.RenderTarget[0].BlendOpAlpha = D3D12_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_ZERO;
 
 	D3D12_RASTERIZER_DESC raster{};//RasterizerStateの設定
 	//線には裏表の概念がないためカリングしない
@@ -378,7 +419,6 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager 
 	psoDesc.InputLayout = inputLayout;// InputLayout
 	psoDesc.VS = { primitivePipeline_.vertexShaderBlob->GetBufferPointer(), primitivePipeline_.vertexShaderBlob->GetBufferSize() };//VertexShader
 	psoDesc.PS = { primitivePipeline_.pixelShaderBlob->GetBufferPointer(), primitivePipeline_.pixelShaderBlob->GetBufferSize() };// PixelShader
-	psoDesc.BlendState = blendDesc;//BlendState
 	psoDesc.RasterizerState = raster;//RasterizerState
 	//書き込むRTVの情報
 	psoDesc.NumRenderTargets = 1;
@@ -395,28 +435,40 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager 
 	psoDesc.DepthStencilState = depth;
 	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
 
-	hr = device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&primitivePipeline_.pipelineState));
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDescCopy = psoDesc;
+	psoDescCopy.BlendState = MakeBlendDesc(kBlendModeNone);
+	hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&primitivePipeline_.pipelineStates[kBlendModeNone]));
 	assert(SUCCEEDED(hr));
 }
 
 void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind) {
-	// 同じ種類が連続している場合は何もしない（軽量化、必須ではないが安全）
-	if (!firstBind_ && boundKind_ == kind) return;
 
-	const PipelineSet& p = 
+	const BlendMode blendMode = currentBlend_[static_cast<size_t>(kind)];
+
+	// 同じ種類が連続している場合は何もしない（軽量化、必須ではないが安全）
+	if (!firstBind_ && boundKind_ == kind && boundBlend_ == blendMode) return;
+
+	const PipelineSet& p =
 		(kind == PipelineKind::Object3D) ? object3DPipeline_ :
 		(kind == PipelineKind::Sprite) ? spritePipeline_ :
 		primitivePipeline_;
 
-	commandList->RSSetViewports(1, &viewport_);
-	commandList->RSSetScissorRects(1, &scissorRect_);
-	commandList->SetGraphicsRootSignature(p.rootSignature.Get());
-	commandList->SetPipelineState(p.pipelineState.Get());
-	commandList->IASetPrimitiveTopology(
-		kind == PipelineKind::Primitive
-		? D3D_PRIMITIVE_TOPOLOGY_LINELIST
-		: D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	//種類が変わったとき」だけ、RootSignatureなどを設定する
+	//        (ブレンドモードだけ変わる場合はPSOの差し替えだけ行う)
+	if (firstBind_ || boundKind_ != kind) {
+		commandList->RSSetViewports(1, &viewport_);
+		commandList->RSSetScissorRects(1, &scissorRect_);
+		commandList->SetGraphicsRootSignature(p.rootSignature.Get());
+		commandList->IASetPrimitiveTopology(
+			kind == PipelineKind::Primitive
+			? D3D_PRIMITIVE_TOPOLOGY_LINELIST
+			: D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	}
+
+	//pipelineState → pipelineStates[blendMode]
+	commandList->SetPipelineState(p.pipelineStates[blendMode].Get());
 
 	boundKind_ = kind;
+	boundBlend_ = blendMode;
 	firstBind_ = false;
 }

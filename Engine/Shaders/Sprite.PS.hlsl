@@ -29,6 +29,10 @@ PixelShaderOutput main(VertexShaderOutput input)
     float4 textureColor = gTexture.Sample(gSampler, transformedUV.xy);
 
     PixelShaderOutput output;
-    output.color = gMaterial.color * textureColor; // ライティング計算なし
+    float3 baseColor = gMaterial.color.rgb * textureColor.rgb;
+    float baseAlpha = gMaterial.color.a * textureColor.a;
+
+    output.color.rgb = baseColor;
+    output.color.a = baseAlpha; // ライティング計算なし
     return output;
 }
