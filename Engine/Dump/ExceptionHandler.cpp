@@ -1,6 +1,8 @@
 #include "ExceptionHandler.h"
 #include<strsafe.h>
 
+static LONG WINAPI ExportDump(EXCEPTION_POINTERS* exception);
+
 void SetExceptionHandler() {
     SetUnhandledExceptionFilter(ExportDump);
 }
