@@ -32,6 +32,8 @@ enum class PipelineKind {
 	Primitive,//Line,
 };
 
+static constexpr size_t kPipelineKindCount = 3;
+
 class PipelineManager {
 public:
 
@@ -42,8 +44,16 @@ public:
 	void Initialize(ID3D12Device* device, DXCManager* dxcManager);
 
 	// commandListに対し、指定種類のPSO/RootSignatureが既に設定済みでなければセットする
-	void Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind,
-		BlendMode blendMode = kBlendModeNormal);
+	void Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind);
+
+	static void SetBlendMode(PipelineKind kind, BlendMode mode) {
+		GetInstance()->currentBlend_[static_cast<size_t>(kind)] = mode;
+	}
+
+	//現在の設定を確認したいとき用
+	static BlendMode GetBlendMode(PipelineKind kind) {
+		return GetInstance()->currentBlend_[static_cast<size_t>(kind)];
+	}
 
 	void ResetBoundState() {
 		boundKind_ = PipelineKind::Object3D;
@@ -90,4 +100,21 @@ private:
 	PipelineKind boundKind_ = PipelineKind::Object3D;
 	BlendMode boundBlend_ = kBlendModeNormal;
 	bool firstBind_ = true;
+
+	//Object3D全体・Sprite全体でそれぞれ共通のブレンドになる
+	BlendMode currentBlend_[kPipelineKindCount] = {
+		kBlendModeNormal, // Object3D
+		kBlendModeNormal, // Sprite
+		kBlendModeNone,   // Primitive(固定)
+	};
 };
+
+//PipelineManager:: も PipelineKind:: も書かずに呼べるグローバル関数
+//        中身はPipelineManager::SetBlendMode(kind, mode)を呼んでいるだけ
+//        使用例: SetBlendMode3D(kBlendModeAdd);
+inline void SetBlendMode3D(BlendMode mode) {
+	PipelineManager::SetBlendMode(PipelineKind::Object3D, mode);
+}
+inline void SetBlendMode2D(BlendMode mode) {
+	PipelineManager::SetBlendMode(PipelineKind::Sprite, mode);
+}

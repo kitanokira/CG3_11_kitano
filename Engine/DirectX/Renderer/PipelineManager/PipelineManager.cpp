@@ -219,9 +219,9 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 
 	// 母体をコピーして、BlendStateだけ差し替えてモードの数だけ作る
 	for (int i = 0; i < kCountOfBlendMode; ++i) {
-		D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = psoDesc;           // 母体をコピー
-		desc.BlendState = MakeBlendDesc(static_cast<BlendMode>(i));  // ブレンドだけ差し替え
-		hr = device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&object3DPipeline_.pipelineStates[i]));
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDescCopy = psoDesc;           // 母体をコピー
+		psoDescCopy.BlendState = MakeBlendDesc(static_cast<BlendMode>(i));  // ブレンドだけ差し替え
+		hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&object3DPipeline_.pipelineStates[i]));
 		assert(SUCCEEDED(hr));
 	}
 
@@ -343,9 +343,9 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 
 	// 母体をコピーして、BlendStateだけ差し替えてモードの数だけ作る
 	for (int i = 0; i < kCountOfBlendMode; ++i) {
-		D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = psoDesc;           // 母体をコピー
-		desc.BlendState = MakeBlendDesc(static_cast<BlendMode>(i));  // ブレンドだけ差し替え
-		hr = device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&spritePipeline_.pipelineStates[i]));
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDescCopy = psoDesc;           // 母体をコピー
+		psoDescCopy.BlendState = MakeBlendDesc(static_cast<BlendMode>(i));  // ブレンドだけ差し替え
+		hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&spritePipeline_.pipelineStates[i]));
 		assert(SUCCEEDED(hr));
 	}
 
@@ -403,17 +403,6 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager 
 	inputLayout.pInputElementDescs = inputElements;
 	inputLayout.NumElements = _countof(inputElements);
 
-	//BlendStateの設定
-	D3D12_BLEND_DESC blendDesc{};
-	//すべての色要素を書き込む 半透明が有効になるように設定
-	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
-	blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
-	blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
-	blendDesc.RenderTarget[0].SrcBlendAlpha = D3D12_BLEND_ONE;
-	blendDesc.RenderTarget[0].BlendOpAlpha = D3D12_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_ZERO;
 
 	D3D12_RASTERIZER_DESC raster{};//RasterizerStateの設定
 	//線には裏表の概念がないためカリングしない
@@ -430,7 +419,6 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager 
 	psoDesc.InputLayout = inputLayout;// InputLayout
 	psoDesc.VS = { primitivePipeline_.vertexShaderBlob->GetBufferPointer(), primitivePipeline_.vertexShaderBlob->GetBufferSize() };//VertexShader
 	psoDesc.PS = { primitivePipeline_.pixelShaderBlob->GetBufferPointer(), primitivePipeline_.pixelShaderBlob->GetBufferSize() };// PixelShader
-	psoDesc.BlendState = blendDesc;//BlendState
 	psoDesc.RasterizerState = raster;//RasterizerState
 	//書き込むRTVの情報
 	psoDesc.NumRenderTargets = 1;
@@ -447,20 +435,25 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device * device, DXCManager 
 	psoDesc.DepthStencilState = depth;
 	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
 
-	hr = device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&primitivePipeline_.pipelineState));
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDescCopy = psoDesc;
+	psoDescCopy.BlendState = MakeBlendDesc(kBlendModeNone);
+	hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&primitivePipeline_.pipelineStates[kBlendModeNone]));
 	assert(SUCCEEDED(hr));
 }
 
-void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind, BlendMode blendMode) {
+void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind) {
+
+	const BlendMode blendMode = currentBlend_[static_cast<size_t>(kind)];
+
 	// 同じ種類が連続している場合は何もしない（軽量化、必須ではないが安全）
-	if (!firstBind_ && boundKind_ == kind) return;
+	if (!firstBind_ && boundKind_ == kind && boundBlend_ == blendMode) return;
 
 	const PipelineSet& p = 
 		(kind == PipelineKind::Object3D) ? object3DPipeline_ :
 		(kind == PipelineKind::Sprite) ? spritePipeline_ :
 		primitivePipeline_;
 
-	// ★変更: 「種類が変わったとき」だけ、RootSignatureなどを設定する
+	//種類が変わったとき」だけ、RootSignatureなどを設定する
 	//        (ブレンドモードだけ変わる場合はPSOの差し替えだけ行う)
 	if (firstBind_ || boundKind_ != kind) {
 		commandList->RSSetViewports(1, &viewport_);
@@ -472,7 +465,7 @@ void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind 
 			: D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	}
 
-	// ★変更: pipelineState → pipelineStates[blendMode]
+	//pipelineState → pipelineStates[blendMode]
 	commandList->SetPipelineState(p.pipelineStates[blendMode].Get());
 
 	boundKind_ = kind;

@@ -21,7 +21,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	{
 
 		int uvChecker = Engine::LoadTexture("Resources/2D/uvChecker.png");
-		
+
 
 		/*==========
 		変数の宣言
@@ -30,7 +30,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		sprite_ = Sprite::Create(uvChecker, { 125, 125 });
 		bool showSprite = true;
 
-		
+
 		//バニー
 		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources/3D", "plane.obj");
 		WorldTransform planeTransform;
@@ -45,8 +45,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		DebugCamera debugCamera;
 		bool isDebugCameraActive = false;
 		camera.Initialize();
-		camera.transform_ = { {1.0f,1.0f,1.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,-10.0f} };
+		camera.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
 		Vector3 activeCameraWorldPosition = camera.transform_.translate;
+
+		int blendMode3DIndex = kBlendModeNormal;
+		int blendMode2DIndex = kBlendModeNormal;
+
+		const char* kBlendModeNames[] = {
+	      "None",
+	      "Normal",
+	      "Add",
+	      "Subtract",
+	      "Multiply",
+	      "Screen",
+		};
 
 		//ウィンドウのxボタンがおされるまでループ
 		while (Engine::ProcessMessage()) {
@@ -104,7 +116,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (ImGui::CollapsingHeader("Texture switching", ImGuiTreeNodeFlags_DefaultOpen)) {
 				ImGui::Checkbox("Sphere", &showPlane);
 				ImGui::Checkbox("Sprite", &showSprite);
-				
+
+			}
+
+			if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
+				if (ImGui::Combo("3D BlendMode", &blendMode3DIndex, kBlendModeNames, kCountOfBlendMode)) {
+					SetBlendMode3D(static_cast<BlendMode>(blendMode3DIndex));
+				}
+				if (ImGui::Combo("2D BlendMode", &blendMode2DIndex, kBlendModeNames, kCountOfBlendMode)) {
+					SetBlendMode2D(static_cast<BlendMode>(blendMode2DIndex));
+				}
 			}
 
 			ImGui::End();
@@ -124,7 +145,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					ImGui::EndTabItem();
 				}
 
-			
+
 				ImGui::EndTabBar();
 			}
 
@@ -136,7 +157,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			　　　　　描画処理
 			===================================*/
 			if (showSprite)        sprite_->Draw();
-			if (showPlane)       planeModel->Draw(planeTransform,camera);
+			if (showPlane)       planeModel->Draw(planeTransform, camera);
 
 
 			// フレーム終了
@@ -147,7 +168,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		delete sprite_;
 		delete planeModel;
-		
+
 	}
 
 	Engine::Finalize();
