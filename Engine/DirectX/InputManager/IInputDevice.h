@@ -14,7 +14,7 @@ public:
 	virtual ~IInputDevice() = default;
 
 	// デバイスの初期化(生成に失敗したらfalse)
-	virtual void Initialize() = 0;
+	//virtual void Initialize() = 0;
 
 	// 毎フレーム呼び出して入力状態を更新する
 	virtual void Update() = 0;

@@ -74,8 +74,6 @@ public:
 	static int32_t GetWheel();
 
 private:
-	HWND m_hWnd;
-	static ComPtr<IDirectInput8> s_directInput;
 	static std::unique_ptr<Keyboard> s_keyboard;
 	static std::unique_ptr<Mouse> s_mouse;
 	static std::unique_ptr<GamePad> s_gamePad;

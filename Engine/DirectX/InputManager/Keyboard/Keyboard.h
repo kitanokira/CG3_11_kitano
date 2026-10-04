@@ -11,15 +11,11 @@
 class Keyboard : public IInputDevice
 {
 public:
-	Keyboard(ComPtr<IDirectInput8> directInput,HWND hWnd)
-		: m_directInput(directInput)
-		,m_hWnd(hWnd) {
-	}
 
 	/// <summary>
 	/// 初期化
 	/// </summary>
-	void Initialize() override;
+	void Initialize(IDirectInput8* directInput,HWND hWnd);
 
 	/// <summary>
 	/// 毎フレーム更新
@@ -58,8 +54,6 @@ public:
 	bool IsKeyRelease(BYTE keyNumber) const;
 
 private:
-	HWND m_hWnd;
-	ComPtr<IDirectInput8> m_directInput;
 	ComPtr<IDirectInputDevice8> m_keyboardDevice;
 
 	BYTE m_key[256] = {};//現在のキー状態

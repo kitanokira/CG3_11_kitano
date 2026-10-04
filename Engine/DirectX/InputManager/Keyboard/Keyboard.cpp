@@ -1,17 +1,17 @@
 #include"keyboard.h"
 #include<cassert>
 
-void Keyboard::Initialize() {
+void Keyboard::Initialize(IDirectInput8* directInput, HWND hWnd) {
 
 	// キーボードデバイスの生成
-	HRESULT result = m_directInput->CreateDevice(GUID_SysKeyboard, &m_keyboardDevice, NULL);
+	HRESULT result = directInput->CreateDevice(GUID_SysKeyboard, &m_keyboardDevice, NULL);
 	assert(SUCCEEDED(result));
 	// 入力データ形式のセット
 	result = m_keyboardDevice->SetDataFormat(&c_dfDIKeyboard);   // 標準形式
 	assert(SUCCEEDED(result));
 	// 排他制御レベルのセット
 	result = m_keyboardDevice->SetCooperativeLevel(
-		m_hWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY);
+		hWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY);
 	assert(SUCCEEDED(result));
 }
 

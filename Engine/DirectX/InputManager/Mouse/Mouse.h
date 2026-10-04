@@ -19,14 +19,8 @@ struct MouseMove
 class Mouse : public IInputDevice
 {
 public:
-	
 
-	Mouse(ComPtr<IDirectInput8> directInput, HWND hWnd)
-		: m_directInput(directInput)
-		, m_hWnd(hWnd) {
-	}
-
-	void Initialize() override;
+	void Initialize(IDirectInput8* directInput, HWND hWnd);
 	void Update() override;
 	void Release() override {
 		if (m_mouseDevice) {
@@ -61,8 +55,6 @@ public:
 	int32_t GetWheel() const;
 
 private:
-	ComPtr<IDirectInput8> m_directInput;
-	HWND m_hWnd;
 	ComPtr<IDirectInputDevice8> m_mouseDevice;
 
 	DIMOUSESTATE2 m_mouseState = {};

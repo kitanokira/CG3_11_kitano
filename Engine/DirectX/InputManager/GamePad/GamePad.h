@@ -13,7 +13,7 @@ public:
 		: m_playerIndex(playerIndex) {
 	}
 
-	void Initialize() override {
+	void Initialize(){
 	}
 
 	void Update() override;

@@ -1,9 +1,9 @@
 #include"Mouse.h"
 #include<cassert>
 
-void Mouse::Initialize() {
+void Mouse::Initialize(IDirectInput8* directInput, HWND hWnd) {
 	// マウスデバイスの生成
-	HRESULT result = m_directInput->CreateDevice(GUID_SysMouse, &m_mouseDevice, NULL);
+	HRESULT result = directInput->CreateDevice(GUID_SysMouse, &m_mouseDevice, NULL);
 	assert(SUCCEEDED(result));
 
 	// 入力データ形式のセット(マウス用。拡張ボタンにも対応したc_dfDIMouse2を使う)
@@ -12,7 +12,7 @@ void Mouse::Initialize() {
 
 	// 排他制御レベルのセット
 	result = m_mouseDevice->SetCooperativeLevel(
-		m_hWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+		hWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
 	assert(SUCCEEDED(result));
 }
 
