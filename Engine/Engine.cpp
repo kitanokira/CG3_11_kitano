@@ -1,4 +1,5 @@
 #include"Engine.h"
+#include "WIndow/WinApp.h"
 #include "Dump/ExceptionHandler.h"
 #include "DirectX/TextureManager/TextureManager.h"
 #include "../externals/imgui/ImguiManager.h"
@@ -114,7 +115,7 @@ void Engine::Finalize() {
 	delete dxcManager_;
 	DirectXCommon::Terminate();
 	WinApp::GetInstance()->TerminateWindow();  // ウィンドウを閉じる
-	WinApp::GetInstance()->Terminate();
+	WinApp::Terminate();
 
 	// リソースリークの確認は、WinMainのローカル変数(Camera等)が全て破棄された後に行いたい。
 	// Finalizeの時点ではそれらがまだ生きていてデバイスを参照し続けているため、

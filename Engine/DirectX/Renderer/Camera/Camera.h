@@ -1,6 +1,5 @@
 #pragma once
 #include"../../../Math/Transform.h"
-#include"../../../WIndow/WinApp.h"
 #include"../../ComPtr.h"
 #include <d3d12.h>
 #include <wrl.h>
@@ -19,7 +18,7 @@ struct ConstBufferDataCameraForPS {
 
 class Camera {
 public:
-    Camera() = default;
+    Camera();
     ~Camera() = default;
 
     /// <summary>
@@ -76,7 +75,8 @@ public:
     // ImGuiなどから直接いじれるように公開
     Transform transform_{ {1.0f,1.0f,1.0f}, {0.0f,0.0f,0.0f}, {0.0f,0.0f,-10.0f} };
     float fovY_ = 0.45f;
-    float aspectRatio_ = float(WinApp::GetInstance()->GetClientWidth()) / float(WinApp::GetInstance()->GetClientHeight());
+    // 初期値はコンストラクタ(Camera.cpp)で画面サイズから計算する
+    float aspectRatio_ = 1.0f;
     float nearZ_ = 0.1f;
     float farZ_ = 100.0f;
 

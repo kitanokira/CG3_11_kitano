@@ -1,7 +1,6 @@
 #include"Sphere.h"
 #include <cmath>
 #include"../../Renderer/Camera/Camera.h"
-#include"../../../WIndow/WinApp.h"
 
 #include "../../Renderer/DirectXCommon.h"
 #include "../../Renderer/PipelineManager/PipelineManager.h"

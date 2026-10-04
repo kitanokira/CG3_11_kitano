@@ -1,8 +1,6 @@
 #pragma once
 #include <Windows.h>
 #include <string>
-#include <unordered_map>
-#include "WIndow/WinApp.h"
 
 #include"Math/Transform.h"
 #include"Math/Material.h"
@@ -21,9 +19,6 @@
 #include"DirectX/InputManager/InputManager.h"
 
 
-class Triangle;
-class Sprite;
-class Sphere;
 // 前方宣言（循環参照を防ぐ）
 class Triangle;
 class Sprite;

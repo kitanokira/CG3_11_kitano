@@ -10,8 +10,8 @@ public:
 
     // インスタンスの取得
     static WinApp* GetInstance();
-	//終了処理（ウィンドウの破棄まで行う）
-    void Terminate();
+	//終了処理（シングルトンのインスタンスを破棄する）
+    static void Terminate();
 public:
     // 初期化（ウィンドウの生成まで行う）
     void Initialize(const wchar_t* title);

@@ -1,6 +1,11 @@
 #include "Camera.h"
 #include "../DirectXCommon.h"
+#include "../../../WIndow/WinApp.h"
 
+Camera::Camera() {
+    // 画面サイズからアスペクト比を決める
+    aspectRatio_ = float(WinApp::GetInstance()->GetClientWidth()) / float(WinApp::GetInstance()->GetClientHeight());
+}
 
 void Camera::Initialize() {
     CreateConstBuffer();
