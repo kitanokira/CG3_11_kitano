@@ -29,6 +29,11 @@ class Triangle;
 class Sprite;
 class Sphere;
 
+// エンジン共有リソースへの絶対パスを組み立てる
+inline std::string GetEngineResourcePath(const std::string& relativePath) {
+	return std::string(ENGINE_SOLUTION_DIR) + "Engine/Resources/" + relativePath;
+}
+
 class Engine
 {
 public:

@@ -20,7 +20,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Engine::Initialize(L"CG2");
 	{
 
-		int uvChecker = Engine::LoadTexture("Resources/2D/uvChecker.png");
+		int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
 
 
 		/*==========
@@ -32,7 +32,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 		//バニー
-		ObjModel* planeModel = ObjModel::CreateFromOBJ("resources/3D", "plane.obj");
+		ObjModel* planeModel = ObjModel::CreateFromOBJ(GetEngineResourcePath("3D"), "plane.obj");
 		WorldTransform planeTransform;
 		planeTransform.Initialize();
 		bool showPlane = true;
