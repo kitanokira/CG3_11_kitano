@@ -28,6 +28,9 @@
 // XINPUT_GAMEPAD_X                0x4000  X
 // XINPUT_GAMEPAD_Y                0x8000  Y
 
+// 前方宣言(ヘッダ側ではWinApp.hを読み込まずに済ませる)
+class WinApp;
+
 class Input
 {
 public:
@@ -37,7 +40,7 @@ public:
 	Input(const Input&) = delete;
 	Input& operator=(const Input&) = delete;
 
-	static void Initialize(HINSTANCE hInstance, HWND hWnd);
+	static void Initialize(WinApp* winApp);
 	static void Update();
 
 	// ---- キーボード関連 ----

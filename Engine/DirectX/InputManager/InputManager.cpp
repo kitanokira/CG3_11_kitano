@@ -1,4 +1,5 @@
 #include "InputManager.h"
+#include "../../WIndow/WinApp.h"
 #include <cassert>
 
 // ---- staticメンバ変数の実体(プログラム中に1つだけ存在する) ----
@@ -8,7 +9,13 @@ std::unique_ptr<Mouse> Input::s_mouse;
 std::unique_ptr<GamePad> Input::s_gamePad;
 
 
-void Input::Initialize(HINSTANCE hInstance, HWND hWnd) {
+void Input::Initialize(WinApp* winApp) {
+	assert(winApp != nullptr);
+
+	// WinAppからウィンドウの情報を取り出す
+	HINSTANCE hInstance = winApp->GetHInstance();
+	HWND hWnd = winApp->GetHwnd();
+
 	// 1. DirectInput全体のオブジェクトを、ここで1回だけ作る
 	HRESULT result = DirectInput8Create(
 		hInstance,

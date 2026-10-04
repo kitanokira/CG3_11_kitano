@@ -44,7 +44,7 @@ void Engine::Initialize(const wchar_t* title) {
 	/*=====================
 	 2.5 入力初期化   ← ここがスライドの「DirectX初期化処理の末尾」に対応
 	======================*/
-	Input::Initialize(WinApp::GetInstance()->GetHInstance(), WinApp::GetInstance()->GetHwnd());
+	Input::Initialize(WinApp::GetInstance());
 
 	/*=====================
 	 3. 初期化
