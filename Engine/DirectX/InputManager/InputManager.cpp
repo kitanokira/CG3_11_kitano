@@ -8,10 +8,10 @@ std::unique_ptr<Mouse> Input::s_mouse;
 std::unique_ptr<GamePad> Input::s_gamePad;
 
 
-void Input::Initialize(HWND hWnd) {
+void Input::Initialize(HINSTANCE hInstance, HWND hWnd) {
 	// 1. DirectInput全体のオブジェクトを、ここで1回だけ作る
 	HRESULT result = DirectInput8Create(
-		GetModuleHandle(nullptr),
+		hInstance,
 		DIRECTINPUT_VERSION,
 		IID_IDirectInput8,
 		(void**)s_directInput.GetAddressOf(),

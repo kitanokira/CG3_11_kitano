@@ -30,5 +30,8 @@ public:
 
 private:
     HWND hwnd_ = nullptr;
-    WNDCLASS wc_ = {};
+    WNDCLASS wc_{};
+    //クライアント領域サイズ
+    static constexpr int32_t kClientWidth = 1280;
+    static constexpr int32_t kClientHeight = 720;
 };

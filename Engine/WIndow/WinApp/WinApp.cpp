@@ -1,7 +1,4 @@
 #include "WinApp.h"
-#include"../WindowConfig.h"
-//#include "../WindowProc.h"
-
 // ImGui使う
 #ifdef USE_IMGUI
 #include "Imgui/imgui.h"

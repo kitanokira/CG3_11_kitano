@@ -37,7 +37,7 @@ public:
 	Input(const Input&) = delete;
 	Input& operator=(const Input&) = delete;
 
-	static void Initialize(HWND hWnd);
+	static void Initialize(HINSTANCE hInstance, HWND hWnd);
 	static void Update();
 
 	// ---- キーボード関連 ----
