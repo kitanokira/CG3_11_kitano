@@ -1,5 +1,38 @@
 #include "WinApp.h"
-#include "../WindowProc.h"
+#include"../WindowConfig.h"
+//#include "../WindowProc.h"
+
+// ImGui使う
+#ifdef USE_IMGUI
+#include "Imgui/imgui.h"
+#include "Imgui/imgui_impl_dx12.h"
+#include "Imgui/imgui_impl_win32.h"
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+#endif
+
+
+// ウィンドウプロシージャ
+LRESULT  WinApp::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+
+#ifdef USE_IMGUI
+    if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam)) {
+        return true;
+    }
+#endif
+
+    //メッセージにおいて固有の処理を行う
+    switch (msg) {
+        //ウィンドウが破棄された
+    case WM_DESTROY:
+        //osに対して、アプリの終了を伝える
+        PostQuitMessage(0);
+        return 0;
+    }
+
+    // 標準のメッセージ処理を行う
+
+    return DefWindowProc(hwnd, msg, wparam, lparam);
+}
 
 void WinApp::Initialize(const wchar_t* title) {
     // 1. ウィンドウクラスの登録
