@@ -4,7 +4,9 @@
 #include "../externals/imgui/ImguiManager.h"
 #include "DirectX/Draw/Triangle/Triangle.h" 
 #include"DirectX/Draw/Sphere/Sphere.h"
+#include"DirectX/Debug/DebugLayer.h"
 #include <filesystem>
+#include <cstdlib>
 
 // ─── staticメンバ変数の実体定義(追加分) ───
 DXCManager* Engine::dxcManager_ = nullptr;
@@ -113,6 +115,12 @@ void Engine::Finalize() {
 	DirectXCommon::Terminate();
 	WinApp::GetInstance()->TerminateWindow();  // ウィンドウを閉じる
 	WinApp::GetInstance()->Terminate();
+
+	// リソースリークの確認は、WinMainのローカル変数(Camera等)が全て破棄された後に行いたい。
+	// Finalizeの時点ではそれらがまだ生きていてデバイスを参照し続けているため、
+	// ここで直接呼ぶと誤検知で止まってしまう。
+	// atexitに登録した関数は、WinMainが終了した後に自動で呼ばれる。
+	std::atexit(ReportLiveObjects);
 
 	// COMの終了処理
 	CoUninitialize();

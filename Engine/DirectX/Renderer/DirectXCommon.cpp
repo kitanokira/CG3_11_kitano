@@ -461,5 +461,7 @@ ComPtr<ID3D12Resource>  DirectXCommon::CreateBufferResource(size_t sizeInBytes) 
 		IID_PPV_ARGS(&resource)
 	);
 	assert(SUCCEEDED(hr));
+
+	resource->SetName(L"GenericBuffer");
 	return resource;
 }

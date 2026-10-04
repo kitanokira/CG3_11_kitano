@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+A DirectX 12 mini-engine written as a school project (comments are in Japanese). Windows + Visual Studio only; there are no tests and no linter.
+
+## Build / run
+
+- Solution: `CG3_LE2A_11_kitano.slnx` (toolset v145, x64 only, C++20, `/utf-8`). Configurations: `Debug` (`_DEBUG` + `USE_IMGUI`, compiler and linker warnings are errors), `Development` (`USE_IMGUI`, optimized), `Release` (no ImGui).
+- CLI build (msbuild is not on PATH; use a VS Developer prompt): `msbuild CG3_LE2A_11_kitano.slnx /p:Configuration=Debug /p:Platform=x64`
+- Projects: `CG3_LE2A_11_kitano.vcxproj` (the app, just `main.cpp`), `Engine/EngineLib.vcxproj` (static lib with all engine code and the ImGui sources), `externals/DirectXTex` (static lib), `AL4_Game1/` (a second app linking the same EngineLib).
+- New engine files must be added by hand to `Engine/EngineLib.vcxproj` (explicit `ClCompile`/`ClInclude` lists).
+- Run with the solution directory as the working directory: shaders are compiled at runtime by DXC from the relative paths `Engine/Shaders/*.hlsl` (they are `ExcludedFromBuild` in MSBuild). The Debug post-build step copies `dxcompiler.dll` and `dxil.dll`.
+- `Common.props` bakes in `ENGINE_SOLUTION_DIR`; `GetEngineResourcePath("2D/uvChecker.png")` resolves to `Engine/Resources/...`.
+
+## Architecture
+
+- `Engine` (`Engine/Engine.h`) is a static facade (not instantiable): `Initialize` → loop of `ProcessMessage` / `BeginFrame` / `EndFrame` → `Finalize`, plus texture loading, `DrawTriangle`/`DrawSphere`, audio and the directional light. `main.cpp` shows the intended frame loop.
+- Init order in `Engine::Initialize` matters: WinApp → DirectXCommon → TextureManager → Input → DXCManager → PipelineManager → LightManager → 1x1 white texture (no model may be created before this) → Triangle/Sphere/Sprite/LineDrawer → Sound → ImGui. `Finalize` unwinds in reverse and ends with `ReportLiveObjects()`.
+- Most subsystems are singletons using `static std::unique_ptr sInstance_` with `GetInstance()` / `Terminate()`: WinApp, DirectXCommon, TextureManager, PipelineManager, LightManager, LineDrawer. Add new ones the same way and call `Terminate()` from `Engine::Finalize`.
+- The SRV heap (128 descriptors) is owned by DirectXCommon. Slot 0 is reserved for ImGui; TextureManager allocates from slot 1. A texture handle is an index into `TextureManager::textures_`, and `Load` caches by file path. `Engine::LoadTexture` submits the command list immediately and frees the upload buffers, so loading is synchronous.
+- `PipelineManager` has three `PipelineKind`s (Object3D, Sprite, Primitive), each with one PSO per `BlendMode`. `Bind` skips redundant binds and `ResetBoundState()` runs every `BeginFrame`. Blend mode is set per kind (`SetBlendMode3D` / `SetBlendMode2D`); Primitive is fixed to None.
+- Drawables: `ObjModel` (OBJ/MTL loaders, multiple meshes and materials, draws itself via `Draw`), `Sprite` (shared static VB/IB, dirty-flag matrix updates, `Sprite::Create`), `Triangle`/`Sphere` (drawn through `Engine::DrawTriangle`/`DrawSphere`), `LineDrawer` (debug lines, flushed in `EndFrame`).
+- ImGui UI is wrapped in `#ifdef USE_IMGUI`. The ImGui sources and the custom `ImguiManager` live in `externals/imgui`.
+- `Engine/Math` has its own `Vector`, `Matrix4x4`, `Transform`, `WorldTransform` (not DirectXMath). Cameras are in `Engine/DirectX/Renderer/Camera` (`Camera`, `DebugCamera`).
+- Style: tabs, `trailingUnderscore_` members, Japanese comments. `.editorconfig` forces utf-8 and runs an en-US spell check on identifiers and comments (custom words go in `exclusion.dic`).
+
+## Gotchas
+
+- `.gitignore` has `[Dd]ebug/`, so `Engine/DirectX/Debug/DebugLayer.{h,cpp}` (used by `Engine.cpp`, `DirectXCommon.cpp` and listed in EngineLib.vcxproj) is untracked. A fresh clone will not build until it is added with `git add -f`.
+- `CG3_LE2A_11_kitano.vcxproj` hardcodes a stale, machine-specific `IncludePath` (`...\CG2\CG2_LE2B_09_kitano\externals`). Includes actually resolve through `Common.props` (`$(SolutionDir)`, `Engine`, `externals`).
+- Branches are named `GE3_xx_yy`; PRs target `master`. The `CG2_LE2B.*` and `CG3_LE2A.*` folders at the root are IDE leftovers.
+
+# Project Overview
+
+このプロジェクトはC++ / DirectX 12で開発している自作ゲームエンジン。
+
+Visual Studioを使用している。
+
+UnityやKamataEngineを参考にして、
+ゲームエンジンとして使いやすい構造を目指している。
+
+# Development Rules
+
+- 既存の設計を確認せず、大規模な構造変更をしない
+- まず現在のコードを読んでから修正案を提示する
+- .hと.cppを適切に分離する
+- 変更した理由を初心者にも分かるように説明する
+- 不明な部分を推測で断定しない
+- 既存のクラスやシステムを尊重する
+- UnityやKamataEngineとの比較説明は歓迎する
+- コードを変更する前に、変更内容と変更するファイルを説明する
+- コードを変更する前に、変更するファイルと変更内容(変更前後のイメージ)を提示し、ユーザーの許可を得てから変更する(許可なしに編集しない)
+- 許可は変更ごとに毎回取る。過去の許可を別の変更に流用しない
+- コードの変更が完了したら、変更したファイル・変更内容・確認結果を必ず通知する
+- ユーザーが実装を依頼した場合でも、既存コードとの関係を確認してから変更する
+- 設計上複数の方法がある場合は、まず選択肢とそれぞれのメリット・デメリットを説明する
+- 学習目的のため、単に完成コードを提示するだけでなく、なぜその実装になるのかを説明する
+- 既存のコードで理解が必要な部分がある場合は、そのコードを確認してから回答する

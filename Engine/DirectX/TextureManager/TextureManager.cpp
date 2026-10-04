@@ -141,6 +141,7 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::CreateTextureResource(con
 		nullptr,//Clearの最適地。使わないのでnullptr
 		IID_PPV_ARGS(&resource));//作成するResoureポインタへのポインタ
 	assert(SUCCEEDED(hr));
+	resource->SetName(L"TextureResource");
 	return resource;
 
 }
