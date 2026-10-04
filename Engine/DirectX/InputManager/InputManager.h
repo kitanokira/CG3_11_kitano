@@ -41,6 +41,7 @@ public:
 	static void Update();
 
 	// ---- キーボード関連 ----
+	// ---- キーボード関連 ----
 	static bool IsKeyDown(BYTE keyNumber);
 	static bool IsKeyUp(BYTE keyNumber);
 	static bool IsKeyTrigger(BYTE keyNumber);
@@ -74,6 +75,7 @@ public:
 	static int32_t GetWheel();
 
 private:
+	static ComPtr<IDirectInput8> s_directInput;
 	static std::unique_ptr<Keyboard> s_keyboard;
 	static std::unique_ptr<Mouse> s_mouse;
 	static std::unique_ptr<GamePad> s_gamePad;
