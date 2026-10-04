@@ -2,6 +2,7 @@
 #include <cassert>
 
 // ---- staticメンバ変数の実体(プログラム中に1つだけ存在する) ----
+ComPtr<IDirectInput8> Input::s_directInput;
 std::unique_ptr<Keyboard> Input::s_keyboard;
 std::unique_ptr<Mouse> Input::s_mouse;
 std::unique_ptr<GamePad> Input::s_gamePad;
@@ -9,12 +10,11 @@ std::unique_ptr<GamePad> Input::s_gamePad;
 
 void Input::Initialize(HWND hWnd) {
 	// 1. DirectInput全体のオブジェクトを、ここで1回だけ作る
-	ComPtr<IDirectInput8> directInput;
 	HRESULT result = DirectInput8Create(
 		GetModuleHandle(nullptr),
 		DIRECTINPUT_VERSION,
 		IID_IDirectInput8,
-		(void**)directInput.GetAddressOf(),
+		(void**)s_directInput.GetAddressOf(),
 		nullptr);
 	assert(SUCCEEDED(result));
 
@@ -24,8 +24,8 @@ void Input::Initialize(HWND hWnd) {
 	s_gamePad = std::make_unique<GamePad>(0);
 
 	// 3. それぞれ初期化する
-	s_keyboard->Initialize(directInput.Get(), hWnd);
-	s_mouse->Initialize(directInput.Get(), hWnd);
+	s_keyboard->Initialize(s_directInput.Get(), hWnd);
+	s_mouse->Initialize(s_directInput.Get(), hWnd);
 	s_gamePad->Initialize();
 }
 
@@ -35,10 +35,10 @@ void Input::Update() {
 	s_gamePad->Update();
 }
 
-// ---- キーボード関連 ----
 bool Input::IsKeyDown(BYTE keyNumber) {
 	return s_keyboard->IsKeyDown(keyNumber);
 }
+
 bool Input::IsKeyUp(BYTE keyNumber) {
 	return s_keyboard->IsKeyUp(keyNumber);
 }
