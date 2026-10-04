@@ -1,6 +1,6 @@
 #include"DirectXCommon.h"
 #include "../../Utility/StringUtil.h"
-#include"../../WIndow/WindowConfig.h"
+#include"../../WIndow/WinApp.h"
 #include"../Debug/DebugLayer.h"
 #include "../externals/imgui/imgui.h"
 #include "../externals/imgui/imgui_impl_dx12.h"
@@ -67,7 +67,7 @@ void DirectXCommon::Initializer(const HWND& hwnd) {
 	srvDescriptorHeap_ = CreateDescriptorHeap(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
 
 	// DepthStencilResourceを作る
-	depthStencilResource_ = CreateDepthStencilTextureResource(device_.Get(), kClientWidth, kClientHeight);
+	depthStencilResource_ = CreateDepthStencilTextureResource(device_.Get(), WinApp::GetInstance()->GetClientWidth(), WinApp::GetInstance()->GetClientHeight());
 
 	// DSV用DescriptorHeapを作る
 	//ディスクリプタの数は１。DSVはShader内で触る物ではないのでShaderVisibleはfalse
@@ -198,8 +198,8 @@ void DirectXCommon::SwapChain(const HWND& hwnd) {
 	//スワップチェーンを生成する
 
 	DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
-	swapChainDesc.Width = kClientWidth;  //画面の幅
-	swapChainDesc.Height = kClientHeight; //画面の高さ
+	swapChainDesc.Width = WinApp::GetInstance()->GetClientWidth();  //画面の幅
+	swapChainDesc.Height = WinApp::GetInstance()->GetClientHeight(); //画面の高さ
 	swapChainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; //色の形式
 	swapChainDesc.SampleDesc.Count = 1;//マルチサンプルしない
 	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;//描画のターゲットとして利用する

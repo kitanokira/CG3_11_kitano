@@ -162,7 +162,7 @@
     <ClCompile Include="Math\Transform.cpp" />
     <ClCompile Include="Math\WorldTransform.cpp" />
     <ClCompile Include="Utility\StringUtil.cpp" />
-    <ClCompile Include="WIndow\WinApp\WinApp.cpp" />
+    <ClCompile Include="WIndow\WinApp.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\externals\imgui\imconfig.h" />
@@ -207,8 +207,7 @@
     <ClInclude Include="Math\Vector.h" />
     <ClInclude Include="Math\WorldTransform.h" />
     <ClInclude Include="Utility\StringUtil.h" />
-    <ClInclude Include="WIndow\WinApp\WinApp.h" />
-    <ClInclude Include="WIndow\WindowConfig.h" />
+    <ClInclude Include="WIndow\WinApp.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\Object3d.hlsli" />

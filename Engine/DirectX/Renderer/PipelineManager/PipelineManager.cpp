@@ -1,6 +1,6 @@
 #include "PipelineManager.h"
 #include "../DXCManager/DXCManager.h"
-#include"../../../WIndow/WindowConfig.h"
+#include"../../../WIndow/WinApp.h"
 #include"../../../Utility/StringUtil.h"
 #include <cassert>
 
@@ -24,8 +24,8 @@ void PipelineManager::Initialize(ID3D12Device* device, DXCManager* dxcManager) {
 
 	//ビューポート
 	//クライアント領域サイズと一緒にして画面全体に表示
-	viewport_.Width = kClientWidth;
-	viewport_.Height = kClientHeight;
+	viewport_.Width = float(WinApp::GetInstance()->GetClientWidth());
+	viewport_.Height = float(WinApp::GetInstance()->GetClientHeight());
 	viewport_.TopLeftX = 0;
 	viewport_.TopLeftY = 0;
 	viewport_.MinDepth = 0.0f;
@@ -34,9 +34,9 @@ void PipelineManager::Initialize(ID3D12Device* device, DXCManager* dxcManager) {
 	//シーザ矩形
 	//基本的にビューポートと同じ形が構成されるようにする
 	scissorRect_.left = 0;
-	scissorRect_.right = kClientWidth;
+	scissorRect_.right = LONG(WinApp::GetInstance()->GetClientWidth());
 	scissorRect_.top = 0;
-	scissorRect_.bottom = kClientHeight;
+	scissorRect_.bottom = LONG(WinApp::GetInstance()->GetClientHeight());
 }
 
 //======================================================================================--

@@ -5,7 +5,7 @@
 #include "../../Renderer/LightManager/LightManager.h"
 #include"../../TextureManager/TextureManager.h"
 #include "../../Renderer/Camera/Camera.h"
-#include "../../../Window/WindowConfig.h"
+#include "../../../Window/WinApp.h"
 #ifdef USE_IMGUI
 #include <../externals/imgui/imgui.h>
 #endif

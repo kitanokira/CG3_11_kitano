@@ -7,7 +7,6 @@
 #include <filesystem>
 
 // ─── staticメンバ変数の実体定義(追加分) ───
-WinApp* Engine::winApp_ = nullptr;
 DXCManager* Engine::dxcManager_ = nullptr;
 SoundManager Engine::soundManager_;
 
@@ -28,13 +27,12 @@ void Engine::Initialize(const wchar_t* title) {
 	/*=====================
 	 1. ウィンドウ初期化
 	======================*/
-	winApp_ = new WinApp();
-	winApp_->Initialize(title);
+	WinApp::GetInstance()->Initialize(title);
 
 	/*=====================
 	 2. DirectX初期化
 	======================*/
-	DirectXCommon::GetInstance()->Initializer(winApp_->GetHwnd());
+	DirectXCommon::GetInstance()->Initializer(WinApp::GetInstance()->GetHwnd());
 
 	TextureManager::GetInstance()->Initialize(
 		DirectXCommon::GetInstance()->GetDevice().Get(),
@@ -44,7 +42,7 @@ void Engine::Initialize(const wchar_t* title) {
 	/*=====================
 	 2.5 入力初期化   ← ここがスライドの「DirectX初期化処理の末尾」に対応
 	======================*/
-	Input::Initialize(winApp_->GetHInstance(), winApp_->GetHwnd());
+	Input::Initialize(WinApp::GetInstance()->GetHInstance(), WinApp::GetInstance()->GetHwnd());
 
 	/*=====================
 	 3. 初期化
@@ -79,7 +77,7 @@ void Engine::Initialize(const wchar_t* title) {
 	// 6. ImGuiの初期化をエンジンに隠蔽！
 #ifdef USE_IMGUI
 	InitializeImGui(
-		winApp_->GetHwnd(),
+		WinApp::GetInstance()->GetHwnd(),
 		DirectXCommon::GetInstance()->GetDevice().Get(),
 		2,
 		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
@@ -113,14 +111,15 @@ void Engine::Finalize() {
 
 	delete dxcManager_;
 	DirectXCommon::Terminate();
-	delete winApp_;
+	WinApp::GetInstance()->TerminateWindow();  // ウィンドウを閉じる
+	WinApp::GetInstance()->Terminate();
 
 	// COMの終了処理
 	CoUninitialize();
 }
 
 bool Engine::ProcessMessage() {
-	return winApp_->ProcessMessage();
+	return WinApp::GetInstance()->ProcessMessage();
 }
 
 //========================================================

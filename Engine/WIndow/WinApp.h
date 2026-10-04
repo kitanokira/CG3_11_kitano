@@ -1,23 +1,25 @@
 #pragma once
 #include <Windows.h>
 #include <cstdint>
+#include <memory>
 
 class WinApp {
 public:
-	// インスタンス化を禁止(staticクラスとして使うため)
-	WinApp() = default;
-	~WinApp() = default;
-	WinApp(const WinApp&) = delete;
-	WinApp& operator=(const WinApp&) = delete;
-
     // ウィンドウプロシージャの宣言
     static LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
+
+    // インスタンスの取得
+    static WinApp* GetInstance();
+	//終了処理（ウィンドウの破棄まで行う）
+    void Terminate();
 public:
     // 初期化（ウィンドウの生成まで行う）
     void Initialize(const wchar_t* title);
 
     // メッセージのチェック（ループで使う）
     bool ProcessMessage();
+
+    void TerminateWindow();
 
     // ゲッター
     HWND GetHwnd() const {
@@ -27,6 +29,22 @@ public:
     HINSTANCE GetHInstance() const {
         return wc_.hInstance;
     }
+    int32_t GetClientWidth() const {
+        return kClientWidth;
+    }
+    int32_t GetClientHeight() const {
+        return kClientHeight;
+    }
+
+private:
+    // インスタンス化を禁止(staticクラスとして使うため)
+    WinApp() = default;
+    ~WinApp() = default;
+    WinApp(const WinApp&) = delete;
+    WinApp& operator=(const WinApp&) = delete;
+    friend std::default_delete<WinApp>;
+
+    static std::unique_ptr<WinApp> sInstance_;
 
 private:
     HWND hwnd_ = nullptr;

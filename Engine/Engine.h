@@ -2,7 +2,7 @@
 #include <Windows.h>
 #include <string>
 #include <unordered_map>
-#include "WIndow/WinApp/WinApp.h"
+#include "WIndow/WinApp.h"
 
 #include"Math/Transform.h"
 #include"Math/Material.h"
@@ -83,7 +83,6 @@ public:
 	static void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
 private:
 	// エンジンが内部で隠し持つシステム
-	static WinApp* winApp_;
 	static DXCManager* dxcManager_;
 	static SoundManager soundManager_;
 

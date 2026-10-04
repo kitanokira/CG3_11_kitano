@@ -7,6 +7,7 @@
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 #endif
 
+std::unique_ptr<WinApp> WinApp::sInstance_ = nullptr;
 
 // ウィンドウプロシージャ
 LRESULT  WinApp::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
@@ -31,12 +32,23 @@ LRESULT  WinApp::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
     return DefWindowProc(hwnd, msg, wparam, lparam);
 }
 
+WinApp* WinApp::GetInstance() {
+    if (sInstance_ == nullptr) {
+        sInstance_ = std::unique_ptr<WinApp>(new WinApp());
+    }
+    return sInstance_.get();
+}
+
+void WinApp::Terminate() {
+    sInstance_.reset();
+}
+
 void WinApp::Initialize(const wchar_t* title) {
     // 1. ウィンドウクラスの登録
     // ウィンドウプロシージャ
     wc_.lpfnWndProc = WindowProc;
     // ウィンドウクラス名
-    wc_.lpszClassName = L"CG2WindowClass";
+    wc_.lpszClassName = L"EngineWindowClass";
     // インスタンスハンドル
     wc_.hInstance = GetModuleHandle(nullptr);
     // カーソル
@@ -75,4 +87,9 @@ bool WinApp::ProcessMessage() {
         DispatchMessageW(&msg);
     }
     return msg.message != WM_QUIT;
+}
+
+void WinApp::TerminateWindow() {
+    DestroyWindow(hwnd_);
+    UnregisterClass(wc_.lpszClassName, wc_.hInstance);
 }
