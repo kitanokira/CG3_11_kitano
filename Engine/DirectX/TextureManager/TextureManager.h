@@ -25,7 +25,7 @@ public:
 	/// <summary>
 	/// 初期化(device等を渡す。最初に1回だけ呼ぶ)
 	/// </summary>
-	void Initialize(ID3D12Device* device, ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap);
+	void Initialize(ID3D12Device* device, ID3D12GraphicsCommandList* commandList);
 
 	// テクスチャを名前付きで読み込む
 	// 名前をキーにすることで後からGetSRVHandleで取得できる
@@ -65,7 +65,6 @@ private:
 	// コンストラクタで受け取ったものを保持しておく
 	ID3D12Device* device_ = nullptr;
 	ID3D12GraphicsCommandList* commandList_ = nullptr;
-	ID3D12DescriptorHeap* srvDescriptorHeap_ = nullptr;
 
 	// 次にSRVを作る場所のインデックス
 	// 0番はImGuiが使っているので1から始める
@@ -106,10 +105,6 @@ private:
 
 	//SRVを作るためのDescriptorHeapの場所を決める
 	ComPtr<ID3D12Resource> CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);
-
-	//DescriptorHeapの場所を決めるのを関数化
-	D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index);
-	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index);
 
 	// 白テクスチャのハンドルをキャッシュしておく(-1未満はまだ未生成の意味)
 	bool hasWhiteTexture_ = false;

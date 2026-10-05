@@ -7,7 +7,6 @@
 #include"Math/WorldTransform.h"
 
 #include "DirectX/Renderer/DirectXCommon.h"
-#include "DirectX/Renderer/DXCManager/DXCManager.h"
 #include"DirectX/Renderer/Camera/Camera.h"
 #include"DirectX/Renderer/Camera/DebugCamera.h"
 #include"DirectX/Renderer/PipelineManager/PipelineManager.h"
@@ -78,7 +77,6 @@ public:
 	static void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
 private:
 	// エンジンが内部で隠し持つシステム
-	static DXCManager* dxcManager_;
 	static SoundManager soundManager_;
 
 	// エンジンが内部で使い回す「描画の仕組み」

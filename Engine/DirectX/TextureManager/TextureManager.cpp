@@ -1,6 +1,7 @@
 #include"TextureManager.h"
 #include <cassert>
-#include "../../Utility/StringUtil.h"
+#include "../../Utility/StringUtility.h"
+#include "../Renderer/DirectXCommon.h"
 #include"../../../externals/DirectXTex/d3dx12.h"
 #include<vector>
 
@@ -17,10 +18,9 @@ void TextureManager::Terminate() {
 	sInstance_.reset();
 }
 
-void TextureManager::Initialize(ID3D12Device* device, ID3D12GraphicsCommandList* commandList, ID3D12DescriptorHeap* srvDescriptorHeap) {
+void TextureManager::Initialize(ID3D12Device* device, ID3D12GraphicsCommandList* commandList) {
 	device_ = device;
 	commandList_ = commandList;
-	srvDescriptorHeap_ = srvDescriptorHeap;
 	srvIndex_ = 1; // 0番はImGuiなので1から始める
 }
 
@@ -102,7 +102,7 @@ privateな内部処理
 DirectX::ScratchImage TextureManager::LoadTexture(const std::string& filePath) {
 	//テクスチャを読み込んでプログラムを扱えるようにする
 	DirectX::ScratchImage image{};
-	std::wstring filePathW = ConvertString(filePath);
+	std::wstring filePathW = StringUtility::ConvertString(filePath);
 	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), DirectX::WIC_FLAGS_FORCE_SRGB, nullptr, image);
 	assert(SUCCEEDED(hr));
 
@@ -187,14 +187,9 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::CreateSRV(
 	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;//2Dテクスチャ
 	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 
-	//先頭はImGuiがつかっているのでその次を行う
-	UINT incrementSize = device_->GetDescriptorHandleIncrementSize(
-		D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-
-	//SRVを作成するDescriptorHeapの場所を決める
-
-	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = GetCPUDescriptorHandle(srvDescriptorHeap_, incrementSize, srvIndex_);
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = GetGPUDescriptorHandle(srvDescriptorHeap_, incrementSize, srvIndex_);
+	//SRVを作成するDescriptorHeapの場所を決める(先頭はImGuiが使っているので、srvIndex_は1から始まる)
+	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = DirectXCommon::GetInstance()->GetSRVCPUDescriptorHandle(srvIndex_);
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = DirectXCommon::GetInstance()->GetSRVGPUDescriptorHandle(srvIndex_);
 
 	//SRVの作成
 	device_->CreateShaderResourceView(textureResource, &srvDesc, textureSrvHandleCPU);
@@ -255,16 +250,4 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::CreateBufferResource(
 	assert(SUCCEEDED(hr));
 
 	return resource;
-}
-
-D3D12_CPU_DESCRIPTOR_HANDLE TextureManager::GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index) {
-	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = descriptorHeap->GetCPUDescriptorHandleForHeapStart();
-	textureSrvHandleCPU.ptr += descriptorSize * index;
-	return textureSrvHandleCPU;
-}
-
-D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index) {
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = descriptorHeap->GetGPUDescriptorHandleForHeapStart();
-	textureSrvHandleGPU.ptr += descriptorSize * index;
-	return textureSrvHandleGPU;
 }

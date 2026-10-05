@@ -1,6 +1,5 @@
 #include"Triangle.h"
 #include"../../Renderer/Camera/Camera.h"
-#include"../../../Utility/StringUtil.h"
 #include"../../Renderer/DirectXCommon.h"
 
 

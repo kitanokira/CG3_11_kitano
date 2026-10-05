@@ -1,7 +1,6 @@
 #include "PipelineManager.h"
-#include "../DXCManager/DXCManager.h"
-#include"../../../WIndow/WinApp.h"
-#include"../../../Utility/StringUtil.h"
+#include "../DirectXCommon.h"
+#include"../../../Utility/Logger.h"
 #include <cassert>
 
 std::unique_ptr<PipelineManager> PipelineManager::sInstance_ = nullptr;
@@ -16,27 +15,11 @@ void PipelineManager::Terminate() {
 	sInstance_.reset(); // ここで確実にComPtr達が解放される
 }
 
-void PipelineManager::Initialize(ID3D12Device* device, DXCManager* dxcManager) {
+void PipelineManager::Initialize(ID3D12Device* device) {
 	//PSOの設定
-	CreateObject3DPipeline(device, dxcManager);  //3dObeject対応
-	CreateSpritePipeline(device, dxcManager);    //2dSprite対応
-	CreatePrimitivePipeline(device, dxcManager); //Primitive(線)対応
-
-	//ビューポート
-	//クライアント領域サイズと一緒にして画面全体に表示
-	viewport_.Width = float(WinApp::GetInstance()->GetClientWidth());
-	viewport_.Height = float(WinApp::GetInstance()->GetClientHeight());
-	viewport_.TopLeftX = 0;
-	viewport_.TopLeftY = 0;
-	viewport_.MinDepth = 0.0f;
-	viewport_.MaxDepth = 1.0f;
-
-	//シーザ矩形
-	//基本的にビューポートと同じ形が構成されるようにする
-	scissorRect_.left = 0;
-	scissorRect_.right = LONG(WinApp::GetInstance()->GetClientWidth());
-	scissorRect_.top = 0;
-	scissorRect_.bottom = LONG(WinApp::GetInstance()->GetClientHeight());
+	CreateObject3DPipeline(device);  //3dObeject対応
+	CreateSpritePipeline(device);    //2dSprite対応
+	CreatePrimitivePipeline(device); //Primitive(線)対応
 }
 
 //======================================================================================--
@@ -94,7 +77,7 @@ D3D12_BLEND_DESC PipelineManager::MakeBlendDesc(BlendMode mode) {
 }
 
 //======================================================================================--
-void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* dxcManager) {
+void PipelineManager::CreateObject3DPipeline(ID3D12Device* device) {
 	HRESULT hr;
 
 	D3D12_ROOT_SIGNATURE_DESC desc{};//rootSignature
@@ -151,7 +134,7 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	if (FAILED(hr)) {
 
 		if (errBlob) {
-			Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
+			Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
 
 		}
 
@@ -189,8 +172,8 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 	//三角形の中を塗りつぶす
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
 
-	object3DPipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/Object3d.VS.hlsl", L"vs_6_0");
-	object3DPipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/Object3d.PS.hlsl", L"ps_6_0");
+	object3DPipeline_.vertexShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/Object3d.VS.hlsl", L"vs_6_0");
+	object3DPipeline_.pixelShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/Object3d.PS.hlsl", L"ps_6_0");
 	assert(object3DPipeline_.vertexShaderBlob && object3DPipeline_.pixelShaderBlob);
 
 
@@ -229,7 +212,7 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device, DXCManager* d
 
 //======================================================================================--
 //sprite用
-void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxcManager) {
+void PipelineManager::CreateSpritePipeline(ID3D12Device* device) {
 	HRESULT hr;
 
 	D3D12_ROOT_SIGNATURE_DESC desc{};//rootSignature
@@ -274,7 +257,7 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 	if (FAILED(hr)) {
 
 		if (errBlob) {
-			Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
+			Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
 
 		}
 
@@ -313,8 +296,8 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 	//三角形の中を塗りつぶす
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
 
-	spritePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/Sprite.VS.hlsl", L"vs_6_0");
-	spritePipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/Sprite.PS.hlsl", L"ps_6_0");
+	spritePipeline_.vertexShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/Sprite.VS.hlsl", L"vs_6_0");
+	spritePipeline_.pixelShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/Sprite.PS.hlsl", L"ps_6_0");
 	assert(spritePipeline_.vertexShaderBlob && spritePipeline_.pixelShaderBlob);
 
 
@@ -353,7 +336,7 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device, DXCManager* dxc
 
 //======================================================================================--
 //primitive(線分など)用
-void PipelineManager::CreatePrimitivePipeline(ID3D12Device* device, DXCManager* dxcManager) {
+void PipelineManager::CreatePrimitivePipeline(ID3D12Device* device) {
 	HRESULT hr;
 
 	D3D12_ROOT_SIGNATURE_DESC desc{};//rootSignature
@@ -376,7 +359,7 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device* device, DXCManager* 
 	if (FAILED(hr)) {
 
 		if (errBlob) {
-			Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
+			Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
 
 		}
 
@@ -409,8 +392,8 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device* device, DXCManager* 
 	raster.CullMode = D3D12_CULL_MODE_NONE;
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
 
-	primitivePipeline_.vertexShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/PrimitiveVS.hlsl", L"vs_6_0");
-	primitivePipeline_.pixelShaderBlob = dxcManager->CompileShader(L"Engine/Shaders/PrimitivePS.hlsl", L"ps_6_0");
+	primitivePipeline_.vertexShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/PrimitiveVS.hlsl", L"vs_6_0");
+	primitivePipeline_.pixelShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/PrimitivePS.hlsl", L"ps_6_0");
 	assert(primitivePipeline_.vertexShaderBlob && primitivePipeline_.pixelShaderBlob);
 
 
@@ -456,8 +439,6 @@ void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind 
 	//種類が変わったとき」だけ、RootSignatureなどを設定する
 	//        (ブレンドモードだけ変わる場合はPSOの差し替えだけ行う)
 	if (firstBind_ || boundKind_ != kind) {
-		commandList->RSSetViewports(1, &viewport_);
-		commandList->RSSetScissorRects(1, &scissorRect_);
 		commandList->SetGraphicsRootSignature(p.rootSignature.Get());
 		commandList->IASetPrimitiveTopology(
 			kind == PipelineKind::Primitive

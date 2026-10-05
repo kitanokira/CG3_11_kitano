@@ -5,9 +5,6 @@
 #include <memory>
 #include"../../ComPtr.h"
 
-//前方宣言
-class DXCManager;
-
 enum BlendMode {
 	//ブレンドなし
 	kBlendModeNone,
@@ -41,7 +38,7 @@ public:
 	static void Terminate();
 
 	// Pipelineの初期化
-	void Initialize(ID3D12Device* device, DXCManager* dxcManager);
+	void Initialize(ID3D12Device* device);
 
 	// commandListに対し、指定種類のPSO/RootSignatureが既に設定済みでなければセットする
 	void Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind);
@@ -76,9 +73,9 @@ private:
 	/// グラフィックパイプライン生成
 	/// </summary>
 
-	void CreateObject3DPipeline(ID3D12Device* device, DXCManager* dxcManager);//3D　Object描画パイプライン生成
-	void CreateSpritePipeline(ID3D12Device* device, DXCManager* dxcManager);//2D　Sprite描画パイプライン生成
-	void CreatePrimitivePipeline(ID3D12Device* device, DXCManager* dxcManager);// 線の描画パイプライン生成　デバックで主に使用
+	void CreateObject3DPipeline(ID3D12Device* device);//3D　Object描画パイプライン生成
+	void CreateSpritePipeline(ID3D12Device* device);//2D　Sprite描画パイプライン生成
+	void CreatePrimitivePipeline(ID3D12Device* device);// 線の描画パイプライン生成　デバックで主に使用
 
 	//ブレンドモードからBlendStateを作る関数
 	static D3D12_BLEND_DESC MakeBlendDesc(BlendMode mode);
@@ -93,9 +90,6 @@ private:
 	PipelineSet object3DPipeline_;
 	PipelineSet spritePipeline_;
 	PipelineSet primitivePipeline_;
-
-	D3D12_VIEWPORT viewport_{};
-	D3D12_RECT scissorRect_{};
 
 	PipelineKind boundKind_ = PipelineKind::Object3D;
 	BlendMode boundBlend_ = kBlendModeNormal;

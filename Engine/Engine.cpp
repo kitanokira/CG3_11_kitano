@@ -10,7 +10,6 @@
 #include <cstdlib>
 
 // ─── staticメンバ変数の実体定義(追加分) ───
-DXCManager* Engine::dxcManager_ = nullptr;
 SoundManager Engine::soundManager_;
 
 Triangle* Engine::defaultTriangle_ = nullptr;
@@ -35,12 +34,11 @@ void Engine::Initialize(const wchar_t* title) {
 	/*=====================
 	 2. DirectX初期化
 	======================*/
-	DirectXCommon::GetInstance()->Initializer(WinApp::GetInstance()->GetHwnd());
+	DirectXCommon::GetInstance()->Initialize(WinApp::GetInstance()->GetHwnd());
 
 	TextureManager::GetInstance()->Initialize(
 		DirectXCommon::GetInstance()->GetDevice().Get(),
-		DirectXCommon::GetInstance()->GetCommandList().Get(),
-		DirectXCommon::GetInstance()->GetSrvDescriptorHeap().Get());
+		DirectXCommon::GetInstance()->GetCommandList().Get());
 
 	/*=====================
 	 2.5 入力初期化   ← ここがスライドの「DirectX初期化処理の末尾」に対応
@@ -50,10 +48,8 @@ void Engine::Initialize(const wchar_t* title) {
 	/*=====================
 	 3. 初期化
 	======================*/
-	dxcManager_ = new DXCManager();
-
 	// 4. エンジン内部で「描画用インスタンス」を1個だけ作って使い回す！
-	PipelineManager::GetInstance()->Initialize(DirectXCommon::GetInstance()->GetDevice().Get(), dxcManager_);
+	PipelineManager::GetInstance()->Initialize(DirectXCommon::GetInstance()->GetDevice().Get());
 	//全体共有ライト
 	LightManager::GetInstance()->Initialize();
 
@@ -112,7 +108,6 @@ void Engine::Finalize() {
 
 	TextureManager::Terminate();
 
-	delete dxcManager_;
 	DirectXCommon::Terminate();
 	WinApp::GetInstance()->TerminateWindow();  // ウィンドウを閉じる
 	WinApp::Terminate();

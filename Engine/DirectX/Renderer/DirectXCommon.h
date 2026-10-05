@@ -4,16 +4,16 @@
 #include<dxgidebug.h>
 #include<cassert>
 #include <cstdint>
-#include <wrl.h> 
-#include <memory>  
-#include"../TextureManager/TextureManager.h"
+#include <memory>
+#include <array>
+#include <string>
+#include <dxcapi.h>
 #include"../ComPtr.h"
 
 #pragma comment(lib,"d3d12.lib")
 #pragma comment(lib,"dxgi.lib")
+#pragma comment(lib,"dxcompiler.lib")
 
-
-class Triangle;//前方宣言
 
 class DirectXCommon
 {
@@ -23,8 +23,8 @@ public:
 	static void Terminate();
 
 
-	//DirectXの細かい設定　3DInitializerのぞく
-	void Initializer(const HWND& hwnd);
+	//DirectXの初期化(デバイスの生成はコンストラクタで行う)
+	void Initialize(const HWND& hwnd);
 
 	//描画処理前
 	void PreDraw(); // 青バック・バリア・RTVセット
@@ -35,15 +35,25 @@ public:
 
 	void WaitForGPU();//GPUが仕事を終えるのを待つ
 
-	const Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> GetCommandList() const;
+	const ComPtr<ID3D12GraphicsCommandList> GetCommandList() const;
 
 	//device渡す
-	const Microsoft::WRL::ComPtr<ID3D12Device> GetDevice() const;
+	const ComPtr<ID3D12Device> GetDevice() const;
 
 	//SrvDescriptorHeapを渡す
-	const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> GetSrvDescriptorHeap() const;
+	const ComPtr<ID3D12DescriptorHeap> GetSrvDescriptorHeap() const;
 
 	ComPtr<ID3D12Resource> CreateBufferResource(size_t sizeInBytes);
+
+	// SRVの指定番号のCPUデスクリプタハンドルを取得する
+	D3D12_CPU_DESCRIPTOR_HANDLE GetSRVCPUDescriptorHandle(uint32_t index);
+	// SRVの指定番号のGPUデスクリプタハンドルを取得する
+	D3D12_GPU_DESCRIPTOR_HANDLE GetSRVGPUDescriptorHandle(uint32_t index);
+
+	// シェーダーをコンパイルする(旧 DXCManager::CompileShader)
+	ComPtr<IDxcBlob> CompileShader(
+		const std::wstring& filePath,
+		const wchar_t* profile);
 
 private:
 
@@ -55,58 +65,90 @@ private:
 	~DirectXCommon();
 	friend std::default_delete<DirectXCommon>;
 
-	void  D3DInitializer();
-	void CommandQueue();
-	void SwapChain(const HWND& hwnd);
-	void DescriptorHeap();
+	void InitializeDevice();
+	void InitializeCommand();
+	void InitializeSwapChain(const HWND& hwnd);
+	void InitializeDepthBuffer();
+	void InitializeDescriptorHeaps();
+	void InitializeRenderTargetView();
+	void InitializeDepthStencilView();
+	void InitializeFence();
+	void InitializeViewport();
+	void InitializeScissorRect();
+	void InitializeDXCCompiler();
 
 
 	//バックバッファのリソースを作る関数
-	Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(
-		ID3D12Device* device, int32_t width, int32_t height);
+    ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(int32_t width, int32_t height);
 
 	//DescriptorHeap作成関数
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(
-		ID3D12Device* device, D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
+	ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(
+		D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
 
-	
+	// 指定番号のデスクリプタハンドルを取得する(メンバ変数を使わないのでstatic)
+	static D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(
+		const ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index);
+	static D3D12_GPU_DESCRIPTOR_HANDLE GetGPUDescriptorHandle(
+		const ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index);
+
+	// RTV・DSV用(内部の初期化専用)
+	D3D12_CPU_DESCRIPTOR_HANDLE GetRTVCPUDescriptorHandle(uint32_t index);
+	D3D12_CPU_DESCRIPTOR_HANDLE GetDSVCPUDescriptorHandle(uint32_t index);
+
+
 	/*==========
 	メンバー変数
 	============*/
 #pragma region メンバー変数
 	//deviceを生成
-	Microsoft::WRL::ComPtr<ID3D12Device> device_;
-	Microsoft::WRL::ComPtr<IDXGIFactory7> dxgiFactory_;
+	ComPtr<ID3D12Device> device_;
+	ComPtr<IDXGIFactory7> dxgiFactory_;
 
 	//初期値0でfenceを作る
-	Microsoft::WRL::ComPtr<ID3D12Fence> fence_ = nullptr;
+	ComPtr<ID3D12Fence> fence_ = nullptr;
 	UINT64 fenceValue_ = 0;
 	HANDLE fenceEvent_ = nullptr;
 
 	//コマンドキューを生成
-	Microsoft::WRL::ComPtr<ID3D12CommandQueue> commandQueue_;
+	ComPtr<ID3D12CommandQueue> commandQueue_;
 	//コマンドロケータを生成できる
-	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> commandAllocator_;
+	ComPtr<ID3D12CommandAllocator> commandAllocator_;
 	//コマンドリストを作成
-	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commandList_;
+	ComPtr<ID3D12GraphicsCommandList> commandList_;
 
 	//スワップチェーンの生成
-	Microsoft::WRL::ComPtr<IDXGISwapChain4> swapChain_;
+	ComPtr<IDXGISwapChain4> swapChain_;
 
 	// RTV用ディスクリプタヒープ
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_;
+	ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_;
 	//SRV用のヒープでディスクリプタの数は128。SRVはsheader内から触るものなので、ShaderVisibleはtrue
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> srvDescriptorHeap_;
+	ComPtr<ID3D12DescriptorHeap> srvDescriptorHeap_;
 
 	// スワップチェーンのバックバッファ2枚
-	Microsoft::WRL::ComPtr<ID3D12Resource> swapChainResources_[2];
+	std::array<ComPtr<ID3D12Resource>, 2> swapChainResources_;
 
 	// バックバッファ2枚に対応するRTVハンドル
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles_[2]{};
 
 	// 深度ステンシルバッファ
-	Microsoft::WRL::ComPtr<ID3D12Resource> depthStencilResource_;
+	ComPtr<ID3D12Resource> depthStencilResource_;
 	// 深度ステンシルビュー用のディスクリプタヒープ
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_;
+	ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_;
+
+	// デスクリプタ1個分のサイズ(Initializerで取得して保存する)
+	uint32_t descriptorSizeSRV_ = 0;
+	uint32_t descriptorSizeRTV_ = 0;
+	uint32_t descriptorSizeDSV_ = 0;
+
+	// ビューポート矩形(描画結果をウィンドウのどこに表示するか)
+	D3D12_VIEWPORT viewport_{};
+	// シザリング矩形(この範囲の外側は描画しない)
+	D3D12_RECT scissorRect_{};
+
+	// DXC(シェーダーコンパイラ)
+	ComPtr<IDxcUtils> dxcUtils_;
+	ComPtr<IDxcCompiler3> dxcCompiler_;
+	// 現時点ではincludeしないが、includeに対応するための設定を行っておく
+	ComPtr<IDxcIncludeHandler> includeHandler_;
 
 };

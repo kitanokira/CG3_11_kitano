@@ -150,7 +150,6 @@
     <ClCompile Include="DirectX\Renderer\Camera\Camera.cpp" />
     <ClCompile Include="DirectX\Renderer\Camera\DebugCamera.cpp" />
     <ClCompile Include="DirectX\Renderer\DirectXCommon.cpp" />
-    <ClCompile Include="DirectX\Renderer\DXCManager\DXCManager.cpp" />
     <ClCompile Include="DirectX\Renderer\LightManager\LightManager.cpp" />
     <ClCompile Include="DirectX\Renderer\PipelineManager\PipelineManager.cpp" />
     <ClCompile Include="DirectX\SoundManager\SoundManager.cpp" />
@@ -161,7 +160,8 @@
     <ClCompile Include="Math\Matrix\Matrix4x4.cpp" />
     <ClCompile Include="Math\Transform.cpp" />
     <ClCompile Include="Math\WorldTransform.cpp" />
-    <ClCompile Include="Utility\StringUtil.cpp" />
+    <ClCompile Include="Utility\Logger.cpp" />
+    <ClCompile Include="Utility\StringUtility.cpp" />
     <ClCompile Include="WIndow\WinApp.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -191,7 +191,6 @@
     <ClInclude Include="DirectX\Renderer\Camera\Camera.h" />
     <ClInclude Include="DirectX\Renderer\Camera\DebugCamera.h" />
     <ClInclude Include="DirectX\Renderer\DirectXCommon.h" />
-    <ClInclude Include="DirectX\Renderer\DXCManager\DXCManager.h" />
     <ClInclude Include="DirectX\Renderer\LightManager\LightManager.h" />
     <ClInclude Include="DirectX\Renderer\PipelineManager\PipelineManager.h" />
     <ClInclude Include="DirectX\SoundManager\SoundData.h" />
@@ -206,7 +205,8 @@
     <ClInclude Include="Math\Transform.h" />
     <ClInclude Include="Math\Vector.h" />
     <ClInclude Include="Math\WorldTransform.h" />
-    <ClInclude Include="Utility\StringUtil.h" />
+    <ClInclude Include="Utility\Logger.h" />
+    <ClInclude Include="Utility\StringUtility.h" />
     <ClInclude Include="WIndow\WinApp.h" />
   </ItemGroup>
   <ItemGroup>

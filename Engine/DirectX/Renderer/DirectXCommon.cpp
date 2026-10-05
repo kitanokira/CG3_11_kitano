@@ -1,5 +1,7 @@
 #include"DirectXCommon.h"
-#include "../../Utility/StringUtil.h"
+#include <format>
+#include "../../Utility/Logger.h"
+#include "../../Utility/StringUtility.h"
 #include"../../WIndow/WinApp.h"
 #include"../Debug/DebugLayer.h"
 #include "../externals/imgui/imgui.h"
@@ -24,9 +26,9 @@ DirectXCommon::DirectXCommon() {
 	//デバックレイヤー
 	Enable();
 	// DirectX初期化
-	D3DInitializer();
+	InitializeDevice();
 	//初期化完了
-	Log("Complete create D3D12Device\n");
+	Logger::Log("Complete create D3D12Device\n");
 	//device確認
 	EnableBreakOnError(device_.Get());
 }
@@ -47,41 +49,41 @@ DirectXCommon::~DirectXCommon() {
 }
 
 //DirectXの細かい設定
-void DirectXCommon::Initializer(const HWND& hwnd) {
-	/*===============
-	CommandQueueの設定
-　　=================*/
-	CommandQueue();
+void DirectXCommon::Initialize(const HWND& hwnd) {
+	// デスクリプタ1個分のサイズを取得しておく
+	descriptorSizeSRV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	descriptorSizeRTV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+	descriptorSizeDSV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
-	/*===============
-	SwapChainの設定
-	=================*/
-	SwapChain(hwnd);
+	// コマンド関連の生成
+	InitializeCommand();
 
-	/*===============
-	DescriptorHeapの設定
-	=================*/
-	DescriptorHeap();
+	// スワップチェーンの生成
+	InitializeSwapChain(hwnd);
 
-	//SRV用のdescriptoHeapも作る
-	srvDescriptorHeap_ = CreateDescriptorHeap(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
+	// 深度バッファの生成
+	InitializeDepthBuffer();
 
-	// DepthStencilResourceを作る
-	depthStencilResource_ = CreateDepthStencilTextureResource(device_.Get(), WinApp::GetInstance()->GetClientWidth(), WinApp::GetInstance()->GetClientHeight());
+	// 各種デスクリプタヒープの生成
+	InitializeDescriptorHeaps();
 
-	// DSV用DescriptorHeapを作る
-	//ディスクリプタの数は１。DSVはShader内で触る物ではないのでShaderVisibleはfalse
-	dsvDescriptorHeap_ = CreateDescriptorHeap(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
+	// レンダーターゲットビューの初期化
+	InitializeRenderTargetView();
 
-	// DSVの設定
-	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
-	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//FormatはResourceと合わせる
-	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;//2dTexture
+	// 深度ステンシルビューの初期化
+	InitializeDepthStencilView();
 
-	// DSVHeapの先頭にDSVを作る
-	device_->CreateDepthStencilView(
-		depthStencilResource_.Get(), &dsvDesc, dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart());
+	// フェンスの生成
+	InitializeFence();
 
+	// ビューポート矩形の初期化
+	InitializeViewport();
+
+	// シザリング矩形の初期化
+	InitializeScissorRect();
+
+	// DXCコンパイラの生成
+	InitializeDXCCompiler();
 
 	if (device_) {
 		OutputDebugStringA("Device取得成功\n");
@@ -89,8 +91,8 @@ void DirectXCommon::Initializer(const HWND& hwnd) {
 
 }
 
-//D3Dの初期化
-void DirectXCommon::D3DInitializer() {
+//デバイスの初期化
+void DirectXCommon::InitializeDevice() {
 	/*=====================
 	DXGIファクトリーの生成
 	======================*/
@@ -117,7 +119,7 @@ void DirectXCommon::D3DInitializer() {
 		//ソフトウェアアダプタでなければ採用
 		if (!(adapterDesc.Flags & DXGI_ADAPTER_FLAG3_SOFTWARE)) {
 			//採用したアダプタの情報をログに出力。wstringの方なので注意
-			Log(ConvertString(std::format(L"Use Adapter:{}\n", adapterDesc.Description)));
+			Logger::Log(StringUtility::ConvertString(std::format(L"Use Adapter:{}\n", adapterDesc.Description)));
 			break;
 		}
 
@@ -148,19 +150,19 @@ void DirectXCommon::D3DInitializer() {
 		//指定した機能レベルでデバイスが生成できたかを確認
 		if (SUCCEEDED(hr)) {
 			//生成できたのでログ出力を行ってループを抜ける
-			Log(std::format("Featurelevel :{}\n", featureLevelStrings[i]));
+			Logger::Log(std::format("Featurelevel :{}\n", featureLevelStrings[i]));
 			break;
 		}
 	}
 
 	//デバイス生成が上手くいかなかったので起動できない
 	assert(device_ != nullptr);
-	Log("Complete create D3D12Device!!!\n");//初期化完了のログを出力
+	Logger::Log("Complete create D3D12Device!!!\n");//初期化完了のログを出力
 
 }
 
-//CommandQueueの生成
-void DirectXCommon::CommandQueue() {
+//コマンド関連の生成(キュー・アロケータ・リスト)
+void DirectXCommon::InitializeCommand() {
 	HRESULT hr;
 	D3D12_COMMAND_QUEUE_DESC commandQueueDesc{};
 
@@ -180,20 +182,10 @@ void DirectXCommon::CommandQueue() {
 	hr = device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator_.Get(), nullptr,
 		IID_PPV_ARGS(&commandList_));
 	assert(SUCCEEDED(hr));
-
-	//追加
-	fenceValue_ = 0;
-
-	hr = device_->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence_));
-	assert(SUCCEEDED(hr));
-
-	//FenceのSignalを持つためのイベントを作成する
-	fenceEvent_ = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-	assert(fenceEvent_ != nullptr);
 }
 
-//SwapChainの生成
-void DirectXCommon::SwapChain(const HWND& hwnd) {
+//スワップチェーンの生成
+void DirectXCommon::InitializeSwapChain(const HWND& hwnd) {
 	HRESULT hr;
 	//スワップチェーンを生成する
 
@@ -210,11 +202,27 @@ void DirectXCommon::SwapChain(const HWND& hwnd) {
 	assert(SUCCEEDED(hr));
 }
 
-//DescriptorHeapの設定
-void DirectXCommon::DescriptorHeap() {
-	HRESULT hr;
+//深度バッファの生成
+void DirectXCommon::InitializeDepthBuffer() {
+	// DepthStencilResourceを作る
+	depthStencilResource_ = CreateDepthStencilTextureResource(WinApp::GetInstance()->GetClientWidth(), WinApp::GetInstance()->GetClientHeight());
+}
 
-	rtvDescriptorHeap_ = CreateDescriptorHeap(device_.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
+//各種デスクリプタヒープの生成
+void DirectXCommon::InitializeDescriptorHeaps() {
+	// RTV用(ダブルバッファなので2個。Shaderからは触らないのでShaderVisibleはfalse)
+	rtvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
+
+	// SRV用(128個。SRVはShader内から触るものなので、ShaderVisibleはtrue)
+	srvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
+
+	// DSV用(1個。DSVはShader内で触る物ではないのでShaderVisibleはfalse)
+	dsvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
+}
+
+//レンダーターゲットビューの初期化
+void DirectXCommon::InitializeRenderTargetView() {
+	HRESULT hr;
 
 	//SwapChainからResourceを引っ張ってくる
 	hr = swapChain_->GetBuffer(0, IID_PPV_ARGS(&swapChainResources_[0]));
@@ -226,15 +234,38 @@ void DirectXCommon::DescriptorHeap() {
 	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
 	rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB; //出力結果をSRGBに変換して書き込む
 	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D; //2dテクスチャとして書き込む
-	//ディスクリプタの先頭を取得する
-	D3D12_CPU_DESCRIPTOR_HANDLE rtvStartHandle = rtvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
-
 	//まず１つ目を作る。１つ目は最初のところに作る。作る場所をこちらで指定してあげる必要がある。
-	rtvHandles_[0] = rtvStartHandle;
+	rtvHandles_[0] = GetRTVCPUDescriptorHandle(0);
 	device_->CreateRenderTargetView(swapChainResources_[0].Get(), &rtvDesc, rtvHandles_[0]);
-	rtvHandles_[1].ptr = rtvHandles_[0].ptr + device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+	rtvHandles_[1] = GetRTVCPUDescriptorHandle(1);
 	//2つ目を作る
 	device_->CreateRenderTargetView(swapChainResources_[1].Get(), &rtvDesc, rtvHandles_[1]);
+}
+
+//深度ステンシルビューの初期化
+void DirectXCommon::InitializeDepthStencilView() {
+	// DSVの設定
+	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
+	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//FormatはResourceと合わせる
+	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;//2dTexture
+
+	// DSVHeapの先頭にDSVを作る
+	device_->CreateDepthStencilView(
+		depthStencilResource_.Get(), &dsvDesc, GetDSVCPUDescriptorHandle(0));
+}
+
+//フェンスの生成
+void DirectXCommon::InitializeFence() {
+	HRESULT hr;
+
+	fenceValue_ = 0;
+
+	hr = device_->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence_));
+	assert(SUCCEEDED(hr));
+
+	//FenceのSignalを持つためのイベントを作成する
+	fenceEvent_ = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+	assert(fenceEvent_ != nullptr);
 }
 
 //DescriptorHeap作成関数
@@ -262,11 +293,14 @@ void DirectXCommon::PreDraw() {
 #pragma endregion
 
 	// 描画先のRTVとDSVを設定する
-	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle=
-		dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
+	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = GetDSVCPUDescriptorHandle(0);
 
 	commandList_->OMSetRenderTargets(
 		1,&rtvHandles_[backBufferIndex],false,&dsvHandle);
+
+	// ビューポートとシザリング矩形を設定する(毎フレームの最初に1回)
+	commandList_->RSSetViewports(1, &viewport_);
+	commandList_->RSSetScissorRects(1, &scissorRect_);
 
 	//指定した色で画面全体をクリアにする
 	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };
@@ -380,7 +414,6 @@ const Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> DirectXCommon::GetComman
 //==================================================================
 //DescriptorHeap作成関数
 Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> DirectXCommon::CreateDescriptorHeap(
-	ID3D12Device* device,
 	D3D12_DESCRIPTOR_HEAP_TYPE heapType,
 	UINT numDescriptors,
 	bool shaderVisible
@@ -391,17 +424,158 @@ Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> DirectXCommon::CreateDescriptorHeap
 	descriptorHeapDesc.NumDescriptors = numDescriptors;
 	descriptorHeapDesc.Flags = shaderVisible ? D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE : D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
 
-	HRESULT hr = device->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&descriptorHeap));
+	HRESULT hr = device_->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&descriptorHeap));
 	assert(SUCCEEDED(hr));
 
 	return descriptorHeap;
 }
 
+//==================================================================
+//デスクリプタハンドル取得関数
+D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetCPUDescriptorHandle(
+	const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index) {
+	D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = descriptorHeap->GetCPUDescriptorHandleForHeapStart();
+	handleCPU.ptr += static_cast<SIZE_T>(descriptorSize) * index;
+	return handleCPU;
+}
+
+D3D12_GPU_DESCRIPTOR_HANDLE DirectXCommon::GetGPUDescriptorHandle(
+	const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index) {
+	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = descriptorHeap->GetGPUDescriptorHandleForHeapStart();
+	handleGPU.ptr += static_cast<UINT64>(descriptorSize) * index;
+	return handleGPU;
+}
+
+D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetSRVCPUDescriptorHandle(uint32_t index) {
+	return GetCPUDescriptorHandle(srvDescriptorHeap_, descriptorSizeSRV_, index);
+}
+
+D3D12_GPU_DESCRIPTOR_HANDLE DirectXCommon::GetSRVGPUDescriptorHandle(uint32_t index) {
+	return GetGPUDescriptorHandle(srvDescriptorHeap_, descriptorSizeSRV_, index);
+}
+
+D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetRTVCPUDescriptorHandle(uint32_t index) {
+	return GetCPUDescriptorHandle(rtvDescriptorHeap_, descriptorSizeRTV_, index);
+}
+
+D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetDSVCPUDescriptorHandle(uint32_t index) {
+	return GetCPUDescriptorHandle(dsvDescriptorHeap_, descriptorSizeDSV_, index);
+}
+
+//==================================================================
+//ビューポート矩形の初期化
+void DirectXCommon::InitializeViewport() {
+	//クライアント領域サイズと一緒にして画面全体に表示
+	viewport_.Width = float(WinApp::GetInstance()->GetClientWidth());
+	viewport_.Height = float(WinApp::GetInstance()->GetClientHeight());
+	viewport_.TopLeftX = 0;
+	viewport_.TopLeftY = 0;
+	viewport_.MinDepth = 0.0f;
+	viewport_.MaxDepth = 1.0f;
+}
+
+//==================================================================
+//シザリング矩形の初期化
+void DirectXCommon::InitializeScissorRect() {
+	//基本的にビューポートと同じ形が構成されるようにする
+	scissorRect_.left = 0;
+	scissorRect_.right = LONG(WinApp::GetInstance()->GetClientWidth());
+	scissorRect_.top = 0;
+	scissorRect_.bottom = LONG(WinApp::GetInstance()->GetClientHeight());
+}
+
+//==================================================================
+//DXCコンパイラの生成
+void DirectXCommon::InitializeDXCCompiler() {
+	HRESULT hr;
+
+	// DXCユーティリティの生成
+	hr = DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(&dxcUtils_));
+	assert(SUCCEEDED(hr));
+
+	// DXCコンパイラの生成
+	hr = DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&dxcCompiler_));
+	assert(SUCCEEDED(hr));
+
+	// デフォルトインクルードハンドラの生成
+	hr = dxcUtils_->CreateDefaultIncludeHandler(&includeHandler_);
+	assert(SUCCEEDED(hr));
+}
+
+//==================================================================
+//シェーダーのコンパイル
+ComPtr<IDxcBlob> DirectXCommon::CompileShader(
+	//CompilerするShaderファイルへのパス
+	const std::wstring& filePath,
+	//Compilerに使用するProfile
+	const wchar_t* profile
+) {
+
+	//1.hlslファイルを読み込む
+	//これからシェーダーをコンパイルする旨をログに出す
+	Logger::Log(StringUtility::ConvertString(std::format(L"Begin CompileShader, path:{},profile{}\n", filePath, profile)));
+	//hlslファイルを読み込む
+	ComPtr<IDxcBlobEncoding> shaderSource;
+
+	HRESULT hr = dxcUtils_->LoadFile(filePath.c_str(), nullptr, &shaderSource);
+
+	//読めなかったら止める
+	assert(SUCCEEDED(hr));
+
+	//読み込んだファイルの内容を設定する
+	DxcBuffer shaderSourceBuffer;
+	shaderSourceBuffer.Ptr = shaderSource->GetBufferPointer();
+	shaderSourceBuffer.Size = shaderSource->GetBufferSize();
+	shaderSourceBuffer.Encoding = DXC_CP_UTF8;//UTF8の文字コードであることを通知
+
+	//2.Compileする
+	LPCWSTR arguments[] = {
+		filePath.c_str(),//コンパイル対象のhlslファイル名
+		L"-E",L"main",//エントリーポイントの指定。基本的にmain以外にはしない
+		L"-T",profile,//ShaderProfileの設定
+		L"-Zi",L"-Qembed_debug", //デバック用の情報を埋め込む
+		L"-Od",  //最適化を外しておく
+		L"-Zpr", //メモリーアウトは最優先
+	};
+
+	//実際にShaderをコンパイルする
+	ComPtr<IDxcResult> shaderResult;
+	hr = dxcCompiler_->Compile(
+		&shaderSourceBuffer, //読み込んだファイル
+		arguments,           //コンパイルオプション
+		_countof(arguments),//コンパイルオプションの数
+		includeHandler_.Get(),    //includeを含んだ諸々
+		IID_PPV_ARGS(&shaderResult)//コンパイルの結果
+	);
+	//コンパイルエラーではなくDXCが起動できない致命的な状況
+	assert(SUCCEEDED(hr));
+
+	//3.警告・エラーが出てないか確認する
+	ComPtr<IDxcBlobUtf8> shaderError;
+	shaderResult->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&shaderError), nullptr);
+	if (shaderError != nullptr && shaderError->GetStringLength() != 0) {
+		Logger::Log(shaderError->GetStringPointer());
+		//警告・エラーダメゼッタイ
+		assert(false);
+
+	}
+
+	//4.Compile結果を受け取って返す
+	//コンパイル結果から実行用のバイナリ部分を取得
+	ComPtr<IDxcBlob> shaderBlob;
+	hr = shaderResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBlob), nullptr);
+	assert(SUCCEEDED(hr));
+	//成功したらLogを出す
+	Logger::Log(StringUtility::ConvertString(std::format(L"Compile Succeeded, path:{},profile:{}\n", filePath, profile)));
+
+	//実行用のバイナリを返却
+	return shaderBlob;
+}
+
 
 //==================================================================
 //バックバッファのリソースを作る関数
-Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureResource(
-	ID3D12Device* device, int32_t width, int32_t height) {
+Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureResource(int32_t width, int32_t height) {
 
 	//生成するリソースの設定
 	D3D12_RESOURCE_DESC resourceDesc{};
@@ -425,7 +599,7 @@ Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureR
 
 	//Resourceの生成
 	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-	HRESULT hr = device->CreateCommittedResource(
+	HRESULT hr = device_->CreateCommittedResource(
 		&heapProperties,//Heapの設定
 		D3D12_HEAP_FLAG_NONE,//Heapの特殊な設定。特になし
 		&resourceDesc,//Resourceの設定
