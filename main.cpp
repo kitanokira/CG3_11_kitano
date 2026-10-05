@@ -20,9 +20,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 	//バニー
-	ObjModel* planeModel = ObjModel::CreateFromOBJ(GetEngineResourcePath("3D"), "plane.obj");
-	WorldTransform planeTransform;
-	planeTransform.Initialize();
+	ObjModel* fanceModel = ObjModel::CreateFromOBJ(GetEngineResourcePath("3D/fence"), "fence.obj");
+	WorldTransform fanceTransform;
+	fanceTransform.Initialize();
 	bool showPlane = true;
 
 	Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -57,7 +57,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　更新処理
 		===================================*/
 		//WorldTransformの更新
-		planeTransform.TransferMatrix();
+		fanceTransform.TransferMatrix();
 
 #ifdef USE_IMGUI
 		//デバックカメラ
@@ -131,8 +131,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		if (ImGui::BeginTabBar("SceneTabs")) {
 
-			if (ImGui::BeginTabItem("Plane")) {
-				planeModel->DrawImGui(planeTransform, "MultiMaterial");
+			if (ImGui::BeginTabItem("Fance")) {
+				fanceModel->DrawImGui(fanceTransform, "MultiMaterial");
 				ImGui::EndTabItem();
 			}
 
@@ -153,7 +153,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		　　　　　描画処理
 		===================================*/
 		if (showSprite)        sprite_->Draw();
-		if (showPlane)       planeModel->Draw(planeTransform, camera);
+		if (showPlane)       fanceModel->Draw(fanceTransform, camera);
 
 
 		// フレーム終了
@@ -163,7 +163,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// ライブラリの終了
 
 	delete sprite_;
-	delete planeModel;
+	delete fanceModel;
 
 
 
