@@ -298,9 +298,6 @@ void DirectXCommon::PreDraw() {
 	commandList_->OMSetRenderTargets(
 		1,&rtvHandles_[backBufferIndex],false,&dsvHandle);
 
-	// ビューポートとシザリング矩形を設定する(毎フレームの最初に1回)
-	commandList_->RSSetViewports(1, &viewport_);
-	commandList_->RSSetScissorRects(1, &scissorRect_);
 
 	//指定した色で画面全体をクリアにする
 	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };
@@ -315,6 +312,9 @@ void DirectXCommon::PreDraw() {
 	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap_.Get()};
 	commandList_->SetDescriptorHeaps(1, descriptorHeaps);
 
+	// ビューポートとシザリング矩形を設定する(毎フレームの最初に1回)
+	commandList_->RSSetViewports(1, &viewport_);
+	commandList_->RSSetScissorRects(1, &scissorRect_);
 }
 
 
@@ -333,8 +333,8 @@ void DirectXCommon::PostDraw() {
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
 	barrier.Transition.pResource = swapChainResources_[backBufferIndex].Get();
+	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
-
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
 	//TransitionBarrierを張る
 	commandList_->ResourceBarrier(1, &barrier);
