@@ -59,11 +59,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		//WorldTransformの更新
 		planeTransform.TransferMatrix();
 
-
+#ifdef USE_IMGUI
 		//デバックカメラ
 		if (Input::IsKeyTrigger(DIK_SPACE)) {
 			isDebugCameraActive = !isDebugCameraActive;
 		}
+#endif
 
 		if (isDebugCameraActive) {
 			debugCamera.Update();
