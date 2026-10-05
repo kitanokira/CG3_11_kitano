@@ -107,7 +107,7 @@ void DirectXCommon::InitializeDevice() {
 	使用するアダプタ(GPU)を決定する
 	=========================*/
 	//使用するアダプタ用の変数。
-	Microsoft::WRL::ComPtr<IDXGIAdapter4> useAdapter;
+	::ComPtr<IDXGIAdapter4> useAdapter;
 	//良い順にアダプタをを頼む
 	for (UINT i = 0; dxgiFactory_->EnumAdapterByGpuPreference(i,
 		DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&useAdapter)) !=
@@ -181,6 +181,14 @@ void DirectXCommon::InitializeCommand() {
 	//コマンドリストを作成
 	hr = device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, commandAllocator_.Get(), nullptr,
 		IID_PPV_ARGS(&commandList_));
+	assert(SUCCEEDED(hr));
+
+	//ロード専用のコマンドアロケータとコマンドリストを作成
+	hr = device_->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&uploadCommandAllocator_));
+	assert(SUCCEEDED(hr));
+
+	hr = device_->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, uploadCommandAllocator_.Get(), nullptr,
+		IID_PPV_ARGS(&uploadCommandList_));
 	assert(SUCCEEDED(hr));
 }
 
@@ -376,6 +384,24 @@ void DirectXCommon::ExecuteCommandList() {
 	commandList_->Reset(commandAllocator_.Get(), nullptr);
 }
 
+//ロード専用コマンドリストの内容をGPUに実行させ、完了を待つ
+//描画用コマンドリストとは別物なので、フレームの途中で呼んでも描画には影響しない
+void DirectXCommon::ExecuteUploadCommandList() {
+
+	HRESULT hr = uploadCommandList_->Close();
+	assert(SUCCEEDED(hr));
+
+	ID3D12CommandList* commandLists[] = { uploadCommandList_.Get() };
+	commandQueue_->ExecuteCommandLists(1, commandLists);
+	WaitForGPU(); // 転送が終わるまで待つ
+
+	//次のロードに備えて、アロケータとリストを初期状態に戻す
+	hr = uploadCommandAllocator_->Reset();
+	assert(SUCCEEDED(hr));
+	hr = uploadCommandList_->Reset(uploadCommandAllocator_.Get(), nullptr);
+	assert(SUCCEEDED(hr));
+}
+
 //GPU待ち処理
 void DirectXCommon::WaitForGPU() {
 	//fenceの値を更新
@@ -397,28 +423,32 @@ void DirectXCommon::WaitForGPU() {
 //================================================================
 //Get関数
 
-const Microsoft::WRL::ComPtr<ID3D12Device> DirectXCommon::GetDevice() const {
+const ::ComPtr<ID3D12Device> DirectXCommon::GetDevice() const {
 	return device_;
 }
 
 
-const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>DirectXCommon::GetSrvDescriptorHeap() const {
+const ::ComPtr<ID3D12DescriptorHeap>DirectXCommon::GetSrvDescriptorHeap() const {
 	return srvDescriptorHeap_;
 }
 
-const Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> DirectXCommon::GetCommandList() const {
+const ::ComPtr<ID3D12GraphicsCommandList> DirectXCommon::GetCommandList() const {
 	return commandList_;
+}
+
+const ::ComPtr<ID3D12GraphicsCommandList> DirectXCommon::GetUploadCommandList() const {
+	return uploadCommandList_;
 }
 
 
 //==================================================================
 //DescriptorHeap作成関数
-Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> DirectXCommon::CreateDescriptorHeap(
+::ComPtr<ID3D12DescriptorHeap> DirectXCommon::CreateDescriptorHeap(
 	D3D12_DESCRIPTOR_HEAP_TYPE heapType,
 	UINT numDescriptors,
 	bool shaderVisible
 ) {
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> descriptorHeap;
+	::ComPtr<ID3D12DescriptorHeap> descriptorHeap;
 	D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc = {};
 	descriptorHeapDesc.Type = heapType;
 	descriptorHeapDesc.NumDescriptors = numDescriptors;
@@ -433,14 +463,14 @@ Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> DirectXCommon::CreateDescriptorHeap
 //==================================================================
 //デスクリプタハンドル取得関数
 D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetCPUDescriptorHandle(
-	const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index) {
+	const ::ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index) {
 	D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = descriptorHeap->GetCPUDescriptorHandleForHeapStart();
 	handleCPU.ptr += static_cast<SIZE_T>(descriptorSize) * index;
 	return handleCPU;
 }
 
 D3D12_GPU_DESCRIPTOR_HANDLE DirectXCommon::GetGPUDescriptorHandle(
-	const Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index) {
+	const ::ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index) {
 	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = descriptorHeap->GetGPUDescriptorHandleForHeapStart();
 	handleGPU.ptr += static_cast<UINT64>(descriptorSize) * index;
 	return handleGPU;
@@ -575,7 +605,7 @@ ComPtr<IDxcBlob> DirectXCommon::CompileShader(
 
 //==================================================================
 //バックバッファのリソースを作る関数
-Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureResource(int32_t width, int32_t height) {
+::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureResource(int32_t width, int32_t height) {
 
 	//生成するリソースの設定
 	D3D12_RESOURCE_DESC resourceDesc{};
@@ -598,7 +628,7 @@ Microsoft::WRL::ComPtr<ID3D12Resource> DirectXCommon::CreateDepthStencilTextureR
 	depthClearValue.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//フォーマット。Resourceと合わせる。
 
 	//Resourceの生成
-	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+	::ComPtr<ID3D12Resource> resource;
 	HRESULT hr = device_->CreateCommittedResource(
 		&heapProperties,//Heapの設定
 		D3D12_HEAP_FLAG_NONE,//Heapの特殊な設定。特になし
@@ -625,7 +655,7 @@ ComPtr<ID3D12Resource>  DirectXCommon::CreateBufferResource(size_t sizeInBytes) 
 	resourceDesc.SampleDesc.Count = 1;
 	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+	::ComPtr<ID3D12Resource> resource;
 	HRESULT hr = device_->CreateCommittedResource(
 		&uploadHeapProperties,
 		D3D12_HEAP_FLAG_NONE,

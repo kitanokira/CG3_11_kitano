@@ -38,7 +38,7 @@ void Engine::Initialize(const wchar_t* title) {
 
 	TextureManager::GetInstance()->Initialize(
 		DirectXCommon::GetInstance()->GetDevice().Get(),
-		DirectXCommon::GetInstance()->GetCommandList().Get());
+		DirectXCommon::GetInstance()->GetUploadCommandList().Get());
 
 	/*=====================
 	 2.5 入力初期化   ← ここがスライドの「DirectX初期化処理の末尾」に対応
@@ -56,8 +56,6 @@ void Engine::Initialize(const wchar_t* title) {
 
 	//White1x1を制作&保存しておく　これ以上前にモデルを作成してはならない!!
 	TextureManager::GetInstance()->CreateWhiteTexture1x1();
-	DirectXCommon::GetInstance()->ExecuteCommandList();
-	TextureManager::GetInstance()->ReleaseIntermediateResources();
 
 	defaultTriangle_ = new Triangle();
 	defaultTriangle_->SetTexture(TextureManager::GetInstance()->GetWhiteTextureSRVHandle());
@@ -162,14 +160,8 @@ void Engine::EndFrame() {
 //===============================================
 //描画処理
 int Engine::LoadTexture(const std::string& filePath) {
-	// 1. 画像ファイルを読み込む
+	// GPUへの転送と一時リソースの片付けはTextureManager側で完結する
 	uint32_t handle = TextureManager::GetInstance()->Load(filePath);
-
-	// 2. 読み込み用のコマンドを即座にGPUに送って実行する（元々mainにあった処理）
-	DirectXCommon::GetInstance()->ExecuteCommandList();
-
-	// 3. 読み込みに使った一時的なゴミ（中間リソース）を綺麗に片付ける
-	TextureManager::GetInstance()->ReleaseIntermediateResources();
 
 	return static_cast<int>(handle);
 }

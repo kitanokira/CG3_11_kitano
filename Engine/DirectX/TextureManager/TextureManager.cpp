@@ -202,10 +202,10 @@ uint32_t TextureManager::RegisterTexture(const DirectX::ScratchImage& mipImages)
 	const DirectX::TexMetadata& metadata = mipImages.GetMetadata();
 
 	// 1. TextureResourceを作る
-	Microsoft::WRL::ComPtr<ID3D12Resource> textureResource = CreateTextureResource(metadata);
+	ComPtr<ID3D12Resource> textureResource = CreateTextureResource(metadata);
 
 	// 2. データを転送する
-	Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource = UploadTextureData(textureResource.Get(), mipImages);
+    ComPtr<ID3D12Resource> intermediateResource = UploadTextureData(textureResource.Get(), mipImages);
 	intermediateResources_.push_back(intermediateResource);
 
 	// 3. SRVを作成する
@@ -219,6 +219,11 @@ uint32_t TextureManager::RegisterTexture(const DirectX::ScratchImage& mipImages)
 	textures_.push_back(data);
 
 	srvIndex_++;
+
+	// 5. ロード専用コマンドリストを実行して転送完了を待ち、一時リソースを片付ける
+	//    (描画用コマンドリストとは別なので、フレームの途中で呼んでも安全)
+	DirectXCommon::GetInstance()->ExecuteUploadCommandList();
+	ReleaseIntermediateResources();
 
 	return handle;
 }

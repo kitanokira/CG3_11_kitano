@@ -33,9 +33,15 @@ public:
 
 	void ExecuteCommandList();//コマンドリストの内容を確定させてGPUに実行させる
 
+	//ロード専用コマンドリストを実行してGPUの完了を待つ(描画用コマンドリストには影響しない)
+	void ExecuteUploadCommandList();
+
 	void WaitForGPU();//GPUが仕事を終えるのを待つ
 
 	const ComPtr<ID3D12GraphicsCommandList> GetCommandList() const;
+
+	//ロード専用コマンドリストを渡す(テクスチャ転送用)
+	const ComPtr<ID3D12GraphicsCommandList> GetUploadCommandList() const;
 
 	//device渡す
 	const ComPtr<ID3D12Device> GetDevice() const;
@@ -115,6 +121,10 @@ private:
 	ComPtr<ID3D12CommandAllocator> commandAllocator_;
 	//コマンドリストを作成
 	ComPtr<ID3D12GraphicsCommandList> commandList_;
+
+	//ロード専用のコマンドアロケータとコマンドリスト(描画とは別に持つ)
+	ComPtr<ID3D12CommandAllocator> uploadCommandAllocator_;
+	ComPtr<ID3D12GraphicsCommandList> uploadCommandList_;
 
 	//スワップチェーンの生成
 	ComPtr<IDXGISwapChain4> swapChain_;

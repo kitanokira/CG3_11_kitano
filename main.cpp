@@ -56,7 +56,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/*==================================
 		　　　　　更新処理
 		===================================*/
-
+		uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/monsterBall.png"));
+		sprite_->SetTexture(uvChecker);
 		//WorldTransformの更新
 		planeTransform.TransferMatrix();
 

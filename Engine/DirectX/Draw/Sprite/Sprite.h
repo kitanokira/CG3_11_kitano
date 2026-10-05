@@ -30,7 +30,7 @@ public:
 
 	~Sprite();
 
-	void SetTextureHandle(uint32_t textureHandle) {
+	void SetTexture(uint32_t textureHandle) {
 		textureHandle_ = textureHandle;
 	}
 	uint32_t GetTextureHandle() const {
