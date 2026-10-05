@@ -82,6 +82,8 @@ void Engine::Initialize(const wchar_t* title) {
 	);
 #endif
 
+	// 時間管理の基準時間を記録する(初期化に時間がかかったあとの、ループ直前に記録したい)
+	TimeManager::Initialize();
 
 }
 
@@ -127,6 +129,9 @@ bool Engine::ProcessMessage() {
 //========================================================
 //フレーム開始処理
 void Engine::BeginFrame() {
+
+	//1/60秒経つまで待ち、deltaTimeを確定する
+	TimeManager::Update();
 
 	//入力情報の更新
 	Input::Update();

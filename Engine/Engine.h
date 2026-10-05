@@ -16,6 +16,7 @@
 #include"DirectX/Draw/Line/LineDrawer.h"
 #include"DirectX/SoundManager/SoundManager.h"
 #include"DirectX/InputManager/InputManager.h"
+#include"Utility/TimeManager.h"
 
 
 // 前方宣言（循環参照を防ぐ）

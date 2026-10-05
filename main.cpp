@@ -56,8 +56,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/*==================================
 		　　　　　更新処理
 		===================================*/
-		uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/monsterBall.png"));
-		sprite_->SetTexture(uvChecker);
 		//WorldTransformの更新
 		planeTransform.TransferMatrix();
 
@@ -88,6 +86,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #ifdef USE_IMGUI
 		// ── メインウィンドウ(カメラ・ライト・表示ON/OFF一覧) ──
 		ImGui::Begin("Scene Control_Engine");
+
+		if (ImGui::CollapsingHeader("Time", ImGuiTreeNodeFlags_DefaultOpen)) {
+			// ImGuiが数フレーム分で平均したFPS(60付近で安定していればOK)
+			ImGui::Text("FPS (average): %.1f", ImGui::GetIO().Framerate);
+			// TimeManagerが測った直近1フレームのFPSとdeltaTime
+			ImGui::Text("FPS (this frame): %.1f", 1.0f / TimeManager::GetUnscaledDeltaTime());
+			ImGui::Text("DeltaTime: %.3f ms", TimeManager::GetUnscaledDeltaTime() * 1000.0f);
+		}
 
 		if (ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen)) {
 			ImGui::DragFloat3("CameraTranslate", &camera.transform_.translate.x, 0.01f, -100.0f, 100.0f);

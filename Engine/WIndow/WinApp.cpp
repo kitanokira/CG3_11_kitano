@@ -1,4 +1,6 @@
 #include "WinApp.h"
+#include <timeapi.h>
+#pragma comment(lib, "winmm.lib")
 // ImGui使う
 #ifdef USE_IMGUI
 #include "Imgui/imgui.h"
@@ -42,6 +44,9 @@ void WinApp::Terminate() {
 }
 
 void WinApp::Initialize(const wchar_t* title) {
+    // システムタイマーの分解能を上げる(sleepの精度を上げてFPS固定を安定させる)
+    timeBeginPeriod(1);
+
     // 1. ウィンドウクラスの登録
     // ウィンドウプロシージャ
     wc_.lpfnWndProc = WindowProc;
