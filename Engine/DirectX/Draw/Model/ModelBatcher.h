@@ -105,7 +105,7 @@ private:
 	static constexpr size_t kQueueCount = 3;
 	std::vector<Request> requests_[kQueueCount];
 
-	// 書き込み用バッファ(Upload Heap)
+	// 書き込み用バッファ(Upload Heap)本体
 	Microsoft::WRL::ComPtr<ID3D12Resource> poolBuffer_;
 	uint8_t* poolMapped_ = nullptr;
 	D3D12_GPU_VIRTUAL_ADDRESS poolGpuAddress_ = 0;

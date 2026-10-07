@@ -70,12 +70,12 @@ void ModelBatcher::Submit(ObjModel* model, const WorldTransform& worldTransform,
 }
 
 bool ModelBatcher::Allocate(size_t sizeBytes, void** outCpuAddress, D3D12_GPU_VIRTUAL_ADDRESS* outGpuAddress) {
-	const size_t alignedSize = AlignUp(sizeBytes, kConstantBufferAlignment);
-	if (poolOffset_ + alignedSize > kPoolSizeBytes) {
+	const size_t alignedSize = AlignUp(sizeBytes, kConstantBufferAlignment);// 256の倍数に、切り上げる
+	if (poolOffset_ + alignedSize > kPoolSizeBytes) {// 足りなければ、失敗
 		return false;
 	}
-	*outCpuAddress = poolMapped_ + poolOffset_;
-	*outGpuAddress = poolGpuAddress_ + poolOffset_;
+	*outCpuAddress = poolMapped_ + poolOffset_;// CPUが、書き込む場所
+	*outGpuAddress = poolGpuAddress_ + poolOffset_;// GPUに、渡す場所
 	poolOffset_ += alignedSize;
 	return true;
 }
@@ -124,24 +124,28 @@ void ModelBatcher::Flush() {
 void ModelBatcher::FlushQueue(std::vector<Request>& requests) {
 	// (モデル、テクスチャ)が同じ注文が、隣り合うように並べ替える
 	// stable_sortなので、同じ組の中では、Submitした順が保たれる
-	std::stable_sort(requests.begin(), requests.end(),
+	std::stable_sort(requests.begin(), requests.end(), // 並べ替え
 		[](const Request& a, const Request& b) {
 			if (a.model != b.model) {
+				//2つの注文の、モデルが違うなら、モデルのアドレスの、小さいほうを、前にする。
 				return a.model < b.model;
 			}
+			//モデルが同じなら、textureHandle の、小さいほうを、前にする。
 			return a.textureHandle < b.textureHandle;
 		});
 
 	// 同じ組ごとに、描く
-	size_t groupBegin = 0;
+	size_t groupBegin = 0;//今、見ている、グループの、先頭の位置
 	while (groupBegin < requests.size()) {
-		size_t groupEnd = groupBegin + 1;
-		while (groupEnd < requests.size() &&
-			requests[groupEnd].model == requests[groupBegin].model &&
-			requests[groupEnd].textureHandle == requests[groupBegin].textureHandle) {
+		size_t groupEnd = groupBegin + 1;//グループの、1つ後ろの位置(グループに含まれない、最初の位置)
+
+		while (groupEnd < requests.size() &&//リストの最後を、超えていない
+			requests[groupEnd].model == requests[groupBegin].model &&//モデルが先頭と、同じ
+			requests[groupEnd].textureHandle == requests[groupBegin].textureHandle) {//テクスチャが、先頭と、同じ
 			++groupEnd;
 		}
 
+		//&requests[groupBegin] は「グループの先頭のアドレス」で、groupEnd - groupBegin が「個数」
 		DrawGroup(&requests[groupBegin], groupEnd - groupBegin);
 		groupBegin = groupEnd;
 	}
@@ -154,6 +158,7 @@ void ModelBatcher::DrawGroup(const Request* group, size_t count) {
 
 	// 256個ずつに区切って描く
 	for (size_t offset = 0; offset < count; offset += kMaxInstancePerDraw) {
+		//「今回の区切りで、何個描くか」を、決める
 		const size_t chunkCount = (std::min)(static_cast<size_t>(kMaxInstancePerDraw), count - offset);
 
 		// この区切りで使う量(行列1つぶん + 各メッシュのMaterial)が、空いているかを先に確認する
@@ -172,7 +177,7 @@ void ModelBatcher::DrawGroup(const Request* group, size_t count) {
 		Allocate(chunkCount * sizeof(ConstBufferDataWorldTransform), &transformCpu, &transformGpu);
 		auto* transforms = static_cast<ConstBufferDataWorldTransform*>(transformCpu);
 		for (size_t i = 0; i < chunkCount; ++i) {
-			transforms[i] = group[offset + i].worldTransform->GetData();
+			transforms[i] = group[offset + i].worldTransform->GetData();//行列を、バッファにコピーする
 		}
 
 		// メッシュごとに、Materialを並べて書いて、描く
@@ -188,7 +193,7 @@ void ModelBatcher::DrawGroup(const Request* group, size_t count) {
 				if (material == nullptr) {
 					material = &model->GetMesh(meshIndex).material;
 				}
-				materials[i] = material->GetData();
+				materials[i] = material->GetData();//	Materialを、バッファにコピーする
 			}
 
 			model->DrawMeshInstanced(meshIndex, transformGpu, materialGpu,

@@ -196,7 +196,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			const Material* material = useInstanceColor ? &batchMaterials[i] : nullptr;
 			if (useBatch) {
 				// 注文を出すだけ。実際に描かれるのは、EndFrameの中
-				ModelBatcher::GetInstance()->Submit(fanceModel, batchTransforms[i], material, -1, RenderQueue::Opaque);
+				ModelBatcher::GetInstance()->Submit(fanceModel, batchTransforms[i], material, -1, RenderQueue::AlphaTest);
 			}
 			else {
 				// 今までの描き方(1個ずつ、その場で描く)
