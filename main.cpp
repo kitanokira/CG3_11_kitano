@@ -8,7 +8,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 1. エンジンの初期化
 	Engine::Initialize(L"CG2");
 
-	int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
+	int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/enemy.png"));
 
 
 	/*==========
@@ -20,15 +20,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 	//バニー
-	ObjModel* fanceModel = ObjModel::CreateFromOBJ(GetEngineResourcePath("3D/fence"), "fence.obj");
+	ObjModel* fanceModel = ObjModel::CreateFromOBJ(GetEngineResourcePath("3D"), "suzanne.obj");
 	WorldTransform fanceTransform;
 	fanceTransform.Initialize();
 	bool showPlane = true;
 
 	// ── バッチ描画(インスタンシング)のテスト用 ──
-	constexpr int kBatchMax = 1000;   // 256を超える数にして、256個ずつの分割もテストする
-	WorldTransform batchTransforms[kBatchMax];
-	Material batchMaterials[kBatchMax];
+	constexpr int kBatchMax = 10000;   // 256を超える数にして、256個ずつの分割もテストする
+	auto batchTransforms = std::make_unique<WorldTransform[]>(kBatchMax);
+	auto batchMaterials = std::make_unique<Material[]>(kBatchMax);
 	for (int i = 0; i < kBatchMax; ++i) {
 		batchTransforms[i].Initialize();
 		// 30列の格子状に並べる
@@ -42,7 +42,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		const float t = static_cast<float>(i) / kBatchMax;
 		batchMaterials[i].SetColor({ 1.0f - t, t, 0.5f, 1.0f });
 	}
-	int batchCount = 100;            // 今フレームで描く数
+	int batchCount = 1;            // 今フレームで描く数
 	bool useBatch = true;            // true: Submit(まとめ描画)、false: 今までのDraw
 	bool useInstanceColor = false;   // true: インスタンスごとの色を使う
 
@@ -204,6 +204,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 		}
 
+		
 
 		// フレーム終了
 		Engine::EndFrame();

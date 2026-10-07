@@ -143,6 +143,7 @@
     <ClCompile Include="DirectX\Draw\Model\ObjModel.cpp" />
     <ClCompile Include="DirectX\Draw\Sphere\Sphere.cpp" />
     <ClCompile Include="DirectX\Draw\Sprite\Sprite.cpp" />
+    <ClCompile Include="DirectX\Draw\Sprite\SpriteBatcher.cpp" />
     <ClCompile Include="DirectX\Draw\Triangle\Triangle.cpp" />
     <ClCompile Include="DirectX\InputManager\GamePad\GamePad.cpp" />
     <ClCompile Include="DirectX\InputManager\InputManager.cpp" />
@@ -185,6 +186,7 @@
     <ClInclude Include="DirectX\Draw\Model\ObjModel.h" />
     <ClInclude Include="DirectX\Draw\Sphere\Sphere.h" />
     <ClInclude Include="DirectX\Draw\Sprite\Sprite.h" />
+    <ClInclude Include="DirectX\Draw\Sprite\SpriteBatcher.h" />
     <ClInclude Include="DirectX\Draw\Triangle\Triangle.h" />
     <ClInclude Include="DirectX\InputManager\GamePad\GamePad.h" />
     <ClInclude Include="DirectX\InputManager\IInputDevice.h" />

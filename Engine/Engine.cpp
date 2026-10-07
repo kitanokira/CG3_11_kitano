@@ -6,6 +6,7 @@
 #include "DirectX/Draw/Triangle/Triangle.h" 
 #include"DirectX/Draw/Sphere/Sphere.h"
 #include"DirectX/Debug/DebugLayer.h"
+#include "DirectX/Draw/Sprite/SpriteBatcher.h" 
 #include <filesystem>
 #include <cstdlib>
 
@@ -41,7 +42,7 @@ void Engine::Initialize(const wchar_t* title) {
 		DirectXCommon::GetInstance()->GetUploadCommandList().Get());
 
 	/*=====================
-	 2.5 入力初期化   ← ここがスライドの「DirectX初期化処理の末尾」に対応
+	 2.5 入力初期化  
 	======================*/
 	Input::Initialize(WinApp::GetInstance());
 
@@ -102,6 +103,7 @@ void Engine::Finalize() {
 
 	delete defaultSphere_;
 	delete defaultTriangle_;
+	SpriteBatcher::Terminate();
 	ModelBatcher::Terminate();
 	LineDrawer::Terminate();
 	Sprite::StaticTerminate();
@@ -146,6 +148,7 @@ void Engine::BeginFrame() {
 
 	LineDrawer::GetInstance()->Reset();
 	ModelBatcher::GetInstance()->Reset(); //貯めた注文と、書き込み用バッファの使用量をリセット
+	SpriteBatcher::GetInstance()->Reset(); //貯めたスプライトの注文をリセット
 	//フレーム開始時に自動でImGuiの受付も始める
 #ifdef USE_IMGUI
 	FrameStartImGui();
@@ -156,9 +159,10 @@ void Engine::BeginFrame() {
 //フレーム終了処理
 void Engine::EndFrame() {
 
-	// Submitされた3Dモデルを、まとめて描く(3D → 線の順)
-	ModelBatcher::GetInstance()->Flush();
+	ModelBatcher::GetInstance()->Flush();     // 3Dを描く
+	SpriteBatcher::GetInstance()->Flush();    // 2Dを、3Dのあとに描く(必ず、手前に出る)
 	LineDrawer::GetInstance()->Draw();
+
 	// 画面を切り替える直前に、溜まったImGuiのコマンドをレンダリングする
 #ifdef USE_IMGUI
 	ImGui::Render();

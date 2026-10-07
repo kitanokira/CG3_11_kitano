@@ -95,7 +95,7 @@ public:
 	}
 
 	/// <summary>
-	/// 描画(PSOのbindも内部で行う)
+	/// 描画の登録(SpriteBatcherに「描いてほしい」を出す。実際に描かれるのはEndFrame)
 	/// </summary>
 	void Draw();
 
@@ -103,19 +103,31 @@ public:
 	/// ImGuiでSpriteのパラメータを編集するUIを表示する
 	/// </summary>
 	void DrawImGui(const char* label = "Sprite");
+
 private:
 	Sprite() = default;
+	// SpriteBatcherが、Flushの中でDrawImmediateを呼べるようにする
+	friend class SpriteBatcher;
 
+	/// <summary>
+	/// その場で描く(PSOのbindも内部で行う)。SpriteBatcher::Flushから呼ばれる
+	/// </summary>
+	void DrawImmediate();
+
+	//基本の初期化Create()から呼ばれる
 	void Initialize(uint32_t textureHandle, Vector2 position, Vector4 color,
 		Vector2 anchorPoint, bool isFlipX, bool isFlipY);
 
 	// dirty_がtrueの時だけワールド行列・UV変換行列を再計算してCBに書き込む
 	void UpdateMatrixIfDirty();
 
+	// ─── 共有リソースの生成 ───
 	static void CreateSharedVertexResource();
+	// ─── 共有リソースの生成 ───
 	static void CreateSharedIndexResource();
 
 	void CreateTransformConstBuffer();
+
 
 	// ─── 共有リソース(全インスタンス共通、static) ───
 	static Microsoft::WRL::ComPtr<ID3D12Resource> sVertexResource_;

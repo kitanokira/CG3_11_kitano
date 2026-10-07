@@ -3,6 +3,7 @@
 #include "../../Renderer/PipelineManager/PipelineManager.h"
 #include "../../TextureManager/TextureManager.h"
 #include "../../../WIndow/WinApp.h"
+#include "SpriteBatcher.h"  
 #ifdef USE_IMGUI
 #include <../externals/imgui/imgui.h>
 #endif
@@ -144,8 +145,14 @@ void Sprite::UpdateMatrixIfDirty() {
 	dirty_ = false;
 }
 
-// ─── 描画 ───
+// ─── 描画の登録(その場では描かない) ───
 void Sprite::Draw() {
+	// 「このスプライトを描いてほしい」と、SpriteBatcherに注文を出す
+	SpriteBatcher::GetInstance()->Submit(this);
+}
+
+// ─── その場で描く(SpriteBatcher::Flushから呼ばれる) ───
+void Sprite::DrawImmediate() {
 	UpdateMatrixIfDirty();
 
 	auto commandList = DirectXCommon::GetInstance()->GetCommandList().Get();
@@ -164,7 +171,6 @@ void Sprite::Draw() {
 
 	commandList->DrawIndexedInstanced(6, 1, 0, 0, 0);
 }
-
 
 void Sprite::DrawImGui(const char* label) {
 #ifdef USE_IMGUI

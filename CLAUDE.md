@@ -40,6 +40,31 @@ Visual Studioを使用している。
 UnityやUnrealEngine、KamataEngineを参考にして、
 ゲームエンジンとして使いやすい構造を目指している。
 
+## 参考にするエンジンの使い分け(最重要)
+
+- 描画・処理の最適化 → UnrealEngine を参考にする
+- エディタの操作性・UI・コンポーネント設計 → Unity を参考にする
+- KamataEngine は、授業の基本実装・初心者向けの構造の参考にする
+
+背景: Bunnyモデルは、30個描いた時点でFPSに揺らぎが出た(ほかのモデルは問題なし。原因は未調査)。
+そのため、グラフィック機能に強いUnrealEngineを参考にして、3Dオブジェクトの描画処理を向上させていく。
+
+# Engine Vision(目指す設計・長期)
+
+エンジンは、Unityのように、Engine層とApp層に分け、ゲーム開発はApp層だけで行える状態を目指す。
+
+- Engine層(EngineLib)とApp層(ゲーム側)を分ける
+- GameObject + Component 方式(Unity風)
+  - GameObjectはTransform(WorldTransform)を必ず持ち、MeshRenderer / SpriteRenderer / Camera / Light / Script などのComponentを組み合わせる
+  - 「3DObject / 2DObject / Light / Camera / UI」は、継承ではなく、Componentの組み合わせを作るプリセット(Createメニュー)として用意する
+- アセット管理: ModelManager / TextureManager / SoundManager が、パスをキーに読み込んで共有する。モデル(形のデータ)と、使う側(MeshRenderer: モデルへの参照 + Material)は分ける
+- 描画: ゲーム側のコードは、直接描かず、描画システムに「描いてほしい」を登録する(Submit)。EndFrameで、Opaque → AlphaTest → Transparent → 2D の順に、まとめて描く。ModelBatcher / SpriteBatcher は、その前身
+- 描画の最適化(UnrealEngine参考): インスタンシング・バッチ化・描画キュー(パス)から進める。静的バッチ(ImGuiのチェックで、初期配置以外は動かせなくする)も予定。効果は、まず計測で確認する
+- Editor(ImGui): Hierarchy / Inspector / Scene View(RenderTexture) / Project(ファイル一覧) / Console。ドラッグ&ドロップで、モデル・テクスチャ・サウンドを導入できるようにする
+- Script: Componentを継承したC++クラス(Start / Update など)
+- シーンの保存・読み込み(JSONなど)
+- 進め方: 既存の設計を壊す大規模な変更はしない。小さな段階に分け、既存のDrawなどを残しながら移行する
+
 # Development Rules
 
 - 既存の設計を確認せず、大規模な構造変更をしない
@@ -48,7 +73,7 @@ UnityやUnrealEngine、KamataEngineを参考にして、
 - 変更した理由を初心者にも分かるように説明する
 - 不明な部分を推測で断定しない
 - 既存のクラスやシステムを尊重する
-- UnityやKamataEngineとの比較説明は歓迎する
+- UnityやUnrealEngine、KamataEngineとの比較説明は歓迎する
 - コードを変更する前に、変更内容と変更するファイルを説明する
 - コードを変更する前に、変更するファイルと変更内容(変更前後のイメージ)を提示し、ユーザーの許可を得てから変更する(許可なしに編集しない)
 - 許可は変更ごとに毎回取る。過去の許可を別の変更に流用しない

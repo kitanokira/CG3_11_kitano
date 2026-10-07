@@ -1,0 +1,113 @@
+残りのタスク一覧(最終更新: 2026-10-07)
+================================================
+※ ファイルは作成時点で空だったため、会話の内容と現状のコードから新しく書き起こした。
+※ 【確認済み】=コードを読んで確認した事実 / 【推測】=未確認の見立て
+
+------------------------------------------------
+■ A. ロード・テクスチャまわり
+------------------------------------------------
+[A1] テクスチャの解放の仕組み(優先度: 高)
+  - TextureManager の textures_ と srvIndex_ は増える一方。SRVは128枠(ImGuiが0番を使うので実質127個)。
+  - シーン切り替えのたびに読むと、いずれ枠が尽きる。
+  - 案: (1) シーン単位でまとめて解放(簡単) / (2) 参照カウントで解放(正確だが実装が増える)
+  - 注意: 白テクスチャ(スロット1)など共通リソースは残す。
+  - 注意: pathToHandle_(パス→ハンドルのキャッシュ)も一緒に消す必要がある。
+  - 【推測】解放したSRVスロットの再利用(フリーリスト)も必要になる。
+
+[A2] シーン切り替え(ステートパターン)の設計(優先度: 高。A1と一緒に設計する)
+  - SceneManager を作る。シーン内では ChangeScene(次) と予約するだけにする。
+  - 実際の切り替え+Initialize(ロード)は、EndFrame後・次のBeginFrame前に行う案。
+  - ロード専用コマンドリストを入れたので必須ではないが、安全面で有効。
+  - ロード画面(ローディングシーン)を挟むかどうかも決める。
+
+[A3] 後片付け(優先度: 低)
+  - DirectXCommon::ExecuteCommandList は、呼び出し元がなくなった(削除するか決める)。
+  - TextureManager::ReleaseIntermediateResources は外から呼ぶ必要がなくなった(private化するか決める)。
+  - ObjModel は TextureManager::Load を直接呼ぶ。Engine::LoadTexture との経路をそろえるか決める。
+
+[A4] 型の不一致の整理(優先度: 低)【確認済み】
+  - Engine::LoadTexture は int を返すが、Sprite::Create(uint32_t textureHandle, ...) は uint32_t を受け取る。
+  - 失敗時に -1 を返す設計にするなら int のままでよいが、今は失敗するとassertで止まるだけ(下のA5参照)。
+
+[A5] ファイルが見つからないときの扱い(優先度: 低)【確認済み】
+  - TextureManager::LoadTexture は読み込み失敗時に assert で止まる(Release構成では無視される)。
+  - ゲーム側から失敗を扱えるようにするか(白テクスチャにフォールバック+ログ出力など)決める。
+
+[A6] バッチ転送(優先度: 低。枚数が増えてから)
+  - 複数テクスチャを、1回のGPU待ちでまとめて転送する(BeginBatch / EndBatch のイメージ)。
+  - 注意: EndBatchまでテクスチャが使えない/中間リソースが一時的に増える。
+
+[A7] 非同期ロード(優先度: さらに先)
+  - ファイル読み込みとミップマップ生成を別スレッドにし、GPU転送だけメインで行う。
+  - このときアップロード専用のフェンスを追加する(今は WaitForGPU と fence_ を共用)。
+
+------------------------------------------------
+■ B. 描画まわり(メモリに記録済み・合意済みの予定)
+------------------------------------------------
+[B1] Bunnyモデルのfps低下の原因調査と対策
+  - 30個でFPSが揺らぐ。バッチでも直らず、頂点数(約14万面)が原因と思われる(計測で確認が必要)。
+  - 対策案: インデックス描画 / LOD / カリング。まず計測してから選ぶ。
+  - FPSはTimeManagerで60固定なので、効果の確認はDrawCall数で行う。
+
+[B2] AL4_Game1(第2のアプリ)の制作
+  - 2-2b(SpriteBatcher)の後に始める予定だった。
+
+[B3] RenderQueue::Transparent の並べ替え(カメラ距離。必要になってから)
+
+[B4] 静的バッチ
+  - ImGuiのチェックで選べるようにし、チェック時は初期配置以外動かせなくする。
+
+[B5] 既存Drawの Submit化(案B)と、全描画物の共通キュー化(大きな変更なので後回し)
+
+[B6] パーティクル(通常Particle / GPUParticle。StructuredBufferを使う)
+  - モデル描画とは独立して設計する。
+
+[B7] フレームごとのGPU待ちの見直し(優先度: 低。最適化の段階で)【確認済み】
+  - DirectXCommon::PostDraw は毎フレーム WaitForGPU() でGPUの完了を待つ。
+  - 【推測】フレームバッファリング(アロケータを複数持ち、GPUが前のフレームを処理中でもCPUが次を準備する)で改善できる可能性がある。UnrealEngine寄りの最適化。計測してから判断する。
+
+------------------------------------------------
+■ C. 安全性・メンテナンス
+------------------------------------------------
+[C1] 生ポインタ(new / delete)の管理(優先度: 中)【確認済み】
+  - main.cpp で Sprite* / ObjModel* を new して delete している。
+  - 今回、ループ内で Sprite::Create を毎フレーム呼ぶとリークする例があった。
+  - Create の戻り値を std::unique_ptr にするかどうか検討する(既存設計との相談)。
+
+[C2] 終了時のリーク検知の確認(優先度: 中)
+  - ReportLiveObjects は atexit で呼ばれる。LIVE_DEVICE の警告が出ていないか、機能追加のたびに確認する。
+
+[C3] .gitignore の [Dd]ebug/ で DebugLayer が追跡されていない問題【確認済み(CLAUDE.md)】
+  - Engine/DirectX/Debug/DebugLayer.{h,cpp} は未追跡。新しくcloneするとビルドできない。
+  - git add -f で追加するか、.gitignore を直す。
+
+[C4] CG3_LE2A_11_kitano.vcxproj の古い IncludePath【確認済み(CLAUDE.md)】
+  - 以前のPC固有のパスが残っている。実際のincludeは Common.props 経由なので、整理してよい。
+
+[C5] 未コミットの変更の整理(優先度: 高。すぐやる)
+  - SpriteBatcher.{h,cpp}(新規)、Sprite、PipelineManager、Engine.cpp、EngineLib.vcxproj、main.cpp、CLAUDE.md。
+  - 区切りのよいところでコミットする(ブランチ名は GE3_xx_yy の規則)。
+
+[C6] Release構成の動作確認(優先度: 低)【推測】
+  - assert が無効になるため、Debugでだけ見つかる問題が隠れる可能性がある。節目でReleaseもビルドして動かす。
+
+------------------------------------------------
+■ D. 長期ビジョン(CLAUDE.md の Engine Vision)
+------------------------------------------------
+  - Engine層(EngineLib)とApp層(ゲーム側)の分離
+  - GameObject + Component 方式(Unity風)。Transformを必ず持ち、MeshRenderer / SpriteRenderer / Camera / Light / Script を組み合わせる
+  - アセット管理: ModelManager / TextureManager / SoundManager(パスをキーに読み込んで共有)
+  - 描画システムへの Submit 方式(Opaque → AlphaTest → Transparent → 2D)
+  - Editor(ImGui): Hierarchy / Inspector / Scene View(RenderTexture) / Project / Console、ドラッグ&ドロップ導入
+  - Script: Componentを継承したC++クラス(Start / Update など)
+  - シーンの保存・読み込み(JSONなど)
+  - 進め方: 既存の設計を壊す大規模変更はしない。小さな段階に分けて移行する。
+
+------------------------------------------------
+■ おすすめの着手順
+------------------------------------------------
+  1. C5 未コミットの変更をコミット
+  2. A1 + A2 を一緒に設計(解放の仕組みとシーン切り替え)
+  3. A3 後片付け
+  4. B1 は計測してから対策を選ぶ
+  5. C1 生ポインタの管理を検討

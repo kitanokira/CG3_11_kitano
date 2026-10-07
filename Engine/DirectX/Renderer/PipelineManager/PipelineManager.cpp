@@ -318,8 +318,8 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device) {
 	psoDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
 
 	D3D12_DEPTH_STENCIL_DESC depth{};//DepthStencilStateの設定
-	depth.DepthEnable = true;//Depyhの機能有効化
-	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;//Depyh値を書き込む
+	depth.DepthEnable = false;//2Dは深度を使わない(描いた順で重ねる)
+	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;//Depth値は書き込まない
 	depth.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;//小さいものを優先して表示する
 	psoDesc.DepthStencilState = depth;
 	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
