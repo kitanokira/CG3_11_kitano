@@ -8,7 +8,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 1. エンジンの初期化
 	Engine::Initialize(L"CG2");
 
-	int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/enemy.png"));
+	int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
 
 
 	/*==========
