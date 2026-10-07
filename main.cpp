@@ -25,6 +25,28 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	fanceTransform.Initialize();
 	bool showPlane = true;
 
+	// ── バッチ描画(インスタンシング)のテスト用 ──
+	constexpr int kBatchMax = 1000;   // 256を超える数にして、256個ずつの分割もテストする
+	WorldTransform batchTransforms[kBatchMax];
+	Material batchMaterials[kBatchMax];
+	for (int i = 0; i < kBatchMax; ++i) {
+		batchTransforms[i].Initialize();
+		// 30列の格子状に並べる
+		batchTransforms[i].translation_ = {
+			static_cast<float>(i % 30 - 15) * 2.5f,
+			static_cast<float>(i / 30) * 2.5f,
+			5.0f };
+
+		batchMaterials[i].Initialize();
+		// インスタンスごとに色を変える(赤から緑へ)
+		const float t = static_cast<float>(i) / kBatchMax;
+		batchMaterials[i].SetColor({ 1.0f - t, t, 0.5f, 1.0f });
+	}
+	int batchCount = 100;            // 今フレームで描く数
+	bool useBatch = true;            // true: Submit(まとめ描画)、false: 今までのDraw
+	bool useInstanceColor = false;   // true: インスタンスごとの色を使う
+
+
 	Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 	Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
 	float   lightIntensity = 1.0f;
@@ -33,6 +55,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	DebugCamera debugCamera;
 	bool isDebugCameraActive = false;
 	camera.Initialize();
+	ModelBatcher::GetInstance()->SetCamera(&camera);   // まとめ描画で使うカメラ(最初に1回だけ)
 	camera.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
 	Vector3 activeCameraWorldPosition = camera.transform_.translate;
 
@@ -58,6 +81,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===================================*/
 		//WorldTransformの更新
 		fanceTransform.TransferMatrix();
+		for (int i = 0; i < batchCount; ++i) {
+			batchTransforms[i].TransferMatrix();
+		}
 
 #ifdef USE_IMGUI
 		//デバックカメラ
@@ -115,6 +141,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		}
 
+		if (ImGui::CollapsingHeader("Batch Test", ImGuiTreeNodeFlags_DefaultOpen)) {
+			ImGui::Checkbox("Use Batch (Submit)", &useBatch);
+			ImGui::Checkbox("Per-instance color", &useInstanceColor);
+			ImGui::SliderInt("Count", &batchCount, 0, kBatchMax);
+
+			// DrawInstanced を呼ぶ回数の目安(メッシュ数 × 区切りの数)
+			const int meshCount = static_cast<int>(fanceModel->GetMeshCount());
+			const int chunkCount = (batchCount + 255) / 256;
+			ImGui::Text("DrawCall (expected): %d", useBatch ? meshCount * chunkCount : meshCount * batchCount);
+		}
+
 		if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
 			if (ImGui::Combo("3D BlendMode", &blendMode3DIndex, kBlendModeNames, kCountOfBlendMode)) {
 				SetBlendMode3D(static_cast<BlendMode>(blendMode3DIndex));
@@ -154,6 +191,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		===================================*/
 		if (showSprite)        sprite_->Draw();
 		if (showPlane)       fanceModel->Draw(fanceTransform, camera);
+
+		for (int i = 0; i < batchCount; ++i) {
+			const Material* material = useInstanceColor ? &batchMaterials[i] : nullptr;
+			if (useBatch) {
+				// 注文を出すだけ。実際に描かれるのは、EndFrameの中
+				ModelBatcher::GetInstance()->Submit(fanceModel, batchTransforms[i], material, -1, RenderQueue::Opaque);
+			}
+			else {
+				// 今までの描き方(1個ずつ、その場で描く)
+				fanceModel->Draw(batchTransforms[i], camera, material);
+			}
+		}
 
 
 		// フレーム終了

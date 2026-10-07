@@ -37,7 +37,7 @@ A DirectX 12 mini-engine written as a school project (comments are in Japanese).
 
 Visual Studioを使用している。
 
-UnityやKamataEngineを参考にして、
+UnityやUnrealEngine、KamataEngineを参考にして、
 ゲームエンジンとして使いやすい構造を目指している。
 
 # Development Rules

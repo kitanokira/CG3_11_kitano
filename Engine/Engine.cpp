@@ -67,6 +67,8 @@ void Engine::Initialize(const wchar_t* title) {
 
 	LineDrawer::GetInstance()->Initialize();
 
+	// 同じモデルの大量描画(インスタンシング)用
+	ModelBatcher::GetInstance()->Initialize();
 
 	//サウンド管理を初期化
 	soundManager_.Initialize();
@@ -100,6 +102,7 @@ void Engine::Finalize() {
 
 	delete defaultSphere_;
 	delete defaultTriangle_;
+	ModelBatcher::Terminate();
 	LineDrawer::Terminate();
 	Sprite::StaticTerminate();
 
@@ -142,6 +145,7 @@ void Engine::BeginFrame() {
 	PipelineManager::GetInstance()->ResetBoundState(); //フレーム頭でバインド状態をリセット
 
 	LineDrawer::GetInstance()->Reset();
+	ModelBatcher::GetInstance()->Reset(); //貯めた注文と、書き込み用バッファの使用量をリセット
 	//フレーム開始時に自動でImGuiの受付も始める
 #ifdef USE_IMGUI
 	FrameStartImGui();
@@ -152,6 +156,8 @@ void Engine::BeginFrame() {
 //フレーム終了処理
 void Engine::EndFrame() {
 
+	// Submitされた3Dモデルを、まとめて描く(3D → 線の順)
+	ModelBatcher::GetInstance()->Flush();
 	LineDrawer::GetInstance()->Draw();
 	// 画面を切り替える直前に、溜まったImGuiのコマンドをレンダリングする
 #ifdef USE_IMGUI

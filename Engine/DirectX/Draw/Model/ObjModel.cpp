@@ -137,6 +137,39 @@ void ObjModel::Draw(const WorldTransform& worldTransform, const Camera& camera,
 	DrawInternal(worldTransform, camera, textureHandle, material);
 }
 
+// ─── 1メッシュをインスタンシングで描く(ModelBatcher用) ───
+void ObjModel::DrawMeshInstanced(uint32_t meshIndex,
+	D3D12_GPU_VIRTUAL_ADDRESS transformAddress,
+	D3D12_GPU_VIRTUAL_ADDRESS materialAddress,
+	const Camera& camera, int textureHandle, uint32_t instanceCount) {
+
+	assert(meshIndex < meshes_.size());
+	assert(instanceCount > 0);
+
+	auto commandList = DirectXCommon::GetInstance()->GetCommandList().Get();
+
+	PipelineManager::GetInstance()->Bind(commandList, PipelineKind::Object3D);
+	LightManager::GetInstance()->Bind(commandList);
+
+	const Mesh& mesh = meshes_[meshIndex];
+
+	//textureの指定
+	D3D12_GPU_DESCRIPTOR_HANDLE useTexture = mesh.textureHandle;
+	if (textureHandle >= 0) {
+		useTexture = TextureManager::GetInstance()->GetSRVHandle(static_cast<uint32_t>(textureHandle));
+	}
+
+	commandList->IASetVertexBuffers(0, 1, &mesh.vertexBufferView);
+
+	// DrawInternalと同じ渡し方。MaterialとTransformは、N個ぶんの配列のアドレスを渡す
+	commandList->SetGraphicsRootConstantBufferView(0, materialAddress);                          // Material配列 (PS, b0)
+	commandList->SetGraphicsRootConstantBufferView(1, transformAddress);                         // 行列配列 (VS, b0)
+	commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());            // Camera (VS, b1)
+	commandList->SetGraphicsRootDescriptorTable(3, useTexture);                                  // Texture
+	commandList->SetGraphicsRootConstantBufferView(5, camera.GetGPUVirtualAddressForPS());
+	commandList->DrawInstanced(mesh.vertexCount, instanceCount, 0, 0);
+}
+
 // ─── 実際の描画処理 ───
 void ObjModel::DrawInternal(const WorldTransform& worldTransform, const Camera& camera,
 	int textureHandle, const Material* material) {

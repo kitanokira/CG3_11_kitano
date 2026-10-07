@@ -2,6 +2,7 @@
 #include"Transform.h"
 #include <d3d12.h>
 #include <wrl.h>
+#include <cassert>
 
 // GPUに転送するデータ
 struct ConstBufferDataWorldTransform {
@@ -29,6 +30,16 @@ public:
     /// </summary>
     D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const {
         return constBuffer_->GetGPUVirtualAddress();
+    }
+
+    /// <summary>
+    /// GPUに転送済みのデータ(ワールド行列など)を読む
+    /// まとめ描画で、複数のデータを1つのバッファに並べるときに使う
+    /// Initialize後、TransferMatrixを呼んだあとの値が返る
+    /// </summary>
+    const ConstBufferDataWorldTransform& GetData() const {
+        assert(constMap_);
+        return *constMap_;
     }
 
     // トランスフォーム(ImGuiなどから直接いじれるように公開)

@@ -75,6 +75,21 @@ public:
 		int textureHandle,
 		const Material* material = nullptr);
 
+	/// <summary>
+	/// 1つのメッシュを、インスタンシングで描く(ModelBatcherから呼ばれる)
+	/// 既存のDrawとは別。行列とMaterialは、N個ぶんを並べたバッファのアドレスで受け取る
+	/// </summary>
+	/// <param name="meshIndex">モデルの何番目のメッシュを描くか</param>
+	/// <param name="transformAddress">並べた行列(N個)の、GPU上のアドレス</param>
+	/// <param name="materialAddress">並べたMaterial(N個)の、GPU上のアドレス</param>
+	/// <param name="camera">カメラ</param>
+	/// <param name="textureHandle">差し替えるテクスチャ。-1なら、メッシュ自身のテクスチャを使う</param>
+	/// <param name="instanceCount">何個描くか(Object3d.hlsliのMAX_INSTANCE以下)</param>
+	void DrawMeshInstanced(uint32_t meshIndex,
+		D3D12_GPU_VIRTUAL_ADDRESS transformAddress,
+		D3D12_GPU_VIRTUAL_ADDRESS materialAddress,
+		const Camera& camera, int textureHandle, uint32_t instanceCount);
+
 
 	Mesh& GetMesh(uint32_t meshIndex);
 

@@ -3,6 +3,7 @@
 #include"Color.h"
 #include <d3d12.h>
 #include <wrl.h>
+#include <cassert>
 
 enum class LightingMode {
 	None,
@@ -45,6 +46,15 @@ public:
 
 	D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const {
 		return constBuffer_->GetGPUVirtualAddress();
+	}
+
+	/// <summary>
+	/// GPUに転送済みのデータ(色、UV変換など)を読む
+	/// まとめ描画で、複数のMaterialを1つのバッファに並べるときに使う
+	/// </summary>
+	const MaterialData& GetData() const {
+		assert(constMap_);
+		return *constMap_;
 	}
 
 	/// <summary>
