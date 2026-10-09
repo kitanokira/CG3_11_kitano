@@ -23,6 +23,16 @@ public:
 
 	// ---- 生データがそのまま欲しい人向け ----
 
+	
+	/*　こんな感じに使える　まだない操作、特殊な操作をしたい人向け
+	XINPUT_STATE state;
+	gamePad.GetState(state);
+
+	if (state.Gamepad.sThumbLX > 10000) {
+		// 自分で右スティックの判定をする
+	}
+	*/
+
 	/// <summary>
 	/// 現フレームの情報
 	/// </summary>
