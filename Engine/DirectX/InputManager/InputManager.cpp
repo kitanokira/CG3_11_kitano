@@ -1,5 +1,5 @@
 #include "InputManager.h"
-#include "../../WIndow/WinApp.h"
+#include "../../Window/WinApp.h"
 #include <cassert>
 
 // ---- staticメンバ変数の実体(プログラム中に1つだけ存在する) ----
@@ -17,7 +17,7 @@ void Input::Initialize(WinApp* winApp) {
 	HWND hWnd = winApp->GetHwnd();
 
 	// 1. DirectInput全体のオブジェクトを、ここで1回だけ作る
-	HRESULT result = DirectInput8Create(
+	[[maybe_unused]] HRESULT result = DirectInput8Create(
 		hInstance,
 		DIRECTINPUT_VERSION,
 		IID_IDirectInput8,

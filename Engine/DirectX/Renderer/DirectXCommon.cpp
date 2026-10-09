@@ -2,7 +2,7 @@
 #include <format>
 #include "../../Utility/Logger.h"
 #include "../../Utility/StringUtility.h"
-#include"../../WIndow/WinApp.h"
+#include"../../Window/WinApp.h"
 #include"../Debug/DebugLayer.h"
 #include "../externals/imgui/imgui.h"
 #include "../externals/imgui/imgui_impl_dx12.h"
@@ -454,7 +454,7 @@ const ::ComPtr<ID3D12GraphicsCommandList> DirectXCommon::GetUploadCommandList() 
 	descriptorHeapDesc.NumDescriptors = numDescriptors;
 	descriptorHeapDesc.Flags = shaderVisible ? D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE : D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
 
-	HRESULT hr = device_->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&descriptorHeap));
+	[[maybe_unused]] HRESULT hr = device_->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&descriptorHeap));
 	assert(SUCCEEDED(hr));
 
 	return descriptorHeap;
@@ -629,7 +629,7 @@ ComPtr<IDxcBlob> DirectXCommon::CompileShader(
 
 	//Resourceの生成
 	::ComPtr<ID3D12Resource> resource;
-	HRESULT hr = device_->CreateCommittedResource(
+	[[maybe_unused]] HRESULT hr = device_->CreateCommittedResource(
 		&heapProperties,//Heapの設定
 		D3D12_HEAP_FLAG_NONE,//Heapの特殊な設定。特になし
 		&resourceDesc,//Resourceの設定
@@ -656,7 +656,7 @@ ComPtr<ID3D12Resource>  DirectXCommon::CreateBufferResource(size_t sizeInBytes) 
 	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
 	::ComPtr<ID3D12Resource> resource;
-	HRESULT hr = device_->CreateCommittedResource(
+	[[maybe_unused]] HRESULT hr = device_->CreateCommittedResource(
 		&uploadHeapProperties,
 		D3D12_HEAP_FLAG_NONE,
 		&resourceDesc,

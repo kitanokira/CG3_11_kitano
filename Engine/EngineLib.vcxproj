@@ -165,7 +165,7 @@
     <ClCompile Include="Utility\Logger.cpp" />
     <ClCompile Include="Utility\StringUtility.cpp" />
     <ClCompile Include="Utility\TimeManager.cpp" />
-    <ClCompile Include="WIndow\WinApp.cpp" />
+    <ClCompile Include="Window\WinApp.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\externals\imgui\imconfig.h" />
@@ -203,6 +203,7 @@
     <ClInclude Include="DirectX\TextureManager\TextureManager.h" />
     <ClInclude Include="Dump\ExceptionHandler.h" />
     <ClInclude Include="Engine.h" />
+    <ClInclude Include="Game.h" />
     <ClInclude Include="Math\Color.h" />
     <ClInclude Include="Math\DirectStruct.h" />
     <ClInclude Include="Math\Material.h" />
@@ -213,7 +214,7 @@
     <ClInclude Include="Utility\Logger.h" />
     <ClInclude Include="Utility\StringUtility.h" />
     <ClInclude Include="Utility\TimeManager.h" />
-    <ClInclude Include="WIndow\WinApp.h" />
+    <ClInclude Include="Window\WinApp.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\Object3d.hlsli" />

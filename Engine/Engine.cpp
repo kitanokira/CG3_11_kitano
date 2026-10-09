@@ -1,5 +1,5 @@
 #include"Engine.h"
-#include "WIndow/WinApp.h"
+#include "Window/WinApp.h"
 #include "Dump/ExceptionHandler.h"
 #include "DirectX/TextureManager/TextureManager.h"
 #include "../externals/imgui/ImguiManager.h"
@@ -19,7 +19,7 @@ Sphere* Engine::defaultSphere_ = nullptr;
 //初期化処理
 void Engine::Initialize(const wchar_t* title) {
 	SetExceptionHandler();
-	HRESULT hr = CoInitializeEx(0, COINIT_MULTITHREADED);
+	[[maybe_unused]] HRESULT hr = CoInitializeEx(0, COINIT_MULTITHREADED);
 	assert(SUCCEEDED(hr));
 
 	//コンソールをUTF-8にする

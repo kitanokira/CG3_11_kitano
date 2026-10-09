@@ -426,7 +426,10 @@ void PipelineManager::CreatePrimitivePipeline(ID3D12Device* device) {
 
 void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind) {
 
-	const BlendMode blendMode = currentBlend_[static_cast<size_t>(kind)];
+	// Primitive(線)はNoneのPSOしか作っていないので、常にNone固定にする
+	const BlendMode blendMode = (kind == PipelineKind::Primitive)
+		? kBlendModeNone
+		: currentBlend_[static_cast<size_t>(kind)];
 
 	// 同じ種類が連続している場合は何もしない（軽量化、必須ではないが安全）
 	if (!firstBind_ && boundKind_ == kind && boundBlend_ == blendMode) return;

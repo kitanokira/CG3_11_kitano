@@ -1,6 +1,6 @@
 #include "Camera.h"
 #include "../DirectXCommon.h"
-#include "../../../WIndow/WinApp.h"
+#include "../../../Window/WinApp.h"
 
 Camera::Camera() {
     // 画面サイズからアスペクト比を決める

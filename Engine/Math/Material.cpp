@@ -36,7 +36,7 @@ void Material::TransferData() {
 	constMap_->specularColor = specularColor_;
 }
 
-void Material::DrawImGui(const char* label) {
+void Material::DrawImGui([[maybe_unused]] const char* label) {
 #ifdef USE_IMGUI
 	
 	ImGui::PushID(this);

@@ -1,6 +1,7 @@
 #pragma once
 #include <Windows.h>
 #include <string>
+#include <type_traits>
 
 #include"Math/Transform.h"
 #include"Math/Material.h"
@@ -18,6 +19,7 @@
 #include"DirectX/SoundManager/SoundManager.h"
 #include"DirectX/InputManager/InputManager.h"
 #include"Utility/TimeManager.h"
+#include"Game.h"
 
 
 // 前方宣言（循環参照を防ぐ）
@@ -45,6 +47,33 @@ public:
 
 	// 終了処理（delete関係を全部ここでやる）
 	static void Finalize();
+
+	// 初期化 → ループ → 終了処理を、全部エンジンが持つ
+	// T は Game を継承したクラス。使い方: Engine::Run<MyGame>(L"CG2");
+	template <class T>
+	static void Run(const wchar_t* title) {
+		static_assert(std::is_base_of_v<Game, T>, "TはGameを継承してください");
+
+		// 例外などで途中で抜けても、必ずFinalizeを呼ぶ見張り番
+		struct FinalizeGuard {
+			~FinalizeGuard() { Engine::Finalize(); }
+		};
+
+		Initialize(title);
+		FinalizeGuard guard;
+
+		{
+			T game; // Initializeの後に作る。このスコープを抜けると、Finalizeより先に解放される
+			game.Start();
+
+			while (ProcessMessage()) {
+				BeginFrame();
+				game.Update();
+				game.Draw();
+				EndFrame();
+			}
+		}
+	}
 
 	// メインループの実行判定（WinAppのメッセージ処理を身代わりする）
 	static bool ProcessMessage();

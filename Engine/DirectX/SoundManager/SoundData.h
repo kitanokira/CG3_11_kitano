@@ -2,13 +2,14 @@
 #include<cstdint>
 //#include<Windows.h>
 #include <mmreg.h>
+#include <vector>
 
 //音声データ
 struct SoundData {
     //波形フォーマット
     WAVEFORMATEX wfex;
-    //バッファの先頭アドレス
-    BYTE* pBuffer;
+    //波形データ(メモリはvectorが自動で管理する)
+    std::vector<BYTE> buffer;
     //バッファのサイズ
     unsigned int bufferSize;
 };

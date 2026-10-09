@@ -54,7 +54,7 @@ uint32_t TextureManager::CreateWhiteTexture1x1() {
 
 	// 1x1、RGBA各8bit、ミップマップなしの画像データを自前で用意する
 	DirectX::ScratchImage image{};
-	HRESULT hr = image.Initialize2D(DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, 1);
+	[[maybe_unused]] HRESULT hr = image.Initialize2D(DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, 1);
 	assert(SUCCEEDED(hr));
 
 	// 1ピクセル分の色データを書き込む(RGBA = 255,255,255,255 = 真っ白)
@@ -133,7 +133,7 @@ Microsoft::WRL::ComPtr<ID3D12Resource> TextureManager::CreateTextureResource(con
 
 	//Resourceの生成
 	Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-	HRESULT hr = device_->CreateCommittedResource(
+	[[maybe_unused]] HRESULT hr = device_->CreateCommittedResource(
 		&heapProperties,//Heapの設定
 		D3D12_HEAP_FLAG_NONE,//Heapの特殊な設定。特になし
 		&resourceDesc,//Resourceの設定

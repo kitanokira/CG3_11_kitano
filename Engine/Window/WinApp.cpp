@@ -85,11 +85,15 @@ void WinApp::Initialize(const wchar_t* title) {
 
 bool WinApp::ProcessMessage() {
     MSG msg{};
-    if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
+    // キューが空になるまで、溜まったメッセージを全部処理する
+    while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
+        if (msg.message == WM_QUIT) {
+            return false; // 終了メッセージを見つけたらすぐ抜ける
+        }
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }
-    return msg.message != WM_QUIT;
+    return true;
 }
 
 void WinApp::TerminateWindow() {

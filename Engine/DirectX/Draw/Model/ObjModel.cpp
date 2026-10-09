@@ -211,7 +211,7 @@ void ObjModel::DrawInternal(const WorldTransform& worldTransform, const Camera& 
 
 
 // ─── ImGuiでMaterial編集 ───
-void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
+void ObjModel::DrawImGui([[maybe_unused]] WorldTransform& worldTransform, [[maybe_unused]] const char* label) {
 #ifdef USE_IMGUI
 
 	ImGui::PushID(this);
@@ -241,7 +241,7 @@ void ObjModel::DrawImGui(WorldTransform& worldTransform, const char* label) {
 #endif
 }
 
-void ObjModel::DrawTextureSwitchImGui(const std::vector<std::pair<std::string, uint32_t>>& textureOptions) {
+void ObjModel::DrawTextureSwitchImGui([[maybe_unused]] const std::vector<std::pair<std::string, uint32_t>>& textureOptions) {
 #ifdef USE_IMGUI
 
 	ImGui::PushID(this);

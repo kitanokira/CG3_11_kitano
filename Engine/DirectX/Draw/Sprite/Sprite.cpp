@@ -2,7 +2,7 @@
 #include"../../Renderer/DirectXCommon.h"
 #include "../../Renderer/PipelineManager/PipelineManager.h"
 #include "../../TextureManager/TextureManager.h"
-#include "../../../WIndow/WinApp.h"
+#include "../../../Window/WinApp.h"
 #include "SpriteBatcher.h"  
 #ifdef USE_IMGUI
 #include <../externals/imgui/imgui.h>

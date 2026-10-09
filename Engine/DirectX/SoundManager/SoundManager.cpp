@@ -49,7 +49,7 @@ uint32_t SoundManager::LoadWave(const std::string& filePath) {
 
 	// 現在の要素数がそのまま新しいハンドル(index)になる
 	uint32_t handle = static_cast<uint32_t>(soundDataContainer_.size());
-	soundDataContainer_.push_back(soundData);
+	soundDataContainer_.push_back(std::move(soundData));
 
 	return handle;
 }
@@ -75,7 +75,7 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume, f
 		// 再生が終わっているので、同じVoiceを使い回して再生し直す
 		const SoundData& soundData = soundDataContainer_[soundHandle];
 		XAUDIO2_BUFFER buf{};
-		buf.pAudioData = soundData.pBuffer;
+		buf.pAudioData = soundData.buffer.data();
 		buf.AudioBytes = soundData.bufferSize;
 		buf.Flags = XAUDIO2_END_OF_STREAM;
 		buf.LoopCount = loopCount;
@@ -98,7 +98,7 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume, f
 
 	//再生する波形データの設定
 	XAUDIO2_BUFFER buf{};//<<「どのデータを、どれだけ再生するか」を指定するための構造体
-	buf.pAudioData = soundData.pBuffer;//波形データの先頭アドレス
+	buf.pAudioData = soundData.buffer.data();//波形データの先頭アドレス
 	buf.AudioBytes = soundData.bufferSize;//「このボイスに、このデータを流し込む」の準備
 	buf.Flags = XAUDIO2_END_OF_STREAM;//「このバッファがデータの最後です」というフラグ
 	buf.LoopCount = loopCount;
@@ -224,12 +224,11 @@ SoundData SoundManager::LoadAudioFile(const std::string& filePath) {
 
 	}
 
-	// SoundData形式に詰め替え(pBufferはWAVと同じくnew[]で持たせてUnloadと整合させる)
+	// SoundData形式に詰め替え(bufferはvectorなので、コピーせず中身を移すだけ)
 	SoundData soundData{};
 	soundData.wfex = *pWfx;
 	soundData.bufferSize = static_cast<unsigned int>(pcmData.size());
-	soundData.pBuffer = new BYTE[pcmData.size()];
-	memcpy(soundData.pBuffer, pcmData.data(), pcmData.size());
+	soundData.buffer = std::move(pcmData);
 
 	// 後片付け
 	CoTaskMemFree(pWfx);
@@ -241,9 +240,8 @@ SoundData SoundManager::LoadAudioFile(const std::string& filePath) {
 // 1つの音声データを解放する
 void SoundManager::Unload(SoundData* soundData) {
 	// バッファのメモリを解放
-	delete[] soundData->pBuffer;
+	std::vector<BYTE>().swap(soundData->buffer);
 
-	soundData->pBuffer = nullptr;
 	soundData->bufferSize = 0;
 	soundData->wfex = {};
 }

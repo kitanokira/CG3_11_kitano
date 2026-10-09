@@ -1,116 +1,118 @@
 #include<Windows.h>
 #include<Engine.h>
+#include <memory>
 #include <../externals/imgui/imgui.h>
 
 
-//Windowsアプリでエントリーポイント(main関数)
-int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
-	// 1. エンジンの初期化
-	Engine::Initialize(L"CG2");
+// このアプリ(ゲーム側)の中身。
+// 初期化・メインループ・終了処理は Engine::Run が持つので、ここには書かない。
+// メンバのunique_ptrなどは、Engine::Finalizeより前に自動で解放される。
+class MyGame : public Game {
+public:
+	// 最初に1回だけ: 読み込みと生成
+	void Start() override {
+		int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
 
-	int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
+		sprite_.reset(Sprite::Create(uvChecker, { 125, 125 }));
 
+		//バニー
+		fanceModel_.reset(ObjModel::CreateFromOBJ(GetEngineResourcePath("3D"), "suzanne.obj"));
+		fanceTransform_.Initialize();
 
-	/*==========
-	変数の宣言
-	===========*/
-	Sprite* sprite_ = nullptr;
-	sprite_ = Sprite::Create(uvChecker, { 125, 125 });
-	bool showSprite = true;
+		// ── バッチ描画(インスタンシング)のテスト用 ──
+		batchTransforms_ = std::make_unique<WorldTransform[]>(kBatchMax);
+		batchMaterials_ = std::make_unique<Material[]>(kBatchMax);
+		for (int i = 0; i < kBatchMax; ++i) {
+			batchTransforms_[i].Initialize();
+			// 30列の格子状に並べる
+			batchTransforms_[i].translation_ = {
+				static_cast<float>(i % 30 - 15) * 2.5f,
+				static_cast<float>(i / 30) * 2.5f,
+				5.0f };
 
+			batchMaterials_[i].Initialize();
+			// インスタンスごとに色を変える(赤から緑へ)
+			const float t = static_cast<float>(i) / kBatchMax;
+			batchMaterials_[i].SetColor({ 1.0f - t, t, 0.5f, 1.0f });
+		}
 
-	//バニー
-	ObjModel* fanceModel = ObjModel::CreateFromOBJ(GetEngineResourcePath("3D"), "suzanne.obj");
-	WorldTransform fanceTransform;
-	fanceTransform.Initialize();
-	bool showPlane = true;
+		camera_.Initialize();
+		ModelBatcher::GetInstance()->SetCamera(&camera_);   // まとめ描画で使うカメラ(最初に1回だけ)
+		camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
+		activeCameraWorldPosition_ = camera_.transform_.translate;
 
-	// ── バッチ描画(インスタンシング)のテスト用 ──
-	constexpr int kBatchMax = 10000;   // 256を超える数にして、256個ずつの分割もテストする
-	auto batchTransforms = std::make_unique<WorldTransform[]>(kBatchMax);
-	auto batchMaterials = std::make_unique<Material[]>(kBatchMax);
-	for (int i = 0; i < kBatchMax; ++i) {
-		batchTransforms[i].Initialize();
-		// 30列の格子状に並べる
-		batchTransforms[i].translation_ = {
-			static_cast<float>(i % 30 - 15) * 2.5f,
-			static_cast<float>(i / 30) * 2.5f,
-			5.0f };
+		LineDrawer::GetInstance()->SetCamera(&camera_); // LineDrawerにカメラをセット(最初に1回だけ)
 
-		batchMaterials[i].Initialize();
-		// インスタンスごとに色を変える(赤から緑へ)
-		const float t = static_cast<float>(i) / kBatchMax;
-		batchMaterials[i].SetColor({ 1.0f - t, t, 0.5f, 1.0f });
+		sound_ = Engine::LoadSound(GetEngineResourcePath("sanpo.wav"));
 	}
-	int batchCount = 1;            // 今フレームで描く数
-	bool useBatch = true;            // true: Submit(まとめ描画)、false: 今までのDraw
-	bool useInstanceColor = false;   // true: インスタンスごとの色を使う
 
+	// 毎フレーム: 更新
+	void Update() override {
+		Engine::PlayAudio(sound_, true, 1.0f, 1.0f);
 
-	Vector4 lightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
-	Vector3 lightDirection = { 0.0f, -1.0f, 0.0f };
-	float   lightIntensity = 1.0f;
-
-	Camera camera;
-	DebugCamera debugCamera;
-	bool isDebugCameraActive = false;
-	camera.Initialize();
-	ModelBatcher::GetInstance()->SetCamera(&camera);   // まとめ描画で使うカメラ(最初に1回だけ)
-	camera.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
-	Vector3 activeCameraWorldPosition = camera.transform_.translate;
-
-	int blendMode3DIndex = kBlendModeNormal;
-	int blendMode2DIndex = kBlendModeNormal;
-
-	const char* kBlendModeNames[] = {
-	  "None",
-	  "Normal",
-	  "Add",
-	  "Subtract",
-	  "Multiply",
-	  "Screen",
-	};
-
-	//ウィンドウのxボタンがおされるまでループ
-	while (Engine::ProcessMessage()) {
-
-		// フレーム開始
-		Engine::BeginFrame();
 		/*==================================
 		　　　　　更新処理
 		===================================*/
 		//WorldTransformの更新
-		fanceTransform.TransferMatrix();
-		for (int i = 0; i < batchCount; ++i) {
-			batchTransforms[i].TransferMatrix();
+		fanceTransform_.TransferMatrix();
+		for (int i = 0; i < batchCount_; ++i) {
+			batchTransforms_[i].TransferMatrix();
 		}
 
 #ifdef USE_IMGUI
 		//デバックカメラ
 		if (Input::IsKeyTrigger(DIK_SPACE)) {
-			isDebugCameraActive = !isDebugCameraActive;
+			isDebugCameraActive_ = !isDebugCameraActive_;
 		}
 #endif
 
-		if (isDebugCameraActive) {
-			debugCamera.Update();
+		if (isDebugCameraActive_) {
+			debugCamera_.Update();
 
 			// デバッグカメラの行列だけをcameraにコピーする
-			camera.matView = debugCamera.GetCamera().matView;
-			camera.matProjection = debugCamera.GetCamera().matProjection;
-			camera.TransferMatrix();
+			camera_.matView = debugCamera_.GetCamera().matView;
+			camera_.matProjection = debugCamera_.GetCamera().matProjection;
+			camera_.TransferMatrix();
 
-			activeCameraWorldPosition = debugCamera.GetCamera().GetWorldPosition();
+			activeCameraWorldPosition_ = debugCamera_.GetCamera().GetWorldPosition();
 
 		}
 		else {
-			camera.Update(); // ImGuiで直接camera.transform_をいじる
+			camera_.Update(); // ImGuiで直接camera.transform_をいじる
 		}
 
 		//ライト
-		Engine::SetDirectionalLight(lightColor, Normalize(lightDirection), lightIntensity);
+		Engine::SetDirectionalLight(lightColor_, Normalize(lightDirection_), lightIntensity_);
 
 #ifdef USE_IMGUI
+		DrawImGui();
+#endif
+	}
+
+	// 毎フレーム: 描画の登録
+	void Draw() override {
+		/*==================================
+		　　　　　描画処理
+		===================================*/
+		if (showSprite_)  sprite_->Draw();
+		if (showPlane_)   fanceModel_->Draw(fanceTransform_, camera_);
+
+		for (int i = 0; i < batchCount_; ++i) {
+			const Material* material = useInstanceColor_ ? &batchMaterials_[i] : nullptr;
+			if (useBatch_) {
+				// 注文を出すだけ。実際に描かれるのは、EndFrameの中
+				ModelBatcher::GetInstance()->Submit(fanceModel_.get(), batchTransforms_[i], material, -1, RenderQueue::AlphaTest);
+			}
+			else {
+				// 今までの描き方(1個ずつ、その場で描く)
+				fanceModel_->Draw(batchTransforms_[i], camera_, material);
+			}
+		}
+	}
+
+private:
+#ifdef USE_IMGUI
+	void DrawImGui() {
 		// ── メインウィンドウ(カメラ・ライト・表示ON/OFF一覧) ──
 		ImGui::Begin("Scene Control_Engine");
 
@@ -123,41 +125,41 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 
 		if (ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen)) {
-			ImGui::DragFloat3("CameraTranslate", &camera.transform_.translate.x, 0.01f, -100.0f, 100.0f);
-			ImGui::SliderAngle("CameraRotateX", &camera.transform_.rotate.x);
-			ImGui::SliderAngle("CameraRotateY", &camera.transform_.rotate.y);
-			ImGui::SliderAngle("CameraRotateZ", &camera.transform_.rotate.z);
+			ImGui::DragFloat3("CameraTranslate", &camera_.transform_.translate.x, 0.01f, -100.0f, 100.0f);
+			ImGui::SliderAngle("CameraRotateX", &camera_.transform_.rotate.x);
+			ImGui::SliderAngle("CameraRotateY", &camera_.transform_.rotate.y);
+			ImGui::SliderAngle("CameraRotateZ", &camera_.transform_.rotate.z);
 		}
 
 		if (ImGui::CollapsingHeader("Light", ImGuiTreeNodeFlags_DefaultOpen)) {
-			ImGui::ColorEdit4("LightColor", &lightColor.x);
-			ImGui::DragFloat3("LightDirection", &lightDirection.x, 0.01f, -1.0f, 1.0f);
-			ImGui::SliderFloat("Intensity", &lightIntensity, 0.0f, 10.0f);
+			ImGui::ColorEdit4("LightColor", &lightColor_.x);
+			ImGui::DragFloat3("LightDirection", &lightDirection_.x, 0.01f, -1.0f, 1.0f);
+			ImGui::SliderFloat("Intensity", &lightIntensity_, 0.0f, 10.0f);
 		}
 
 		if (ImGui::CollapsingHeader("Texture switching", ImGuiTreeNodeFlags_DefaultOpen)) {
-			ImGui::Checkbox("Sphere", &showPlane);
-			ImGui::Checkbox("Sprite", &showSprite);
+			ImGui::Checkbox("Sphere", &showPlane_);
+			ImGui::Checkbox("Sprite", &showSprite_);
 
 		}
 
 		if (ImGui::CollapsingHeader("Batch Test", ImGuiTreeNodeFlags_DefaultOpen)) {
-			ImGui::Checkbox("Use Batch (Submit)", &useBatch);
-			ImGui::Checkbox("Per-instance color", &useInstanceColor);
-			ImGui::SliderInt("Count", &batchCount, 0, kBatchMax);
+			ImGui::Checkbox("Use Batch (Submit)", &useBatch_);
+			ImGui::Checkbox("Per-instance color", &useInstanceColor_);
+			ImGui::SliderInt("Count", &batchCount_, 0, kBatchMax);
 
 			// DrawInstanced を呼ぶ回数の目安(メッシュ数 × 区切りの数)
-			const int meshCount = static_cast<int>(fanceModel->GetMeshCount());
-			const int chunkCount = (batchCount + 255) / 256;
-			ImGui::Text("DrawCall (expected): %d", useBatch ? meshCount * chunkCount : meshCount * batchCount);
+			const int meshCount = static_cast<int>(fanceModel_->GetMeshCount());
+			const int chunkCount = (batchCount_ + 255) / 256;
+			ImGui::Text("DrawCall (expected): %d", useBatch_ ? meshCount * chunkCount : meshCount * batchCount_);
 		}
 
 		if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
-			if (ImGui::Combo("3D BlendMode", &blendMode3DIndex, kBlendModeNames, kCountOfBlendMode)) {
-				SetBlendMode3D(static_cast<BlendMode>(blendMode3DIndex));
+			if (ImGui::Combo("3D BlendMode", &blendMode3DIndex_, kBlendModeNames, kCountOfBlendMode)) {
+				SetBlendMode3D(static_cast<BlendMode>(blendMode3DIndex_));
 			}
-			if (ImGui::Combo("2D BlendMode", &blendMode2DIndex, kBlendModeNames, kCountOfBlendMode)) {
-				SetBlendMode2D(static_cast<BlendMode>(blendMode2DIndex));
+			if (ImGui::Combo("2D BlendMode", &blendMode2DIndex_, kBlendModeNames, kCountOfBlendMode)) {
+				SetBlendMode2D(static_cast<BlendMode>(blendMode2DIndex_));
 			}
 		}
 
@@ -169,7 +171,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		if (ImGui::BeginTabBar("SceneTabs")) {
 
 			if (ImGui::BeginTabItem("Fance")) {
-				fanceModel->DrawImGui(fanceTransform, "MultiMaterial");
+				fanceModel_->DrawImGui(fanceTransform_, "MultiMaterial");
 				ImGui::EndTabItem();
 			}
 
@@ -183,42 +185,57 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 
 		ImGui::End();
+	}
 #endif
 
+	/*==========
+	変数の宣言
+	===========*/
+	std::unique_ptr<Sprite> sprite_;
+	bool showSprite_ = true;
 
-		/*==================================
-		　　　　　描画処理
-		===================================*/
-		if (showSprite)        sprite_->Draw();
-		if (showPlane)       fanceModel->Draw(fanceTransform, camera);
+	//バニー
+	std::unique_ptr<ObjModel> fanceModel_;
+	WorldTransform fanceTransform_;
+	bool showPlane_ = true;
 
-		for (int i = 0; i < batchCount; ++i) {
-			const Material* material = useInstanceColor ? &batchMaterials[i] : nullptr;
-			if (useBatch) {
-				// 注文を出すだけ。実際に描かれるのは、EndFrameの中
-				ModelBatcher::GetInstance()->Submit(fanceModel, batchTransforms[i], material, -1, RenderQueue::AlphaTest);
-			}
-			else {
-				// 今までの描き方(1個ずつ、その場で描く)
-				fanceModel->Draw(batchTransforms[i], camera, material);
-			}
-		}
+	// ── バッチ描画(インスタンシング)のテスト用 ──
+	static constexpr int kBatchMax = 10000;   // 256を超える数にして、256個ずつの分割もテストする
+	std::unique_ptr<WorldTransform[]> batchTransforms_;
+	std::unique_ptr<Material[]> batchMaterials_;
+	int batchCount_ = 1;              // 今フレームで描く数
+	bool useBatch_ = true;            // true: Submit(まとめ描画)、false: 今までのDraw
+	bool useInstanceColor_ = false;   // true: インスタンスごとの色を使う
 
-		
+	Vector4 lightColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
+	Vector3 lightDirection_ = { 0.0f, -1.0f, 0.0f };
+	float   lightIntensity_ = 1.0f;
 
-		// フレーム終了
-		Engine::EndFrame();
-	}//ループ終わり
+	Camera camera_;
+	DebugCamera debugCamera_;
+	bool isDebugCameraActive_ = false;
+	Vector3 activeCameraWorldPosition_{};
 
-	// ライブラリの終了
+	int blendMode3DIndex_ = kBlendModeNormal;
+	int blendMode2DIndex_ = kBlendModeNormal;
 
-	delete sprite_;
-	delete fanceModel;
+	static constexpr const char* kBlendModeNames[] = {
+	  "None",
+	  "Normal",
+	  "Add",
+	  "Subtract",
+	  "Multiply",
+	  "Screen",
+	};
+
+	int sound_ = 0;
+};
 
 
-
-	Engine::Finalize();
-
+//Windowsアプリでエントリーポイント(main関数)
+int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
+	// 初期化・メインループ・終了処理は、全部エンジンにまかせる
+	Engine::Run<MyGame>(L"CG2");
 
 	return 0;
 }
