@@ -6,12 +6,12 @@ A DirectX 12 mini-engine written as a school project (comments are in Japanese).
 
 ## Build / run
 
-- Solution: `CG3_LE2A_11_kitano.slnx` (toolset v145, x64 only, C++20, `/utf-8`). Configurations: `Debug` (`_DEBUG` + `USE_IMGUI`, compiler and linker warnings are errors), `Development` (`USE_IMGUI`, optimized), `Release` (no ImGui).
+- Solution: `CG3_LE2A_11_kitano.slnx` (toolset v145, x64 only, C++20, `/utf-8`). Configurations: `Debug` (`_DEBUG` + `USE_IMGUI`, compiler and linker warnings are errors), `Development` (`USE_IMGUI`, compiler warnings are errors, optimization is currently disabled except for `main.cpp`), `Release` (no ImGui, warnings are not errors).
 - CLI build (msbuild is not on PATH; use a VS Developer prompt): `msbuild CG3_LE2A_11_kitano.slnx /p:Configuration=Debug /p:Platform=x64`
 - Projects: `CG3_LE2A_11_kitano.vcxproj` (the app, just `main.cpp`), `Engine/EngineLib.vcxproj` (static lib with all engine code, including our own `ImguiManager`), `Engine/Externals/DirectXTex` and `Engine/Externals/imgui/ImGui.vcxproj` (third-party static libs, grouped in the `externals` solution folder in the `.slnx`). The old `AL4_Game1` skeleton app was removed on 2026-10-11 (it is still in git history) and will be rebuilt on its own branch. EngineLib references DirectXTex and ImGui, and the static-lib dependency flows to the apps, so an app only needs a `ProjectReference` to `EngineLib` (verified in Debug / Development / Release). A new app must also import `Common.props` (include paths) and `#include <imgui/imgui.h>` itself if it calls ImGui.
 - New engine files must be added by hand to `Engine/EngineLib.vcxproj` (explicit `ClCompile`/`ClInclude` lists).
-- Run with the solution directory as the working directory: shaders are compiled at runtime by DXC from the relative paths `Engine/Shaders/*.hlsl` (they are `ExcludedFromBuild` in MSBuild). The Debug post-build step copies `dxcompiler.dll` and `dxil.dll`.
-- `Common.props` bakes in `ENGINE_SOLUTION_DIR`; `GetEngineResourcePath("2D/uvChecker.png")` resolves to `Engine/Resources/...`.
+- Run with the solution directory as the working directory: shaders are compiled at runtime by DXC from the relative paths `Engine/Shaders/*.hlsl` (they are `ExcludedFromBuild` in MSBuild). The post-build step of every app configuration (defined in `Common.props`) copies `dxcompiler.dll` and `dxil.dll` next to the exe.
+- `Common.props` holds all shared compiler / linker settings for our own code (include paths, defines per configuration, C++20, `/utf-8`, warning level and warnings-as-errors, `RuntimeLibrary`, the DXC dll copy for apps). The vcxproj files keep only what must come before `Microsoft.Cpp.props` (toolset, `ConfigurationType`, `CharacterSet`, `WholeProgramOptimization`), the file lists and the references. It also bakes in `ENGINE_SOLUTION_DIR`; `GetEngineResourcePath("2D/uvChecker.png")` resolves to `Engine/Resources/...`. To change a setting for every project, edit `Common.props`, not the vcxproj files.
 
 ## Architecture
 
