@@ -70,6 +70,7 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <PreprocessorDefinitions>_DEBUG;USE_IMGUI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -116,6 +117,7 @@
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <Optimization>Disabled</Optimization>
       <WholeProgramOptimization>false</WholeProgramOptimization>
+      <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -127,85 +129,70 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\externals\imgui\imgui.cpp" />
-    <ClCompile Include="..\externals\imgui\ImguiManager.cpp" />
-    <ClCompile Include="..\externals\imgui\imgui_demo.cpp" />
-    <ClCompile Include="..\externals\imgui\imgui_draw.cpp" />
-    <ClCompile Include="..\externals\imgui\imgui_impl_dx12.cpp" />
-    <ClCompile Include="..\externals\imgui\imgui_impl_win32.cpp" />
-    <ClCompile Include="..\externals\imgui\imgui_tables.cpp" />
-    <ClCompile Include="..\externals\imgui\imgui_widgets.cpp" />
-    <ClCompile Include="DirectX\Debug\DebugLayer.cpp" />
-    <ClCompile Include="DirectX\Draw\Line\LineDrawer.cpp" />
-    <ClCompile Include="DirectX\Draw\Model\ModelBatcher.cpp" />
-    <ClCompile Include="DirectX\Draw\Model\Object3D.cpp" />
-    <ClCompile Include="DirectX\Draw\Model\Object3DManager.cpp" />
-    <ClCompile Include="DirectX\Draw\Model\MtlLoader.cpp" />
-    <ClCompile Include="DirectX\Draw\Model\ObjLoader.cpp" />
-    <ClCompile Include="DirectX\Draw\Model\ObjModel.cpp" />
-    <ClCompile Include="DirectX\Draw\Sphere\Sphere.cpp" />
-    <ClCompile Include="DirectX\Draw\Sprite\Sprite.cpp" />
-    <ClCompile Include="DirectX\Draw\Sprite\SpriteBatcher.cpp" />
-    <ClCompile Include="DirectX\Draw\Triangle\Triangle.cpp" />
-    <ClCompile Include="DirectX\InputManager\GamePad\GamePad.cpp" />
-    <ClCompile Include="DirectX\InputManager\InputManager.cpp" />
-    <ClCompile Include="DirectX\InputManager\Keyboard\Keyboard.cpp" />
-    <ClCompile Include="DirectX\InputManager\Mouse\Mouse.cpp" />
-    <ClCompile Include="DirectX\Renderer\Camera\Camera.cpp" />
-    <ClCompile Include="DirectX\Renderer\Camera\DebugCamera.cpp" />
-    <ClCompile Include="DirectX\Renderer\DirectXCommon.cpp" />
-    <ClCompile Include="DirectX\Renderer\LightManager\LightManager.cpp" />
-    <ClCompile Include="DirectX\Renderer\PipelineManager\PipelineManager.cpp" />
-    <ClCompile Include="DirectX\SoundManager\SoundManager.cpp" />
-    <ClCompile Include="DirectX\TextureManager\TextureManager.cpp" />
-    <ClCompile Include="Dump\ExceptionHandler.cpp" />
+    <ClCompile Include="ImGui\ImguiManager.cpp" />
+    <ClCompile Include="Graphics\DebugLayer.cpp" />
+    <ClCompile Include="3D\Primitive\LineDrawer.cpp" />
+    <ClCompile Include="3D\Model\ModelBatcher.cpp" />
+    <ClCompile Include="3D\Model\Object3D.cpp" />
+    <ClCompile Include="3D\Model\Object3DManager.cpp" />
+    <ClCompile Include="3D\Model\MtlLoader.cpp" />
+    <ClCompile Include="3D\Model\ObjLoader.cpp" />
+    <ClCompile Include="3D\Model\ObjModel.cpp" />
+    <ClCompile Include="3D\Primitive\Sphere.cpp" />
+    <ClCompile Include="2D\Sprite.cpp" />
+    <ClCompile Include="2D\SpriteBatcher.cpp" />
+    <ClCompile Include="3D\Primitive\Triangle.cpp" />
+    <ClCompile Include="Input\GamePad\GamePad.cpp" />
+    <ClCompile Include="Input\InputManager.cpp" />
+    <ClCompile Include="Input\Keyboard\Keyboard.cpp" />
+    <ClCompile Include="Input\Mouse\Mouse.cpp" />
+    <ClCompile Include="Camera\Camera.cpp" />
+    <ClCompile Include="Camera\DebugCamera.cpp" />
+    <ClCompile Include="Graphics\DirectXCommon.cpp" />
+    <ClCompile Include="Light\LightManager.cpp" />
+    <ClCompile Include="Graphics\PipelineManager.cpp" />
+    <ClCompile Include="Audio\SoundManager.cpp" />
+    <ClCompile Include="Graphics\TextureManager.cpp" />
+    <ClCompile Include="Base\ExceptionHandler.cpp" />
     <ClCompile Include="Engine.cpp" />
     <ClCompile Include="Math\Material.cpp" />
     <ClCompile Include="Math\Matrix\Matrix4x4.cpp" />
     <ClCompile Include="Math\Transform.cpp" />
     <ClCompile Include="Math\WorldTransform.cpp" />
-    <ClCompile Include="Utility\Logger.cpp" />
-    <ClCompile Include="Utility\StringUtility.cpp" />
-    <ClCompile Include="Utility\TimeManager.cpp" />
-    <ClCompile Include="Window\WinApp.cpp" />
+    <ClCompile Include="Base\Logger.cpp" />
+    <ClCompile Include="Base\StringUtility.cpp" />
+    <ClCompile Include="Base\TimeManager.cpp" />
+    <ClCompile Include="Base\WinApp.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\externals\imgui\imconfig.h" />
-    <ClInclude Include="..\externals\imgui\imgui.h" />
-    <ClInclude Include="..\externals\imgui\ImguiManager.h" />
-    <ClInclude Include="..\externals\imgui\imgui_impl_dx12.h" />
-    <ClInclude Include="..\externals\imgui\imgui_impl_win32.h" />
-    <ClInclude Include="..\externals\imgui\imgui_internal.h" />
-    <ClInclude Include="..\externals\imgui\imstb_rectpack.h" />
-    <ClInclude Include="..\externals\imgui\imstb_textedit.h" />
-    <ClInclude Include="..\externals\imgui\imstb_truetype.h" />
-    <ClInclude Include="DirectX\ComPtr.h" />
-    <ClInclude Include="DirectX\Debug\DebugLayer.h" />
-    <ClInclude Include="DirectX\Draw\Line\LineDrawer.h" />
-    <ClInclude Include="DirectX\Draw\Model\ModelBatcher.h" />
-    <ClInclude Include="DirectX\Draw\Model\Object3D.h" />
-    <ClInclude Include="DirectX\Draw\Model\Object3DManager.h" />
-    <ClInclude Include="DirectX\Draw\Model\MtlLoader.h" />
-    <ClInclude Include="DirectX\Draw\Model\ObjLoader.h" />
-    <ClInclude Include="DirectX\Draw\Model\ObjModel.h" />
-    <ClInclude Include="DirectX\Draw\Sphere\Sphere.h" />
-    <ClInclude Include="DirectX\Draw\Sprite\Sprite.h" />
-    <ClInclude Include="DirectX\Draw\Sprite\SpriteBatcher.h" />
-    <ClInclude Include="DirectX\Draw\Triangle\Triangle.h" />
-    <ClInclude Include="DirectX\InputManager\GamePad\GamePad.h" />
-    <ClInclude Include="DirectX\InputManager\IInputDevice.h" />
-    <ClInclude Include="DirectX\InputManager\InputManager.h" />
-    <ClInclude Include="DirectX\InputManager\Keyboard\Keyboard.h" />
-    <ClInclude Include="DirectX\InputManager\Mouse\Mouse.h" />
-    <ClInclude Include="DirectX\Renderer\Camera\Camera.h" />
-    <ClInclude Include="DirectX\Renderer\Camera\DebugCamera.h" />
-    <ClInclude Include="DirectX\Renderer\DirectXCommon.h" />
-    <ClInclude Include="DirectX\Renderer\LightManager\LightManager.h" />
-    <ClInclude Include="DirectX\Renderer\PipelineManager\PipelineManager.h" />
-    <ClInclude Include="DirectX\SoundManager\SoundData.h" />
-    <ClInclude Include="DirectX\SoundManager\SoundManager.h" />
-    <ClInclude Include="DirectX\TextureManager\TextureManager.h" />
-    <ClInclude Include="Dump\ExceptionHandler.h" />
+    <ClInclude Include="ImGui\ImguiManager.h" />
+    <ClInclude Include="Base\ComPtr.h" />
+    <ClInclude Include="Graphics\DebugLayer.h" />
+    <ClInclude Include="3D\Primitive\LineDrawer.h" />
+    <ClInclude Include="3D\Model\ModelBatcher.h" />
+    <ClInclude Include="3D\Model\Object3D.h" />
+    <ClInclude Include="3D\Model\Object3DManager.h" />
+    <ClInclude Include="3D\Model\MtlLoader.h" />
+    <ClInclude Include="3D\Model\ObjLoader.h" />
+    <ClInclude Include="3D\Model\ObjModel.h" />
+    <ClInclude Include="3D\Primitive\Sphere.h" />
+    <ClInclude Include="2D\Sprite.h" />
+    <ClInclude Include="2D\SpriteBatcher.h" />
+    <ClInclude Include="3D\Primitive\Triangle.h" />
+    <ClInclude Include="Input\GamePad\GamePad.h" />
+    <ClInclude Include="Input\IInputDevice.h" />
+    <ClInclude Include="Input\InputManager.h" />
+    <ClInclude Include="Input\Keyboard\Keyboard.h" />
+    <ClInclude Include="Input\Mouse\Mouse.h" />
+    <ClInclude Include="Camera\Camera.h" />
+    <ClInclude Include="Camera\DebugCamera.h" />
+    <ClInclude Include="Graphics\DirectXCommon.h" />
+    <ClInclude Include="Light\LightManager.h" />
+    <ClInclude Include="Graphics\PipelineManager.h" />
+    <ClInclude Include="Audio\SoundData.h" />
+    <ClInclude Include="Audio\SoundManager.h" />
+    <ClInclude Include="Graphics\TextureManager.h" />
+    <ClInclude Include="Base\ExceptionHandler.h" />
     <ClInclude Include="Engine.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Math\Color.h" />
@@ -215,10 +202,10 @@
     <ClInclude Include="Math\Transform.h" />
     <ClInclude Include="Math\Vector.h" />
     <ClInclude Include="Math\WorldTransform.h" />
-    <ClInclude Include="Utility\Logger.h" />
-    <ClInclude Include="Utility\StringUtility.h" />
-    <ClInclude Include="Utility\TimeManager.h" />
-    <ClInclude Include="Window\WinApp.h" />
+    <ClInclude Include="Base\Logger.h" />
+    <ClInclude Include="Base\StringUtility.h" />
+    <ClInclude Include="Base\TimeManager.h" />
+    <ClInclude Include="Base\WinApp.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\Object3d.hlsli" />
@@ -257,7 +244,14 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="..\externals\imgui\LICENSE.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
+      <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
+    </ProjectReference>
+    <ProjectReference Include="Externals\imgui\ImGui.vcxproj">
+      <Project>{9826c7ae-ea84-48d9-b3f8-008238841c86}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

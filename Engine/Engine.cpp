@@ -1,13 +1,13 @@
 #include"Engine.h"
-#include "Window/WinApp.h"
-#include "Dump/ExceptionHandler.h"
-#include "DirectX/TextureManager/TextureManager.h"
-#include "../externals/imgui/ImguiManager.h"
-#include "DirectX/Draw/Triangle/Triangle.h" 
-#include"DirectX/Draw/Sphere/Sphere.h"
-#include"DirectX/Debug/DebugLayer.h"
-#include "DirectX/Draw/Sprite/SpriteBatcher.h"
-#include "DirectX/Draw/Model/Object3DManager.h"
+#include "Base/WinApp.h"
+#include "Base/ExceptionHandler.h"
+#include "Graphics/TextureManager.h"
+#include "ImGui/ImguiManager.h"
+#include "3D/Primitive/Triangle.h" 
+#include"3D/Primitive/Sphere.h"
+#include"Graphics/DebugLayer.h"
+#include "2D/SpriteBatcher.h"
+#include "3D/Model/Object3DManager.h"
 #include <filesystem>
 #include <cstdlib>
 

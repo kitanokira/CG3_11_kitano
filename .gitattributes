@@ -61,3 +61,12 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# 外部ライブラリのバイナリは、改行コードの変換をしない(text=auto による破損を防ぐ)
+###############################################################################
+*.lib binary
+*.dll binary
+*.a   binary
+*.exp binary
+*.pdb binary

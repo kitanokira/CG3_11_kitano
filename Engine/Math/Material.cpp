@@ -1,7 +1,7 @@
 #include "Material.h"
-#include "../DirectX/Renderer/DirectXCommon.h"
+#include "Graphics/DirectXCommon.h"
 #ifdef USE_IMGUI
-#include <../externals/imgui/imgui.h>
+#include <imgui/imgui.h>
 #endif
 
 void Material::Initialize() {

@@ -1,5 +1,5 @@
 #include "WorldTransform.h"
-#include"../DirectX/Renderer/DirectXCommon.h"
+#include"Graphics/DirectXCommon.h"
 
 void WorldTransform::Initialize() {
     CreateConstBuffer();

@@ -1,7 +1,7 @@
 #include<Windows.h>
 #include<Engine.h>
 #include <memory>
-#include <../externals/imgui/imgui.h>
+#include <imgui/imgui.h>
 
 
 // このアプリ(ゲーム側)の中身。
