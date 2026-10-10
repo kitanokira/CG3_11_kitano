@@ -103,6 +103,7 @@ void ModelBatcher::Flush() {
 
 	// 使う側が設定していたブレンドモードを覚えておき、最後に戻す
 	const BlendMode previousBlend = PipelineManager::GetBlendMode(PipelineKind::Object3D);
+	const bool previousDepthWrite = PipelineManager::GetDepthWrite3D();
 
 	for (size_t queue = 0; queue < kQueueCount; ++queue) {
 		auto& requests = requests_[queue];
@@ -114,25 +115,52 @@ void ModelBatcher::Flush() {
 		const bool isTransparent = (queue == static_cast<size_t>(RenderQueue::Transparent));
 		SetBlendMode3D(isTransparent ? kBlendModeNormal : kBlendModeNone);
 
-		FlushQueue(requests);
+		// 半透明は、深度を書き込まない(深度テストは残るので、不透明な物には隠れる)
+		// 書き込むと、手前の半透明が、奥の半透明を消してしまう
+		SetDepthWrite3D(!isTransparent);
+
+		FlushQueue(requests, isTransparent);// 半透明だけ、距離順に並べる
 		requests.clear();
 	}
 
 	SetBlendMode3D(previousBlend);
+	SetDepthWrite3D(previousDepthWrite);
 }
 
-void ModelBatcher::FlushQueue(std::vector<Request>& requests) {
-	// (モデル、テクスチャ)が同じ注文が、隣り合うように並べ替える
-	// stable_sortなので、同じ組の中では、Submitした順が保たれる
-	std::stable_sort(requests.begin(), requests.end(), // 並べ替え
-		[](const Request& a, const Request& b) {
-			if (a.model != b.model) {
-				//2つの注文の、モデルが違うなら、モデルのアドレスの、小さいほうを、前にする。
-				return a.model < b.model;
-			}
-			//モデルが同じなら、textureHandle の、小さいほうを、前にする。
-			return a.textureHandle < b.textureHandle;
-		});
+void ModelBatcher::FlushQueue(std::vector<Request>& requests, bool sortByDistance) {
+	if (sortByDistance) {
+		// 半透明: 奥の物から先に描かないと、透けて見えるはずの物が、手前の物に隠れてしまう
+		// カメラまでの距離(二乗)を、注文ごとに計算する
+		const Vector3& cameraPosition = camera_->GetWorldPosition();
+		for (auto& request : requests) {
+			// ワールド行列の4行目が、ワールド座標(移動量)
+			const Matrix4x4& world = request.worldTransform->GetData().world;
+			const float dx = world.m[3][0] - cameraPosition.x;
+			const float dy = world.m[3][1] - cameraPosition.y;
+			const float dz = world.m[3][2] - cameraPosition.z;
+			request.distanceSq = dx * dx + dy * dy + dz * dz;
+		}
+
+		// 遠い順(距離の大きいほうを前)に並べる
+		// stable_sortなので、距離が同じなら、Submitした順が保たれる
+		// (モデルの種類が混ざると、隣り合う同じ組が減り、描画回数は増える)
+		std::stable_sort(requests.begin(), requests.end(),
+			[](const Request& a, const Request& b) {
+				return a.distanceSq > b.distanceSq;
+			});
+	} else {
+		// 不透明など: (モデル、テクスチャ)が同じ注文が、隣り合うように並べ替える
+		// stable_sortなので、同じ組の中では、Submitした順が保たれる
+		std::stable_sort(requests.begin(), requests.end(), // 並べ替え
+			[](const Request& a, const Request& b) {
+				if (a.model != b.model) {
+					//2つの注文の、モデルが違うなら、モデルのアドレスの、小さいほうを、前にする。
+					return a.model < b.model;
+				}
+				//モデルが同じなら、textureHandle の、小さいほうを、前にする。
+				return a.textureHandle < b.textureHandle;
+			});
+	}
 
 	// 同じ組ごとに、描く
 	size_t groupBegin = 0;//今、見ている、グループの、先頭の位置

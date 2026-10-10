@@ -138,6 +138,8 @@
     <ClCompile Include="DirectX\Debug\DebugLayer.cpp" />
     <ClCompile Include="DirectX\Draw\Line\LineDrawer.cpp" />
     <ClCompile Include="DirectX\Draw\Model\ModelBatcher.cpp" />
+    <ClCompile Include="DirectX\Draw\Model\Object3D.cpp" />
+    <ClCompile Include="DirectX\Draw\Model\Object3DManager.cpp" />
     <ClCompile Include="DirectX\Draw\Model\MtlLoader.cpp" />
     <ClCompile Include="DirectX\Draw\Model\ObjLoader.cpp" />
     <ClCompile Include="DirectX\Draw\Model\ObjModel.cpp" />
@@ -181,6 +183,8 @@
     <ClInclude Include="DirectX\Debug\DebugLayer.h" />
     <ClInclude Include="DirectX\Draw\Line\LineDrawer.h" />
     <ClInclude Include="DirectX\Draw\Model\ModelBatcher.h" />
+    <ClInclude Include="DirectX\Draw\Model\Object3D.h" />
+    <ClInclude Include="DirectX\Draw\Model\Object3DManager.h" />
     <ClInclude Include="DirectX\Draw\Model\MtlLoader.h" />
     <ClInclude Include="DirectX\Draw\Model\ObjLoader.h" />
     <ClInclude Include="DirectX\Draw\Model\ObjModel.h" />

@@ -206,6 +206,11 @@ void PipelineManager::CreateObject3DPipeline(ID3D12Device* device) {
 		psoDescCopy.BlendState = MakeBlendDesc(static_cast<BlendMode>(i));  // ブレンドだけ差し替え
 		hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&object3DPipeline_.pipelineStates[i]));
 		assert(SUCCEEDED(hr));
+
+		// 深度を書き込まない版も作る(半透明用。深度テストは残るので、不透明な物には隠れる)
+		psoDescCopy.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+		hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&object3DPipeline_.pipelineStatesNoDepthWrite[i]));
+		assert(SUCCEEDED(hr));
 	}
 
 }
@@ -431,8 +436,11 @@ void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind 
 		? kBlendModeNone
 		: currentBlend_[static_cast<size_t>(kind)];
 
+	// 深度書き込みの設定が効くのはObject3Dだけ(Sprite/Primitiveは、元から専用の設定を持っている)
+	const bool depthWrite = (kind == PipelineKind::Object3D) ? depthWrite3D_ : true;
+
 	// 同じ種類が連続している場合は何もしない（軽量化、必須ではないが安全）
-	if (!firstBind_ && boundKind_ == kind && boundBlend_ == blendMode) return;
+	if (!firstBind_ && boundKind_ == kind && boundBlend_ == blendMode && boundDepthWrite_ == depthWrite) return;
 
 	const PipelineSet& p =
 		(kind == PipelineKind::Object3D) ? object3DPipeline_ :
@@ -449,10 +457,12 @@ void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind 
 			: D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	}
 
-	//pipelineState → pipelineStates[blendMode]
-	commandList->SetPipelineState(p.pipelineStates[blendMode].Get());
+	//pipelineState → pipelineStates[blendMode](深度を書かない設定のときは、専用の棚から選ぶ)
+	const auto& pipelineState = depthWrite ? p.pipelineStates[blendMode] : p.pipelineStatesNoDepthWrite[blendMode];
+	commandList->SetPipelineState(pipelineState.Get());
 
 	boundKind_ = kind;
 	boundBlend_ = blendMode;
+	boundDepthWrite_ = depthWrite;
 	firstBind_ = false;
 }

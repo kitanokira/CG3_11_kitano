@@ -19,6 +19,16 @@ public:
 		fanceModel_.reset(ObjModel::CreateFromOBJ(GetEngineResourcePath("3D"), "suzanne.obj"));
 		fanceTransform_.Initialize();
 
+		// ── Object3D(作るだけで自動で描かれる)のテスト用 ──
+		// Materialなし → モデル自身のMaterialで描かれる(不透明)
+		testObject_ = std::make_unique<Object3D>(fanceModel_.get());
+		testObject_->transform.translation_ = { -3.0f, 0.0f, 0.0f };
+
+		// 固有Materialあり → αを変えるだけで、自動で半透明になる
+		fadeObject_ = std::make_unique<Object3D>(fanceModel_.get());
+		fadeObject_->transform.translation_ = { 3.0f, 0.0f, 0.0f };
+		fadeObject_->CreateOwnMaterial().SetColor({ 1.0f, 0.5f, 0.5f, 1.0f });
+
 		// ── バッチ描画(インスタンシング)のテスト用 ──
 		batchTransforms_ = std::make_unique<WorldTransform[]>(kBatchMax);
 		batchMaterials_ = std::make_unique<Material[]>(kBatchMax);
@@ -48,11 +58,21 @@ public:
 
 	// 毎フレーム: 更新
 	void Update() override {
-		Engine::PlayAudio(sound_, true, 1.0f, 1.0f);
+		Engine::PlayAudio(sound_, true, 0.1f, 1.0f);
 
 		/*==================================
 		　　　　　更新処理
 		===================================*/
+		// Object3D: 値を変えるだけでよい(行列の転送も、描画の登録も、エンジンが自動で行う)
+		testObject_->transform.rotation_.y += 0.02f;
+		if (fadeAuto_) {
+			fadeAlpha_ -= TimeManager::GetUnscaledDeltaTime() * 0.5f;
+			if (fadeAlpha_ < 0.0f) {
+				fadeAlpha_ = 1.0f;
+			}
+		}
+		fadeObject_->GetMaterial()->SetColor({ 1.0f, 0.5f, 0.5f, fadeAlpha_ });
+
 		//WorldTransformの更新
 		fanceTransform_.TransferMatrix();
 		for (int i = 0; i < batchCount_; ++i) {
@@ -101,7 +121,7 @@ public:
 			const Material* material = useInstanceColor_ ? &batchMaterials_[i] : nullptr;
 			if (useBatch_) {
 				// 注文を出すだけ。実際に描かれるのは、EndFrameの中
-				ModelBatcher::GetInstance()->Submit(fanceModel_.get(), batchTransforms_[i], material, -1, RenderQueue::AlphaTest);
+				ModelBatcher::GetInstance()->Submit(fanceModel_.get(), batchTransforms_[i], material, -1, static_cast<RenderQueue>(batchQueueIndex_));
 			}
 			else {
 				// 今までの描き方(1個ずつ、その場で描く)
@@ -148,10 +168,28 @@ private:
 			ImGui::Checkbox("Per-instance color", &useInstanceColor_);
 			ImGui::SliderInt("Count", &batchCount_, 0, kBatchMax);
 
+			// 半透明の確認用: 描画の種類と、インスタンスごとのαを切り替える(αは"Per-instance color"がONのときだけ効く)
+			static const char* const kQueueNames[] = { "Opaque", "AlphaTest", "Transparent" };
+			ImGui::Combo("Queue", &batchQueueIndex_, kQueueNames, IM_ARRAYSIZE(kQueueNames));
+			if (ImGui::SliderFloat("Instance Alpha", &batchAlpha_, 0.0f, 1.0f)) {
+				// 全インスタンスのMaterialのαを書き換える(色はStartのときと同じ)
+				for (int i = 0; i < kBatchMax; ++i) {
+					const float t = static_cast<float>(i) / kBatchMax;
+					batchMaterials_[i].SetColor({ 1.0f - t, t, 0.5f, batchAlpha_ });
+				}
+			}
+
 			// DrawInstanced を呼ぶ回数の目安(メッシュ数 × 区切りの数)
 			const int meshCount = static_cast<int>(fanceModel_->GetMeshCount());
 			const int chunkCount = (batchCount_ + 255) / 256;
 			ImGui::Text("DrawCall (expected): %d", useBatch_ ? meshCount * chunkCount : meshCount * batchCount_);
+		}
+
+		if (ImGui::CollapsingHeader("Object3D Test", ImGuiTreeNodeFlags_DefaultOpen)) {
+			ImGui::Checkbox("Show Opaque Object", &testObject_->isVisible);
+			ImGui::Checkbox("Show Fade Object", &fadeObject_->isVisible);
+			ImGui::SliderFloat("Fade Alpha", &fadeAlpha_, 0.0f, 1.0f); // 1.0未満の間、自動で半透明になる
+			ImGui::Checkbox("Auto Fade", &fadeAuto_);
 		}
 
 		if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -199,6 +237,13 @@ private:
 	WorldTransform fanceTransform_;
 	bool showPlane_ = true;
 
+	// ── Object3D(自動登録・自動描画)のテスト用 ──
+	// モデル(fanceModel_)より後に宣言する(壊れる順は、宣言の逆なので、Object3Dが先に壊れる)
+	std::unique_ptr<Object3D> testObject_;   // 不透明(Materialなし)
+	std::unique_ptr<Object3D> fadeObject_;   // 固有Materialあり(αで半透明)
+	float fadeAlpha_ = 1.0f;
+	bool fadeAuto_ = false;
+
 	// ── バッチ描画(インスタンシング)のテスト用 ──
 	static constexpr int kBatchMax = 10000;   // 256を超える数にして、256個ずつの分割もテストする
 	std::unique_ptr<WorldTransform[]> batchTransforms_;
@@ -206,6 +251,8 @@ private:
 	int batchCount_ = 1;              // 今フレームで描く数
 	bool useBatch_ = true;            // true: Submit(まとめ描画)、false: 今までのDraw
 	bool useInstanceColor_ = false;   // true: インスタンスごとの色を使う
+	int  batchQueueIndex_ = 1;        // 描画の種類(0:Opaque 1:AlphaTest 2:Transparent)。1は今までの動作
+	float batchAlpha_ = 1.0f;         // インスタンスごとのMaterialのα(1.0で今までと同じ)
 
 	Vector4 lightColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
 	Vector3 lightDirection_ = { 0.0f, -1.0f, 0.0f };

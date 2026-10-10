@@ -17,7 +17,7 @@ class Camera;
 enum class RenderQueue {
 	Opaque,       // 不透明
 	AlphaTest,    // 切り抜き(discardを使うもの)
-	Transparent,  // 半透明(距離による並べ替えは、あとから足す)
+	Transparent,  // 半透明(カメラから遠い順に描く。隣り合う同じ(モデル、テクスチャ)だけ、まとめて描く)
 };
 
 /// <summary>
@@ -90,10 +90,13 @@ private:
 		const WorldTransform* worldTransform = nullptr;
 		const Material* material = nullptr;
 		int textureHandle = -1;
+		float distanceSq = 0.0f; // カメラまでの距離の二乗(半透明の並べ替えに使う。Flushの中で計算する)
 	};
 
 	// 1つのキューぶんの注文を、まとめて描く
-	void FlushQueue(std::vector<Request>& requests);
+	// sortByDistanceがtrueなら、カメラから遠い順に並べて描く(半透明用)
+	// falseなら、(モデル、テクスチャ)が同じものを集めて、描画回数が少なくなるように並べて描く
+	void FlushQueue(std::vector<Request>& requests, bool sortByDistance);
 
 	// 同じ(モデル、テクスチャ)の注文の集まりを描く(256個ずつに区切る)
 	void DrawGroup(const Request* group, size_t count);

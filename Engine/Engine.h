@@ -14,6 +14,7 @@
 #include"DirectX/Renderer/LightManager/LightManager.h"
 #include"DirectX/Draw/Model/ObjModel.h"
 #include"DirectX/Draw/Model/ModelBatcher.h"
+#include"DirectX/Draw/Model/Object3D.h"
 #include "DirectX/Draw/Sprite/Sprite.h"
 #include"DirectX/Draw/Line/LineDrawer.h"
 #include"DirectX/SoundManager/SoundManager.h"

@@ -6,7 +6,8 @@
 #include "DirectX/Draw/Triangle/Triangle.h" 
 #include"DirectX/Draw/Sphere/Sphere.h"
 #include"DirectX/Debug/DebugLayer.h"
-#include "DirectX/Draw/Sprite/SpriteBatcher.h" 
+#include "DirectX/Draw/Sprite/SpriteBatcher.h"
+#include "DirectX/Draw/Model/Object3DManager.h"
 #include <filesystem>
 #include <cstdlib>
 
@@ -103,6 +104,7 @@ void Engine::Finalize() {
 
 	delete defaultSphere_;
 	delete defaultTriangle_;
+	Object3DManager::Terminate();
 	SpriteBatcher::Terminate();
 	ModelBatcher::Terminate();
 	LineDrawer::Terminate();
@@ -159,6 +161,7 @@ void Engine::BeginFrame() {
 //フレーム終了処理
 void Engine::EndFrame() {
 
+	Object3DManager::GetInstance()->SubmitAll(); // 作られたObject3Dを、全部「描いてほしい」と登録する
 	ModelBatcher::GetInstance()->Flush();     // 3Dを描く
 	SpriteBatcher::GetInstance()->Flush();    // 2Dを、3Dのあとに描く(必ず、手前に出る)
 	LineDrawer::GetInstance()->Draw();
