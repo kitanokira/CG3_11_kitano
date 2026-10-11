@@ -96,11 +96,31 @@ void Sprite::Initialize(uint32_t textureHandle, Vector2 position, Vector4 color,
 	isFlipX_ = isFlipX;
 	isFlipY_ = isFlipY;
 
+	AdjustTextureSize(); // 切り出し範囲と初期サイズを、画像の元のサイズにする
+
 	CreateTransformConstBuffer();
 
 	material_.Initialize();
 	material_.SetLightingMode(LightingMode::None); // Spriteは常にライティングなし
 	material_.SetColor(color_);
+
+	dirty_ = true;
+}
+
+// ─── テクスチャの元のサイズ(ピクセル) ───
+Vector2 Sprite::GetTextureOriginalSize() const {
+	// 保存せず、呼ばれるたびにTextureManagerから取る(画像を差し替えても古い値が残らない)
+	const DirectX::TexMetadata& metadata = TextureManager::GetInstance()->GetMetaData(textureHandle_);
+	return { static_cast<float>(metadata.width), static_cast<float>(metadata.height) };
+}
+
+// ─── 切り出し範囲を画像全体にして、表示サイズも画像の元のサイズに合わせる ───
+void Sprite::AdjustTextureSize() {
+	const Vector2 originalSize = GetTextureOriginalSize();
+
+	textureLeftTop_ = { 0.0f, 0.0f };
+	textureSize_ = originalSize;
+	size_ = originalSize;
 
 	dirty_ = true;
 }
@@ -138,8 +158,15 @@ void Sprite::UpdateMatrixIfDirty() {
 	// ユーザー指定分(スクロール・UV回転・UV拡縮)
 	Matrix4x4 userUVMatrix = MakeAffineMatrix(uvTransform_.scale, uvTransform_.rotate, uvTransform_.translate);
 
-	// flip → ユーザー指定 の順で合成
-	Matrix4x4 uvMatrix = Multiply(flipScale, Multiply(flipOffset, userUVMatrix));
+	// 切り出し範囲(ピクセル) → UV(0~1)に変換する。画像全体なら scale=1, offset=0 で何も変わらない
+	const Vector2 originalSize = GetTextureOriginalSize();
+	Vector3 rectScale = { textureSize_.x / originalSize.x, textureSize_.y / originalSize.y, 1.0f };
+	Vector3 rectRotate = { 0.0f, 0.0f, 0.0f };
+	Vector3 rectOffset = { textureLeftTop_.x / originalSize.x, textureLeftTop_.y / originalSize.y, 0.0f };
+	Matrix4x4 rectMatrix = MakeAffineMatrix(rectScale, rectRotate, rectOffset);
+
+	// flip → ユーザー指定 → 切り出し範囲 の順で合成
+	Matrix4x4 uvMatrix = Multiply(flipScale, Multiply(flipOffset, Multiply(userUVMatrix, rectMatrix)));
 	material_.SetUVTransform(uvMatrix);
 
 	dirty_ = false;
@@ -214,6 +241,16 @@ void Sprite::DrawImGui(const char* label) {
 		bool flipY = isFlipY_;
 		if (ImGui::Checkbox("FlipY", &flipY)) {
 			SetIsFlipY(flipY);
+		}
+
+		// テクスチャの切り出し範囲(ピクセル)
+		Vector2 textureLeftTop = textureLeftTop_;
+		if (ImGui::DragFloat2("TextureLeftTop", &textureLeftTop.x, 1.0f)) {
+			SetTextureLeftTop(textureLeftTop);
+		}
+		Vector2 textureSize = textureSize_;
+		if (ImGui::DragFloat2("TextureSize", &textureSize.x, 1.0f)) {
+			SetTextureSize(textureSize);
 		}
 
 		// UVTransform

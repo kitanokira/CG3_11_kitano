@@ -42,6 +42,9 @@ public:
 	// 名前でSRVハンドルを取得する
 	D3D12_GPU_DESCRIPTOR_HANDLE GetSRVHandle(uint32_t textureHandle);
 
+	// テクスチャのメタデータ(幅・高さなど)を取得する
+	const DirectX::TexMetadata& GetMetaData(uint32_t textureHandle) const;
+
 	// ExecuteCommandList後に呼ぶ
 	// intermediateResourceはGPUに転送するための一時的なリソースなので、転送が終わったらまとめてReleaseする
 	void ReleaseIntermediateResources();
@@ -51,6 +54,7 @@ private:
 	struct TextureData {
 		ComPtr<ID3D12Resource> resource;
 		D3D12_GPU_DESCRIPTOR_HANDLE srvHandleGPU{};
+		DirectX::TexMetadata metadata{}; // 画像の幅・高さなどの情報
 	};
 
 	static std::unique_ptr<TextureManager> sInstance_;

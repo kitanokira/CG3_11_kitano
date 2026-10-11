@@ -37,6 +37,26 @@ public:
 		return textureHandle_;
 	}
 
+	/// <summary>
+	/// 今セットされているテクスチャの、元のサイズ(ピクセル)を返す
+	/// </summary>
+	Vector2 GetTextureOriginalSize() const;
+
+	// テクスチャの切り出し範囲(ピクセル単位)。左上と、切り出すサイズ
+	void SetTextureLeftTop(const Vector2& textureLeftTop) {
+		textureLeftTop_ = textureLeftTop; dirty_ = true;
+	}
+	const Vector2& GetTextureLeftTop() const {
+		return textureLeftTop_;
+	}
+
+	void SetTextureSize(const Vector2& textureSize) {
+		textureSize_ = textureSize; dirty_ = true;
+	}
+	const Vector2& GetTextureSize() const {
+		return textureSize_;
+	}
+
 	void SetPosition(const Vector2& position) {
 		position_ = position; dirty_ = true;
 	}
@@ -121,6 +141,9 @@ private:
 	// dirty_がtrueの時だけワールド行列・UV変換行列を再計算してCBに書き込む
 	void UpdateMatrixIfDirty();
 
+	// 切り出し範囲を画像全体にして、size_ も画像の元のサイズに合わせる
+	void AdjustTextureSize();
+
 	// ─── 共有リソースの生成 ───
 	static void CreateSharedVertexResource();
 	// ─── 共有リソースの生成 ───
@@ -148,6 +171,11 @@ private:
 	Vector2 size_ = { 100.0f, 100.0f };
 	Vector2 anchorPoint_ = { 0.0f, 0.0f };
 	Vector4 color_ = { 1, 1, 1, 1 };
+
+	// テクスチャの切り出し範囲(ピクセル単位。Initializeで画像全体に設定される)
+	Vector2 textureLeftTop_ = { 0.0f, 0.0f };
+	Vector2 textureSize_ = { 100.0f, 100.0f };
+
 	bool isFlipX_ = false;
 	bool isFlipY_ = false;
 

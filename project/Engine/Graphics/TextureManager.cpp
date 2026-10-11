@@ -90,6 +90,13 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSRVHandle(uint32_t textureHandle)
 }
 
 //===================================================
+// テクスチャのメタデータ(幅・高さなど)を取得する
+const DirectX::TexMetadata& TextureManager::GetMetaData(uint32_t textureHandle) const {
+	assert(textureHandle < textures_.size());
+	return textures_[textureHandle].metadata;
+}
+
+//===================================================
 // ExecuteCommandList後に呼ぶ
 void TextureManager::ReleaseIntermediateResources() {
 	intermediateResources_.clear();
@@ -215,6 +222,7 @@ uint32_t TextureManager::RegisterTexture(const DirectX::ScratchImage& mipImages)
 	TextureData data;
 	data.resource = textureResource;
 	data.srvHandleGPU = gpuHandle;
+	data.metadata = metadata;
 	uint32_t handle = static_cast<uint32_t>(textures_.size());
 	textures_.push_back(data);
 
