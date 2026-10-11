@@ -12,7 +12,18 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ImportGroup Label="PropertySheets" />
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup />
+
+  <!-- ===== ビルドの出力先: プロジェクトの外(Gitの根っこの generated フォルダ)に出す =====
+       中間ファイル(.obj など): プロジェクトごとに分ける(別プロジェクトで obj の名前がぶつかるため)
+       完成品(.exe / .lib / dll): 名前が重ならないので、全プロジェクトを1か所にまとめる -->
+  <PropertyGroup>
+    <IntDir>$(SolutionDir)..\generated\obj\$(ProjectName)\$(Configuration)\</IntDir>
+    <OutDir>$(SolutionDir)..\generated\outputs\$(Configuration)\</OutDir>
+  </PropertyGroup>
+  <!-- アプリを Visual Studio から実行するときの作業フォルダ。シェーダーを Engine/Shaders/ の相対パスで読むため、ソリューションのフォルダに固定する -->
+  <PropertyGroup Condition="'$(ConfigurationType)'=='Application'">
+    <LocalDebuggerWorkingDirectory>$(SolutionDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
 
   <!-- ===== 全構成・全プロジェクト共通 ===== -->
   <ItemDefinitionGroup>

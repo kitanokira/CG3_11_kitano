@@ -366,7 +366,10 @@ FodyWeavers.xsd
 
 #my ignore
 *.log
-/logs
+/project/logs
+
+# ビルドの出力(exe / lib / obj)。プロジェクトの外の generated フォルダに出す
+generated/
 *.dmp
 Dumps/
 imgui.ini
@@ -374,17 +377,17 @@ imgui.ini
 # ===== 外部ライブラリ(assimp、ImGuizmoなど)の lib / dll / ヘッダーを、GitHubに上げ忘れないための設定 =====
 # 上にある [Bb]in/ [Dd]ebug/ [Rr]elease/ x64/ *.obj などの無視ルールは、外部ライブラリの置き場所も巻き込んでしまう。
 # gitは「あとに書いたルールが勝つ」ので、このブロックは、必ず、このファイルの一番最後に置くこと。
-# 置き場所の決まり: Engine/Externals/<ライブラリ名>/include , lib , bin (lib や bin の下に x64/Debug など、何階層あってもよい)
+# 置き場所の決まり: project/Engine/Externals/<ライブラリ名>/include , lib , bin (lib や bin の下に x64/Debug など、何階層あってもよい)
 # 新しく外部ライブラリを足したら、git status で lib / dll が出ているか確認する。
 # 出ないときは、git check-ignore -v <ファイル> で、どのルールで無視されているか調べる。
-!Engine/Externals/*/include/
-!Engine/Externals/*/lib/
-!Engine/Externals/*/bin/
-!Engine/Externals/*/include/**
-!Engine/Externals/*/lib/**
-!Engine/Externals/*/bin/**
+!project/Engine/Externals/*/include/
+!project/Engine/Externals/*/lib/
+!project/Engine/Externals/*/bin/
+!project/Engine/Externals/*/include/**
+!project/Engine/Externals/*/lib/**
+!project/Engine/Externals/*/bin/**
 # デバッグ情報(.pdb)は巨大になりやすく、実行には要らないので、含めない
-Engine/Externals/*/lib/**/*.pdb
-Engine/Externals/*/bin/**/*.pdb
+project/Engine/Externals/*/lib/**/*.pdb
+project/Engine/Externals/*/bin/**/*.pdb
 # DirectXTexのBin/は、ビルドの出力(自分でビルドして作るもの)なので、無視したまま
-Engine/Externals/DirectXTex/Bin/
+project/Engine/Externals/DirectXTex/Bin/
