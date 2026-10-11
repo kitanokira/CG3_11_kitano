@@ -1,5 +1,6 @@
 #pragma once
 #include <d3d12.h>
+#include <memory>
 #include <string>
 #include <wrl.h>
 #include "Math/WorldTransform.h"
@@ -51,7 +52,8 @@ public:
 	/// </summary>
 	/// <param name="directoryPath">ディレクトリパス</param>
 	/// <param name="filename">ファイル名</param>
-	static ObjModel* CreateFromOBJ(const std::string& directoryPath, const std::string& filename);
+	/// <returns>持ち主はunique_ptr(受け取った側が持つ)。普段はModelManager::LoadModelを使えば、共有・解放までまかせられる</returns>
+	static std::unique_ptr<ObjModel> CreateFromOBJ(const std::string& directoryPath, const std::string& filename);
 
 	~ObjModel();
 
@@ -121,9 +123,7 @@ private:
 	void CreateVertexResource(Mesh& mesh, const MeshData& meshData);
 
 
-	// OBJから読んだデータ
-	ModelData modelData_;
-
+	// (OBJから読んだ頂点データは、GPUに転送したら不要なので、Initializeの中だけで持つ)
 	std::vector<Mesh> meshes_;
 
 	std::vector<int> textureSelectedIndex_;

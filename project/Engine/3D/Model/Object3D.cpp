@@ -1,9 +1,9 @@
 #include "Object3D.h"
 #include "Object3DManager.h"
+#include "ModelManager.h"
 #include <cassert>
 
 Object3D::Object3D(ObjModel* model) : model_(model) {
-	assert(model_ != nullptr);
 	transform.Initialize();
 	Object3DManager::Register(this); // 作ると、自動で一覧に登録される
 }
@@ -13,8 +13,13 @@ Object3D::~Object3D() {
 }
 
 void Object3D::SetModel(ObjModel* model) {
-	assert(model != nullptr);
-	model_ = model;
+	model_ = model; // nullptrなら、見た目なし(描かれない)
+}
+
+void Object3D::SetModel(const std::string& filePath) {
+	model_ = ModelManager::FindModel(filePath);
+	// 未登録のパス(LoadModelの呼び忘れ、パスの打ち間違い)。Debugでは知らせる。Releaseでは、描かれないだけ
+	assert(model_ != nullptr && "未登録のモデル。先にModelManager::LoadModelを呼ぶこと");
 }
 
 Material& Object3D::CreateOwnMaterial() {

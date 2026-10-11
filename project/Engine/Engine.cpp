@@ -107,6 +107,7 @@ void Engine::Finalize() {
 	Object3DManager::Terminate();
 	SpriteBatcher::Terminate();
 	ModelBatcher::Terminate();
+	ModelManager::Terminate();
 	LineDrawer::Terminate();
 	Sprite::StaticTerminate();
 

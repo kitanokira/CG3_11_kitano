@@ -2,6 +2,7 @@
 #include "Math/WorldTransform.h"
 #include "Math/Material.h"
 #include <memory>
+#include <string>
 
 class ObjModel;
 
@@ -14,13 +15,15 @@ class ObjModel;
 /// <remarks>
 /// 一覧がポインタを持つので、コピーもムーブもできない。
 /// ModelとMaterial(共有)は、持ち主ではない。このObject3Dより長く生きている必要がある。
-/// クラスのメンバに置くときは、Model / Material を、Object3Dより先に宣言すること(壊れる順は、宣言の逆)。
+/// Modelは、ModelManagerが持っている(Engine::Finalizeまで生きる)ので、気にしなくてよい。
+/// Materialを外から登録するときは、Materialを、Object3Dより先に宣言すること(壊れる順は、宣言の逆)。
+/// モデルがnullptrの間は、描かれない(見た目を持たないオブジェクト。UnityのEmpty GameObject)。
 /// </remarks>
 class Object3D
 {
 public:
-	/// <param name="model">描くモデル(持ち主ではない)</param>
-	explicit Object3D(ObjModel* model);
+	/// <param name="model">描くモデル(持ち主ではない)。省略すると、見た目を持たないオブジェクトになる</param>
+	explicit Object3D(ObjModel* model = nullptr);
 	~Object3D();
 
 	Object3D(const Object3D&) = delete;
@@ -29,7 +32,18 @@ public:
 	Object3D& operator=(Object3D&&) = delete;
 
 	// ── モデル ──
+
+	/// <summary>
+	/// モデルを差し替える(nullptrを渡すと、見た目なしになる)
+	/// </summary>
 	void SetModel(ObjModel* model);
+
+	/// <summary>
+	/// ファイルパスで、ModelManagerに登録済みのモデルを探して差し替える
+	/// 未登録のパスだと、見た目なしになる(Debugでは止まって知らせる)。先にModelManager::LoadModelを呼ぶこと
+	/// </summary>
+	void SetModel(const std::string& filePath);
+
 	ObjModel* GetModel() const {
 		return model_;
 	}

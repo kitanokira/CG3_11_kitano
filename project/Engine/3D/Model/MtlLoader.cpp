@@ -43,6 +43,30 @@ std::unordered_map<std::string, ObjMaterialData> LoadMaterialTemplateFile(const 
             currentMaterial.textureFilePath =
                 directoryPath + "/" + textureFilename;
         }
+
+        // 光沢の鋭さ
+        else if (identifier == "Ns") {
+            s >> currentMaterial.shininess;
+        }
+
+        // ベースの色(αは d で別に読むので、rgbだけ上書きする)
+        else if (identifier == "Kd") {
+            s >> currentMaterial.diffuseColor.x
+                >> currentMaterial.diffuseColor.y
+                >> currentMaterial.diffuseColor.z;
+        }
+
+        // ハイライトの色
+        else if (identifier == "Ks") {
+            s >> currentMaterial.specularColor.x
+                >> currentMaterial.specularColor.y
+                >> currentMaterial.specularColor.z;
+        }
+
+        // 不透明度(1.0が不透明)
+        else if (identifier == "d") {
+            s >> currentMaterial.diffuseColor.w;
+        }
     }
 
     // 最後のMaterialも保存

@@ -10,8 +10,9 @@
 #endif
 
 // ─── ファクトリ ───
-ObjModel* ObjModel::CreateFromOBJ(const std::string& directoryPath, const std::string& filename) {
-	ObjModel* model = new ObjModel();
+std::unique_ptr<ObjModel> ObjModel::CreateFromOBJ(const std::string& directoryPath, const std::string& filename) {
+	// コンストラクタがprivateなので、make_uniqueではなくnewで作ってunique_ptrに入れる
+	std::unique_ptr<ObjModel> model(new ObjModel());
 	model->Initialize(directoryPath, filename);
 	return model;
 }
@@ -23,9 +24,10 @@ ObjModel::~ObjModel() {
 
 // ─── 初期化 ───
 void ObjModel::Initialize(const std::string& directoryPath, const std::string& filename) {
-	modelData_ = LoadObjFile(directoryPath, filename);
+	// 頂点データのCPU側コピーは、GPUへ転送し終えたら不要(この関数を抜けると自動で解放される)
+	const ModelData modelData = LoadObjFile(directoryPath, filename);
 
-	for (const auto& meshData : modelData_.meshes) {
+	for (const auto& meshData : modelData.meshes) {
 		meshes_.emplace_back();
 
 		Mesh& mesh = meshes_.back();
@@ -57,8 +59,11 @@ void ObjModel::Initialize(const std::string& directoryPath, const std::string& f
 		// VertexBuffer生成
 		CreateVertexResource(mesh, meshData);
 
-		// Material
+		// Material(MTLに書かれていた見た目を、初期値にする)
 		mesh.material.Initialize();
+		mesh.material.SetColor(meshData.material.diffuseColor);
+		mesh.material.SetSpecularColor(meshData.material.specularColor);
+		mesh.material.SetShininess(meshData.material.shininess);
 	}
 }
 

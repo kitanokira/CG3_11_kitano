@@ -14,6 +14,7 @@
 #include"Light/LightManager.h"
 #include"3D/Model/ObjModel.h"
 #include"3D/Model/ModelBatcher.h"
+#include"3D/Model/ModelManager.h"
 #include"3D/Model/Object3D.h"
 #include "2D/Sprite.h"
 #include"3D/Primitive/LineDrawer.h"

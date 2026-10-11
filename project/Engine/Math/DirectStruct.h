@@ -24,6 +24,11 @@ struct DirectionalLight {
 
 struct ObjMaterialData {
 	std::string textureFilePath;
+
+	// MTLファイルから読む見た目の設定(MTLに書かれていなければ、Materialの既定値のまま)
+	Vector4 diffuseColor = { 1.0f, 1.0f, 1.0f, 1.0f }; // Kd(rgb) と d(α)
+	Vector3 specularColor = { 1.0f, 1.0f, 1.0f };      // Ks
+	float shininess = 20.0f;                           // Ns
 };
 
 struct MeshData {

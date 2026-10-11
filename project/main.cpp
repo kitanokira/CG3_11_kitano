@@ -16,16 +16,17 @@ public:
 		sprite_.reset(Sprite::Create(uvChecker, { 125, 125 }));
 
 		//バニー
-		fanceModel_.reset(ObjModel::CreateFromOBJ(GetEngineResourcePath("3D"), "suzanne.obj"));
+		// モデルの持ち主はModelManager(同じパスなら、読み直さずに同じモデルが返る)
+		fanceModel_ = ModelManager::LoadModel(GetEngineResourcePath("3D/suzanne.obj"));
 		fanceTransform_.Initialize();
 
 		// ── Object3D(作るだけで自動で描かれる)のテスト用 ──
 		// Materialなし → モデル自身のMaterialで描かれる(不透明)
-		testObject_ = std::make_unique<Object3D>(fanceModel_.get());
+		testObject_ = std::make_unique<Object3D>(fanceModel_);
 		testObject_->transform.translation_ = { -3.0f, 0.0f, 0.0f };
 
 		// 固有Materialあり → αを変えるだけで、自動で半透明になる
-		fadeObject_ = std::make_unique<Object3D>(fanceModel_.get());
+		fadeObject_ = std::make_unique<Object3D>(fanceModel_);
 		fadeObject_->transform.translation_ = { 3.0f, 0.0f, 0.0f };
 		fadeObject_->CreateOwnMaterial().SetColor({ 1.0f, 0.5f, 0.5f, 1.0f });
 
@@ -121,7 +122,7 @@ public:
 			const Material* material = useInstanceColor_ ? &batchMaterials_[i] : nullptr;
 			if (useBatch_) {
 				// 注文を出すだけ。実際に描かれるのは、EndFrameの中
-				ModelBatcher::GetInstance()->Submit(fanceModel_.get(), batchTransforms_[i], material, -1, static_cast<RenderQueue>(batchQueueIndex_));
+				ModelBatcher::GetInstance()->Submit(fanceModel_, batchTransforms_[i], material, -1, static_cast<RenderQueue>(batchQueueIndex_));
 			}
 			else {
 				// 今までの描き方(1個ずつ、その場で描く)
@@ -233,12 +234,12 @@ private:
 	bool showSprite_ = true;
 
 	//バニー
-	std::unique_ptr<ObjModel> fanceModel_;
+	ObjModel* fanceModel_ = nullptr;   // 借りているだけ(持ち主はModelManager。deleteしない)
 	WorldTransform fanceTransform_;
 	bool showPlane_ = true;
 
 	// ── Object3D(自動登録・自動描画)のテスト用 ──
-	// モデル(fanceModel_)より後に宣言する(壊れる順は、宣言の逆なので、Object3Dが先に壊れる)
+	// モデルの持ち主はModelManager(Engine::Finalizeまで生きる)なので、Object3Dより先に壊れる心配はない
 	std::unique_ptr<Object3D> testObject_;   // 不透明(Materialなし)
 	std::unique_ptr<Object3D> fadeObject_;   // 固有Materialあり(αで半透明)
 	float fadeAlpha_ = 1.0f;

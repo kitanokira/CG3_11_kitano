@@ -52,7 +52,8 @@ RenderQueue Object3DManager::DecideQueue(const Object3D& object) {
 
 void Object3DManager::SubmitAll() {
 	for (Object3D* object : objects_) {
-		if (!object->isVisible) {
+		// 見た目(モデル)がなければ、描くものがない(行列の転送も、いらない)
+		if (!object->isVisible || object->GetModel() == nullptr) {
 			continue;
 		}
 
