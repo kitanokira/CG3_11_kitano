@@ -28,9 +28,9 @@ class Triangle;
 class Sprite;
 class Sphere;
 
-// エンジン共有リソースへの絶対パスを組み立てる
+// エンジン共有リソースへの相対パスを組み立てる(作業フォルダ基準。exe の隣に Engine/Resources を置けば動く)
 inline std::string GetEngineResourcePath(const std::string& relativePath) {
-	return std::string(ENGINE_SOLUTION_DIR) + "Engine/Resources/" + relativePath;
+	return "Engine/Resources/" + relativePath;
 }
 
 class Engine

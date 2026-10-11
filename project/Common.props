@@ -29,7 +29,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir)Engine;$(SolutionDir)Engine\Externals;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_WINDOWS;_UNICODE;UNICODE;ENGINE_SOLUTION_DIR="$(SolutionDir.Replace('\','/'))";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_WINDOWS;_UNICODE;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <ConformanceMode>true</ConformanceMode>
@@ -94,6 +94,17 @@
     <PostBuildEvent>
       <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll"
 copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dxil.dll"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+
+  <!-- 配布用(Release のアプリだけ): シェーダーとリソースも、exe の隣に同じフォルダ構成でコピーする。
+       /D = 新しいファイルだけコピー(2回目以降のビルドが遅くならない)。
+       Debug / Development は、作業フォルダが $(SolutionDir) なのでコピー不要 -->
+  <ItemDefinitionGroup Condition="'$(ConfigurationType)'=='Application' And '$(Configuration)'=='Release'">
+    <PostBuildEvent>
+      <Command>%(Command)
+xcopy /E /I /Y /D "$(SolutionDir)Engine\Shaders" "$(TargetDir)Engine\Shaders\"
+xcopy /E /I /Y /D "$(SolutionDir)Engine\Resources" "$(TargetDir)Engine\Resources\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup />
