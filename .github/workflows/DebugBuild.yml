@@ -5,7 +5,7 @@ on:
       - master
 env:
   #リポジトリのルートディレクトリを基点としたソリューションファイルのパス
-  SOLUTION_FILE_PATH: project/CG_kitano.sln
+  SOLUTION_FILE_PATH: project/CG_kitano.slnx
   #Visual Stadioの構成(Debug / Release )
   CONFIGURATION: Debug
 jobs:
