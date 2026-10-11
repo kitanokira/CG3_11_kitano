@@ -81,7 +81,7 @@
   - Engine/DirectX/Debug/DebugLayer.{h,cpp} は未追跡。新しくcloneするとビルドできない。
   - git add -f で追加するか、.gitignore を直す。
 
-[C4] CG3_LE2A_11_kitano.vcxproj の古い IncludePath【確認済み(CLAUDE.md)】
+[C4] CG_kitano.vcxproj の古い IncludePath【確認済み(CLAUDE.md)】
   - 以前のPC固有のパスが残っている。実際のincludeは Common.props 経由なので、整理してよい。
 
 [C5] 未コミットの変更の整理(優先度: 高。すぐやる)
