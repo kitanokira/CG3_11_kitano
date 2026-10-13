@@ -8,10 +8,11 @@
   <Folder Name="/ソリューション項目/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="CG_kitano.vcxproj" Id="1556e881-14de-40b8-a6e4-897fd493e32b" />
-  <Project Path="Engine/EngineLib.vcxproj" Id="70453325-bfb5-4bc2-b4d1-c6eaf93908ee" />
   <Folder Name="/externals/">
     <Project Path="Engine/Externals/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" Id="371b9fa9-4c90-4ac6-a123-aced756d6c77" />
     <Project Path="Engine/Externals/imgui/ImGui.vcxproj" Id="9826c7ae-ea84-48d9-b3f8-008238841c86" />
   </Folder>
+  <Project Path="AL4_Game1/AL4_Game1.vcxproj" Id="59adab64-3675-44b3-9243-c07d76c774a6" />
+  <Project Path="CG_kitano.vcxproj" Id="1556e881-14de-40b8-a6e4-897fd493e32b" />
+  <Project Path="Engine/EngineLib.vcxproj" Id="70453325-bfb5-4bc2-b4d1-c6eaf93908ee" />
 </Solution>
