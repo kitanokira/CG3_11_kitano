@@ -26,6 +26,13 @@ public:
     void TransferMatrix();
 
     /// <summary>
+    /// 今のscale_/rotation_/translation_と親から、ワールド行列をその場で計算して返す
+    /// matWorld_を読まず(1フレーム前の値にならない)、GPUへも書き込まない。親がいれば、親もその場で計算する
+    /// 当たり判定などで、ワールド座標だけが欲しいときに使う
+    /// </summary>
+    Matrix4x4 CalcWorldMatrix() const;
+
+    /// <summary>
     /// CBVのGPU仮想アドレスを取得(Draw時にbindするため)
     /// </summary>
     D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const {

@@ -27,6 +27,13 @@ public:
 	static void Unregister(Object3D* object);
 
 	/// <summary>
+	/// 一覧の全Object3Dのワールド行列を、親 → 子の順で最新にする
+	/// ゲームのUpdateの中で、親子のワールド座標(matWorld_)を読む前(当たり判定の前など)に呼ぶと、
+	/// 1フレーム前ではなく、今のフレームの値が読める。呼ばなくても、描画の前にエンジンが必ず呼ぶ
+	/// </summary>
+	void UpdateTransforms();
+
+	/// <summary>
 	/// 一覧の全Object3Dを、ModelBatcherに登録する(Engine::EndFrameから、Flushの直前に呼ばれる)
 	/// </summary>
 	void SubmitAll();

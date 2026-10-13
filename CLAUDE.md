@@ -67,7 +67,9 @@ UnityやUnrealEngine、KamataEngineを参考にして、
 - アセット管理: ModelManager / TextureManager / SoundManager が、パスをキーに読み込んで共有する。モデル(形のデータ)と、使う側(MeshRenderer: モデルへの参照 + Material)は分ける
 - 描画: ゲーム側のコードは、直接描かず、描画システムに「描いてほしい」を登録する(Submit)。EndFrameで、Opaque → AlphaTest → Transparent → 2D の順に、まとめて描く。ModelBatcher / SpriteBatcher は、その前身
 - 描画の最適化(UnrealEngine参考): インスタンシング・バッチ化・描画キュー(パス)から進める。静的バッチ(ImGuiのチェックで、初期配置以外は動かせなくする)も予定。効果は、まず計測で確認する
+- Transformの更新(UnrealEngine参考・将来): 今は、`Object3DManager::UpdateTransforms()`が全Object3Dを「親 → 子」の順でまとめて更新する(`SubmitAll`が描く前に必ず呼ぶ。ゲームのUpdate中に親子のワールド座標を読みたいときは、手動で呼ぶ)。将来は、UnrealEngineの`USceneComponent`のように、値を変えた瞬間にワールド行列を更新して子へ伝え(Update中でも常に最新)、描画側へは印(dirty)を付けてフレーム終わりにまとめて送る方式にする。前提として、`translation_`などの公開メンバへの直接代入を、`SetTranslation()`のような窓口に変える必要がある(ImGuiからの編集との兼ね合いを先に決める)
 - Editor(ImGui): Hierarchy / Inspector / Scene View(RenderTexture) / Project(ファイル一覧) / Console。ドラッグ&ドロップで、モデル・テクスチャ・サウンドを導入できるようにする
+- Editor(ギズモ・将来): ImGuizmoを導入し、Release以外で、Object3D / SpriteのTransformを実行中にUnityのように編集できるようにする。順番は、Scene View(RenderTextureに3Dを描いてImGuiのウィンドウに貼る。ゲーム画面は小さなパネルになる) → Hierarchy → Inspector → ギズモ。エディタ部分は`#ifdef USE_IMGUI`の中に閉じ込める。親がいる物をギズモで動かすときは、結果を親の逆行列でローカルに直して`transform`に書き戻す
 - Script: Componentを継承したC++クラス(Start / Update など)
 - シーンの保存・読み込み(JSONなど)
 - 進め方: 既存の設計を壊す大規模な変更はしない。小さな段階に分け、既存のDrawなどを残しながら移行する

@@ -50,15 +50,36 @@ RenderQueue Object3DManager::DecideQueue(const Object3D& object) {
 	return RenderQueue::Opaque;
 }
 
-void Object3DManager::SubmitAll() {
+namespace {
+// 自分の行列を計算してから、子へ進む(親の行列が先に確定するので、子は常に最新の親を使える)
+void UpdateTransformRecursive(Object3D* object) {
+	object->transform.TransferMatrix();
+	for (Object3D* child : object->GetChildren()) {
+		UpdateTransformRecursive(child);
+	}
+}
+} // namespace
+
+void Object3DManager::UpdateTransforms() {
+	// 親(根)から順にたどるので、作った順番に関係なく、親 → 子の順になる
+	// モデルを持たない親(UnityのEmpty GameObject)や、非表示の親も、子のために更新する
 	for (Object3D* object : objects_) {
-		// 見た目(モデル)がなければ、描くものがない(行列の転送も、いらない)
+		if (object->GetParent() == nullptr) {
+			UpdateTransformRecursive(object);
+		}
+	}
+}
+
+void Object3DManager::SubmitAll() {
+	// 先に全員の行列を更新する(プレイヤーは、TransferMatrixを呼ばなくてよい)
+	// ゲームのUpdateの途中で呼んでいても、描く直前に、もう一度最新の状態にそろえる
+	UpdateTransforms();
+
+	for (Object3D* object : objects_) {
+		// 見た目(モデル)がなければ、描くものがない
 		if (!object->isVisible || object->GetModel() == nullptr) {
 			continue;
 		}
-
-		// 行列をGPUへ転送する(プレイヤーは、TransferMatrixを呼ばなくてよい)
-		object->transform.TransferMatrix();
 
 		// 「描いてほしい」を登録するだけ。実際に描くのは、このあとのModelBatcher::Flush
 		ModelBatcher::GetInstance()->Submit(

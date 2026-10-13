@@ -3,9 +3,6 @@
 #include <string>
 #include <type_traits>
 
-#include"Math/Transform.h"
-#include"Math/Material.h"
-#include"Math/WorldTransform.h"
 
 #include "Graphics/DirectXCommon.h"
 #include"Camera/Camera.h"
