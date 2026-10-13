@@ -1,5 +1,6 @@
 #include<Windows.h>
 #include<Engine.h>
+#include "3D/Model/Object3DManager.h"
 #include <memory>
 #include <imgui/imgui.h>
 
@@ -7,6 +8,11 @@
 // このアプリ(ゲーム側)の中身。
 // 初期化・メインループ・終了処理は Engine::Run が持つので、ここには書かない。
 // メンバのunique_ptrなどは、Engine::Finalizeより前に自動で解放される。
+//
+// 動作確認の内容:
+//   1. Object3D(自動登録・自動描画・半透明)
+//   2. 親子関係(左: 親の回転に、腕 → 手がついてくる。切り離し・親の破棄も試せる)
+//   3. 当たり判定(下: 動かせる図形と、4つの的との判定。当たると枠が赤くなる)
 class MyGame : public Game {
 public:
 	// 最初に1回だけ: 読み込みと生成
@@ -15,41 +21,56 @@ public:
 
 		sprite_.reset(Sprite::Create(uvChecker, { 125, 125 }));
 
-		//バニー
 		// モデルの持ち主はModelManager(同じパスなら、読み直さずに同じモデルが返る)
 		fanceModel_ = ModelManager::LoadModel(GetEngineResourcePath("3D/suzanne.obj"));
 		fanceTransform_.Initialize();
+		fanceTransform_.scale_ = { 0.5f, 0.5f, 0.5f };
+		fanceTransform_.translation_ = { 0.0f, 3.0f, 0.0f };
 
 		// ── Object3D(作るだけで自動で描かれる)のテスト用 ──
 		// Materialなし → モデル自身のMaterialで描かれる(不透明)
 		testObject_ = std::make_unique<Object3D>(fanceModel_);
-		testObject_->transform.translation_ = { -3.0f, 0.0f, 0.0f };
+		testObject_->transform.scale_ = { 0.5f, 0.5f, 0.5f };
+		testObject_->transform.translation_ = { -2.0f, 3.0f, 0.0f };
 
 		// 固有Materialあり → αを変えるだけで、自動で半透明になる
 		fadeObject_ = std::make_unique<Object3D>(fanceModel_);
-		fadeObject_->transform.translation_ = { 3.0f, 0.0f, 0.0f };
+		fadeObject_->transform.scale_ = { 0.5f, 0.5f, 0.5f };
+		fadeObject_->transform.translation_ = { 2.0f, 3.0f, 0.0f };
 		fadeObject_->CreateOwnMaterial().SetColor({ 1.0f, 0.5f, 0.5f, 1.0f });
 
-		// ── バッチ描画(インスタンシング)のテスト用 ──
-		batchTransforms_ = std::make_unique<WorldTransform[]>(kBatchMax);
-		batchMaterials_ = std::make_unique<Material[]>(kBatchMax);
-		for (int i = 0; i < kBatchMax; ++i) {
-			batchTransforms_[i].Initialize();
-			// 30列の格子状に並べる
-			batchTransforms_[i].translation_ = {
-				static_cast<float>(i % 30 - 15) * 2.5f,
-				static_cast<float>(i / 30) * 2.5f,
-				5.0f };
+		// ── 親子関係のテスト用 ──
+		// 親は、モデルを持たない(UnityのEmpty GameObject)。見えないが、回転すると腕と手がついてくる
+		parentObject_ = std::make_unique<Object3D>();
+		parentObject_->transform.translation_ = kParentPosition;
 
-			batchMaterials_[i].Initialize();
-			// インスタンスごとに色を変える(赤から緑へ)
-			const float t = static_cast<float>(i) / kBatchMax;
-			batchMaterials_[i].SetColor({ 1.0f - t, t, 0.5f, 1.0f });
-		}
+		// 腕は、親から見た位置(ローカル座標)を指定する
+		armObject_ = std::make_unique<Object3D>(fanceModel_);
+		armObject_->SetParent(parentObject_.get());
+		armObject_->transform.scale_ = { 0.4f, 0.4f, 0.4f };
+		armObject_->transform.translation_ = kArmLocalPosition;
+		armObject_->CreateOwnMaterial().SetColor({ 0.4f, 0.8f, 1.0f, 1.0f });
+
+		// 手は、腕の子(孫)。腕の拡大率(0.4倍)も受け継ぐ
+		handObject_ = std::make_unique<Object3D>(fanceModel_);
+		handObject_->SetParent(armObject_.get());
+		handObject_->transform.scale_ = { 0.8f, 0.8f, 0.8f };
+		handObject_->transform.translation_ = { 2.5f, 0.0f, 0.0f };
+		handObject_->CreateOwnMaterial().SetColor({ 1.0f, 1.0f, 0.4f, 1.0f });
+
+		// ── 当たり判定のテスト用 ──
+		// 動かせる図形(矢印キーで動かす)。球・AABB・OBBのどれかを選んで試す
+		moverObject_ = std::make_unique<Object3D>(fanceModel_);
+		moverObject_->transform.scale_ = { 0.3f, 0.3f, 0.3f };
+		moverObject_->transform.translation_ = { 0.0f, -1.0f, 0.0f };
+
+		// 回り続けるOBBの的。モデルは持たず、枠線だけで見る
+		obbObject_ = std::make_unique<Object3D>();
+		obbObject_->transform.translation_ = kTargetOBBPosition;
 
 		camera_.Initialize();
-		ModelBatcher::GetInstance()->SetCamera(&camera_);   // まとめ描画で使うカメラ(最初に1回だけ)
-		camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-10.0f } };
+		ModelBatcher::GetInstance()->SetCamera(&camera_);   // 描画で使うカメラ(最初に1回だけ)
+		camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-12.0f } };
 		activeCameraWorldPosition_ = camera_.transform_.translate;
 
 		LineDrawer::GetInstance()->SetCamera(&camera_); // LineDrawerにカメラをセット(最初に1回だけ)
@@ -61,23 +82,31 @@ public:
 	void Update() override {
 		Engine::PlayAudio(sound_, true, 0.1f, 1.0f);
 
+		const float deltaTime = TimeManager::GetUnscaledDeltaTime();
+
 		/*==================================
 		　　　　　更新処理
 		===================================*/
 		// Object3D: 値を変えるだけでよい(行列の転送も、描画の登録も、エンジンが自動で行う)
 		testObject_->transform.rotation_.y += 0.02f;
 		if (fadeAuto_) {
-			fadeAlpha_ -= TimeManager::GetUnscaledDeltaTime() * 0.5f;
+			fadeAlpha_ -= deltaTime * 0.5f;
 			if (fadeAlpha_ < 0.0f) {
 				fadeAlpha_ = 1.0f;
 			}
 		}
 		fadeObject_->GetMaterial()->SetColor({ 1.0f, 0.5f, 0.5f, fadeAlpha_ });
 
-		//WorldTransformの更新
+		// WorldTransformの更新(Object3Dではない、直接描くモデル用。自分で呼ぶ)
 		fanceTransform_.TransferMatrix();
-		for (int i = 0; i < batchCount_; ++i) {
-			batchTransforms_[i].TransferMatrix();
+
+		UpdateHierarchyTest(deltaTime);
+		UpdateMover(deltaTime);
+
+		// 的のOBBを回し続ける(回転した箱でも正しく判定できるかを見る)
+		if (obbAutoSpin_) {
+			obbObject_->transform.rotation_.y += deltaTime * 0.7f;
+			obbObject_->transform.rotation_.z += deltaTime * 0.4f;
 		}
 
 #ifdef USE_IMGUI
@@ -102,6 +131,9 @@ public:
 			camera_.Update(); // ImGuiで直接camera.transform_をいじる
 		}
 
+		// 当たり判定は、全員を動かし終わったあとで行う(GetWorldPositionなどは、その場で最新の値を計算する)
+		UpdateCollision();
+
 		//ライト
 		Engine::SetDirectionalLight(lightColor_, Normalize(lightDirection_), lightIntensity_);
 
@@ -117,22 +149,92 @@ public:
 		===================================*/
 		if (showSprite_)  sprite_->Draw();
 		if (showPlane_)   fanceModel_->Draw(fanceTransform_, camera_);
-
-		for (int i = 0; i < batchCount_; ++i) {
-			const Material* material = useInstanceColor_ ? &batchMaterials_[i] : nullptr;
-			if (useBatch_) {
-				// 注文を出すだけ。実際に描かれるのは、EndFrameの中
-				ModelBatcher::GetInstance()->Submit(fanceModel_, batchTransforms_[i], material, -1, static_cast<RenderQueue>(batchQueueIndex_));
-			}
-			else {
-				// 今までの描き方(1個ずつ、その場で描く)
-				fanceModel_->Draw(batchTransforms_[i], camera_, material);
-			}
-		}
+		// Object3Dは、Drawを書かなくても、EndFrameで自動で描かれる
 	}
 
 private:
+	// ── 親子関係のテスト ──
+	void UpdateHierarchyTest(float deltaTime) {
+		// 親が回ると、腕と手が、親を中心に回る(親が壊れたあとは、何もしない)
+		if (parentObject_ != nullptr && parentAutoSpin_) {
+			parentObject_->transform.rotation_.y += deltaTime * 0.8f;
+		}
+		armObject_->transform.rotation_.z += deltaTime * 1.5f; // 腕自身も回す(手は、腕の回転にもついてくる)
+
+		// 「matWorld_を読む前に、UpdateTransforms()を呼ぶか」の違いを見るための準備
+		// 呼ぶと、今のフレームの値になる。呼ばないと、前のフレームの値(EndFrameで更新されるため)
+		if (callUpdateTransformsFirst_) {
+			Object3DManager::GetInstance()->UpdateTransforms();
+		}
+	}
+
+	// ── 動かせる図形(矢印キー: 上下左右、Q/E: 奥と手前) ──
+	void UpdateMover(float deltaTime) {
+		const float speed = 3.0f * deltaTime;
+		Vector3& position = moverObject_->transform.translation_;
+		if (Input::IsKeyDown(DIK_LEFT))  position.x -= speed;
+		if (Input::IsKeyDown(DIK_RIGHT)) position.x += speed;
+		if (Input::IsKeyDown(DIK_UP))    position.y += speed;
+		if (Input::IsKeyDown(DIK_DOWN))  position.y -= speed;
+		if (Input::IsKeyDown(DIK_Q))     position.z += speed;
+		if (Input::IsKeyDown(DIK_E))     position.z -= speed;
+	}
+
+	// 動かせる図形を、4つの的と判定して、枠線を登録する
+	// Shapeは、Collision::Sphere / AABB / OBB のどれか(どの組み合わせでも、同じ書き方で判定できる)
+	template <class Shape>
+	void TestMover(const Shape& mover, const Collision::Sphere& targetSphere, const Collision::AABB& targetAABB,
+		const Collision::OBB& targetOBB, const Collision::Sphere& handSphere) {
+		hitSphere_ = Collision::IsCollision(mover, targetSphere);
+		hitAABB_ = Collision::IsCollision(mover, targetAABB);
+		hitOBB_ = Collision::IsCollision(mover, targetOBB);
+		hitHand_ = Collision::IsCollision(mover, handSphere);
+
+		const bool anyHit = hitSphere_ || hitAABB_ || hitOBB_ || hitHand_;
+		Collision::DrawDebug(mover, anyHit ? kMoverHitColor : kMoverColor);
+	}
+
+	// ── 当たり判定のテスト ──
+	void UpdateCollision() {
+		// 的(動かない・勝手に動く物)
+		const Collision::Sphere targetSphere{ kTargetSpherePosition, targetSphereRadius_ };
+		const Collision::AABB targetAABB{ kTargetAABBPosition - targetAABBHalfSize_, kTargetAABBPosition + targetAABBHalfSize_ };
+		// OBBは、Object3Dのワールド行列から作る(回転と拡大が、自動で箱に反映される)
+		const Collision::OBB targetOBB = Collision::MakeOBB(
+			obbObject_->transform.CalcWorldMatrix(), { 0.0f, 0.0f, 0.0f }, targetOBBHalfSize_);
+		// 手(孫)のワールド座標は、親と腕の回転・拡大を全部含んだ位置になる
+		const Collision::Sphere handSphere{ handObject_->GetWorldPosition(), handRadius_ };
+
+		// 動かせる図形(Object3Dの位置・回転から作る)
+		const Vector3 moverPosition = moverObject_->GetWorldPosition();
+		switch (moverShape_) {
+		case 0:
+			TestMover(Collision::Sphere{ moverPosition, moverRadius_ }, targetSphere, targetAABB, targetOBB, handSphere);
+			break;
+		case 1:
+			TestMover(Collision::AABB{ moverPosition - moverHalfSize_, moverPosition + moverHalfSize_ },
+				targetSphere, targetAABB, targetOBB, handSphere);
+			break;
+		default:
+			TestMover(Collision::MakeOBB(moverObject_->transform.CalcWorldMatrix(), { 0.0f, 0.0f, 0.0f }, moverHalfSize_),
+				targetSphere, targetAABB, targetOBB, handSphere);
+			break;
+		}
+
+		// 的の枠線(当たっていれば赤、外れていれば緑)
+		Collision::DrawDebug(targetSphere, hitSphere_ ? kHitColor : kNormalColor);
+		Collision::DrawDebug(targetAABB, hitAABB_ ? kHitColor : kNormalColor);
+		Collision::DrawDebug(targetOBB, hitOBB_ ? kHitColor : kNormalColor);
+		Collision::DrawDebug(handSphere, hitHand_ ? kHitColor : kNormalColor);
+	}
+
 #ifdef USE_IMGUI
+	// 当たり/外れを色つきで表示する
+	static void HitText(const char* name, bool hit) {
+		const ImVec4 color = hit ? ImVec4(1.0f, 0.3f, 0.3f, 1.0f) : ImVec4(0.3f, 1.0f, 0.3f, 1.0f);
+		ImGui::TextColored(color, "%s: %s", name, hit ? "HIT" : "-");
+	}
+
 	void DrawImGui() {
 		// ── メインウィンドウ(カメラ・ライト・表示ON/OFF一覧) ──
 		ImGui::Begin("Scene Control_Engine");
@@ -164,33 +266,19 @@ private:
 
 		}
 
-		if (ImGui::CollapsingHeader("Batch Test", ImGuiTreeNodeFlags_DefaultOpen)) {
-			ImGui::Checkbox("Use Batch (Submit)", &useBatch_);
-			ImGui::Checkbox("Per-instance color", &useInstanceColor_);
-			ImGui::SliderInt("Count", &batchCount_, 0, kBatchMax);
-
-			// 半透明の確認用: 描画の種類と、インスタンスごとのαを切り替える(αは"Per-instance color"がONのときだけ効く)
-			static const char* const kQueueNames[] = { "Opaque", "AlphaTest", "Transparent" };
-			ImGui::Combo("Queue", &batchQueueIndex_, kQueueNames, IM_ARRAYSIZE(kQueueNames));
-			if (ImGui::SliderFloat("Instance Alpha", &batchAlpha_, 0.0f, 1.0f)) {
-				// 全インスタンスのMaterialのαを書き換える(色はStartのときと同じ)
-				for (int i = 0; i < kBatchMax; ++i) {
-					const float t = static_cast<float>(i) / kBatchMax;
-					batchMaterials_[i].SetColor({ 1.0f - t, t, 0.5f, batchAlpha_ });
-				}
-			}
-
-			// DrawInstanced を呼ぶ回数の目安(メッシュ数 × 区切りの数)
-			const int meshCount = static_cast<int>(fanceModel_->GetMeshCount());
-			const int chunkCount = (batchCount_ + 255) / 256;
-			ImGui::Text("DrawCall (expected): %d", useBatch_ ? meshCount * chunkCount : meshCount * batchCount_);
-		}
-
 		if (ImGui::CollapsingHeader("Object3D Test", ImGuiTreeNodeFlags_DefaultOpen)) {
 			ImGui::Checkbox("Show Opaque Object", &testObject_->isVisible);
 			ImGui::Checkbox("Show Fade Object", &fadeObject_->isVisible);
 			ImGui::SliderFloat("Fade Alpha", &fadeAlpha_, 0.0f, 1.0f); // 1.0未満の間、自動で半透明になる
 			ImGui::Checkbox("Auto Fade", &fadeAuto_);
+		}
+
+		if (ImGui::CollapsingHeader("Parent / Child Test", ImGuiTreeNodeFlags_DefaultOpen)) {
+			DrawHierarchyImGui();
+		}
+
+		if (ImGui::CollapsingHeader("Collision Test", ImGuiTreeNodeFlags_DefaultOpen)) {
+			DrawCollisionImGui();
 		}
 
 		if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -225,6 +313,81 @@ private:
 
 		ImGui::End();
 	}
+
+	void DrawHierarchyImGui() {
+		// 親(Empty)が、まだ生きているか
+		if (parentObject_ != nullptr) {
+			ImGui::Checkbox("Parent Auto Spin", &parentAutoSpin_);
+			ImGui::DragFloat3("Parent Translation", &parentObject_->transform.translation_.x, 0.01f);
+			ImGui::DragFloat3("Parent Rotation", &parentObject_->transform.rotation_.x, 0.01f);
+		}
+		else {
+			ImGui::TextDisabled("Parent was destroyed (Arm is now a root object)");
+		}
+
+		// 腕のtranslation_は「親から見た位置」。親がいなくなると、ワールド座標と同じ意味になる
+		ImGui::DragFloat3("Arm Local Translation", &armObject_->transform.translation_.x, 0.01f);
+		ImGui::DragFloat3("Hand Local Translation", &handObject_->transform.translation_.x, 0.01f);
+
+		// 切り離しと、つなぎ直し
+		if (ImGui::Button("Detach Arm (naive)")) {
+			// ローカルの値が、そのままワールド座標になるので、原点のほうへジャンプする
+			armObject_->SetParent(nullptr);
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Detach Arm (keep world pos)")) {
+			// 切り離す前に、ワールド座標を取っておく → 見た目の位置を保てる
+			const Vector3 world = armObject_->GetWorldPosition();
+			armObject_->SetParent(nullptr);
+			armObject_->transform.translation_ = world;
+		}
+		if (parentObject_ != nullptr) {
+			if (ImGui::Button("Attach Arm to Parent")) {
+				armObject_->SetParent(parentObject_.get());
+				armObject_->transform.translation_ = kArmLocalPosition;
+			}
+			ImGui::SameLine();
+			if (ImGui::Button("Destroy Parent")) {
+				// 親を壊しても、子(腕)は自動で親なしに戻る(ダングリングポインタにならない)
+				parentObject_.reset();
+			}
+		}
+
+		// 「matWorld_」と「GetWorldPosition()」の違い
+		ImGui::Separator();
+		ImGui::Checkbox("Call UpdateTransforms() before reading", &callUpdateTransformsFirst_);
+		const WorldTransform& handTransform = handObject_->transform;
+		const Vector3 handMatWorld = { handTransform.matWorld_.m[3][0], handTransform.matWorld_.m[3][1], handTransform.matWorld_.m[3][2] };
+		const Vector3 handLatest = handObject_->GetWorldPosition();
+		ImGui::Text("Hand matWorld_ : (%.3f, %.3f, %.3f)", handMatWorld.x, handMatWorld.y, handMatWorld.z);
+		ImGui::Text("Hand GetWorldPosition(): (%.3f, %.3f, %.3f)", handLatest.x, handLatest.y, handLatest.z);
+		ImGui::Text("Difference: %.5f  (matWorld_ is one frame old unless the box above is ON)", Length(handLatest - handMatWorld));
+	}
+
+	void DrawCollisionImGui() {
+		ImGui::TextWrapped("Arrow keys: move X/Y,  Q/E: move Z   (Space: debug camera)");
+
+		static const char* const kShapeNames[] = { "Sphere", "AABB", "OBB" };
+		ImGui::Combo("Mover Shape", &moverShape_, kShapeNames, IM_ARRAYSIZE(kShapeNames));
+		ImGui::DragFloat3("Mover Translation", &moverObject_->transform.translation_.x, 0.01f);
+		ImGui::DragFloat3("Mover Rotation (OBB only)", &moverObject_->transform.rotation_.x, 0.01f);
+		ImGui::DragFloat("Mover Radius (Sphere)", &moverRadius_, 0.01f, 0.1f, 3.0f);
+		ImGui::DragFloat3("Mover HalfSize (AABB/OBB)", &moverHalfSize_.x, 0.01f, 0.1f, 3.0f);
+
+		ImGui::Separator();
+		ImGui::Checkbox("OBB Target Auto Spin", &obbAutoSpin_);
+		ImGui::DragFloat3("OBB Target Rotation", &obbObject_->transform.rotation_.x, 0.01f);
+		ImGui::DragFloat3("OBB Target HalfSize", &targetOBBHalfSize_.x, 0.01f, 0.1f, 3.0f);
+		ImGui::DragFloat3("AABB Target HalfSize", &targetAABBHalfSize_.x, 0.01f, 0.1f, 3.0f);
+		ImGui::DragFloat("Sphere Target Radius", &targetSphereRadius_, 0.01f, 0.1f, 3.0f);
+		ImGui::DragFloat("Hand Sphere Radius", &handRadius_, 0.01f, 0.1f, 3.0f);
+
+		ImGui::Separator();
+		HitText("Target Sphere", hitSphere_);
+		HitText("Target AABB", hitAABB_);
+		HitText("Target OBB (rotating)", hitOBB_);
+		HitText("Hand (grandchild)", hitHand_);
+	}
 #endif
 
 	/*==========
@@ -233,7 +396,7 @@ private:
 	std::unique_ptr<Sprite> sprite_;
 	bool showSprite_ = true;
 
-	//バニー
+	// 直接Drawするモデル
 	ObjModel* fanceModel_ = nullptr;   // 借りているだけ(持ち主はModelManager。deleteしない)
 	WorldTransform fanceTransform_;
 	bool showPlane_ = true;
@@ -245,15 +408,39 @@ private:
 	float fadeAlpha_ = 1.0f;
 	bool fadeAuto_ = false;
 
-	// ── バッチ描画(インスタンシング)のテスト用 ──
-	static constexpr int kBatchMax = 10000;   // 256を超える数にして、256個ずつの分割もテストする
-	std::unique_ptr<WorldTransform[]> batchTransforms_;
-	std::unique_ptr<Material[]> batchMaterials_;
-	int batchCount_ = 1;              // 今フレームで描く数
-	bool useBatch_ = true;            // true: Submit(まとめ描画)、false: 今までのDraw
-	bool useInstanceColor_ = false;   // true: インスタンスごとの色を使う
-	int  batchQueueIndex_ = 1;        // 描画の種類(0:Opaque 1:AlphaTest 2:Transparent)。1は今までの動作
-	float batchAlpha_ = 1.0f;         // インスタンスごとのMaterialのα(1.0で今までと同じ)
+	// ── 親子関係のテスト用(親 → 腕 → 手) ──
+	static constexpr Vector3 kParentPosition = { -5.0f, 0.5f, 0.0f };
+	static constexpr Vector3 kArmLocalPosition = { 1.5f, 0.0f, 0.0f };
+	std::unique_ptr<Object3D> parentObject_;   // モデルなし(Empty)
+	std::unique_ptr<Object3D> armObject_;      // 親の子
+	std::unique_ptr<Object3D> handObject_;     // 腕の子(孫)
+	bool parentAutoSpin_ = true;
+	bool callUpdateTransformsFirst_ = false;
+
+	// ── 当たり判定のテスト用 ──
+	static constexpr uint32_t kNormalColor = 0x00ff00ff;     // 緑: 外れ
+	static constexpr uint32_t kHitColor = 0xff0000ff;        // 赤: 当たり
+	static constexpr uint32_t kMoverColor = 0x00ffffff;      // 水色: 動かせる図形
+	static constexpr uint32_t kMoverHitColor = 0xffff00ff;   // 黄: 動かせる図形(どれかに当たり中)
+
+	static constexpr Vector3 kTargetAABBPosition = { -3.0f, -2.5f, 0.0f };
+	static constexpr Vector3 kTargetSpherePosition = { 0.0f, -2.5f, 0.0f };
+	static constexpr Vector3 kTargetOBBPosition = { 3.0f, -2.5f, 0.0f };
+
+	std::unique_ptr<Object3D> moverObject_;   // 動かせる図形の位置・回転
+	std::unique_ptr<Object3D> obbObject_;     // 的のOBBの位置・回転(モデルなし)
+	int moverShape_ = 0;                      // 0: 球 1: AABB 2: OBB
+	float moverRadius_ = 0.6f;
+	Vector3 moverHalfSize_ = { 0.5f, 0.5f, 0.5f };
+	float targetSphereRadius_ = 0.8f;
+	Vector3 targetAABBHalfSize_ = { 0.8f, 0.8f, 0.8f };
+	Vector3 targetOBBHalfSize_ = { 1.0f, 0.5f, 0.8f };
+	float handRadius_ = 0.5f;
+	bool obbAutoSpin_ = true;
+	bool hitSphere_ = false;
+	bool hitAABB_ = false;
+	bool hitOBB_ = false;
+	bool hitHand_ = false;
 
 	Vector4 lightColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
 	Vector3 lightDirection_ = { 0.0f, -1.0f, 0.0f };
