@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="2D">
+      <UniqueIdentifier>{f9117186-5b99-6844-42b1-9a7f405f34c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="3D">
+      <UniqueIdentifier>{012ae20b-a9d0-1d31-6ba6-70c47b9cb6e4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="3D\Model">
+      <UniqueIdentifier>{c74b1a8e-d2a5-6c02-0af0-89c6dd12a275}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="3D\Primitive">
+      <UniqueIdentifier>{901c299b-29d9-8076-7eb7-886f36d0b67a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Audio">
+      <UniqueIdentifier>{5e4d4cc3-ab68-8e67-92e3-102b2150c151}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Base">
+      <UniqueIdentifier>{5fcc0c00-28fb-06a5-c78b-c7d1048f613a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Camera">
+      <UniqueIdentifier>{f42048a9-fb6a-1d42-4e48-a37bf7b3485c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Collision">
+      <UniqueIdentifier>{799657a2-a3a6-addc-ed5d-df54ad427837}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Graphics">
+      <UniqueIdentifier>{80457d43-aea9-d5c1-f30a-e84abcb717b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui">
+      <UniqueIdentifier>{96541b6e-66b0-9f70-f0ef-8f96b44765ea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Input">
+      <UniqueIdentifier>{c28bba74-6adb-b0f6-1048-4251259842e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Input\GamePad">
+      <UniqueIdentifier>{c3c09071-4b73-6349-23da-616dc09df769}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Input\Keyboard">
+      <UniqueIdentifier>{02e1bf00-50b7-3d50-3b71-fa73234dd92b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Input\Mouse">
+      <UniqueIdentifier>{2d1d9fbd-4381-e869-a996-c3e0f8d621c7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Light">
+      <UniqueIdentifier>{095730ed-34f7-7c9a-9c47-5060d201b585}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math">
+      <UniqueIdentifier>{93ba636e-eaa5-19b1-c4cf-27c10db72f3b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Math\Matrix">
+      <UniqueIdentifier>{73b31d27-71d7-e97d-b475-69c4ddb26abe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{a28e5832-4991-b4c8-661c-4aff02a76cca}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ImGui\ImguiManager.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\DebugLayer.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Primitive\LineDrawer.cpp">
+      <Filter>3D\Primitive</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Model\ModelBatcher.cpp">
+      <Filter>3D\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Model\ModelManager.cpp">
+      <Filter>3D\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Model\Object3D.cpp">
+      <Filter>3D\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Model\Object3DManager.cpp">
+      <Filter>3D\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Model\MtlLoader.cpp">
+      <Filter>3D\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Model\ObjLoader.cpp">
+      <Filter>3D\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Model\ObjModel.cpp">
+      <Filter>3D\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Primitive\Sphere.cpp">
+      <Filter>3D\Primitive</Filter>
+    </ClCompile>
+    <ClCompile Include="2D\Sprite.cpp">
+      <Filter>2D</Filter>
+    </ClCompile>
+    <ClCompile Include="2D\SpriteBatcher.cpp">
+      <Filter>2D</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Primitive\Triangle.cpp">
+      <Filter>3D\Primitive</Filter>
+    </ClCompile>
+    <ClCompile Include="Input\GamePad\GamePad.cpp">
+      <Filter>Input\GamePad</Filter>
+    </ClCompile>
+    <ClCompile Include="Input\InputManager.cpp">
+      <Filter>Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Input\Keyboard\Keyboard.cpp">
+      <Filter>Input\Keyboard</Filter>
+    </ClCompile>
+    <ClCompile Include="Input\Mouse\Mouse.cpp">
+      <Filter>Input\Mouse</Filter>
+    </ClCompile>
+    <ClCompile Include="Camera\Camera.cpp">
+      <Filter>Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Camera\DebugCamera.cpp">
+      <Filter>Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\DirectXCommon.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Light\LightManager.cpp">
+      <Filter>Light</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\PipelineManager.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\SoundManager.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\Collision.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Collision\CollisionDebug.cpp">
+      <Filter>Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\TextureManager.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Base\ExceptionHandler.cpp">
+      <Filter>Base</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine.cpp" />
+    <ClCompile Include="Math\Material.cpp">
+      <Filter>Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\Matrix\Matrix4x4.cpp">
+      <Filter>Math\Matrix</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\Transform.cpp">
+      <Filter>Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\WorldTransform.cpp">
+      <Filter>Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Base\Logger.cpp">
+      <Filter>Base</Filter>
+    </ClCompile>
+    <ClCompile Include="Base\StringUtility.cpp">
+      <Filter>Base</Filter>
+    </ClCompile>
+    <ClCompile Include="Base\TimeManager.cpp">
+      <Filter>Base</Filter>
+    </ClCompile>
+    <ClCompile Include="Base\WinApp.cpp">
+      <Filter>Base</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ImGui\ImguiManager.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Base\ComPtr.h">
+      <Filter>Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\DebugLayer.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Primitive\LineDrawer.h">
+      <Filter>3D\Primitive</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Model\ModelBatcher.h">
+      <Filter>3D\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Model\ModelManager.h">
+      <Filter>3D\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Model\Object3D.h">
+      <Filter>3D\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Model\Object3DManager.h">
+      <Filter>3D\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Model\MtlLoader.h">
+      <Filter>3D\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Model\ObjLoader.h">
+      <Filter>3D\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Model\ObjModel.h">
+      <Filter>3D\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Primitive\Sphere.h">
+      <Filter>3D\Primitive</Filter>
+    </ClInclude>
+    <ClInclude Include="2D\Sprite.h">
+      <Filter>2D</Filter>
+    </ClInclude>
+    <ClInclude Include="2D\SpriteBatcher.h">
+      <Filter>2D</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Primitive\Triangle.h">
+      <Filter>3D\Primitive</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\GamePad\GamePad.h">
+      <Filter>Input\GamePad</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\IInputDevice.h">
+      <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\InputManager.h">
+      <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\Keyboard\Keyboard.h">
+      <Filter>Input\Keyboard</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\Mouse\Mouse.h">
+      <Filter>Input\Mouse</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera\Camera.h">
+      <Filter>Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera\DebugCamera.h">
+      <Filter>Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\DirectXCommon.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Light\LightManager.h">
+      <Filter>Light</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\PipelineManager.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\SoundData.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\SoundManager.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\Collision.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Collision\CollisionShapes.h">
+      <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\TextureManager.h">
+      <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Base\ExceptionHandler.h">
+      <Filter>Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine.h" />
+    <ClInclude Include="Game.h" />
+    <ClInclude Include="Math\Color.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\DirectStruct.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Material.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Matrix\Matrix4x4.h">
+      <Filter>Math\Matrix</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Transform.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Vector.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\WorldTransform.h">
+      <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Base\Logger.h">
+      <Filter>Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Base\StringUtility.h">
+      <Filter>Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Base\TimeManager.h">
+      <Filter>Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Base\WinApp.h">
+      <Filter>Base</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\Object3d.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\Primitive.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Shaders\Object3d.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Object3d.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\PrimitivePS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\PrimitiveVS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Sprite.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Sprite.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+  </ItemGroup>
+</Project>
