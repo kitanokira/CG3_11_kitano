@@ -28,6 +28,21 @@ public:
 	SceneID GetNextScene() const override;
 
 private:
+	// ゲームの進行状態
+	enum class State {
+		kCountdown, // 開始前のカウントダウン(3, 2, 1...)
+		kPlaying,   // プレイ中
+		kFinish,    // 終了演出(「FINISH!」表示など)
+	};
+
+	// 状態を切り替える(切り替えと同時にタイマーをセットし直す)
+	void ChangeState(State next);
+
+	// 状態ごとの更新
+	void UpdateCountdown(float deltaTime);
+	void UpdatePlaying(float deltaTime);
+	void UpdateFinish(float deltaTime);
+
 	void DebugDraw();
 	
 
@@ -36,6 +51,8 @@ private:
 	// 遷移演出(transition_)がすべて終わった瞬間にtrueになる。
 	bool finished_ = false;
 
+	//ゲームシーンのフェーズを表す
+	State state_ = State::kCountdown;
 	Camera camera_;
 
 	std::unique_ptr<Player> player_;

@@ -1,6 +1,7 @@
 #include"SceneManager.h"
 #include"TitleScene.h"
 #include"GameScene.h"
+#include"ResultScene.h"
 
 void  SceneManager::Initialize() {
 	// 最初のシーンを生成（タイトルシーンから開始する）
@@ -47,6 +48,9 @@ void SceneManager::ChangeScene() {
 			break;
 		case SceneID::kGame:
 			currentScene_ = new GameScene();
+			break;
+		case SceneID::kResult:
+			currentScene_ = new ResultScene();
 			break;
 		default:
 			// 想定外の値が来た場合は、ひとまずタイトルに戻しておく

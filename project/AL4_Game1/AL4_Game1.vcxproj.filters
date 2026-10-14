@@ -25,6 +25,9 @@
     <Filter Include="Apple">
       <UniqueIdentifier>{fbc5b855-292f-4cf0-a519-b363abac7cdf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="TImer">
+      <UniqueIdentifier>{62f8aa17-7899-4a09-b7bc-66150413da4a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -53,6 +56,12 @@
     </ClCompile>
     <ClCompile Include="Apple\NormalApple.cpp">
       <Filter>Apple</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\ResultScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Timer\Timer.cpp">
+      <Filter>TImer</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -91,6 +100,12 @@
     </ClInclude>
     <ClInclude Include="GameStats.h">
       <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\ResultScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Timer\Timer.h">
+      <Filter>TImer</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -5,6 +5,7 @@ enum class SceneID {
 	kUnknown = 0,
 	kTitle,
 	kGame,
+	kResult,
 };
 
 class BaseScene {

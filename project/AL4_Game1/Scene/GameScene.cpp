@@ -26,22 +26,16 @@ void GameScene::Initialize() {
 }
 
 void GameScene::Update() {
-	//プレイヤー更新
-	player_->Update();
+	const float deltaTime = TimeManager::GetDeltaTime();
 
-	//リンゴ更新(出現・落下・カゴとの判定は、プレイヤーを動かしたあとに行う)
-	appleManager_.Update(TimeManager::GetDeltaTime(), *player_, stats_);
+	// 状態ごとの更新
+	switch (state_) {
+	case State::kCountdown: UpdateCountdown(deltaTime); break;
+	case State::kPlaying:   UpdatePlaying(deltaTime);   break;
+	case State::kFinish:    UpdateFinish(deltaTime);    break;
+	}
 
-
-	ImGui::Begin("Game Stats");
-
-	ImGui::DragFloat3("Camera Position", &camera_.transform_.translate.x, 0.1f);
-	ImGui::SliderAngle("CameraRotateX", &camera_.transform_.rotate.x);
-	ImGui::SliderAngle("CameraRotateY", &camera_.transform_.rotate.y);
-	ImGui::SliderAngle("CameraRotateZ", &camera_.transform_.rotate.z);
-	ImGui::End();
-
-	//カメラ更新処理
+	// カメラ更新はどの状態でも行う
 	camera_.Update();
 
 #ifdef USE_IMGUI
@@ -49,8 +43,33 @@ void GameScene::Update() {
 #endif
 }
 
-void GameScene::Draw() {
+///============================================
+// 状態ごとの更新
+//カウントダウン中の更新
+void GameScene::UpdateCountdown(float deltaTime) {
+
 }
+
+//プレイ中の更新
+void GameScene::UpdatePlaying(float deltaTime) {
+	player_->Update();
+	appleManager_.Update(deltaTime, *player_, stats_);
+
+	
+}
+
+//終了演出中の更新
+void GameScene::UpdateFinish(float deltaTime) {
+	
+}
+
+//=============================================
+// 描画
+void GameScene::Draw() {
+	//UIなどの2D描画をセット
+
+}
+
 
 void GameScene::DebugDraw() {
 	// デバッグ用の描画処理
@@ -64,6 +83,12 @@ void GameScene::DebugDraw() {
 	ImGui::Text("Combo: %d (max %d)", stats_.combo, stats_.maxCombo);
 	ImGui::Text("Caught: %d", stats_.caughtCount);
 	ImGui::Text("Apples: %d", static_cast<int>(appleManager_.GetCount()));
+
+	ImGui::Separator();
+	ImGui::DragFloat3("Camera Position", &camera_.transform_.translate.x, 0.1f);
+	ImGui::SliderAngle("CameraRotateX", &camera_.transform_.rotate.x);
+	ImGui::SliderAngle("CameraRotateY", &camera_.transform_.rotate.y);
+	ImGui::SliderAngle("CameraRotateZ", &camera_.transform_.rotate.z);
 	ImGui::End();
 }
 
