@@ -1,5 +1,6 @@
 #include"GameScene.h"
 #include"../Player/Player.h"
+#include"../GameConfig.h"
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -23,6 +24,10 @@ void GameScene::Initialize() {
 
 	//リンゴの管理(見た目は仮でスザンヌ。同じパスなら、読み直さずに同じモデルが返る)
 	appleManager_.Initialize();
+
+#ifdef USE_IMGUI
+	state_ = State::kCountdown;
+#endif
 }
 
 void GameScene::Update() {
@@ -46,8 +51,13 @@ void GameScene::Update() {
 ///============================================
 // 状態ごとの更新
 //カウントダウン中の更新
-void GameScene::UpdateCountdown(float deltaTime) {
+void GameScene::UpdateCountdown([[maybe_unused]] float deltaTime) {
+	stateTimer_.Update(deltaTime);
 
+	// カウントダウンが終わったら、プレイ中に切り替える
+	if (stateTimer_.IsFinished()) {
+		ChangeState(State::kPlaying);
+	}
 }
 
 //プレイ中の更新
@@ -55,12 +65,32 @@ void GameScene::UpdatePlaying(float deltaTime) {
 	player_->Update();
 	appleManager_.Update(deltaTime, *player_, stats_);
 
+	// プレイ時間のカウントダウン
+	stateTimer_.Update(deltaTime);
+	if (stateTimer_.IsFinished()) {
+		ChangeState(State::kFinish);
+	}
 	
 }
 
 //終了演出中の更新
-void GameScene::UpdateFinish(float deltaTime) {
+void GameScene::UpdateFinish([[maybe_unused]] float deltaTime) {
 	
+	stateTimer_.Update(deltaTime);
+	if (stateTimer_.IsFinished()) {
+		GameResult::lastStats = stats_;   // 成績を残してから
+		finished_ = true;                 // 終わりにする
+	}
+
+}
+
+void  GameScene::ChangeState(State next) {
+	state_ = next;
+	switch (next) {// 状態が変わった瞬間にタイマーをセットする
+	case State::kCountdown: stateTimer_.Start(GameConfig::kCountdownTime); break;
+	case State::kPlaying:   stateTimer_.Start(GameConfig::kPlayTime);      break;
+	case State::kFinish:    stateTimer_.Start(GameConfig::kFinishTime);    break;
+	}
 }
 
 //=============================================
@@ -89,6 +119,11 @@ void GameScene::DebugDraw() {
 	ImGui::SliderAngle("CameraRotateX", &camera_.transform_.rotate.x);
 	ImGui::SliderAngle("CameraRotateY", &camera_.transform_.rotate.y);
 	ImGui::SliderAngle("CameraRotateZ", &camera_.transform_.rotate.z);
+
+	ImGui::Separator();
+	ImGui::Text("State: %d  (0:Countdown 1:Playing 2:Finish)", static_cast<int>(state_));
+	ImGui::Text("Time: %.1f", stateTimer_.GetRemaining());
+
 	ImGui::End();
 }
 
@@ -99,7 +134,7 @@ bool GameScene::IsFinished() const {
 
 // ゲームシーンの次はタイトル画面(TitleScene)へ。GameSceneへ直接は行かない。
 SceneID GameScene::GetNextScene() const {
-	return SceneID::kTitle;
+	return SceneID::kResult;
 }
 
 GameScene ::~GameScene() = default;

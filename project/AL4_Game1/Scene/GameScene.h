@@ -4,6 +4,7 @@
 #include<memory>
 #include"../Apple/AppleManager.h"
 #include"../GameStats.h"
+#include "../Timer/Timer.h"
 
 class Player;
 
@@ -61,5 +62,7 @@ private:
 	AppleManager appleManager_;
 	//プレイの成績(スコア・コンボ)
 	GameStats stats_;
+
+	Timer stateTimer_;   // 今の状態の残り時間(状態が変わるたびに Start し直す)
 
 };

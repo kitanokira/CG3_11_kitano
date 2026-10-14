@@ -35,4 +35,6 @@ private:
 	ObjModel* testModel_ = nullptr;   // 借りているだけ(持ち主はModelManager。deleteしない)
 	std::unique_ptr<Object3D> testObject_;
 
+	SceneID nextScene_ = SceneID::kGame;  // 次のシーン
+
 };

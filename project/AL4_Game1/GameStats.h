@@ -21,3 +21,8 @@ struct GameStats {
 		combo = 0;
 	}
 };
+
+// 直前のプレイの成績の置き場(GameScene が書き込み、ResultScene が読む)
+namespace GameResult {
+	inline GameStats lastStats;
+}

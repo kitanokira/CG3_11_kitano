@@ -16,4 +16,9 @@ constexpr float kAppleSpawnInterval = 1.0f;  // 出現の間隔(秒)
 // ── スコア ──
 constexpr int kNormalAppleScore = 100; // 通常リンゴ1個の点数(仮)
 
+// ── 進行 ──
+constexpr float kCountdownTime = 3.0f;  // 開始前のカウントダウン(秒)
+constexpr float kPlayTime = 60.0f;      // 制限時間(秒)。60か90かは、遊んで決める
+constexpr float kFinishTime = 2.0f;     // 「FINISH」を見せる時間(秒)
+
 } // namespace GameConfig

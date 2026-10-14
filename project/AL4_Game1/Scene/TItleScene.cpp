@@ -18,6 +18,7 @@ void TitleScene::Update() {
 
 
 	if (Input::IsKeyTrigger(DIK_SPACE)) {
+		nextScene_ = SceneID::kTitle;
 		finished_ = true;
 	}
 
@@ -34,7 +35,7 @@ bool TitleScene::IsFinished() const {
 
 // タイトルの次はモード選択画面(SelectScene)へ。GameSceneへ直接は行かない。
 SceneID TitleScene::GetNextScene() const {
-	return SceneID::kGame;
+	return nextScene_;
 }
 
 TitleScene::~TitleScene() = default;

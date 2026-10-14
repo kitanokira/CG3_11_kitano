@@ -1,4 +1,10 @@
 #include"ResultScene.h"
+#include"../GameStats.h"
+
+#ifdef USE_IMGUI
+#include <imgui/imgui.h>
+#endif
+
 
 ResultScene::ResultScene() = default;
 
@@ -17,6 +23,15 @@ void  ResultScene::Initialize() {
 void ResultScene::Update() {
 	//カメラ更新処理
 	camera_.Update();
+
+#ifdef USE_IMGUI
+	ImGui::Begin("Result");
+	ImGui::Text("Score: %d", GameResult::lastStats.score);
+	ImGui::Text("Max Combo: %d", GameResult::lastStats.maxCombo);
+	ImGui::Text("Caught: %d", GameResult::lastStats.caughtCount);
+	ImGui::Text("SPACE: Retry   T: Title");
+	ImGui::End();
+#endif
 }
 
 
