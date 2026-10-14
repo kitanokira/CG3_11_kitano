@@ -1,5 +1,6 @@
 #include"Player.h"
 #include"../Angle/Angle.h"
+#include"../GameConfig.h"
 #include <algorithm>
 #include<cmath>
 
@@ -9,11 +10,13 @@ void Player::Initialize(ObjModel* bodyModel, ObjModel* basketModel) {
 	body_ = std::make_unique<Object3D>(bodyModel);
 	basket_ = std::make_unique<Object3D>(basketModel);
 
-	//body_->transform.rotation_.y -= MyMath::kHalfPi; // 体の中心を地面の上に置く
-	body_->transform.scale_.x = 0.5f;
+	//body_->transform.rotation_.y = MyMath::kHalfPi; 
+	body_->isVisible = false;
+	basket_->isVisible = false;
 	// バスケットを体の子にする
 	basket_->SetParent(body_.get());
 	basket_->transform.translation_.z = kBasketOffset;
+	
 }
 
 void Player::Update() {
@@ -41,7 +44,7 @@ void Player::Move() {
 
 	Vector3& pos = body_->transform.translation_;
 	pos.x += move * kPlayerSpeed_ * TimeManager::GetDeltaTime();
-	pos.x = std::clamp(pos.x, -kAreaHalfWidth_, kAreaHalfWidth_); // 画面の外に出さない
+	pos.x = std::clamp(pos.x, -GameConfig::kAreaHalfWidth, GameConfig::kAreaHalfWidth); // 画面の外に出さない
 }
 
 void Player::UpdateTurn() {

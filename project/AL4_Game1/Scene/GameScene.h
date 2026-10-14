@@ -2,6 +2,8 @@
 #include "BaseScene.h"
 #include<Engine.h>
 #include<memory>
+#include"../Apple/AppleManager.h"
+#include"../GameStats.h"
 
 class Player;
 
@@ -37,5 +39,10 @@ private:
 	Camera camera_;
 
 	std::unique_ptr<Player> player_;
+
+	// リンゴの管理
+	AppleManager appleManager_;
+	//プレイの成績(スコア・コンボ)
+	GameStats stats_;
 
 };

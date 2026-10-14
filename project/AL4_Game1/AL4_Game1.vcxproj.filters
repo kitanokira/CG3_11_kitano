@@ -22,6 +22,9 @@
     <Filter Include="Angle">
       <UniqueIdentifier>{8dd693dd-50f3-4e0d-bae5-40b8ba67a7e2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Apple">
+      <UniqueIdentifier>{fbc5b855-292f-4cf0-a519-b363abac7cdf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -41,6 +44,15 @@
     </ClCompile>
     <ClCompile Include="Player\Player.cpp">
       <Filter>Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Apple\AppleManager.cpp">
+      <Filter>Apple</Filter>
+    </ClCompile>
+    <ClCompile Include="Apple\BaseApple.cpp">
+      <Filter>Apple</Filter>
+    </ClCompile>
+    <ClCompile Include="Apple\NormalApple.cpp">
+      <Filter>Apple</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -64,6 +76,21 @@
     </ClInclude>
     <ClInclude Include="Angle\Angle.h">
       <Filter>Angle</Filter>
+    </ClInclude>
+    <ClInclude Include="Apple\AppleManager.h">
+      <Filter>Apple</Filter>
+    </ClInclude>
+    <ClInclude Include="Apple\BaseApple.h">
+      <Filter>Apple</Filter>
+    </ClInclude>
+    <ClInclude Include="Apple\NormalApple.h">
+      <Filter>Apple</Filter>
+    </ClInclude>
+    <ClInclude Include="GameConfig.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="GameStats.h">
+      <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

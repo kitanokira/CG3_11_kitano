@@ -31,7 +31,6 @@ private:
 
 	static constexpr float kTimeTurn = 0.2f;        // 旋回にかかる時間(秒)
 	static constexpr float kPlayerSpeed_ = 6.0f;
-	static constexpr float kAreaHalfWidth_ = 4.5f;
 	static constexpr float kBasketOffset = 1.2f;
 
 	//当たり判定
