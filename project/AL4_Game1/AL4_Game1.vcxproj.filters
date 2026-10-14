@@ -16,6 +16,12 @@
     <Filter Include="Scene">
       <UniqueIdentifier>{2657cb16-7d8b-493d-8726-92e4b0da5d9d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Player">
+      <UniqueIdentifier>{8d17fb32-4fa7-499d-afd8-6164029ec7e0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Angle">
+      <UniqueIdentifier>{8dd693dd-50f3-4e0d-bae5-40b8ba67a7e2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -33,6 +39,9 @@
     <ClCompile Include="Scene\GameScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Player\Player.cpp">
+      <Filter>Player</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game.h">
@@ -49,6 +58,12 @@
     </ClInclude>
     <ClInclude Include="Scene\GameScene.h">
       <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Player\Player.h">
+      <Filter>Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Angle\Angle.h">
+      <Filter>Angle</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

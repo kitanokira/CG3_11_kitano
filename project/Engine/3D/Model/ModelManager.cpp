@@ -31,7 +31,7 @@ ObjModel* ModelManager::LoadModel(const std::string& filePath) {
 	// "dir/file.obj" を、既存のLoadObjFileが受け取る形(ディレクトリ + ファイル名)に分ける
 	const std::filesystem::path path(key);
 	std::unique_ptr<ObjModel> model = ObjModel::CreateFromOBJ(
-		path.parent_path().generic_string(), path.filename().generic_string());
+		path.parent_path().generic_string(), path.filename().generic_string());//generic_string()はパスを std::string 型の文字列に変換する
 
 	ObjModel* result = model.get();
 	models.emplace(key, std::move(model));

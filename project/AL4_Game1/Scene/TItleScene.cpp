@@ -10,9 +10,8 @@ void TitleScene::Initialize() {
 
 	//----------------------------------------------------------
 
-	testModel_ = ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/needle_Body/needle_Body.obj");
+
 	// 初期化処理
-	testObject_ = std::make_unique<Object3D>(testModel_);
 }
 
 void TitleScene::Update() {

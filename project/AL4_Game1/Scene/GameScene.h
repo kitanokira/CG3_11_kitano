@@ -1,9 +1,13 @@
 #pragma once
 #include "BaseScene.h"
 #include<Engine.h>
+#include<memory>
+
+class Player;
 
 class GameScene : public BaseScene {
 public:
+	GameScene();
 	~GameScene() override;
 
 	// 初期化
@@ -22,6 +26,7 @@ public:
 	SceneID GetNextScene() const override;
 
 private:
+	void DebugDraw();
 	
 
 private:
@@ -30,5 +35,7 @@ private:
 	bool finished_ = false;
 
 	Camera camera_;
+
+	std::unique_ptr<Player> player_;
 
 };
