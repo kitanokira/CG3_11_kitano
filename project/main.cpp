@@ -19,6 +19,8 @@ public:
 	void Start() override {
 		int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
 
+		particleTexture_ = uvChecker;            // 追加
+
 		sprite_.reset(Sprite::Create(uvChecker, { 125, 125 }));
 
 		// モデルの持ち主はModelManager(同じパスなら、読み直さずに同じモデルが返る)
@@ -73,6 +75,7 @@ public:
 		camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-12.0f } };
 		activeCameraWorldPosition_ = camera_.transform_.translate;
 
+		particleSystem_.Initialize();
 		LineDrawer::GetInstance()->SetCamera(&camera_); // LineDrawerにカメラをセット(最初に1回だけ)
 
 		sound_ = Engine::LoadSound(GetEngineResourcePath("sanpo.wav"));
@@ -149,7 +152,7 @@ public:
 		===================================*/
 		if (showSprite_)  sprite_->Draw();
 		if (showPlane_)   fanceModel_->Draw(fanceTransform_, camera_);
-		// Object3Dは、Drawを書かなくても、EndFrameで自動で描かれる
+		particleSystem_.Draw(camera_, particleTexture_);
 	}
 
 private:
@@ -464,6 +467,9 @@ private:
 	};
 
 	int sound_ = 0;
+
+	ParticleSystem particleSystem_;
+	int particleTexture_ = -1;
 };
 
 

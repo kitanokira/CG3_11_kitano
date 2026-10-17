@@ -30,11 +30,12 @@ enum class PipelineKind {
 	Object3D, // Triangle, Sphere共通（Material, WVP, Camera,Texture, DirectionalLight,CameraForPS）
 	Sprite,   // Sprite用（Material, WVP, Texture）
 	Primitive,//Line,
+	Particle,// Particle用(StructuredBufferでインスタンシング)
 };
 
 // PipelineKindの種類数。
 // PipelineKindを追加・削除した場合は、この数と配列の初期値も確認する。
-static constexpr size_t kPipelineKindCount = 3;
+static constexpr size_t kPipelineKindCount = 4;
 
 class PipelineManager {
 public:
@@ -91,6 +92,7 @@ private:
 	void CreateObject3DPipeline(ID3D12Device* device);//3D　Object描画パイプライン生成
 	void CreateSpritePipeline(ID3D12Device* device);//2D　Sprite描画パイプライン生成
 	void CreatePrimitivePipeline(ID3D12Device* device);// 線の描画パイプライン生成　デバックで主に使用
+	void CreateParticlePipeline(ID3D12Device* device);// Particle描画パイプライン生成
 
 	//ブレンドモードからBlendStateを作る関数
 	static D3D12_BLEND_DESC MakeBlendDesc(BlendMode mode);
@@ -118,6 +120,7 @@ private:
 	PipelineSet object3DPipeline_;
 	PipelineSet spritePipeline_;
 	PipelineSet primitivePipeline_;
+	PipelineSet particlePipeline_;
 
 	// 前回のBindで設定した描画の種類。
     // 同じ設定の再バインドを省略するために使用する。
@@ -143,6 +146,7 @@ private:
 		kBlendModeNormal, // Object3D
 		kBlendModeNormal, // Sprite
 		kBlendModeNone,   // Primitive(固定)
+		kBlendModeNormal, // Particle
 	};
 
 	// Object3Dの深度書き込み設定。

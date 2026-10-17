@@ -166,6 +166,7 @@
     <ClCompile Include="Base\WinApp.cpp">
       <Filter>Base</Filter>
     </ClCompile>
+    <ClCompile Include="3D\Particle\ParticleSystem.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ImGui\ImguiManager.h">
@@ -296,6 +297,7 @@
     <ClInclude Include="Base\WinApp.h">
       <Filter>Base</Filter>
     </ClInclude>
+    <ClInclude Include="3D\Particle\ParticleSystem.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\Object3d.hlsli">
@@ -304,6 +306,7 @@
     <None Include="Shaders\Primitive.hlsli">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Shaders\Particle.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\Object3d.PS.hlsl">
@@ -324,5 +327,7 @@
     <FxCompile Include="Shaders\Sprite.VS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+    <FxCompile Include="Shaders\Particle.VS.hlsl" />
+    <FxCompile Include="Shaders\Particle.PS.hlsl" />
   </ItemGroup>
 </Project>

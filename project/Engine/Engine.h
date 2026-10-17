@@ -15,6 +15,7 @@
 #include"3D/Model/Object3D.h"
 #include "2D/Sprite.h"
 #include"3D/Primitive/LineDrawer.h"
+#include"3D/Particle/ParticleSystem.h" 
 #include"Collision/Collision.h"
 #include"Audio/SoundManager.h"
 #include"Input/InputManager.h"

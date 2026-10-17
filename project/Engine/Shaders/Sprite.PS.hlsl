@@ -32,6 +32,11 @@ PixelShaderOutput main(VertexShaderOutput input)
     float3 baseColor = gMaterial.color.rgb * textureColor.rgb;
     float baseAlpha = gMaterial.color.a * textureColor.a;
 
+    if (baseAlpha <= 0.0f)
+    {
+        discard;
+    }
+    
     output.color.rgb = baseColor;
     output.color.a = baseAlpha; // ライティング計算なし
     return output;

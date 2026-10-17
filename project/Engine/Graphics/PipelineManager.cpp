@@ -20,6 +20,7 @@ void PipelineManager::Initialize(ID3D12Device* device) {
 	CreateObject3DPipeline(device);  //3dObeject対応
 	CreateSpritePipeline(device);    //2dSprite対応
 	CreatePrimitivePipeline(device); //Primitive(線)対応
+	CreateParticlePipeline(device);  //Particle(StructuredBufferのインスタンシング)対応
 }
 
 //======================================================================================--
@@ -340,6 +341,127 @@ void PipelineManager::CreateSpritePipeline(ID3D12Device* device) {
 }
 
 //======================================================================================--
+void PipelineManager::CreateParticlePipeline(ID3D12Device* device) {
+	HRESULT hr;
+
+	D3D12_ROOT_SIGNATURE_DESC desc{};//rootSignature
+	desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+
+	// 粒の配列(StructuredBuffer)のSRV。VertexShaderのt0
+	D3D12_DESCRIPTOR_RANGE instancingRange[1] = {};
+	instancingRange[0].BaseShaderRegister = 0;//t0
+	instancingRange[0].NumDescriptors = 1;
+	instancingRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV; //StructuredBufferもSRV
+	instancingRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	// テクスチャのSRV。PixelShaderのt0
+	D3D12_DESCRIPTOR_RANGE textureRange[1] = {};
+	textureRange[0].BaseShaderRegister = 0;//t0
+	textureRange[0].NumDescriptors = 1;
+	textureRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	textureRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	D3D12_ROOT_PARAMETER params[3] = {};//RootParameter
+	params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; // 粒の配列(VS, t0)
+	params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+	params[0].DescriptorTable.pDescriptorRanges = instancingRange;
+	params[0].DescriptorTable.NumDescriptorRanges = _countof(instancingRange);
+
+	params[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // Camera(VS, b0)
+	params[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+	params[1].Descriptor.ShaderRegister = 0;
+
+	params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; // Texture(PS, t0)
+	params[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+	params[2].DescriptorTable.pDescriptorRanges = textureRange;
+	params[2].DescriptorTable.NumDescriptorRanges = _countof(textureRange);
+
+	desc.pParameters = params;
+	desc.NumParameters = _countof(params);
+
+	D3D12_STATIC_SAMPLER_DESC sampler[1] = {};
+	sampler[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;//バイリニアフィルタ
+	sampler[0].AddressU = sampler[0].AddressV = sampler[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+	sampler[0].ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;
+	sampler[0].MaxLOD = D3D12_FLOAT32_MAX;
+	sampler[0].ShaderRegister = 0;
+	sampler[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+	desc.pStaticSamplers = sampler;
+	desc.NumStaticSamplers = _countof(sampler);
+
+	//シリアライズしてバイナリする
+	Microsoft::WRL::ComPtr<ID3DBlob> sigBlob, errBlob;
+	hr = D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob);
+	if (FAILED(hr)) {
+		if (errBlob) {
+			Logger::Log(reinterpret_cast<char*>(errBlob->GetBufferPointer()));
+		}
+		assert(false);
+		return;
+	}
+	hr = device->CreateRootSignature(0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(), IID_PPV_ARGS(&particlePipeline_.rootSignature));
+	assert(SUCCEEDED(hr));
+
+	//InputLayoutの設定(板ポリの頂点は VertexData。Object3Dと同じ)
+	D3D12_INPUT_ELEMENT_DESC inputElements[3] = {};
+	inputElements[0].SemanticName = "POSITION";
+	inputElements[0].SemanticIndex = 0;
+	inputElements[0].Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+	inputElements[0].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+
+	inputElements[1].SemanticName = "TEXCOORD";
+	inputElements[1].SemanticIndex = 0;
+	inputElements[1].Format = DXGI_FORMAT_R32G32_FLOAT;
+	inputElements[1].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+
+	inputElements[2].SemanticName = "NORMAL";
+	inputElements[2].SemanticIndex = 0;
+	inputElements[2].Format = DXGI_FORMAT_R32G32B32_FLOAT;
+	inputElements[2].AlignedByteOffset = D3D12_APPEND_ALIGNED_ELEMENT;
+
+	D3D12_INPUT_LAYOUT_DESC inputLayout{};
+	inputLayout.pInputElementDescs = inputElements;
+	inputLayout.NumElements = _countof(inputElements);
+
+	D3D12_RASTERIZER_DESC raster{};//RasterizerStateの設定
+	// 板ポリは、裏からも見えるようにする(カメラ目線にする前の段階なので、裏から見ることがある)
+	raster.CullMode = D3D12_CULL_MODE_NONE;
+	raster.FillMode = D3D12_FILL_MODE_SOLID;
+
+	particlePipeline_.vertexShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/Particle.VS.hlsl", L"vs_6_0");
+	particlePipeline_.pixelShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/Particle.PS.hlsl", L"ps_6_0");
+	assert(particlePipeline_.vertexShaderBlob && particlePipeline_.pixelShaderBlob);
+
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc{};
+	psoDesc.pRootSignature = particlePipeline_.rootSignature.Get();
+	psoDesc.InputLayout = inputLayout;
+	psoDesc.VS = { particlePipeline_.vertexShaderBlob->GetBufferPointer(), particlePipeline_.vertexShaderBlob->GetBufferSize() };
+	psoDesc.PS = { particlePipeline_.pixelShaderBlob->GetBufferPointer(), particlePipeline_.pixelShaderBlob->GetBufferSize() };
+
+	psoDesc.RasterizerState = raster;
+	psoDesc.NumRenderTargets = 1;
+	psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	psoDesc.SampleDesc.Count = 1;
+	psoDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
+
+	D3D12_DEPTH_STENCIL_DESC depth{};//DepthStencilStateの設定
+	depth.DepthEnable = true;                             // 深度テストはする(不透明なものの奥では、隠れる)
+	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;   // 深度は書き込まない(粒どうしが、お互いを消さないように)
+	depth.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+	psoDesc.DepthStencilState = depth;
+	psoDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+
+	// 母体をコピーして、BlendStateだけ差し替えてモードの数だけ作る
+	for (int i = 0; i < kCountOfBlendMode; ++i) {
+		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDescCopy = psoDesc;
+		psoDescCopy.BlendState = MakeBlendDesc(static_cast<BlendMode>(i));
+		hr = device->CreateGraphicsPipelineState(&psoDescCopy, IID_PPV_ARGS(&particlePipeline_.pipelineStates[i]));
+		assert(SUCCEEDED(hr));
+	}
+}
+
+//======================================================================================--
 //primitive(線分など)用
 void PipelineManager::CreatePrimitivePipeline(ID3D12Device* device) {
 	HRESULT hr;
@@ -445,6 +567,7 @@ void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind 
 	const PipelineSet& p =
 		(kind == PipelineKind::Object3D) ? object3DPipeline_ :
 		(kind == PipelineKind::Sprite) ? spritePipeline_ :
+		(kind == PipelineKind::Particle) ? particlePipeline_ :
 		primitivePipeline_;
 
 	//種類が変わったとき」だけ、RootSignatureなどを設定する
