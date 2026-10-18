@@ -17,9 +17,6 @@ class ParticleSystem
 public:
 	// 1回で描ける最大数(バッファの大きさ)。足りなければ増やすだけでよい
 	static constexpr uint32_t kMaxInstance = 1024;
-	
-	// SRVを置くDescriptorHeapの番号。ImGuiが0番、TextureManagerが1番から増えていくので、末尾(127番)を使う
-	static constexpr uint32_t kSrvIndex = 127;
 
 	/// <summary>
 	/// 板ポリの頂点バッファ、粒の配列バッファ、SRVを作る(Engine::Initializeのあとに1回呼ぶ)

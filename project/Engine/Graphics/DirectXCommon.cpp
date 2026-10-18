@@ -6,6 +6,7 @@
 #include"DebugLayer.h"
 #include <imgui/imgui.h>
 #include <imgui/imgui_impl_dx12.h>
+#include <cassert>
 
 
 std::unique_ptr<DirectXCommon> DirectXCommon::sInstance_ = nullptr;
@@ -221,8 +222,8 @@ void DirectXCommon::InitializeDescriptorHeaps() {
 	// RTV用(ダブルバッファなので2個。Shaderからは触らないのでShaderVisibleはfalse)
 	rtvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
 
-	// SRV用(128個。SRVはShader内から触るものなので、ShaderVisibleはtrue)
-	srvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 128, true);
+	// SRV用(kSrvDescriptorCount個。SRVはShader内から触るものなので、ShaderVisibleはtrue)
+	srvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, kSrvDescriptorCount, true);
 
 	// DSV用(1個。DSVはShader内で触る物ではないのでShaderVisibleはfalse)
 	dsvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
@@ -420,6 +421,13 @@ void DirectXCommon::WaitForGPU() {
 	}
 }
 
+//SRVヒープの空き番号を1つ確保して返す
+uint32_t DirectXCommon::AllocateSrvIndex() {
+	// ヒープの大きさを超えたら、ここで止める(超えると、メモリの外に書いてしまうため)
+	assert(srvNextIndex_ < kSrvDescriptorCount && "SRVヒープが一杯です。kSrvDescriptorCountを増やしてください");
+	return srvNextIndex_++;
+}
+
 //================================================================
 //Get関数
 
@@ -477,10 +485,12 @@ D3D12_GPU_DESCRIPTOR_HANDLE DirectXCommon::GetGPUDescriptorHandle(
 }
 
 D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetSRVCPUDescriptorHandle(uint32_t index) {
+	assert(index < kSrvDescriptorCount);
 	return GetCPUDescriptorHandle(srvDescriptorHeap_, descriptorSizeSRV_, index);
 }
 
 D3D12_GPU_DESCRIPTOR_HANDLE DirectXCommon::GetSRVGPUDescriptorHandle(uint32_t index) {
+	assert(index < kSrvDescriptorCount);
 	return GetGPUDescriptorHandle(srvDescriptorHeap_, descriptorSizeSRV_, index);
 }
 

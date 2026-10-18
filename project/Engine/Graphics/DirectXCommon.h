@@ -56,6 +56,10 @@ public:
 	// SRVの指定番号のGPUデスクリプタハンドルを取得する
 	D3D12_GPU_DESCRIPTOR_HANDLE GetSRVGPUDescriptorHandle(uint32_t index);
 
+	// SRVヒープの空き番号を1つ確保して返す(0番はImGui用なので、1番から配る)
+	// SRVを作りたい人は、番号を自分で決めずに、必ずここからもらうこと
+	uint32_t AllocateSrvIndex();
+
 	// シェーダーをコンパイルする(旧 DXCManager::CompileShader)
 	ComPtr<IDxcBlob> CompileShader(
 		const std::wstring& filePath,
@@ -106,6 +110,9 @@ private:
 	メンバー変数
 	============*/
 #pragma region メンバー変数
+	// SRVヒープの大きさ(ディスクリプタの数)。足りなくなったら、ここを増やすだけでよい
+	static constexpr uint32_t kSrvDescriptorCount = 256;
+
 	//deviceを生成
 	ComPtr<ID3D12Device> device_;
 	ComPtr<IDXGIFactory7> dxgiFactory_;
@@ -131,8 +138,10 @@ private:
 
 	// RTV用ディスクリプタヒープ
 	ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_;
-	//SRV用のヒープでディスクリプタの数は128。SRVはsheader内から触るものなので、ShaderVisibleはtrue
+	//SRV用のヒープでディスクリプタの数は kSrvDescriptorCount。SRVはsheader内から触るものなので、ShaderVisibleはtrue
 	ComPtr<ID3D12DescriptorHeap> srvDescriptorHeap_;
+	// 次に配るSRVの番号(0番はImGuiが使うので、1から始める)
+	uint32_t srvNextIndex_ = 1;
 
 	// スワップチェーンのバックバッファ2枚
 	std::array<ComPtr<ID3D12Resource>, 2> swapChainResources_;

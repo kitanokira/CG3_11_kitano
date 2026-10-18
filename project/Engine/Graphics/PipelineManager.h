@@ -146,7 +146,7 @@ private:
 		kBlendModeNormal, // Object3D
 		kBlendModeNormal, // Sprite
 		kBlendModeNone,   // Primitive(固定)
-		kBlendModeNormal, // Particle
+		kBlendModeAdd, // Particle
 	};
 
 	// Object3Dの深度書き込み設定。
@@ -164,6 +164,10 @@ inline void SetBlendMode3D(BlendMode mode) {
 inline void SetBlendMode2D(BlendMode mode) {
 	PipelineManager::SetBlendMode(PipelineKind::Sprite, mode);
 }
+inline void SetBlendModeParticle(BlendMode mode) {
+	PipelineManager::SetBlendMode(PipelineKind::Particle, mode);
+}
+
 //        使用例: SetDepthWrite3D(false); (半透明を描く間だけ。ModelBatcher::Flushが自動で切り替える)
 inline void SetDepthWrite3D(bool enable) {
 	PipelineManager::SetDepthWrite3D(enable);

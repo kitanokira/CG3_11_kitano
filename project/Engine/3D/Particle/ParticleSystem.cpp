@@ -63,9 +63,12 @@ void ParticleSystem::Initialize() {
 	srvDesc.Buffer.NumElements = kMaxInstance;                                 // 要素の数
 	srvDesc.Buffer.StructureByteStride = sizeof(ParticleForGPU);               // 1要素の大きさ
 
+	// SRVを置く場所の番号は、DirectXCommonから空き番号をもらう
+	const uint32_t srvIndex = dx->AllocateSrvIndex();
+
 	dx->GetDevice()->CreateShaderResourceView(
-		instancingResource_.Get(), &srvDesc, dx->GetSRVCPUDescriptorHandle(kSrvIndex));
-	instancingSrvHandleGPU_ = dx->GetSRVGPUDescriptorHandle(kSrvIndex);
+		instancingResource_.Get(), &srvDesc, dx->GetSRVCPUDescriptorHandle(srvIndex));
+	instancingSrvHandleGPU_ = dx->GetSRVGPUDescriptorHandle(srvIndex);
 
 	// ─── 粒を作る ───
 	for (uint32_t i = 0; i < kNumMaxInstance; ++i) {
