@@ -4,6 +4,7 @@
 #include "Math/Transform.h"   // Transform(scale / rotate / translate)
 #include <d3d12.h>
 #include <cstdint>
+#include <list>
 
 class Camera;
 
@@ -15,29 +16,36 @@ class Camera;
 class ParticleSystem
 {
 public:
+	// 粒を発生させる装置
+	struct Emitter {
+		Transform transform{ { 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, 0.0f },{ 0.0f, 0.0f, 0.0f } };  // 発生装置の位置(今は、translateだけ使う)
+		uint32_t count = 3;           // 1回に発生させる数
+		float frequency = 0.5f;       // 発生させる間隔(秒)
+		float frequencyTime = 0.0f;   // 前回の発生からの経過時間(秒)
+	};
+
 	// 1回で描ける最大数(バッファの大きさ)。足りなければ増やすだけでよい
 	static constexpr uint32_t kMaxInstance = 1024;
 
-	/// <summary>
 	/// 板ポリの頂点バッファ、粒の配列バッファ、SRVを作る(Engine::Initializeのあとに1回呼ぶ)
-	/// </summary>
 	void Initialize();
 
 
-	/// <summary>
 	/// 粒を動かして、生きている粒だけをGPU用バッファに詰める(毎フレーム、Drawより前に呼ぶ)
-	/// </summary>
 	void Update(float deltaTime,const Camera& camera);
 
-	/// <summary>
 	/// 粒を描く(カメラは、Updateで更新済みのもの)
-	/// </summary>
-	/// <param name="camera">描画に使うカメラ</param>
 	/// <param name="textureHandle">テクスチャ。-1なら白1x1</param>
 	void Draw(const Camera& camera, int textureHandle = -1);
 
 	// trueなら、板が常にカメラのほうを向く(ビルボード)
 	bool useBillboard_ = true;
+
+	// 粒の発生装置。ImGuiなどから、直接いじれるように公開する
+	Emitter emitter_;
+
+	/// 今すぐ、emitter_の設定どおりに粒を発生させる(ボタンや、「敵に当たった」などのタイミングで使う)
+	void EmitNow();
 
 private:
 	// CPU側で粒の「挙動」を管理するためのデータ(GPUには渡さない)
@@ -58,16 +66,16 @@ private:
 
 	static_assert(sizeof(ParticleForGPU) == 80, "Particle.VS.hlslのParticleForGPUと大きさが違う");
 
-	//kMaxInstance以下にすること
-	// 粒を作る関数(乱数生成器は、使い回す)
-	static Particle MakeNewParticle();
 
-	// 粒の最大数(kMaxInstance以下にすること)
-	static constexpr uint32_t kNumMaxInstance = 10;
-	static_assert(kNumMaxInstance <= kMaxInstance, "kNumMaxInstanceがkMaxInstanceを超えている");
+	// 粒を1つ作る(translateは、発生場所の基準位置。そこからランダムにずらす)
+	static Particle MakeNewParticle(const Vector3& translate);
 
-	Particle particles_[kNumMaxInstance]{};
-	uint32_t numInstance_ = 0;   // 今フレーム描く数(生きている粒の数)
+	// emitterの設定どおりに、粒をcount個作って返す
+	static std::list<Particle> Emit(const Emitter& emitter);
+
+	// 生きている粒(増えたり減ったりするので、listで管理する)
+	std::list<Particle> particles_;
+	uint32_t numInstance_ = 0;   // 今フレーム描く数(上限は、バッファの大きさであるkMaxInstance)
 
 	// 板ポリ(6頂点)
 	ComPtr<ID3D12Resource> vertexResource_;

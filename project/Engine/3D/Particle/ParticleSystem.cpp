@@ -7,11 +7,14 @@
 #include <algorithm>  
 #include <numbers>
 
-ParticleSystem::Particle ParticleSystem::MakeNewParticle() {
+ParticleSystem::Particle ParticleSystem::MakeNewParticle(const Vector3& translate) {
+
 	Particle particle;
 	particle.transform.scale = { 1.0f, 1.0f, 1.0f };
 	particle.transform.rotate = { 0.0f, 0.0f, Random::Range(-std::numbers::pi_v<float>, std::numbers::pi_v<float>) };
-	particle.transform.translate = Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
+	// 発生場所 = 基準位置(Emitterの位置) + ランダムなずれ
+	particle.transform.translate = translate + Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
+
 	particle.velocity = Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
 	particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
 	particle.lifeTime = Random::Range(10.0f, 11.0f);
@@ -71,14 +74,19 @@ void ParticleSystem::Initialize() {
 		instancingResource_.Get(), &srvDesc, dx->GetSRVCPUDescriptorHandle(srvIndex));
 	instancingSrvHandleGPU_ = dx->GetSRVGPUDescriptorHandle(srvIndex);
 
-	// ─── 粒を作る ───
-	for (uint32_t i = 0; i < kNumMaxInstance; ++i) {
-		particles_[i] = MakeNewParticle();
-	}
+
 }
 
 
 void ParticleSystem::Update(float deltaTime, const Camera& camera) {
+
+	// ─── 発生: 時間が溜まったら、粒を発生させる ───
+	emitter_.frequencyTime += deltaTime;
+	if (emitter_.frequency <= emitter_.frequencyTime) {
+		EmitNow();
+		emitter_.frequencyTime -= emitter_.frequency;   // 余計に過ぎた時間も、次の周期に持ち越す
+	}
+
 	numInstance_ = 0;   // 生きている粒を数え直す
 
 	// ─── ビルボード行列(カメラの向きだけを取り出す。全員で共通なので、ループの前に1回だけ作る) ───
@@ -91,11 +99,15 @@ void ParticleSystem::Update(float deltaTime, const Camera& camera) {
 		billboardMatrix.m[3][2] = 0.0f;
 	}
 
-	for (uint32_t i = 0; i < kNumMaxInstance; ++i) {
-		Particle& particle = particles_[i];
+	// ─── 粒を更新する(消しながら回すので、forの ++ は書かず、最後で自分で進める) ───
+	for (std::list<Particle>::iterator particleIterator = particles_.begin();
+		particleIterator != particles_.end();) {
+
+		Particle& particle = *particleIterator;
 
 		// 寿命を過ぎた粒は、動かさず、描かない
 		if (particle.lifeTime <= particle.currentTime) {
+			particleIterator = particles_.erase(particleIterator);
 			continue;
 		}
 
@@ -103,28 +115,32 @@ void ParticleSystem::Update(float deltaTime, const Camera& camera) {
 		particle.transform.translate += particle.velocity * deltaTime;
 		particle.currentTime += deltaTime;
 
-		// 寿命に近づくほどαを0へ(今フレームで寿命を超えた分は、負にならないように丸める)
-		const float alpha = std::clamp(1.0f - (particle.currentTime / particle.lifeTime), 0.0f, 1.0f);
+		if (numInstance_ < kMaxInstance) {
+			// 寿命に近づくほどαを0へ(今フレームで寿命を超えた分は、負にならないように丸める)
+			const float alpha = std::clamp(1.0f - (particle.currentTime / particle.lifeTime), 0.0f, 1.0f);
 
-		// 生きている粒だけを、先頭から詰めてGPU用バッファに書く
-		// world行列を作る
-		Matrix4x4 worldMatrix;
-		if (useBillboard_) {
-			// スケール → 画面内の回転(Z軸) → カメラの向き → 平行移動 の順
-			const Matrix4x4 scaleMatrix = MakeScaleMatrix(particle.transform.scale);
-			const Matrix4x4 rotateZMatrix = MakeRotateZMatrix(particle.transform.rotate.z);
-			const Matrix4x4 translateMatrix = MakeTranslateMatrix(particle.transform.translate);
-			worldMatrix = Multiply(Multiply(Multiply(scaleMatrix, rotateZMatrix), billboardMatrix), translateMatrix);
-		}
-		else {
-			worldMatrix = MakeAffineMatrix(
-				particle.transform.scale, particle.transform.rotate, particle.transform.translate);
-		}
-		instancingData_[numInstance_].world = worldMatrix;
+			// 生きている粒だけを、先頭から詰めてGPU用バッファに書く
+			// world行列を作る
+			Matrix4x4 worldMatrix;
+			if (useBillboard_) {
+				// スケール → 画面内の回転(Z軸) → カメラの向き → 平行移動 の順
+				const Matrix4x4 scaleMatrix = MakeScaleMatrix(particle.transform.scale);
+				const Matrix4x4 rotateZMatrix = MakeRotateZMatrix(particle.transform.rotate.z);
+				const Matrix4x4 translateMatrix = MakeTranslateMatrix(particle.transform.translate);
+				worldMatrix = Multiply(Multiply(Multiply(scaleMatrix, rotateZMatrix), billboardMatrix), translateMatrix);
+			}
+			else {
+				worldMatrix = MakeAffineMatrix(
+					particle.transform.scale, particle.transform.rotate, particle.transform.translate);
+			}
+			instancingData_[numInstance_].world = worldMatrix;
 
-		instancingData_[numInstance_].color = particle.color;
-		instancingData_[numInstance_].color.w = alpha;
-		++numInstance_;
+			instancingData_[numInstance_].color = particle.color;
+			instancingData_[numInstance_].color.w = alpha;
+			++numInstance_;
+		}
+
+		++particleIterator;   // 次の粒へ
 	}
 }
 
@@ -150,4 +166,17 @@ void ParticleSystem::Draw(const Camera& camera, int textureHandle) {
 
 	// 6頂点の板ポリを、生きている粒の数だけ、1回で描く
 	commandList->DrawInstanced(6, numInstance_, 0, 0);
+}
+
+std::list<ParticleSystem::Particle> ParticleSystem::Emit(const Emitter& emitter) {
+	std::list<Particle> particles;
+	for (uint32_t i = 0; i < emitter.count; ++i) {
+		particles.push_back(MakeNewParticle(emitter.transform.translate));
+	}
+	return particles;
+}
+
+void ParticleSystem::EmitNow() {
+	// splice: 作ったlistを、particles_の末尾にそのままつなげる(コピーしない)
+	particles_.splice(particles_.end(), Emit(emitter_));
 }

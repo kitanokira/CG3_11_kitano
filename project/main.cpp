@@ -17,12 +17,8 @@ class MyGame : public Game {
 public:
 	// 最初に1回だけ: 読み込みと生成
 	void Start() override {
-		int uvChecker = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
 		int circle = Engine::LoadTexture(GetEngineResourcePath("2D/circle.png"));
-		particleTexture_ = uvChecker;            // 追加
-		particleTexture2_ = circle;
-		
-
+		particleTexture_ = circle;           // 追加
 		
 
 		camera_.Initialize();
@@ -31,7 +27,6 @@ public:
 		activeCameraWorldPosition_ = camera_.transform_.translate;
 
 		particleSystem_.Initialize();
-		particleSystem2_.Initialize();
 		LineDrawer::GetInstance()->SetCamera(&camera_); // LineDrawerにカメラをセット(最初に1回だけ)
 
 		sound_ = Engine::LoadSound(GetEngineResourcePath("sanpo.wav"));
@@ -74,7 +69,6 @@ public:
 		}
 
 		particleSystem_.Update(deltaTime, camera_);
-		particleSystem2_.Update(deltaTime, camera_);
 		//ライト
 		Engine::SetDirectionalLight(lightColor_, Normalize(lightDirection_), lightIntensity_);
 
@@ -89,7 +83,6 @@ public:
 		　　　　　描画処理
 		===================================*/
 		particleSystem_.Draw(camera_, particleTexture_);
-		particleSystem2_.Draw(camera_, particleTexture2_);
 	}
 
 private:
@@ -123,7 +116,18 @@ private:
 		}
 		
 		ImGui::Checkbox("particleBillboard", &particleSystem_.useBillboard_);
-		ImGui::Checkbox("particleBillboard", &particleSystem2_.useBillboard_);
+
+		// 発生装置(Emitter)
+		if (ImGui::Button("Add Particle")) {
+			particleSystem_.EmitNow();
+		}
+		ImGui::DragFloat3("EmitterTranslate", &particleSystem_.emitter_.transform.translate.x, 0.01f, -100.0f, 100.0f);
+		ImGui::DragFloat("EmitterFrequency", &particleSystem_.emitter_.frequency, 0.01f, 0.0f, 10.0f);
+		int emitterCount = static_cast<int>(particleSystem_.emitter_.count);
+		if (ImGui::DragInt("EmitterCount", &emitterCount, 0.1f, 0, 100)) {
+			particleSystem_.emitter_.count = static_cast<uint32_t>(emitterCount);
+		}
+
 
 		if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
 			if (ImGui::Combo("3D BlendMode", &blendMode3DIndex_, kBlendModeNames, kCountOfBlendMode)) {
@@ -175,8 +179,6 @@ private:
 
 	ParticleSystem particleSystem_;
 	int particleTexture_ = -1;
-	ParticleSystem particleSystem2_;
-	int particleTexture2_ = -1;
 };
 
 
