@@ -27,8 +27,7 @@ public:
 	/// <summary>
 	/// 粒を動かして、生きている粒だけをGPU用バッファに詰める(毎フレーム、Drawより前に呼ぶ)
 	/// </summary>
-	/// <param name="deltaTime">前フレームからの経過時間(秒)</param>
-	void Update(float deltaTime);
+	void Update(float deltaTime,const Camera& camera);
 
 	/// <summary>
 	/// 粒を描く(カメラは、Updateで更新済みのもの)
@@ -36,6 +35,9 @@ public:
 	/// <param name="camera">描画に使うカメラ</param>
 	/// <param name="textureHandle">テクスチャ。-1なら白1x1</param>
 	void Draw(const Camera& camera, int textureHandle = -1);
+
+	// trueなら、板が常にカメラのほうを向く(ビルボード)
+	bool useBillboard_ = true;
 
 private:
 	// CPU側で粒の「挙動」を管理するためのデータ(GPUには渡さない)

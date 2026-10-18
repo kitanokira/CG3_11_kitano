@@ -146,7 +146,7 @@ private:
 		kBlendModeNormal, // Object3D
 		kBlendModeNormal, // Sprite
 		kBlendModeNone,   // Primitive(固定)
-		kBlendModeAdd, // Particle
+		kBlendModeNormal, // Particle
 	};
 
 	// Object3Dの深度書き込み設定。

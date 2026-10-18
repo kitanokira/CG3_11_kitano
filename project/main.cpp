@@ -48,8 +48,7 @@ public:
 		===================================*/
 		
 
-		particleSystem_.Update(deltaTime);
-		particleSystem2_.Update(deltaTime);
+		
 
 
 #ifdef USE_IMGUI
@@ -74,7 +73,8 @@ public:
 			camera_.Update(); // ImGuiで直接camera.transform_をいじる
 		}
 
-
+		particleSystem_.Update(deltaTime, camera_);
+		particleSystem2_.Update(deltaTime, camera_);
 		//ライト
 		Engine::SetDirectionalLight(lightColor_, Normalize(lightDirection_), lightIntensity_);
 
@@ -122,6 +122,8 @@ private:
 			ImGui::SliderFloat("Intensity", &lightIntensity_, 0.0f, 10.0f);
 		}
 		
+		ImGui::Checkbox("particleBillboard", &particleSystem_.useBillboard_);
+		ImGui::Checkbox("particleBillboard", &particleSystem2_.useBillboard_);
 
 		if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
 			if (ImGui::Combo("3D BlendMode", &blendMode3DIndex_, kBlendModeNames, kCountOfBlendMode)) {

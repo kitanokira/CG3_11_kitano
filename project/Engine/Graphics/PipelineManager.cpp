@@ -425,7 +425,7 @@ void PipelineManager::CreateParticlePipeline(ID3D12Device* device) {
 
 	D3D12_RASTERIZER_DESC raster{};//RasterizerStateの設定
 	// 板ポリは、裏からも見えるようにする(カメラ目線にする前の段階なので、裏から見ることがある)
-	raster.CullMode = D3D12_CULL_MODE_NONE;
+	raster.CullMode = D3D12_CULL_MODE_BACK;
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
 
 	particlePipeline_.vertexShaderBlob = DirectXCommon::GetInstance()->CompileShader(L"Engine/Shaders/Particle.VS.hlsl", L"vs_6_0");

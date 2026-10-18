@@ -5,15 +5,16 @@
 #include "Camera/Camera.h"
 #include "Math/Random.h"
 #include <algorithm>  
+#include <numbers>
 
 ParticleSystem::Particle ParticleSystem::MakeNewParticle() {
 	Particle particle;
 	particle.transform.scale = { 1.0f, 1.0f, 1.0f };
-	particle.transform.rotate = { 0.0f, 0.0f, 0.0f };
+	particle.transform.rotate = { 0.0f, 0.0f, Random::Range(-std::numbers::pi_v<float>, std::numbers::pi_v<float>) };
 	particle.transform.translate = Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
 	particle.velocity = Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
 	particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
-	particle.lifeTime = Random::Range(1.0f, 3.0f);
+	particle.lifeTime = Random::Range(10.0f, 11.0f);
 	particle.currentTime = 0.0f;
 	return particle;
 }
@@ -77,8 +78,18 @@ void ParticleSystem::Initialize() {
 }
 
 
-void ParticleSystem::Update(float deltaTime) {
+void ParticleSystem::Update(float deltaTime, const Camera& camera) {
 	numInstance_ = 0;   // 生きている粒を数え直す
+
+	// ─── ビルボード行列(カメラの向きだけを取り出す。全員で共通なので、ループの前に1回だけ作る) ───
+	Matrix4x4 billboardMatrix = MakeIdentity4x4();
+	if (useBillboard_) {
+		billboardMatrix = Inverse(camera.GetViewMatrix());   // ビュー行列の逆 = カメラのワールド行列
+		// 平行移動(4行目)を消す。向きだけを使いたい(位置は、粒自身のtranslateで決める)
+		billboardMatrix.m[3][0] = 0.0f;
+		billboardMatrix.m[3][1] = 0.0f;
+		billboardMatrix.m[3][2] = 0.0f;
+	}
 
 	for (uint32_t i = 0; i < kNumMaxInstance; ++i) {
 		Particle& particle = particles_[i];
@@ -96,8 +107,20 @@ void ParticleSystem::Update(float deltaTime) {
 		const float alpha = std::clamp(1.0f - (particle.currentTime / particle.lifeTime), 0.0f, 1.0f);
 
 		// 生きている粒だけを、先頭から詰めてGPU用バッファに書く
-		instancingData_[numInstance_].world = MakeAffineMatrix(
-			particle.transform.scale, particle.transform.rotate, particle.transform.translate);
+		// world行列を作る
+		Matrix4x4 worldMatrix;
+		if (useBillboard_) {
+			// スケール → 画面内の回転(Z軸) → カメラの向き → 平行移動 の順
+			const Matrix4x4 scaleMatrix = MakeScaleMatrix(particle.transform.scale);
+			const Matrix4x4 rotateZMatrix = MakeRotateZMatrix(particle.transform.rotate.z);
+			const Matrix4x4 translateMatrix = MakeTranslateMatrix(particle.transform.translate);
+			worldMatrix = Multiply(Multiply(Multiply(scaleMatrix, rotateZMatrix), billboardMatrix), translateMatrix);
+		}
+		else {
+			worldMatrix = MakeAffineMatrix(
+				particle.transform.scale, particle.transform.rotate, particle.transform.translate);
+		}
+		instancingData_[numInstance_].world = worldMatrix;
 
 		instancingData_[numInstance_].color = particle.color;
 		instancingData_[numInstance_].color.w = alpha;
