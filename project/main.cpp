@@ -21,8 +21,6 @@ public:
 
 		particleTexture_ = uvChecker;            // 追加
 
-		sprite_.reset(Sprite::Create(uvChecker, { 125, 125 }));
-
 		// モデルの持ち主はModelManager(同じパスなら、読み直さずに同じモデルが返る)
 		fanceModel_ = ModelManager::LoadModel(GetEngineResourcePath("3D/suzanne.obj"));
 		fanceTransform_.Initialize();
@@ -106,6 +104,8 @@ public:
 		UpdateHierarchyTest(deltaTime);
 		UpdateMover(deltaTime);
 
+		particleSystem_.Update(deltaTime);
+
 		// 的のOBBを回し続ける(回転した箱でも正しく判定できるかを見る)
 		if (obbAutoSpin_) {
 			obbObject_->transform.rotation_.y += deltaTime * 0.7f;
@@ -150,7 +150,6 @@ public:
 		/*==================================
 		　　　　　描画処理
 		===================================*/
-		if (showSprite_)  sprite_->Draw();
 		if (showPlane_)   fanceModel_->Draw(fanceTransform_, camera_);
 		particleSystem_.Draw(camera_, particleTexture_);
 	}
@@ -265,7 +264,6 @@ private:
 
 		if (ImGui::CollapsingHeader("Texture switching", ImGuiTreeNodeFlags_DefaultOpen)) {
 			ImGui::Checkbox("Sphere", &showPlane_);
-			ImGui::Checkbox("Sprite", &showSprite_);
 
 		}
 
@@ -302,11 +300,6 @@ private:
 
 			if (ImGui::BeginTabItem("Fance")) {
 				fanceModel_->DrawImGui(fanceTransform_, "MultiMaterial");
-				ImGui::EndTabItem();
-			}
-
-			if (ImGui::BeginTabItem("Sprite")) {
-				sprite_->DrawImGui("Sprite");
 				ImGui::EndTabItem();
 			}
 
@@ -396,8 +389,6 @@ private:
 	/*==========
 	変数の宣言
 	===========*/
-	std::unique_ptr<Sprite> sprite_;
-	bool showSprite_ = true;
 
 	// 直接Drawするモデル
 	ObjModel* fanceModel_ = nullptr;   // 借りているだけ(持ち主はModelManager。deleteしない)

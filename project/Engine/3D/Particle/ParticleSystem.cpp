@@ -3,6 +3,20 @@
 #include "Graphics/PipelineManager.h"
 #include "Graphics/TextureManager.h"
 #include "Camera/Camera.h"
+#include "Math/Random.h"
+#include <algorithm>  
+
+ParticleSystem::Particle ParticleSystem::MakeNewParticle() {
+	Particle particle;
+	particle.transform.scale = { 1.0f, 1.0f, 1.0f };
+	particle.transform.rotate = { 0.0f, 0.0f, 0.0f };
+	particle.transform.translate = Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
+	particle.velocity = Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
+	particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
+	particle.lifeTime = Random::Range(1.0f, 3.0f);
+	particle.currentTime = 0.0f;
+	return particle;
+}
 
 void ParticleSystem::Initialize() {
 	auto* dx = DirectXCommon::GetInstance();
@@ -52,14 +66,45 @@ void ParticleSystem::Initialize() {
 	dx->GetDevice()->CreateShaderResourceView(
 		instancingResource_.Get(), &srvDesc, dx->GetSRVCPUDescriptorHandle(kSrvIndex));
 	instancingSrvHandleGPU_ = dx->GetSRVGPUDescriptorHandle(kSrvIndex);
+
+	// ─── 粒を作る ───
+	for (uint32_t i = 0; i < kNumMaxInstance; ++i) {
+		particles_[i] = MakeNewParticle();
+	}
+}
+
+
+void ParticleSystem::Update(float deltaTime) {
+	numInstance_ = 0;   // 生きている粒を数え直す
+
+	for (uint32_t i = 0; i < kNumMaxInstance; ++i) {
+		Particle& particle = particles_[i];
+
+		// 寿命を過ぎた粒は、動かさず、描かない
+		if (particle.lifeTime <= particle.currentTime) {
+			continue;
+		}
+
+		// 動かす(速度の単位はm/s なので、経過時間を掛ける)
+		particle.transform.translate += particle.velocity * deltaTime;
+		particle.currentTime += deltaTime;
+
+		// 寿命に近づくほどαを0へ(今フレームで寿命を超えた分は、負にならないように丸める)
+		const float alpha = std::clamp(1.0f - (particle.currentTime / particle.lifeTime), 0.0f, 1.0f);
+
+		// 生きている粒だけを、先頭から詰めてGPU用バッファに書く
+		instancingData_[numInstance_].world = MakeAffineMatrix(
+			particle.transform.scale, particle.transform.rotate, particle.transform.translate);
+
+		instancingData_[numInstance_].color = particle.color;
+		instancingData_[numInstance_].color.w = alpha;
+		++numInstance_;
+	}
 }
 
 void ParticleSystem::Draw(const Camera& camera, int textureHandle) {
-	// ─── 粒のデータを書き込む ───
-	for (uint32_t i = 0; i < kNumInstance; ++i) {
-		const float x = (static_cast<float>(i) - 4.5f) * 0.8f; // 横一列に並べる
-		instancingData_[i].world = MakeAffineMatrix({ 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, { x, 1.0f, 0.0f });
-		instancingData_[i].color = { 1.0f, 1.0f, 1.0f, 1.0f };
+	if (numInstance_ == 0) {
+		return;   // 生きている粒がなければ、何も描かない
 	}
 
 	auto commandList = DirectXCommon::GetInstance()->GetCommandList().Get();
@@ -77,6 +122,6 @@ void ParticleSystem::Draw(const Camera& camera, int textureHandle) {
 	commandList->SetGraphicsRootConstantBufferView(1, camera.GetGPUVirtualAddress());      // カメラ (VS, b0)
 	commandList->SetGraphicsRootDescriptorTable(2, texture);                               // テクスチャ (PS, t0)
 
-	// 6頂点の板ポリを、kNumInstance個、1回で描く
-	commandList->DrawInstanced(6, kNumInstance, 0, 0);
+	// 6頂点の板ポリを、生きている粒の数だけ、1回で描く
+	commandList->DrawInstanced(6, numInstance_, 0, 0);
 }

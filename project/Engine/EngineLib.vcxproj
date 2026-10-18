@@ -93,6 +93,7 @@
     <ClCompile Include="Engine.cpp" />
     <ClCompile Include="Math\Material.cpp" />
     <ClCompile Include="Math\Matrix\Matrix4x4.cpp" />
+    <ClCompile Include="Math\Random.cpp" />
     <ClCompile Include="Math\Transform.cpp" />
     <ClCompile Include="Math\WorldTransform.cpp" />
     <ClCompile Include="Base\Logger.cpp" />
@@ -139,6 +140,7 @@
     <ClInclude Include="Math\DirectStruct.h" />
     <ClInclude Include="Math\Material.h" />
     <ClInclude Include="Math\Matrix\Matrix4x4.h" />
+    <ClInclude Include="Math\Random.h" />
     <ClInclude Include="Math\Transform.h" />
     <ClInclude Include="Math\Vector.h" />
     <ClInclude Include="Math\WorldTransform.h" />

@@ -20,6 +20,7 @@
 #include"Audio/SoundManager.h"
 #include"Input/InputManager.h"
 #include"Base/TimeManager.h"
+#include "Math/Random.h"
 #include"Game.h"
 
 

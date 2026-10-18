@@ -1,6 +1,7 @@
 #pragma once
 #include "Base/ComPtr.h"
 #include "Math/DirectStruct.h"   // VertexData, Matrix4x4, Vector4
+#include "Math/Transform.h"   // Transform(scale / rotate / translate)
 #include <d3d12.h>
 #include <cstdint>
 
@@ -25,6 +26,13 @@ public:
 	/// </summary>
 	void Initialize();
 
+
+	/// <summary>
+	/// 粒を動かして、生きている粒だけをGPU用バッファに詰める(毎フレーム、Drawより前に呼ぶ)
+	/// </summary>
+	/// <param name="deltaTime">前フレームからの経過時間(秒)</param>
+	void Update(float deltaTime);
+
 	/// <summary>
 	/// 粒を描く(カメラは、Updateで更新済みのもの)
 	/// </summary>
@@ -33,6 +41,16 @@ public:
 	void Draw(const Camera& camera, int textureHandle = -1);
 
 private:
+	// CPU側で粒の「挙動」を管理するためのデータ(GPUには渡さない)
+	// ParticleForGPU(描画に必要なデータ)とは、別のものとして分けておく
+	struct Particle {
+		Transform transform;   // 位置・回転・拡大
+		Vector3 velocity;      // 速度(m/s)
+		Vector4 color;         // 色(aは寿命で上書きする)
+		float lifeTime;        // 生きていられる時間(秒)
+		float currentTime;     // 生まれてからの経過時間(秒)
+	};
+
 	// GPUに渡す、粒1個ぶんのデータ。Particle.VS.hlslのParticleForGPUと同じ並び
 	struct ParticleForGPU {
 		Matrix4x4 world;
@@ -42,8 +60,15 @@ private:
 	static_assert(sizeof(ParticleForGPU) == 80, "Particle.VS.hlslのParticleForGPUと大きさが違う");
 
 	//kMaxInstance以下にすること
-	static constexpr uint32_t kNumInstance = 10;
-	static_assert(kNumInstance <= kMaxInstance, "kNumInstanceがkMaxInstanceを超えている");
+	// 粒を作る関数(乱数生成器は、使い回す)
+	static Particle MakeNewParticle();
+
+	// 粒の最大数(kMaxInstance以下にすること)
+	static constexpr uint32_t kNumMaxInstance = 10;
+	static_assert(kNumMaxInstance <= kMaxInstance, "kNumMaxInstanceがkMaxInstanceを超えている");
+
+	Particle particles_[kNumMaxInstance]{};
+	uint32_t numInstance_ = 0;   // 今フレーム描く数(生きている粒の数)
 
 	// 板ポリ(6頂点)
 	ComPtr<ID3D12Resource> vertexResource_;
