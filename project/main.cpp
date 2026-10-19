@@ -7,11 +7,6 @@
 // このアプリ(ゲーム側)の中身。
 // 初期化・メインループ・終了処理は Engine::Run が持つので、ここには書かない。
 // メンバのunique_ptrなどは、Engine::Finalizeより前に自動で解放される。
-//
-// 動作確認の内容:
-//   1. Object3D(自動登録・自動描画・半透明)
-//   2. 親子関係(左: 親の回転に、腕 → 手がついてくる。切り離し・親の破棄も試せる)
-//   3. 当たり判定(下: 動かせる図形と、4つの的との判定。当たると枠が赤くなる)
 class MyGame : public Game {
 public:
 	// 最初に1回だけ: 読み込みと生成
@@ -32,7 +27,9 @@ public:
 		CameraManager::GetInstance()->Register("main", &camera_);
 		CameraManager::GetInstance()->Register("debug", &debugCamera_.GetCamera());
 
-
+		// サウンドの読み込み(ゲーム開始前に済ませておく。読み込みは重い処理なので、ゲーム中には呼ばない)
+		seHandle_ = Engine::LoadSound(GetEngineResourcePath("sanpo.wav"));                  // wavファイル
+		bgmHandle_ = Engine::LoadSound(GetEngineResourcePath("maou_14_shining_star.mp3"));  // mp3ファイル
 	}
 
 	// 毎フレーム: 更新
@@ -46,7 +43,15 @@ public:
 		
 		circleEmitter_.Update(deltaTime);
 		ballEmitter_.Update(deltaTime);
-		
+
+		// サウンドの動作確認(キーで操作する)
+		//   1:wavを再生  2:wavを停止  3:wavを一時停止  4:wavを再開  5:mp3をループ再生  6:mp3を停止
+		if (Input::IsKeyTrigger(DIK_1)) { Engine::PlayAudio(seHandle_, false, soundVolume_); }
+		if (Input::IsKeyTrigger(DIK_2)) { Engine::StopAudio(seHandle_); }
+		if (Input::IsKeyTrigger(DIK_3)) { Engine::PauseAudio(seHandle_); }
+		if (Input::IsKeyTrigger(DIK_4)) { Engine::ResumeAudio(seHandle_); }
+		if (Input::IsKeyTrigger(DIK_5)) { Engine::PlayAudio(bgmHandle_, true, soundVolume_); }
+		if (Input::IsKeyTrigger(DIK_6)) { Engine::StopAudio(bgmHandle_); }
 
 #ifdef USE_IMGUI
 		//デバックカメラ
@@ -119,6 +124,13 @@ private:
 			ImGui::SliderFloat("Intensity", &lightIntensity_, 0.0f, 10.0f);
 		}
 		
+		//サウンド(操作はキー。音量は、次に鳴らすときから効く)
+		if (ImGui::CollapsingHeader("Sound", ImGuiTreeNodeFlags_DefaultOpen)) {
+			ImGui::Text("1:wav Play  2:wav Stop  3:wav Pause  4:wav Resume");
+			ImGui::Text("5:mp3 Play (loop)  6:mp3 Stop");
+			ImGui::SliderFloat("Volume", &soundVolume_, 0.0f, 1.0f);
+		}
+
 		//パーテイクル系
 		auto* particleManager = ParticleManager::GetInstance();
 		ImGui::Checkbox("particleBillboard", &particleManager->useBillboard_);
@@ -179,6 +191,11 @@ private:
 	Camera camera_;
 	DebugCamera debugCamera_;
 	bool isDebugCameraActive_ = false;
+
+	// サウンド(Engine::LoadSoundでもらったハンドル)
+	int seHandle_ = -1;     // 効果音の確認用(wav)
+	int bgmHandle_ = -1;    // BGMの確認用(mp3)
+	float soundVolume_ = 0.3f;  // 確認用の音量(いきなり大きな音が鳴らないように、小さめにしておく)
 
 	int blendMode3DIndex_ = kBlendModeNormal;
 	int blendMode2DIndex_ = kBlendModeNormal;
