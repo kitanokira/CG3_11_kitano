@@ -26,11 +26,6 @@ public:
 	void AddLine(const Vector3& p1, const Vector3& p2, uint32_t colorCode);
 	void Draw();
 
-	//カメラは毎フレーム渡すのではなく、一度セットしたら保持しておく
-	void SetCamera(const Camera* camera) {
-		camera_ = camera;
-	}
-
 private:
 	static std::unique_ptr<LineDrawer> sInstance_;
 
@@ -46,9 +41,6 @@ private:
 	D3D12_VERTEX_BUFFER_VIEW vbView_{};
 	VertexPosColor* vertexMap_ = nullptr;
 	uint32_t vertexCount_ = 0;
-
-	// ★参照するカメラ(所有はしない、ただのポインタ)
-	const Camera* camera_ = nullptr;
 
 };
 

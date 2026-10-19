@@ -1,6 +1,7 @@
 #include "LineDrawer.h"
 #include "Graphics/DirectXCommon.h"
 #include "Graphics/PipelineManager.h"
+#include "Camera/CameraManager.h"
 #include"Math/Color.h"
 #include <cassert>
 
@@ -52,7 +53,12 @@ void LineDrawer::Draw() {
 	if (vertexCount_ == 0) {
 		return;
 	}
-	assert(camera_ != nullptr);
+	// 今のアクティブカメラで描く(カメラの切り替えは、CameraManagerで行う)
+	const Camera* camera = CameraManager::GetInstance()->GetActiveCamera();
+	assert(camera != nullptr && "CameraManagerにカメラを登録してください");
+	if (camera == nullptr) {
+		return;
+	}
 
 	auto commandList = DirectXCommon::GetInstance()->GetCommandList();
 
@@ -62,7 +68,7 @@ void LineDrawer::Draw() {
 	vbv.SizeInBytes = sizeof(VertexPosColor) * vertexCount_;
 	commandList->IASetVertexBuffers(0, 1, &vbv);
 
-	commandList->SetGraphicsRootConstantBufferView(0, camera_->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(0, camera->GetGPUVirtualAddress());
 
 	commandList->DrawInstanced(vertexCount_, 1, 0, 0);
 }

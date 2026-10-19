@@ -9,6 +9,10 @@ namespace {
 	constexpr int32_t kMouseButtonMiddle = 2;
 }
 
+void DebugCamera::Initialize() {
+	camera_.Initialize();
+}
+
 void DebugCamera::Update() {
 
 	// ─── 1. 前後移動(マウスホイール) ───
@@ -54,11 +58,12 @@ void DebugCamera::Update() {
 	// ─── 5. ビュー行列の更新 ───
 	Matrix4x4 translateMatrix = MakeTranslateMatrix(cameraPos);
 	Matrix4x4 worldMatrix = Multiply(matRot_, translateMatrix);
-	camera_.matView = Inverse(worldMatrix);
-
-	camera_.matProjection = MakePerspectiveFovMatrix(
-		camera_.fovY_, camera_.aspectRatio_, camera_.nearZ_, camera_.farZ_);
+	// ビュー行列・射影行列・合成行列を、Cameraにまとめて計算させる
+	camera_.SetWorldMatrix(worldMatrix);
 
 	// ─── 6. ワールド座標もtransform_に反映(Specular計算などで使うため) ───
 	camera_.transform_.translate = cameraPos;
+
+	// ─── 7. 自分の定数バッファへ転送(CameraManagerで切り替えて、そのまま描画に使えるように) ───
+	camera_.TransferMatrix();
 }

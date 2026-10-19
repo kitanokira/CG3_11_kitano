@@ -114,6 +114,9 @@
     <ClCompile Include="Camera\Camera.cpp">
       <Filter>Camera</Filter>
     </ClCompile>
+    <ClCompile Include="Camera\CameraManager.cpp">
+      <Filter>Camera</Filter>
+    </ClCompile>
     <ClCompile Include="Camera\DebugCamera.cpp">
       <Filter>Camera</Filter>
     </ClCompile>
@@ -234,6 +237,9 @@
       <Filter>Input\Mouse</Filter>
     </ClInclude>
     <ClInclude Include="Camera\Camera.h">
+      <Filter>Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera\CameraManager.h">
       <Filter>Camera</Filter>
     </ClInclude>
     <ClInclude Include="Camera\DebugCamera.h">

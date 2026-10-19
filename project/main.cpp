@@ -19,16 +19,17 @@ public:
 		int circle = Engine::LoadTexture(GetEngineResourcePath("2D/circle.png"));
 		particleTexture_ = circle;           // 追加
 		
-		int uv = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
-		sprite_.reset(Sprite::Create(uv, { 100.0f, 100.0f }));
-
+		
 		camera_.Initialize();
-		ModelBatcher::GetInstance()->SetCamera(&camera_);   // 描画で使うカメラ(最初に1回だけ)
 		camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-12.0f } };
-		activeCameraWorldPosition_ = camera_.transform_.translate;
+		debugCamera_.Initialize();
+
+		// 使うカメラを、名前を付けて登録する(最初に登録した"main"が、アクティブになる)
+		// ModelBatcher・LineDrawerは、描くときにアクティブカメラを、自分でもらう
+		CameraManager::GetInstance()->Register("main", &camera_);
+		CameraManager::GetInstance()->Register("debug", &debugCamera_.GetCamera());
 
 		particleSystem_.Initialize();
-		LineDrawer::GetInstance()->SetCamera(&camera_); // LineDrawerにカメラをセット(最初に1回だけ)
 
 	}
 
@@ -49,25 +50,20 @@ public:
 		//デバックカメラ
 		if (Input::IsKeyTrigger(DIK_SPACE)) {
 			isDebugCameraActive_ = !isDebugCameraActive_;
+			// 描画に使うカメラを切り替える
+			CameraManager::GetInstance()->SetActiveCamera(isDebugCameraActive_ ? "debug" : "main");
 		}
 #endif
 
 		if (isDebugCameraActive_) {
-			debugCamera_.Update();
-
-			// デバッグカメラの行列だけをcameraにコピーする
-			camera_.matView = debugCamera_.GetCamera().matView;
-			camera_.matProjection = debugCamera_.GetCamera().matProjection;
-			camera_.TransferMatrix();
-
-			activeCameraWorldPosition_ = debugCamera_.GetCamera().GetWorldPosition();
-
+			debugCamera_.Update(); // デバッグカメラは、自分の定数バッファへ転送まで行う
 		}
 		else {
 			camera_.Update(); // ImGuiで直接camera.transform_をいじる
 		}
 
-		particleSystem_.Update(deltaTime, camera_);
+		// パーティクルは、今アクティブなカメラを基準にする(ビルボード用)
+		particleSystem_.Update(deltaTime, *CameraManager::GetInstance()->GetActiveCamera());
 		//ライト
 		Engine::SetDirectionalLight(lightColor_, Normalize(lightDirection_), lightIntensity_);
 
@@ -81,9 +77,8 @@ public:
 		/*==================================
 		　　　　　描画処理
 		===================================*/
-		//particleSystem_.Draw(camera_, particleTexture_);
-
-		sprite_->Draw();
+		// パーティクルも、今アクティブなカメラで描く(camera_を直接渡すと、切り替えても見え方が変わらない)
+		particleSystem_.Draw(*CameraManager::GetInstance()->GetActiveCamera(), particleTexture_);
 
 		// Fieldの範囲を、黄色い線で表示(毎フレーム呼ぶ。描かれるのはEndFrame)
 		if (particleSystem_.useField_) {
@@ -111,6 +106,7 @@ private:
 		}
 
 		if (ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen)) {
+			ImGui::Text("Active: %s (Space to switch)", isDebugCameraActive_ ? "debug" : "main");
 			ImGui::DragFloat3("CameraTranslate", &camera_.transform_.translate.x, 0.01f, -100.0f, 100.0f);
 			ImGui::SliderAngle("CameraRotateX", &camera_.transform_.rotate.x);
 			ImGui::SliderAngle("CameraRotateY", &camera_.transform_.rotate.y);
@@ -154,7 +150,6 @@ private:
 			}
 		}
 
-		sprite_->DrawImGui("Sprite");
 		ImGui::End();
 	}
 
@@ -174,7 +169,6 @@ private:
 	Camera camera_;
 	DebugCamera debugCamera_;
 	bool isDebugCameraActive_ = false;
-	Vector3 activeCameraWorldPosition_{};
 
 	int blendMode3DIndex_ = kBlendModeNormal;
 	int blendMode2DIndex_ = kBlendModeNormal;
@@ -189,7 +183,6 @@ private:
 	  "Screen",
 	};
 
-	std::unique_ptr<Sprite> sprite_;
 	ParticleSystem particleSystem_;
 	int particleTexture_ = -1;
 };

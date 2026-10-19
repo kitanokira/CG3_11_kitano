@@ -81,6 +81,7 @@
     <ClCompile Include="Input\Keyboard\Keyboard.cpp" />
     <ClCompile Include="Input\Mouse\Mouse.cpp" />
     <ClCompile Include="Camera\Camera.cpp" />
+    <ClCompile Include="Camera\CameraManager.cpp" />
     <ClCompile Include="Camera\DebugCamera.cpp" />
     <ClCompile Include="Graphics\DirectXCommon.cpp" />
     <ClCompile Include="Light\LightManager.cpp" />
@@ -125,6 +126,7 @@
     <ClInclude Include="Input\Keyboard\Keyboard.h" />
     <ClInclude Include="Input\Mouse\Mouse.h" />
     <ClInclude Include="Camera\Camera.h" />
+    <ClInclude Include="Camera\CameraManager.h" />
     <ClInclude Include="Camera\DebugCamera.h" />
     <ClInclude Include="Graphics\DirectXCommon.h" />
     <ClInclude Include="Light\LightManager.h" />

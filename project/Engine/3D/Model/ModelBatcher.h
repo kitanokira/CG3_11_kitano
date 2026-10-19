@@ -49,14 +49,6 @@ public:
 	void Reset();
 
 	/// <summary>
-	/// 描画に使うカメラを保持する(最初に1回だけ呼ぶ。LineDrawerと同じ)
-	/// カメラは、ModelBatcherより長く生きている必要がある
-	/// </summary>
-	void SetCamera(const Camera* camera) {
-		camera_ = camera;
-	}
-
-	/// <summary>
 	/// 「このモデルを、この位置に、描いてほしい」という注文を出す(その場では描かない)
 	/// WorldTransformとMaterialは、EndFrameまで生きている必要がある
 	/// TransferMatrix()は、EndFrameより前に呼んでおくこと
@@ -114,6 +106,6 @@ private:
 	D3D12_GPU_VIRTUAL_ADDRESS poolGpuAddress_ = 0;
 	size_t poolOffset_ = 0; // 今フレームで、ここまで使った
 
-	// 参照するカメラ(所有はしない、ただのポインタ)
+	// 今回のFlushで使うカメラ(所有はしない)。Flushの頭で、CameraManagerのアクティブカメラを入れ直す
 	const Camera* camera_ = nullptr;
 };

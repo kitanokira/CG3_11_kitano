@@ -1,10 +1,15 @@
 #include "Camera.h"
 #include "Graphics/DirectXCommon.h"
 #include "Base/WinApp.h"
+#include "Camera/CameraManager.h"
 
 Camera::Camera() {
     // 画面サイズからアスペクト比を決める
     aspectRatio_ = float(WinApp::GetInstance()->GetClientWidth()) / float(WinApp::GetInstance()->GetClientHeight());
+}
+
+Camera::~Camera() {
+    CameraManager::Unregister(this);
 }
 
 void Camera::Initialize() {
@@ -27,9 +32,14 @@ void Camera::Map() {
 
 
 void Camera::UpdateMatrix() {
-	Matrix4x4 matWorld = MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
-	matView = Inverse(matWorld);
+	SetWorldMatrix(MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate));
+}
+
+void Camera::SetWorldMatrix(const Matrix4x4& worldMatrix) {
+	matWorld_ = worldMatrix;
+	matView = Inverse(matWorld_);
 	matProjection = MakePerspectiveFovMatrix(fovY_, aspectRatio_, nearZ_, farZ_);
+	matViewProjection_ = Multiply(matView, matProjection);
 }
 
 void Camera::TransferMatrix() {

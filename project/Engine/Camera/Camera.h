@@ -19,7 +19,8 @@ struct ConstBufferDataCameraForPS {
 class Camera {
 public:
     Camera();
-    ~Camera() = default;
+    // CameraManagerの登録から外す(登録したまま壊れて、ダングリングポインタが残らないように)
+    ~Camera();
 
     /// <summary>
       /// 定数バッファの生成・Mapを行う(最初に1回だけ呼ぶ)
@@ -42,15 +43,54 @@ public:
     /// </summary>
     void TransferMatrix();
 
+    /// <summary>
+    /// カメラのワールド行列を外から決める(DebugCameraのように、transform_を使わずに向きを持つカメラ用)
+    /// ビュー行列・射影行列・合成行列を、まとめて更新する(CBへの転送は、TransferMatrixで別に行う)
+    /// </summary>
+    void SetWorldMatrix(const Matrix4x4& worldMatrix);
+
     // ゲッター
+    const Matrix4x4& GetWorldMatrix() const {
+        return matWorld_;
+    }
     const Matrix4x4& GetViewMatrix() const {
         return matView;
     }
     const Matrix4x4& GetProjectionMatrix() const {
         return matProjection;
     }
+    // ビュー行列 × 射影行列(Updateのたびに計算し直す)
+    const Matrix4x4& GetViewProjectionMatrix() const {
+        return matViewProjection_;
+    }
     Transform& GetTransform() {
         return transform_;
+    }
+    const Vector3& GetRotate() const {
+        return transform_.rotate;
+    }
+    const Vector3& GetTranslate() const {
+        return transform_.translate;
+    }
+
+    // セッター(値は、次のUpdateで行列に反映される)
+    void SetRotate(const Vector3& rotate) {
+        transform_.rotate = rotate;
+    }
+    void SetTranslate(const Vector3& translate) {
+        transform_.translate = translate;
+    }
+    void SetFovY(float fovY) {
+        fovY_ = fovY;
+    }
+    void SetAspectRatio(float aspectRatio) {
+        aspectRatio_ = aspectRatio;
+    }
+    void SetNearClip(float nearZ) {
+        nearZ_ = nearZ;
+    }
+    void SetFarClip(float farZ) {
+        farZ_ = farZ;
     }
     /// <summary>
     /// カメラのワールド座標を取得(Specular計算などに使う)
@@ -86,6 +126,11 @@ public:
     Matrix4x4 matProjection = {};
 
 private:
+    // ワールド行列(transform_から計算した、カメラ自身の位置と向き)
+    Matrix4x4 matWorld_ = {};
+    // 合成行列(ビュー × 射影)
+    Matrix4x4 matViewProjection_ = {};
+
     // 定数バッファ本体(Upload Heap)
     Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
     // Map済みポインタ(ここに書き込むとGPUに反映される)

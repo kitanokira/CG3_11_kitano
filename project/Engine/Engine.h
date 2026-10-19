@@ -7,6 +7,7 @@
 #include "Graphics/DirectXCommon.h"
 #include"Camera/Camera.h"
 #include"Camera/DebugCamera.h"
+#include"Camera/CameraManager.h"
 #include"Graphics/PipelineManager.h"
 #include"Light/LightManager.h"
 #include"3D/Model/ObjModel.h"
