@@ -120,8 +120,6 @@ private:
 	static Triangle* defaultTriangle_;
 	static Sphere* defaultSphere_;
 
-#ifdef USE_IMGUI
 	// ImGuiの管理(Engineだけが触るので、シングルトンではなくunique_ptrで所有する)
 	static std::unique_ptr<ImguiManager> imguiManager_;
-#endif
 };

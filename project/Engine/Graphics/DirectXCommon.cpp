@@ -4,8 +4,6 @@
 #include "Base/StringUtility.h"
 #include"Base/WinApp.h"
 #include"DebugLayer.h"
-#include <imgui/imgui.h>
-#include <imgui/imgui_impl_dx12.h>
 #include <cassert>
 
 
@@ -327,10 +325,6 @@ void DirectXCommon::PreDraw() {
 void DirectXCommon::PostDraw() {
 	HRESULT hr;
 	UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
-
-#ifdef USE_IMGUI
-	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList_.Get());
-#endif
 
 #pragma region  RENDER_TARGET から PRESENT
 	//画面に書く処理は終わり、画面に映すので状態を遷移

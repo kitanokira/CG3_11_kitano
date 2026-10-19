@@ -1,10 +1,12 @@
-#ifdef USE_IMGUI
 #include "ImguiManager.h"
 #include "Base/WinApp.h"
 #include "Graphics/DirectXCommon.h"
 #include "Graphics/SrvManager.h"
 
-void ImguiManager::Initialize(WinApp* winApp, DirectXCommon* dxCommon) {
+void ImguiManager::Initialize(WinApp* winApp, [[maybe_unused]] DirectXCommon* dxCommon) {
+#ifdef USE_IMGUI
+
+	dxCommon_ = dxCommon;
 
     //// ImGuiのコンテキストを生成する
     IMGUI_CHECKVERSION();
@@ -40,17 +42,43 @@ void ImguiManager::Initialize(WinApp* winApp, DirectXCommon* dxCommon) {
 
 	// DirectX12用の初期化を行う
 	ImGui_ImplDX12_Init(&initInfo);
+
+#endif
 }
 
 void ImguiManager::Begin() {
+#ifdef USE_IMGUI
 	ImGui_ImplDX12_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
+
+#endif
+}
+
+void ImguiManager::End() {
+#ifdef USE_IMGUI
+	// 描画前準備(ImGui内部の表示物を、表示データとしてまとめる)
+	ImGui::Render();
+#endif
+}
+
+void ImguiManager::Draw() {
+#ifdef USE_IMGUI
+	ID3D12GraphicsCommandList* commandList = dxCommon_->GetCommandList().Get();
+
+	// ImGui_ImplDX12_Initで渡したデスクリプタヒープを、セットしておく必要がある
+	ID3D12DescriptorHeap* ppHeaps[] = { SrvManager::GetInstance()->GetDescriptorHeap() };
+	commandList->SetDescriptorHeaps(_countof(ppHeaps), ppHeaps);
+
+	// 描画コマンドを発行
+	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
+#endif
 }
 
 void ImguiManager::Finalize() {
+#ifdef USE_IMGUI
 	ImGui_ImplDX12_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
-}
 #endif
+}

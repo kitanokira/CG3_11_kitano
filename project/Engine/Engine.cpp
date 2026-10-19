@@ -18,9 +18,7 @@ SoundManager Engine::soundManager_;
 Triangle* Engine::defaultTriangle_ = nullptr;
 Sphere* Engine::defaultSphere_ = nullptr;
 
-#ifdef USE_IMGUI
 std::unique_ptr<ImguiManager> Engine::imguiManager_ = nullptr;
-#endif
 
 //=====================================================
 //初期化処理
@@ -85,10 +83,8 @@ void Engine::Initialize(const wchar_t* title) {
 	soundManager_.Initialize();
 
 	// 6. ImGuiの初期化をエンジンに隠蔽！
-#ifdef USE_IMGUI
 	imguiManager_ = std::make_unique<ImguiManager>();
 	imguiManager_->Initialize(WinApp::GetInstance(), DirectXCommon::GetInstance());
-#endif
 
 	// 時間管理の基準時間を記録する(初期化に時間がかかったあとの、ループ直前に記録したい)
 	TimeManager::Initialize();
@@ -103,12 +99,10 @@ void Engine::Finalize() {
 	// 終了処理
 
 
-#ifdef USE_IMGUI
 	if (imguiManager_) {
 		imguiManager_->Finalize();
 		imguiManager_.reset();
 	}
-#endif
 
 	delete defaultSphere_;
 	delete defaultTriangle_;
@@ -165,9 +159,7 @@ void Engine::BeginFrame() {
 	ModelBatcher::GetInstance()->Reset(); //貯めた注文と、書き込み用バッファの使用量をリセット
 	SpriteBatcher::GetInstance()->Reset(); //貯めたスプライトの注文をリセット
 	//フレーム開始時に自動でImGuiの受付も始める
-#ifdef USE_IMGUI
 	imguiManager_->Begin();
-#endif
 }
 
 //=============================================
@@ -179,10 +171,9 @@ void Engine::EndFrame() {
 	SpriteBatcher::GetInstance()->Flush();    // 2Dを、3Dのあとに描く(必ず、手前に出る)
 	LineDrawer::GetInstance()->Draw();
 
-	// 画面を切り替える直前に、溜まったImGuiのコマンドをレンダリングする
-#ifdef USE_IMGUI
-	ImGui::Render();
-#endif
+	// ImGuiの描画(PostDrawより前。画面がまだ描ける状態のうちに行う)
+	imguiManager_->End();   // 表示データをまとめる(ImGui::Render)
+	imguiManager_->Draw();  // GPUへの描画コマンドを積む
 
 	// DirectX描画終了
 	DirectXCommon::GetInstance()->PostDraw();

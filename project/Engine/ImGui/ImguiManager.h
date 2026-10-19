@@ -2,34 +2,31 @@
 #include <windows.h>
 #include <d3d12.h>
 
+// ImGuiを使いたい箇所では、このヘッダーをincludeする(USE_IMGUIのときだけ、ImGuiの各ヘッダーも入る)
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #include <imgui/imgui_impl_dx12.h>
 #include <imgui/imgui_impl_win32.h>
+#endif
 
-// 前方宣言(ヘッダーに重いincludeを書かないため)
 class WinApp;
 class DirectXCommon;
 
 /// <summary>
-/// ImGuiの管理(初期化・フレーム開始・終了)
+/// ImGuiの管理(USE_IMGUIが無い構成では、全関数が何もしない)
 /// </summary>
 class ImguiManager
 {
 public:
-	/// <summary>
-	/// 初期化(WinAppとDirectXCommonが初期化された後、SrvManagerが初期化された後に呼ぶ)
-	/// </summary>
 	void Initialize(WinApp* winApp, DirectXCommon* dxCommon);
-
-	/// <summary>
-	/// フレーム開始(毎フレームの最初に呼ぶ)
-	/// </summary>
+	/// <summary>ImGui受付開始(毎フレームの最初)</summary>
 	void Begin();
-
-	/// <summary>
-	/// 終了処理(SrvManagerより先に呼ぶ)
-	/// </summary>
+	/// <summary>ImGui受付終了(表示データをまとめる)</summary>
+	void End();
+	/// <summary>画面への描画(GPUコマンドを積む)</summary>
+	void Draw();
 	void Finalize();
+
+private:
+	DirectXCommon* dxCommon_ = nullptr;
 };
-#endif
