@@ -4,9 +4,9 @@ void TitleScene::Initialize() {
 	//---------------------------------------------------------基本セットこれがないと何もできない
 	//カメラが優先
 	camera_.Initialize();
-	ModelBatcher::GetInstance()->SetCamera(&camera_);   // 描画で使うカメラ(最初に1回だけ)
+	   // 描画で使うカメラ(最初に1回だけ)
 	camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-12.0f } };
-	LineDrawer::GetInstance()->SetCamera(&camera_); // LineDrawerにカメラをセット(最初に1回だけ)
+	CameraManager::GetInstance()->Register("main", &camera_);
 
 	//----------------------------------------------------------
 
