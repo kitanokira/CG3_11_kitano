@@ -10,6 +10,9 @@
     <Filter Include="3D\Model">
       <UniqueIdentifier>{c74b1a8e-d2a5-6c02-0af0-89c6dd12a275}</UniqueIdentifier>
     </Filter>
+    <Filter Include="3D\Particle">
+      <UniqueIdentifier>{e86eff20-bef2-41e3-8a56-c98840d4ddac}</UniqueIdentifier>
+    </Filter>
     <Filter Include="3D\Primitive">
       <UniqueIdentifier>{901c299b-29d9-8076-7eb7-886f36d0b67a}</UniqueIdentifier>
     </Filter>
@@ -172,8 +175,13 @@
     <ClCompile Include="Base\WinApp.cpp">
       <Filter>Base</Filter>
     </ClCompile>
-    <ClCompile Include="3D\Particle\ParticleSystem.cpp" />
     <ClCompile Include="Math\Random.cpp" />
+    <ClCompile Include="3D\Particle\ParticleEmitter.cpp">
+      <Filter>3D\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="3D\Particle\ParticleManager.cpp">
+      <Filter>3D\Particle</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ImGui\ImguiManager.h">
@@ -310,8 +318,13 @@
     <ClInclude Include="Base\WinApp.h">
       <Filter>Base</Filter>
     </ClInclude>
-    <ClInclude Include="3D\Particle\ParticleSystem.h" />
     <ClInclude Include="Math\Random.h" />
+    <ClInclude Include="3D\Particle\ParticleEmitter.h">
+      <Filter>3D\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Particle\ParticleManager.h">
+      <Filter>3D\Particle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\Object3d.hlsli">

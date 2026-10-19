@@ -6,7 +6,7 @@
 
 /// <summary>
 /// SRVヒープを管理するクラス(座席表の管理人)
-/// ImGui・TextureManager・ParticleSystemなどが、1つのSRVヒープを番号が重ならないように共有するための窓口。
+/// ImGui・TextureManager・ParticleManager(パーティクルグループごと)などが、1つのSRVヒープを番号が重ならないように共有するための窓口。
 /// SRVを作りたい人は、番号を自分で決めずに、必ずAllocate()でもらうこと
 /// </summary>
 class SrvManager

@@ -79,6 +79,8 @@ void Engine::Initialize(const wchar_t* title) {
 	// 同じモデルの大量描画(インスタンシング)用
 	ModelBatcher::GetInstance()->Initialize();
 
+	ParticleManager::GetInstance()->Initialize();
+
 	//サウンド管理を初期化
 	soundManager_.Initialize();
 
@@ -106,6 +108,8 @@ void Engine::Finalize() {
 
 	delete defaultSphere_;
 	delete defaultTriangle_;
+
+	ParticleManager::Terminate();
 	Object3DManager::Terminate();
 	SpriteBatcher::Terminate();
 	ModelBatcher::Terminate();
@@ -169,6 +173,10 @@ void Engine::EndFrame() {
 
 	Object3DManager::GetInstance()->SubmitAll(); // 作られたObject3Dを、全部「描いてほしい」と登録する
 	ModelBatcher::GetInstance()->Flush();     // 3Dを描く
+
+	ParticleManager::GetInstance()->Update(TimeManager::GetUnscaledDeltaTime());
+	ParticleManager::GetInstance()->Draw();
+
 	SpriteBatcher::GetInstance()->Flush();    // 2Dを、3Dのあとに描く(必ず、手前に出る)
 	LineDrawer::GetInstance()->Draw();
 

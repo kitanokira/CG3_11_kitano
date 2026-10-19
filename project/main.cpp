@@ -16,10 +16,13 @@ class MyGame : public Game {
 public:
 	// 最初に1回だけ: 読み込みと生成
 	void Start() override {
-		int circle = Engine::LoadTexture(GetEngineResourcePath("2D/circle.png"));
-		particleTexture_ = circle;           // 追加
+	//	int circle = Engine::LoadTexture(GetEngineResourcePath("2D/circle.png"));
+	  
 		
-		
+		auto* particleManager = ParticleManager::GetInstance();
+		particleManager->CreateParticleGroup("circle", GetEngineResourcePath("2D/circle.png"));
+		particleManager->CreateParticleGroup("ball", GetEngineResourcePath("2D/monsterBall.png"));
+
 		camera_.Initialize();
 		camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-12.0f } };
 		debugCamera_.Initialize();
@@ -29,7 +32,6 @@ public:
 		CameraManager::GetInstance()->Register("main", &camera_);
 		CameraManager::GetInstance()->Register("debug", &debugCamera_.GetCamera());
 
-		particleSystem_.Initialize();
 
 	}
 
@@ -42,9 +44,9 @@ public:
 		　　　　　更新処理
 		===================================*/
 		
-
+		circleEmitter_.Update(deltaTime);
+		ballEmitter_.Update(deltaTime);
 		
-
 
 #ifdef USE_IMGUI
 		//デバックカメラ
@@ -62,8 +64,6 @@ public:
 			camera_.Update(); // ImGuiで直接camera.transform_をいじる
 		}
 
-		// パーティクルは、今アクティブなカメラを基準にする(ビルボード用)
-		particleSystem_.Update(deltaTime, *CameraManager::GetInstance()->GetActiveCamera());
 		//ライト
 		Engine::SetDirectionalLight(lightColor_, Normalize(lightDirection_), lightIntensity_);
 
@@ -77,13 +77,11 @@ public:
 		/*==================================
 		　　　　　描画処理
 		===================================*/
-		// パーティクルも、今アクティブなカメラで描く(camera_を直接渡すと、切り替えても見え方が変わらない)
-		particleSystem_.Draw(*CameraManager::GetInstance()->GetActiveCamera(), particleTexture_);
-
-		// Fieldの範囲を、黄色い線で表示(毎フレーム呼ぶ。描かれるのはEndFrame)
-		if (particleSystem_.useField_) {
-			Collision::DrawDebug(particleSystem_.accelerationField_.area, 0xffff00ff);
+		auto* particleManager = ParticleManager::GetInstance();
+		if (particleManager->useField_) {
+			Collision::DrawDebug(particleManager->accelerationField_.area, 0xffff00ff);
 		}
+
 
 	}
 
@@ -96,7 +94,7 @@ private:
 		// ── メインウィンドウ(カメラ・ライト・表示ON/OFF一覧) ──
 		ImGui::Begin("Scene Control_Engine");
 
-
+		//FPS
 		if (ImGui::CollapsingHeader("Time", ImGuiTreeNodeFlags_DefaultOpen)) {
 			// ImGuiが数フレーム分で平均したFPS(60付近で安定していればOK)
 			ImGui::Text("FPS (average): %.1f", ImGui::GetIO().Framerate);
@@ -105,6 +103,7 @@ private:
 			ImGui::Text("DeltaTime: %.3f ms", TimeManager::GetUnscaledDeltaTime() * 1000.0f);
 		}
 
+		//カメラ
 		if (ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen)) {
 			ImGui::Text("Active: %s (Space to switch)", isDebugCameraActive_ ? "debug" : "main");
 			ImGui::DragFloat3("CameraTranslate", &camera_.transform_.translate.x, 0.01f, -100.0f, 100.0f);
@@ -113,29 +112,25 @@ private:
 			ImGui::SliderAngle("CameraRotateZ", &camera_.transform_.rotate.z);
 		}
 
+		//ライト系
 		if (ImGui::CollapsingHeader("Light", ImGuiTreeNodeFlags_DefaultOpen)) {
 			ImGui::ColorEdit4("LightColor", &lightColor_.x);
 			ImGui::DragFloat3("LightDirection", &lightDirection_.x, 0.01f, -1.0f, 1.0f);
 			ImGui::SliderFloat("Intensity", &lightIntensity_, 0.0f, 10.0f);
 		}
 		
-		ImGui::Checkbox("particleBillboard", &particleSystem_.useBillboard_);
+		//パーテイクル系
+		auto* particleManager = ParticleManager::GetInstance();
+		ImGui::Checkbox("particleBillboard", &particleManager->useBillboard_);
 
-		// 発生装置(Emitter)
-		if (ImGui::Button("Add Particle")) {
-			particleSystem_.EmitNow();
-		}
-		ImGui::DragFloat3("EmitterTranslate", &particleSystem_.emitter_.transform.translate.x, 0.01f, -100.0f, 100.0f);
-		ImGui::DragFloat("EmitterFrequency", &particleSystem_.emitter_.frequency, 0.01f, 0.0f, 10.0f);
-		int emitterCount = static_cast<int>(particleSystem_.emitter_.count);
-		if (ImGui::DragInt("EmitterCount", &emitterCount, 0.1f, 0, 100)) {
-			particleSystem_.emitter_.count = static_cast<uint32_t>(emitterCount);
-		}
-		// 加速度の場(Field)
-		ImGui::Checkbox("useField", &particleSystem_.useField_);
-		ImGui::DragFloat3("FieldAcceleration", &particleSystem_.accelerationField_.acceleration.x, 0.1f, -100.0f, 100.0f);
-		ImGui::DragFloat3("FieldAreaMin", &particleSystem_.accelerationField_.area.min.x, 0.01f);
-		ImGui::DragFloat3("FieldAreaMax", &particleSystem_.accelerationField_.area.max.x, 0.01f);
+		DrawEmitterImGui("circle Emitter", circleEmitter_);
+		DrawEmitterImGui("ball Emitter", ballEmitter_);
+
+		ImGui::Checkbox("useField", &particleManager->useField_);
+		ImGui::DragFloat3("FieldAcceleration", &particleManager->accelerationField_.acceleration.x, 0.1f, -100.0f, 100.0f);
+		ImGui::DragFloat3("FieldAreaMin", &particleManager->accelerationField_.area.min.x, 0.01f);
+		ImGui::DragFloat3("FieldAreaMax", &particleManager->accelerationField_.area.max.x, 0.01f);
+		
 
 
 		if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -153,6 +148,21 @@ private:
 		ImGui::End();
 	}
 
+
+	static void DrawEmitterImGui(const char* label, ParticleEmitter& emitter) {
+		ImGui::PushID(label);   // 同じ名前の項目が2つ並んでも、ImGuiが区別できるようにする
+		ImGui::Text("%s", label);
+		if (ImGui::Button("Emit Now")) {
+			emitter.Emit();
+		}
+		ImGui::DragFloat3("Translate", &emitter.transform.translate.x, 0.01f, -100.0f, 100.0f);
+		ImGui::DragFloat("Frequency", &emitter.frequency, 0.01f, 0.0f, 10.0f);
+		int count = static_cast<int>(emitter.count);
+		if (ImGui::DragInt("Count", &count, 0.1f, 0, 100)) {
+			emitter.count = static_cast<uint32_t>(count);
+		}
+		ImGui::PopID();
+	}
 	
 #endif
 
@@ -183,8 +193,9 @@ private:
 	  "Screen",
 	};
 
-	ParticleSystem particleSystem_;
-	int particleTexture_ = -1;
+	ParticleEmitter circleEmitter_{ "circle", Transform{ { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ -3.0f,0.0f,0.0f } }, 3, 0.5f };
+	ParticleEmitter ballEmitter_{ "ball",   Transform{ { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 3.0f,0.0f,0.0f } }, 3, 0.5f };
+
 };
 
 
