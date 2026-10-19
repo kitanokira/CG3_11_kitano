@@ -17,6 +17,11 @@ SoundManager Engine::soundManager_;
 
 Triangle* Engine::defaultTriangle_ = nullptr;
 Sphere* Engine::defaultSphere_ = nullptr;
+
+#ifdef USE_IMGUI
+std::unique_ptr<ImguiManager> Engine::imguiManager_ = nullptr;
+#endif
+
 //=====================================================
 //初期化処理
 void Engine::Initialize(const wchar_t* title) {
@@ -81,13 +86,8 @@ void Engine::Initialize(const wchar_t* title) {
 
 	// 6. ImGuiの初期化をエンジンに隠蔽！
 #ifdef USE_IMGUI
-	InitializeImGui(
-		WinApp::GetInstance()->GetHwnd(),
-		DirectXCommon::GetInstance()->GetDevice().Get(),
-		2,
-		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
-		SrvManager::GetInstance()->GetDescriptorHeap()
-	);
+	imguiManager_ = std::make_unique<ImguiManager>();
+	imguiManager_->Initialize(WinApp::GetInstance(), DirectXCommon::GetInstance());
 #endif
 
 	// 時間管理の基準時間を記録する(初期化に時間がかかったあとの、ループ直前に記録したい)
@@ -104,7 +104,10 @@ void Engine::Finalize() {
 
 
 #ifdef USE_IMGUI
-	FinalizeImGui();
+	if (imguiManager_) {
+		imguiManager_->Finalize();
+		imguiManager_.reset();
+	}
 #endif
 
 	delete defaultSphere_;
@@ -163,7 +166,7 @@ void Engine::BeginFrame() {
 	SpriteBatcher::GetInstance()->Reset(); //貯めたスプライトの注文をリセット
 	//フレーム開始時に自動でImGuiの受付も始める
 #ifdef USE_IMGUI
-	FrameStartImGui();
+	imguiManager_->Begin();
 #endif
 }
 

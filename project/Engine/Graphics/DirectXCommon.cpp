@@ -239,7 +239,7 @@ void DirectXCommon::InitializeRenderTargetView() {
 
 	//RTVの設定
 	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
-	rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB; //出力結果をSRGBに変換して書き込む
+	rtvDesc.Format = kRtvFormat; //出力結果をSRGBに変換して書き込む
 	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D; //2dテクスチャとして書き込む
 	//まず１つ目を作る。１つ目は最初のところに作る。作る場所をこちらで指定してあげる必要がある。
 	rtvHandles_[0] = GetRTVCPUDescriptorHandle(0);
@@ -253,7 +253,7 @@ void DirectXCommon::InitializeRenderTargetView() {
 void DirectXCommon::InitializeDepthStencilView() {
 	// DSVの設定
 	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
-	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//FormatはResourceと合わせる
+	dsvDesc.Format = kDsvFormat;//FormatはResourceと合わせる
 	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;//2dTexture
 
 	// DSVHeapの先頭にDSVを作る
@@ -424,6 +424,9 @@ const ::ComPtr<ID3D12Device> DirectXCommon::GetDevice() const {
 	return device_;
 }
 
+const ::ComPtr<ID3D12CommandQueue> DirectXCommon::GetCommandQueue() const {
+	return commandQueue_;
+}
 
 
 const ::ComPtr<ID3D12GraphicsCommandList> DirectXCommon::GetCommandList() const {
@@ -599,7 +602,7 @@ ComPtr<IDxcBlob> DirectXCommon::CompileShader(
 	resourceDesc.Height = height;//Textureの高さ
 	resourceDesc.MipLevels = 1;//mipmapの数
 	resourceDesc.DepthOrArraySize = 1;//奥行きor配列Textureの配列数
-	resourceDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//DepthStencilとして利用可能なフォーマット
+	resourceDesc.Format = kDsvFormat;//DepthStencilとして利用可能なフォーマット
 	resourceDesc.SampleDesc.Count = 1;//サンプリングカウント　1固定
 	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;//Textureの次元数。普段使っているのは2次元
 	resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;//DepthStencilとして使う通知
@@ -611,7 +614,7 @@ ComPtr<IDxcBlob> DirectXCommon::CompileShader(
 	//深度値のクリア設定
 	D3D12_CLEAR_VALUE depthClearValue{};
 	depthClearValue.DepthStencil.Depth = 1.0f;//深度値は1.0fでクリア
-	depthClearValue.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;//フォーマット。Resourceと合わせる。
+	depthClearValue.Format = kDsvFormat;//フォーマット。Resourceと合わせる。
 
 	//Resourceの生成
 	::ComPtr<ID3D12Resource> resource;

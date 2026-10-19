@@ -46,6 +46,18 @@ public:
 	//device渡す
 	const ComPtr<ID3D12Device> GetDevice() const;
 
+	//コマンドキューを渡す(ImGuiのテクスチャ転送用)
+	const ComPtr<ID3D12CommandQueue> GetCommandQueue() const;
+
+	// バックバッファ(スワップチェーンのリソース)の数を渡す
+	size_t GetSwapChainResourcesNum() const {
+		return swapChainResources_.size();
+	}
+
+	// 画面(RTV)と深度(DSV)のフォーマット。ImGuiなど、外からも同じ値を使うために1か所にまとめる
+	static constexpr DXGI_FORMAT kRtvFormat = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	static constexpr DXGI_FORMAT kDsvFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+
 	ComPtr<ID3D12Resource> CreateBufferResource(size_t sizeInBytes);
 
 	//DescriptorHeap作成関数(SRVヒープはSrvManagerが、これを使って作る)

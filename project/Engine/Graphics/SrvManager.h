@@ -30,7 +30,7 @@ public:
 	/// </summary>
 	void PreDraw();
 
-	// 空き番号を1つ確保して返す(0番はImGui用なので、1番から配る)
+	// 空き番号を1つ確保して返す(0番から順に配る)
 	uint32_t Allocate();
 
 	// まだ確保できるか(ヒープに空きがあるか)
@@ -71,6 +71,6 @@ private:
 	// デスクリプタ1個分のサイズ(Initializeで取得して保存する)
 	uint32_t descriptorSize_ = 0;
 
-	// 次に配るSRVの番号(0番はImGuiが使うので、1から始める)
-	uint32_t useIndex_ = 1;
+	// 次に配るSRVの番号 ImGuiも、他と同じくAllocateで確保する
+	uint32_t useIndex_ = 0;
 };
