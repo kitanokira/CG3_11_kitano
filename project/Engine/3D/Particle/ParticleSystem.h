@@ -2,6 +2,7 @@
 #include "Base/ComPtr.h"
 #include "Math/DirectStruct.h"   // VertexData, Matrix4x4, Vector4
 #include "Math/Transform.h"   // Transform(scale / rotate / translate)
+#include "Collision/CollisionShapes.h"
 #include <d3d12.h>
 #include <cstdint>
 #include <list>
@@ -24,6 +25,12 @@ public:
 		float frequencyTime = 0.0f;   // 前回の発生からの経過時間(秒)
 	};
 
+	// 範囲内の粒に、一定の加速度を与える場(風や重力など)
+	struct AccelerationField {
+		Vector3 acceleration{ 15.0f, 0.0f, 0.0f };                                   // 加速度(m/s^2)。初期値は+X方向に15
+		Collision::AABB area{ { -1.0f, -1.0f, -1.0f },{ 1.0f, 1.0f, 1.0f } };       // 効果範囲(原点を中心に-1〜1)
+	};
+
 	// 1回で描ける最大数(バッファの大きさ)。足りなければ増やすだけでよい
 	static constexpr uint32_t kMaxInstance = 1024;
 
@@ -41,10 +48,13 @@ public:
 	// trueなら、板が常にカメラのほうを向く(ビルボード)
 	bool useBillboard_ = true;
 
-	// 粒の発生装置。ImGuiなどから、直接いじれるように公開する
+	// 粒の発生装置
 	Emitter emitter_;
 
-	/// 今すぐ、emitter_の設定どおりに粒を発生させる(ボタンや、「敵に当たった」などのタイミングで使う)
+	AccelerationField accelerationField_;
+	bool useField_ = false;
+
+	/// 今すぐ、emitter_の設定どおりに粒を発生させる
 	void EmitNow();
 
 private:

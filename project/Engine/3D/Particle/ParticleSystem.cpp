@@ -4,6 +4,7 @@
 #include "Graphics/TextureManager.h"
 #include "Camera/Camera.h"
 #include "Math/Random.h"
+#include "Collision/Collision.h"
 #include <algorithm>  
 #include <numbers>
 
@@ -109,6 +110,11 @@ void ParticleSystem::Update(float deltaTime, const Camera& camera) {
 		if (particle.lifeTime <= particle.currentTime) {
 			particleIterator = particles_.erase(particleIterator);
 			continue;
+		}
+
+		// Fieldの範囲内にいる粒には、加速度を与える(位置を動かす前に、速度を更新する)
+		if (useField_ && Collision::IsCollision(accelerationField_.area, particle.transform.translate)) {
+			particle.velocity += accelerationField_.acceleration * deltaTime;
 		}
 
 		// 動かす(速度の単位はm/s なので、経過時間を掛ける)

@@ -83,6 +83,12 @@ public:
 		　　　　　描画処理
 		===================================*/
 		particleSystem_.Draw(camera_, particleTexture_);
+
+		// Fieldの範囲を、黄色い線で表示(毎フレーム呼ぶ。描かれるのはEndFrame)
+		if (particleSystem_.useField_) {
+			Collision::DrawDebug(particleSystem_.accelerationField_.area, 0xffff00ff);
+		}
+
 	}
 
 private:
@@ -127,6 +133,11 @@ private:
 		if (ImGui::DragInt("EmitterCount", &emitterCount, 0.1f, 0, 100)) {
 			particleSystem_.emitter_.count = static_cast<uint32_t>(emitterCount);
 		}
+		// 加速度の場(Field)
+		ImGui::Checkbox("useField", &particleSystem_.useField_);
+		ImGui::DragFloat3("FieldAcceleration", &particleSystem_.accelerationField_.acceleration.x, 0.1f, -100.0f, 100.0f);
+		ImGui::DragFloat3("FieldAreaMin", &particleSystem_.accelerationField_.area.min.x, 0.01f);
+		ImGui::DragFloat3("FieldAreaMax", &particleSystem_.accelerationField_.area.max.x, 0.01f);
 
 
 		if (ImGui::CollapsingHeader("BlendMode", ImGuiTreeNodeFlags_DefaultOpen)) {
