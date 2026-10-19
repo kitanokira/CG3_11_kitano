@@ -172,6 +172,7 @@ void Engine::EndFrame() {
 	LineDrawer::GetInstance()->Draw();
 
 	// ImGuiの描画(PostDrawより前。画面がまだ描ける状態のうちに行う)
+	ImGui::ShowDemoWindow();
 	imguiManager_->End();   // 表示データをまとめる(ImGui::Render)
 	imguiManager_->Draw();  // GPUへの描画コマンドを積む
 
