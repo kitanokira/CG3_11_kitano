@@ -4,12 +4,15 @@
 #include <mmreg.h>
 #include <vector>
 
-//音声データ
+// 読み込み済みの音声データ1つ分(再生に必要な3点セット)
+// pBuffer(new[] / delete[] で自分で管理)の代わりに、std::vector<BYTE> を使っている。
+//       vectorは自動でメモリを解放するので、解放のし忘れが起きない
 struct SoundData {
-    //波形フォーマット
+    // 波形フォーマット(チャンネル数・サンプリング周波数・ビット数など)
+    //    SourceVoiceを作るときに「このフォーマットの音を鳴らす」と伝えるために使う
     WAVEFORMATEX wfex;
-    //波形データ(メモリはvectorが自動で管理する)
+    // 波形データそのもの(PCM。メモリはvectorが自動で管理する)
     std::vector<BYTE> buffer;
-    //バッファのサイズ
+    // 波形データのバイト数(buffer.size()と同じ値。XAUDIO2_BUFFER::AudioBytesに渡す)
     unsigned int bufferSize;
 };

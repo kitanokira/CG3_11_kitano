@@ -239,6 +239,8 @@ void Engine::DrawSphere(const WorldTransform& worldTransform, const Camera& came
 }
 
 // ---- サウンド関連 ----
+// どれも、SoundManager(Engineが内部に持っている)への、取り次ぎだけを行う。
+// ハンドルは、外にはint、中ではuint32_tなので、ここで型を変換している
 int Engine::LoadSound(const std::string& filePath) {
 	return static_cast<int>(soundManager_.LoadWave(filePath));
 }

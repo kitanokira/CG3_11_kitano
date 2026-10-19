@@ -101,15 +101,18 @@ public:
 		const Material* material = nullptr, int textureHandle = -1);
 
 	// ---- サウンド関連 ----
-	//音声読み込み
+	// 使い方: ゲーム開始前(Startなど)にLoadSoundで読み込んでハンドルを受け取り、鳴らしたいときにそのハンドルをPlayAudioに渡す
+	//   int se = Engine::LoadSound(GetEngineResourcePath("sanpo.wav"));   // .wav / .mp3 が読める
+	// 音声読み込み(重い処理なので、ゲーム中には呼ばないこと)。戻り値は、再生・停止などに使うハンドル
 	static int LoadSound(const std::string& filePath);
-	/// 音声再生
+	/// 音声再生(loopFlag:ループするか / volume:音量 0.0~1.0 / pitch:再生速度の倍率)
+	/// 同じ音がまだ鳴っている間は、何もしない(多重再生の防止)
 	static void PlayAudio(int soundHandle, bool loopFlag = false, float volume = 1.0f, float pitch = 1.0f);
-	//音声停止
+	// 音声停止(次のPlayAudioは、最初から鳴る)
 	static void StopAudio(int soundHandle);
-	//一時停止　(ResumeAUdioとセット使用)
+	// 一時停止(ResumeAudioとセットで使用。止めた位置から再開できる)
 	static void PauseAudio(int soundHandle);
-	//一時停止から再開 (PauseAudioとセット使用)
+	// 一時停止から再開(PauseAudioとセットで使用)
 	static void ResumeAudio(int soundHandle);
 
 	// ---- ライト関連 ----
