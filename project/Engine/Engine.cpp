@@ -1,6 +1,7 @@
 #include"Engine.h"
 #include "Base/WinApp.h"
 #include "Base/ExceptionHandler.h"
+#include "Graphics/SrvManager.h"
 #include "Graphics/TextureManager.h"
 #include "ImGui/ImguiManager.h"
 #include "3D/Primitive/Triangle.h" 
@@ -37,6 +38,9 @@ void Engine::Initialize(const wchar_t* title) {
 	 2. DirectX初期化
 	======================*/
 	DirectXCommon::GetInstance()->Initialize(WinApp::GetInstance()->GetHwnd());
+
+	// SRVヒープの管理(DirectXCommonの後、TextureManagerやImGuiの前に初期化する)
+	SrvManager::GetInstance()->Initialize();
 
 	TextureManager::GetInstance()->Initialize(
 		DirectXCommon::GetInstance()->GetDevice().Get(),
@@ -82,7 +86,7 @@ void Engine::Initialize(const wchar_t* title) {
 		DirectXCommon::GetInstance()->GetDevice().Get(),
 		2,
 		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
-		DirectXCommon::GetInstance()->GetSrvDescriptorHeap().Get()
+		SrvManager::GetInstance()->GetDescriptorHeap()
 	);
 #endif
 
@@ -116,6 +120,7 @@ void Engine::Finalize() {
 	PipelineManager::Terminate();
 
 	TextureManager::Terminate();
+	SrvManager::Terminate(); // DirectXCommonより先に解放する
 
 	DirectXCommon::Terminate();
 	WinApp::GetInstance()->TerminateWindow();  // ウィンドウを閉じる
@@ -147,6 +152,9 @@ void Engine::BeginFrame() {
 
 	//描画処理前
 	DirectXCommon::GetInstance()->PreDraw();
+
+	// SRVヒープをセットする(1フレームに1回)
+	SrvManager::GetInstance()->PreDraw();
 
 	PipelineManager::GetInstance()->ResetBoundState(); //フレーム頭でバインド状態をリセット
 

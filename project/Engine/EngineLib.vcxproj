@@ -88,6 +88,7 @@
     <ClCompile Include="Audio\SoundManager.cpp" />
     <ClCompile Include="Collision\Collision.cpp" />
     <ClCompile Include="Collision\CollisionDebug.cpp" />
+    <ClCompile Include="Graphics\SrvManager.cpp" />
     <ClCompile Include="Graphics\TextureManager.cpp" />
     <ClCompile Include="Base\ExceptionHandler.cpp" />
     <ClCompile Include="Engine.cpp" />
@@ -132,6 +133,7 @@
     <ClInclude Include="Audio\SoundManager.h" />
     <ClInclude Include="Collision\Collision.h" />
     <ClInclude Include="Collision\CollisionShapes.h" />
+    <ClInclude Include="Graphics\SrvManager.h" />
     <ClInclude Include="Graphics\TextureManager.h" />
     <ClInclude Include="Base\ExceptionHandler.h" />
     <ClInclude Include="Engine.h" />

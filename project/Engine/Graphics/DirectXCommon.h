@@ -46,19 +46,11 @@ public:
 	//device渡す
 	const ComPtr<ID3D12Device> GetDevice() const;
 
-	//SrvDescriptorHeapを渡す
-	const ComPtr<ID3D12DescriptorHeap> GetSrvDescriptorHeap() const;
-
 	ComPtr<ID3D12Resource> CreateBufferResource(size_t sizeInBytes);
 
-	// SRVの指定番号のCPUデスクリプタハンドルを取得する
-	D3D12_CPU_DESCRIPTOR_HANDLE GetSRVCPUDescriptorHandle(uint32_t index);
-	// SRVの指定番号のGPUデスクリプタハンドルを取得する
-	D3D12_GPU_DESCRIPTOR_HANDLE GetSRVGPUDescriptorHandle(uint32_t index);
-
-	// SRVヒープの空き番号を1つ確保して返す(0番はImGui用なので、1番から配る)
-	// SRVを作りたい人は、番号を自分で決めずに、必ずここからもらうこと
-	uint32_t AllocateSrvIndex();
+	//DescriptorHeap作成関数(SRVヒープはSrvManagerが、これを使って作る)
+	ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(
+		D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
 
 	// シェーダーをコンパイルする(旧 DXCManager::CompileShader)
 	ComPtr<IDxcBlob> CompileShader(
@@ -91,10 +83,6 @@ private:
 	//バックバッファのリソースを作る関数
     ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(int32_t width, int32_t height);
 
-	//DescriptorHeap作成関数
-	ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(
-		D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
-
 	// 指定番号のデスクリプタハンドルを取得する(メンバ変数を使わないのでstatic)
 	static D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(
 		const ComPtr<ID3D12DescriptorHeap>& descriptorHeap, uint32_t descriptorSize, uint32_t index);
@@ -110,9 +98,6 @@ private:
 	メンバー変数
 	============*/
 #pragma region メンバー変数
-	// SRVヒープの大きさ(ディスクリプタの数)。足りなくなったら、ここを増やすだけでよい
-	static constexpr uint32_t kSrvDescriptorCount = 256;
-
 	//deviceを生成
 	ComPtr<ID3D12Device> device_;
 	ComPtr<IDXGIFactory7> dxgiFactory_;
@@ -138,10 +123,6 @@ private:
 
 	// RTV用ディスクリプタヒープ
 	ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_;
-	//SRV用のヒープでディスクリプタの数は kSrvDescriptorCount。SRVはsheader内から触るものなので、ShaderVisibleはtrue
-	ComPtr<ID3D12DescriptorHeap> srvDescriptorHeap_;
-	// 次に配るSRVの番号(0番はImGuiが使うので、1から始める)
-	uint32_t srvNextIndex_ = 1;
 
 	// スワップチェーンのバックバッファ2枚
 	std::array<ComPtr<ID3D12Resource>, 2> swapChainResources_;
@@ -155,7 +136,6 @@ private:
 	ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_;
 
 	// デスクリプタ1個分のサイズ(Initializerで取得して保存する)
-	uint32_t descriptorSizeSRV_ = 0;
 	uint32_t descriptorSizeRTV_ = 0;
 	uint32_t descriptorSizeDSV_ = 0;
 

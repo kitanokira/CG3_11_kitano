@@ -52,7 +52,6 @@ DirectXCommon::~DirectXCommon() {
 //DirectXの細かい設定
 void DirectXCommon::Initialize(const HWND& hwnd) {
 	// デスクリプタ1個分のサイズを取得しておく
-	descriptorSizeSRV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 	descriptorSizeRTV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	descriptorSizeDSV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
@@ -222,8 +221,7 @@ void DirectXCommon::InitializeDescriptorHeaps() {
 	// RTV用(ダブルバッファなので2個。Shaderからは触らないのでShaderVisibleはfalse)
 	rtvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, 2, false);
 
-	// SRV用(kSrvDescriptorCount個。SRVはShader内から触るものなので、ShaderVisibleはtrue)
-	srvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, kSrvDescriptorCount, true);
+	// (SRV用のヒープは、SrvManagerが作る)
 
 	// DSV用(1個。DSVはShader内で触る物ではないのでShaderVisibleはfalse)
 	dsvDescriptorHeap_ = CreateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
@@ -317,9 +315,7 @@ void DirectXCommon::PreDraw() {
 	commandList_->ClearDepthStencilView(
 		dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
-	// SRVヒープはBeginFrameで一度だけ設定すればO
-	ID3D12DescriptorHeap* descriptorHeaps[] = { srvDescriptorHeap_.Get()};
-	commandList_->SetDescriptorHeaps(1, descriptorHeaps);
+	// (SRVヒープのセットは、SrvManager::PreDrawが行う)
 
 	// ビューポートとシザリング矩形を設定する(毎フレームの最初に1回)
 	commandList_->RSSetViewports(1, &viewport_);
@@ -421,13 +417,6 @@ void DirectXCommon::WaitForGPU() {
 	}
 }
 
-//SRVヒープの空き番号を1つ確保して返す
-uint32_t DirectXCommon::AllocateSrvIndex() {
-	// ヒープの大きさを超えたら、ここで止める(超えると、メモリの外に書いてしまうため)
-	assert(srvNextIndex_ < kSrvDescriptorCount && "SRVヒープが一杯です。kSrvDescriptorCountを増やしてください");
-	return srvNextIndex_++;
-}
-
 //================================================================
 //Get関数
 
@@ -436,9 +425,6 @@ const ::ComPtr<ID3D12Device> DirectXCommon::GetDevice() const {
 }
 
 
-const ::ComPtr<ID3D12DescriptorHeap>DirectXCommon::GetSrvDescriptorHeap() const {
-	return srvDescriptorHeap_;
-}
 
 const ::ComPtr<ID3D12GraphicsCommandList> DirectXCommon::GetCommandList() const {
 	return commandList_;
@@ -482,16 +468,6 @@ D3D12_GPU_DESCRIPTOR_HANDLE DirectXCommon::GetGPUDescriptorHandle(
 	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = descriptorHeap->GetGPUDescriptorHandleForHeapStart();
 	handleGPU.ptr += static_cast<UINT64>(descriptorSize) * index;
 	return handleGPU;
-}
-
-D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetSRVCPUDescriptorHandle(uint32_t index) {
-	assert(index < kSrvDescriptorCount);
-	return GetCPUDescriptorHandle(srvDescriptorHeap_, descriptorSizeSRV_, index);
-}
-
-D3D12_GPU_DESCRIPTOR_HANDLE DirectXCommon::GetSRVGPUDescriptorHandle(uint32_t index) {
-	assert(index < kSrvDescriptorCount);
-	return GetGPUDescriptorHandle(srvDescriptorHeap_, descriptorSizeSRV_, index);
 }
 
 D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetRTVCPUDescriptorHandle(uint32_t index) {
