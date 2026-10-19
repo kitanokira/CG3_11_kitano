@@ -31,6 +31,9 @@ bool IsCollision(const OBB& a, const OBB& b);
 bool IsCollision(const AABB& aabb, const Sphere& sphere);
 bool IsCollision(const OBB& obb, const Sphere& sphere);
 bool IsCollision(const AABB& aabb, const OBB& obb);
+// AABBの中に、点が入っているか(ぴったり境界上も、入っているとする)
+bool IsCollision(const AABB& aabb, const Vector3& point);
+
 
 inline bool IsCollision(const Sphere& sphere, const AABB& aabb) {
 	return IsCollision(aabb, sphere);
@@ -40,6 +43,9 @@ inline bool IsCollision(const Sphere& sphere, const OBB& obb) {
 }
 inline bool IsCollision(const OBB& obb, const AABB& aabb) {
 	return IsCollision(aabb, obb);
+}
+inline bool IsCollision(const Vector3& point, const AABB& aabb) {
+	return IsCollision(aabb, point);
 }
 
 // ── 目で確かめる用(デバッグ線) ──

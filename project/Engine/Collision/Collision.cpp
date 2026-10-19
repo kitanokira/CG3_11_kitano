@@ -5,6 +5,31 @@
 
 namespace Collision {
 
+	namespace {
+
+		// 軸(axis)に、箱の影を落としたときの「影の半分の長さ」
+		float ProjectOBB(const OBB& obb, const Vector3& axis) {
+			return obb.size.x * std::fabs(Dot(obb.orientations[0], axis)) +
+				obb.size.y * std::fabs(Dot(obb.orientations[1], axis)) +
+				obb.size.z * std::fabs(Dot(obb.orientations[2], axis));
+		}
+
+		// 軸(axis)の上で、2つの箱が離れている(影が重ならない)ならtrue
+		bool IsSeparatedOnAxis(const OBB& a, const OBB& b, const Vector3& axis) {
+			// 平行な2本の軸の外積は、ほぼ0の長さになる。そのときは、調べても意味がないので、離れていないとする
+			if (LengthSquared(axis) < 1e-12f) {
+				return false;
+			}
+			const Vector3 unitAxis = Normalize(axis);
+
+			// 中心どうしの距離(軸方向)が、2つの影の半分の長さの和より大きければ、隙間がある
+			const float distance = std::fabs(Dot(b.center - a.center, unitAxis));
+			return distance > ProjectOBB(a, unitAxis) + ProjectOBB(b, unitAxis);
+		}
+
+	} // namespace
+
+
 OBB ToOBB(const AABB& aabb) {
 	OBB obb;
 	obb.center = (aabb.min + aabb.max) * 0.5f;
@@ -72,30 +97,6 @@ bool IsCollision(const OBB& obb, const Sphere& sphere) {
 	return distanceSquared <= sphere.radius * sphere.radius;
 }
 
-namespace {
-
-// 軸(axis)に、箱の影を落としたときの「影の半分の長さ」
-float ProjectOBB(const OBB& obb, const Vector3& axis) {
-	return obb.size.x * std::fabs(Dot(obb.orientations[0], axis)) +
-		obb.size.y * std::fabs(Dot(obb.orientations[1], axis)) +
-		obb.size.z * std::fabs(Dot(obb.orientations[2], axis));
-}
-
-// 軸(axis)の上で、2つの箱が離れている(影が重ならない)ならtrue
-bool IsSeparatedOnAxis(const OBB& a, const OBB& b, const Vector3& axis) {
-	// 平行な2本の軸の外積は、ほぼ0の長さになる。そのときは、調べても意味がないので、離れていないとする
-	if (LengthSquared(axis) < 1e-12f) {
-		return false;
-	}
-	const Vector3 unitAxis = Normalize(axis);
-
-	// 中心どうしの距離(軸方向)が、2つの影の半分の長さの和より大きければ、隙間がある
-	const float distance = std::fabs(Dot(b.center - a.center, unitAxis));
-	return distance > ProjectOBB(a, unitAxis) + ProjectOBB(b, unitAxis);
-}
-
-} // namespace
-
 bool IsCollision(const OBB& a, const OBB& b) {
 	// 分離軸判定: どれか1本でも「隙間のある軸」があれば、当たっていない
 	// 調べる軸は、面の向き(各箱の3本ずつ = 6本)と、辺どうしの外積(3 x 3 = 9本)
@@ -121,5 +122,13 @@ bool IsCollision(const AABB& aabb, const OBB& obb) {
 	// AABBは、回転なしのOBBなので、OBBどうしの判定に任せる
 	return IsCollision(ToOBB(aabb), obb);
 }
+
+bool IsCollision(const AABB& aabb, const Vector3& point) {
+	// X・Y・Zの3軸すべてで、点が範囲の内側なら当たり
+	return (point.x >= aabb.min.x && point.x <= aabb.max.x) &&
+		(point.y >= aabb.min.y && point.y <= aabb.max.y) &&
+		(point.z >= aabb.min.z && point.z <= aabb.max.z);
+}
+
 
 } // namespace Collision

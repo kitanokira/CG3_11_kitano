@@ -88,6 +88,7 @@ void Engine::Initialize(const wchar_t* title) {
 
 	// 時間管理の基準時間を記録する(初期化に時間がかかったあとの、ループ直前に記録したい)
 	TimeManager::Initialize();
+	Random::Initialize();
 
 }
 

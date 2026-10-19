@@ -70,11 +70,6 @@ private:
 	ID3D12Device* device_ = nullptr;
 	ID3D12GraphicsCommandList* commandList_ = nullptr;
 
-	// 次にSRVを作る場所のインデックス
-	// 0番はImGuiが使っているので1から始める
-	// Loadするたびに1ずつ増えていく
-	UINT srvIndex_ = 1;
-
 	// 読み込んだテクスチャをまとめて保持
 	// vectorのindexがそのままハンドル(Loadの戻り値)になる
 	std::vector<TextureData> textures_;

@@ -21,7 +21,6 @@ void TextureManager::Terminate() {
 void TextureManager::Initialize(ID3D12Device* device, ID3D12GraphicsCommandList* commandList) {
 	device_ = device;
 	commandList_ = commandList;
-	srvIndex_ = 1; // 0番はImGuiなので1から始める
 }
 
 
@@ -194,9 +193,13 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::CreateSRV(
 	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;//2Dテクスチャ
 	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
 
+	// SRVを作るDescriptorHeapの場所を決める(番号は、DirectXCommonから空き番号をもらう)
+		auto* dx = DirectXCommon::GetInstance();
+	const uint32_t srvIndex = dx->AllocateSrvIndex();
+
 	//SRVを作成するDescriptorHeapの場所を決める(先頭はImGuiが使っているので、srvIndex_は1から始まる)
-	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = DirectXCommon::GetInstance()->GetSRVCPUDescriptorHandle(srvIndex_);
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = DirectXCommon::GetInstance()->GetSRVGPUDescriptorHandle(srvIndex_);
+	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = DirectXCommon::GetInstance()->GetSRVCPUDescriptorHandle(srvIndex);
+	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = DirectXCommon::GetInstance()->GetSRVGPUDescriptorHandle(srvIndex);
 
 	//SRVの作成
 	device_->CreateShaderResourceView(textureResource, &srvDesc, textureSrvHandleCPU);
@@ -225,8 +228,6 @@ uint32_t TextureManager::RegisterTexture(const DirectX::ScratchImage& mipImages)
 	data.metadata = metadata;
 	uint32_t handle = static_cast<uint32_t>(textures_.size());
 	textures_.push_back(data);
-
-	srvIndex_++;
 
 	// 5. ロード専用コマンドリストを実行して転送完了を待ち、一時リソースを片付ける
 	//    (描画用コマンドリストとは別なので、フレームの途中で呼んでも安全)
