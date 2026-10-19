@@ -2,6 +2,7 @@
 #include <cassert>
 #include "Base/StringUtility.h"
 #include "DirectXCommon.h"
+#include "SrvManager.h"
 #include<DirectXTex/d3dx12.h>
 #include<vector>
 
@@ -186,24 +187,18 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::CreateSRV(
 	ID3D12Resource* textureResource,
 	const DirectX::TexMetadata& metadata
 ) {
-	//metadataを基にSRVの設定
-	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
-	srvDesc.Format = metadata.format;
-	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;//Defaultのマッピング
-	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;//2Dテクスチャ
-	srvDesc.Texture2D.MipLevels = UINT(metadata.mipLevels);
+	auto* srvManager = SrvManager::GetInstance();
 
-	// SRVを作るDescriptorHeapの場所を決める(番号は、DirectXCommonから空き番号をもらう)
-		auto* dx = DirectXCommon::GetInstance();
-	const uint32_t srvIndex = dx->AllocateSrvIndex();
+	// 最大テクスチャ枚数を超えて読み込もうとしたら停止させる
+	assert(srvManager->CanAllocate());
 
-	//SRVを作成するDescriptorHeapの場所を決める(先頭はImGuiが使っているので、srvIndex_は1から始まる)
-	D3D12_CPU_DESCRIPTOR_HANDLE textureSrvHandleCPU = DirectXCommon::GetInstance()->GetSRVCPUDescriptorHandle(srvIndex);
-	D3D12_GPU_DESCRIPTOR_HANDLE textureSrvHandleGPU = DirectXCommon::GetInstance()->GetSRVGPUDescriptorHandle(srvIndex);
+	// SRVを作る場所の番号は、SrvManagerから空き番号をもらう
+	const uint32_t srvIndex = srvManager->Allocate();
 
-	//SRVの作成
-	device_->CreateShaderResourceView(textureResource, &srvDesc, textureSrvHandleCPU);
-	return textureSrvHandleGPU;
+	// metadataを基に、その番号にSRVを作成する
+	srvManager->CreateSRVforTexture2D(srvIndex, textureResource, metadata.format, UINT(metadata.mipLevels));
+
+	return srvManager->GetGPUDescriptorHandle(srvIndex);
 }
 
 //===================================================

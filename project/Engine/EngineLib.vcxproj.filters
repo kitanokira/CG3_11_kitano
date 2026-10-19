@@ -135,6 +135,9 @@
     <ClCompile Include="Collision\CollisionDebug.cpp">
       <Filter>Collision</Filter>
     </ClCompile>
+    <ClCompile Include="Graphics\SrvManager.cpp">
+      <Filter>Graphics</Filter>
+    </ClCompile>
     <ClCompile Include="Graphics\TextureManager.cpp">
       <Filter>Graphics</Filter>
     </ClCompile>
@@ -256,6 +259,9 @@
     </ClInclude>
     <ClInclude Include="Collision\CollisionShapes.h">
       <Filter>Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\SrvManager.h">
+      <Filter>Graphics</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\TextureManager.h">
       <Filter>Graphics</Filter>

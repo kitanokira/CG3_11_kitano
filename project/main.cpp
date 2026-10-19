@@ -1,6 +1,5 @@
 #include<Windows.h>
 #include<Engine.h>
-#include "3D/Model/Object3DManager.h"
 #include <memory>
 #include <imgui/imgui.h>
 
@@ -20,6 +19,8 @@ public:
 		int circle = Engine::LoadTexture(GetEngineResourcePath("2D/circle.png"));
 		particleTexture_ = circle;           // 追加
 		
+		int uv = Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png"));
+		sprite_.reset(Sprite::Create(uv, { 100.0f, 100.0f }));
 
 		camera_.Initialize();
 		ModelBatcher::GetInstance()->SetCamera(&camera_);   // 描画で使うカメラ(最初に1回だけ)
@@ -29,12 +30,10 @@ public:
 		particleSystem_.Initialize();
 		LineDrawer::GetInstance()->SetCamera(&camera_); // LineDrawerにカメラをセット(最初に1回だけ)
 
-		sound_ = Engine::LoadSound(GetEngineResourcePath("sanpo.wav"));
 	}
 
 	// 毎フレーム: 更新
 	void Update() override {
-		Engine::PlayAudio(sound_, true, 0.1f, 1.0f);
 
 		const float deltaTime = TimeManager::GetUnscaledDeltaTime();
 
@@ -82,7 +81,9 @@ public:
 		/*==================================
 		　　　　　描画処理
 		===================================*/
-		particleSystem_.Draw(camera_, particleTexture_);
+		//particleSystem_.Draw(camera_, particleTexture_);
+
+		sprite_->Draw();
 
 		// Fieldの範囲を、黄色い線で表示(毎フレーム呼ぶ。描かれるのはEndFrame)
 		if (particleSystem_.useField_) {
@@ -99,6 +100,7 @@ private:
 	void DrawImGui() {
 		// ── メインウィンドウ(カメラ・ライト・表示ON/OFF一覧) ──
 		ImGui::Begin("Scene Control_Engine");
+
 
 		if (ImGui::CollapsingHeader("Time", ImGuiTreeNodeFlags_DefaultOpen)) {
 			// ImGuiが数フレーム分で平均したFPS(60付近で安定していればOK)
@@ -152,6 +154,7 @@ private:
 			}
 		}
 
+		sprite_->DrawImGui("Sprite");
 		ImGui::End();
 	}
 
@@ -186,8 +189,7 @@ private:
 	  "Screen",
 	};
 
-	int sound_ = 0;
-
+	std::unique_ptr<Sprite> sprite_;
 	ParticleSystem particleSystem_;
 	int particleTexture_ = -1;
 };

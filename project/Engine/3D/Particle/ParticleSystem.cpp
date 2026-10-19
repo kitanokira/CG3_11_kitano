@@ -1,6 +1,7 @@
 #include "ParticleSystem.h"
 #include "Graphics/DirectXCommon.h"
 #include "Graphics/PipelineManager.h"
+#include "Graphics/SrvManager.h"
 #include "Graphics/TextureManager.h"
 #include "Camera/Camera.h"
 #include "Math/Random.h"
@@ -59,21 +60,14 @@ void ParticleSystem::Initialize() {
 	}
 
 	// ─── StructuredBufferのSRVを作る(Textureとは、設定が違う) ───
-	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
-	srvDesc.Format = DXGI_FORMAT_UNKNOWN;                                      // 構造体の並びは自由なので「不明」
-	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_BUFFER;                        // TextureではなくBufferとして使う
-	srvDesc.Buffer.FirstElement = 0;                                           // 先頭から
-	srvDesc.Buffer.Flags = D3D12_BUFFER_SRV_FLAG_NONE;
-	srvDesc.Buffer.NumElements = kMaxInstance;                                 // 要素の数
-	srvDesc.Buffer.StructureByteStride = sizeof(ParticleForGPU);               // 1要素の大きさ
+	auto* srvManager = SrvManager::GetInstance();
 
-	// SRVを置く場所の番号は、DirectXCommonから空き番号をもらう
-	const uint32_t srvIndex = dx->AllocateSrvIndex();
+	// SRVを置く場所の番号は、SrvManagerから空き番号をもらう
+	const uint32_t srvIndex = srvManager->Allocate();
 
-	dx->GetDevice()->CreateShaderResourceView(
-		instancingResource_.Get(), &srvDesc, dx->GetSRVCPUDescriptorHandle(srvIndex));
-	instancingSrvHandleGPU_ = dx->GetSRVGPUDescriptorHandle(srvIndex);
+	srvManager->CreateSRVforStructuredBuffer(
+		srvIndex, instancingResource_.Get(), kMaxInstance, sizeof(ParticleForGPU));
+	instancingSrvHandleGPU_ = srvManager->GetGPUDescriptorHandle(srvIndex);
 
 
 }

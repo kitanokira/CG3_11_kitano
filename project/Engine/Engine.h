@@ -2,7 +2,7 @@
 #include <Windows.h>
 #include <string>
 #include <type_traits>
-
+#include <memory>
 
 #include "Graphics/DirectXCommon.h"
 #include"Camera/Camera.h"
@@ -12,6 +12,7 @@
 #include"3D/Model/ObjModel.h"
 #include"3D/Model/ModelBatcher.h"
 #include"3D/Model/ModelManager.h"
+#include "3D/Model/Object3DManager.h"
 #include"3D/Model/Object3D.h"
 #include "2D/Sprite.h"
 #include"3D/Primitive/LineDrawer.h"
@@ -28,6 +29,7 @@
 class Triangle;
 class Sprite;
 class Sphere;
+class ImguiManager;
 
 // エンジン共有リソースへの相対パスを組み立てる(作業フォルダ基準。exe の隣に Engine/Resources を置けば動く)
 inline std::string GetEngineResourcePath(const std::string& relativePath) {
@@ -58,7 +60,9 @@ public:
 
 		// 例外などで途中で抜けても、必ずFinalizeを呼ぶ見張り番
 		struct FinalizeGuard {
-			~FinalizeGuard() { Engine::Finalize(); }
+			~FinalizeGuard() {
+				Engine::Finalize();
+			}
 		};
 
 		Initialize(title);
@@ -116,4 +120,6 @@ private:
 	static Triangle* defaultTriangle_;
 	static Sphere* defaultSphere_;
 
+	// ImGuiの管理(Engineだけが触るので、シングルトンではなくunique_ptrで所有する)
+	static std::unique_ptr<ImguiManager> imguiManager_;
 };

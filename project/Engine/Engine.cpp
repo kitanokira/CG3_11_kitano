@@ -1,6 +1,7 @@
 #include"Engine.h"
 #include "Base/WinApp.h"
 #include "Base/ExceptionHandler.h"
+#include "Graphics/SrvManager.h"
 #include "Graphics/TextureManager.h"
 #include "ImGui/ImguiManager.h"
 #include "3D/Primitive/Triangle.h" 
@@ -16,6 +17,9 @@ SoundManager Engine::soundManager_;
 
 Triangle* Engine::defaultTriangle_ = nullptr;
 Sphere* Engine::defaultSphere_ = nullptr;
+
+std::unique_ptr<ImguiManager> Engine::imguiManager_ = nullptr;
+
 //=====================================================
 //初期化処理
 void Engine::Initialize(const wchar_t* title) {
@@ -37,6 +41,9 @@ void Engine::Initialize(const wchar_t* title) {
 	 2. DirectX初期化
 	======================*/
 	DirectXCommon::GetInstance()->Initialize(WinApp::GetInstance()->GetHwnd());
+
+	// SRVヒープの管理(DirectXCommonの後、TextureManagerやImGuiの前に初期化する)
+	SrvManager::GetInstance()->Initialize();
 
 	TextureManager::GetInstance()->Initialize(
 		DirectXCommon::GetInstance()->GetDevice().Get(),
@@ -76,15 +83,8 @@ void Engine::Initialize(const wchar_t* title) {
 	soundManager_.Initialize();
 
 	// 6. ImGuiの初期化をエンジンに隠蔽！
-#ifdef USE_IMGUI
-	InitializeImGui(
-		WinApp::GetInstance()->GetHwnd(),
-		DirectXCommon::GetInstance()->GetDevice().Get(),
-		2,
-		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
-		DirectXCommon::GetInstance()->GetSrvDescriptorHeap().Get()
-	);
-#endif
+	imguiManager_ = std::make_unique<ImguiManager>();
+	imguiManager_->Initialize(WinApp::GetInstance(), DirectXCommon::GetInstance());
 
 	// 時間管理の基準時間を記録する(初期化に時間がかかったあとの、ループ直前に記録したい)
 	TimeManager::Initialize();
@@ -99,9 +99,10 @@ void Engine::Finalize() {
 	// 終了処理
 
 
-#ifdef USE_IMGUI
-	FinalizeImGui();
-#endif
+	if (imguiManager_) {
+		imguiManager_->Finalize();
+		imguiManager_.reset();
+	}
 
 	delete defaultSphere_;
 	delete defaultTriangle_;
@@ -116,6 +117,7 @@ void Engine::Finalize() {
 	PipelineManager::Terminate();
 
 	TextureManager::Terminate();
+	SrvManager::Terminate(); // DirectXCommonより先に解放する
 
 	DirectXCommon::Terminate();
 	WinApp::GetInstance()->TerminateWindow();  // ウィンドウを閉じる
@@ -148,15 +150,16 @@ void Engine::BeginFrame() {
 	//描画処理前
 	DirectXCommon::GetInstance()->PreDraw();
 
+	// SRVヒープをセットする(1フレームに1回)
+	SrvManager::GetInstance()->PreDraw();
+
 	PipelineManager::GetInstance()->ResetBoundState(); //フレーム頭でバインド状態をリセット
 
 	LineDrawer::GetInstance()->Reset();
 	ModelBatcher::GetInstance()->Reset(); //貯めた注文と、書き込み用バッファの使用量をリセット
 	SpriteBatcher::GetInstance()->Reset(); //貯めたスプライトの注文をリセット
 	//フレーム開始時に自動でImGuiの受付も始める
-#ifdef USE_IMGUI
-	FrameStartImGui();
-#endif
+	imguiManager_->Begin();
 }
 
 //=============================================
@@ -168,10 +171,10 @@ void Engine::EndFrame() {
 	SpriteBatcher::GetInstance()->Flush();    // 2Dを、3Dのあとに描く(必ず、手前に出る)
 	LineDrawer::GetInstance()->Draw();
 
-	// 画面を切り替える直前に、溜まったImGuiのコマンドをレンダリングする
-#ifdef USE_IMGUI
-	ImGui::Render();
-#endif
+	// ImGuiの描画(PostDrawより前。画面がまだ描ける状態のうちに行う)
+	ImGui::ShowDemoWindow();
+	imguiManager_->End();   // 表示データをまとめる(ImGui::Render)
+	imguiManager_->Draw();  // GPUへの描画コマンドを積む
 
 	// DirectX描画終了
 	DirectXCommon::GetInstance()->PostDraw();
