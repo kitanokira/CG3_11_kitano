@@ -1,5 +1,6 @@
 #include"SoundManager.h"
 #include<cassert>
+#include"Base/StringUtility.h"
 
 
 /*
@@ -35,7 +36,8 @@ SoundManager::~SoundManager() {
 	soundDataContainer_.clear();
 
 	//Media Foundationを終了する(Initializeで起動した分)
-	MFShutdown();
+	[[maybe_unused]] HRESULT result = MFShutdown();
+	assert(SUCCEEDED(result));
 }
 
 //==================================================
@@ -52,7 +54,8 @@ void SoundManager::Initialize() {
 	assert(SUCCEEDED(result));
 
 	// Media Foundationを起動する(LoadAudioFileで、音声ファイルを読むために必要)
-	result = MFStartup(MF_VERSION);
+	// MFSTARTUP_NOSOCKET: ローカルファイルしか読まないので、ネットワーク(ソケット)用の初期化を省く
+	result = MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);
 	assert(SUCCEEDED(result));
 }
 
@@ -198,9 +201,9 @@ privateな内部処理
 //   →実際に決まったフォーマットを取得 → 末尾まで少しずつ読んで、1本のバッファに貯める
 //   → SoundDataに詰めて返す
 SoundData SoundManager::LoadAudioFile(const std::string& filePath) {
-	// std::string → std::wstring変換(Media FoundationはWパス)
-	//    1バイトずつ広げるだけの簡易変換なので、日本語を含むパスは、正しく変換できない
-	std::wstring wFilePath(filePath.begin(), filePath.end());
+	// std::string(UTF-8) → std::wstring変換(Media FoundationはWパス)
+	// 日本語などを含むパスも、正しく変換される
+	std::wstring wFilePath = StringUtility::ConvertString(filePath);
 
 	HRESULT hr;
 
