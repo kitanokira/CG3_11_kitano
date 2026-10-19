@@ -2,6 +2,7 @@
 #include "Graphics/DirectXCommon.h"
 #include "Graphics/PipelineManager.h"
 #include "Camera/Camera.h"
+#include "Camera/CameraManager.h"
 #include "Base/Logger.h"
 #include <algorithm>
 #include <cassert>
@@ -92,7 +93,9 @@ void ModelBatcher::Flush() {
 		return;
 	}
 
-	assert(camera_ != nullptr && "ModelBatcher::SetCameraを、先に呼んでください");
+	// 今のアクティブカメラで描く(カメラの切り替えは、CameraManagerで行う)
+	camera_ = CameraManager::GetInstance()->GetActiveCamera();
+	assert(camera_ != nullptr && "CameraManagerにカメラを登録してください");
 	if (camera_ == nullptr) {
 		Logger::Log("ModelBatcher: カメラが未設定のため、描画をスキップしました\n");
 		for (auto& requests : requests_) {

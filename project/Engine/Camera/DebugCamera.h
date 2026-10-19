@@ -5,7 +5,12 @@
 class DebugCamera {
 public:
     /// <summary>
-    /// 更新(入力を受けてcamera_のtransformを操作する)
+    /// 初期化(camera_の定数バッファを作る。CameraManagerに登録して使うなら、必須)
+    /// </summary>
+    void Initialize();
+
+    /// <summary>
+    /// 更新(入力を受けてcamera_を動かし、自分の定数バッファへ転送する)
     /// </summary>
     void Update();
 
