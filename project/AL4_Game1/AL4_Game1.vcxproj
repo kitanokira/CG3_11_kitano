@@ -18,6 +18,7 @@
     <ClCompile Include="Apple\AppleManager.cpp" />
     <ClCompile Include="Apple\BaseApple.cpp" />
     <ClCompile Include="Apple\NormalApple.cpp" />
+    <ClCompile Include="Apple\RottenApple.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Player\Player.cpp" />
@@ -34,9 +35,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Angle\Angle.h" />
+    <ClInclude Include="Apple\AppleConfig.h" />
     <ClInclude Include="Apple\AppleManager.h" />
     <ClInclude Include="Apple\BaseApple.h" />
     <ClInclude Include="Apple\NormalApple.h" />
+    <ClInclude Include="Apple\RottenApple.h" />
+    <ClInclude Include="Color.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameConfig.h" />
     <ClInclude Include="GameStats.h" />

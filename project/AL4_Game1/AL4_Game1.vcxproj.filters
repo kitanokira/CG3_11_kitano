@@ -63,6 +63,9 @@
     <ClCompile Include="Timer\Timer.cpp">
       <Filter>TImer</Filter>
     </ClCompile>
+    <ClCompile Include="Apple\RottenApple.cpp">
+      <Filter>Apple</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game.h">
@@ -106,6 +109,15 @@
     </ClInclude>
     <ClInclude Include="Timer\Timer.h">
       <Filter>TImer</Filter>
+    </ClInclude>
+    <ClInclude Include="Apple\AppleConfig.h">
+      <Filter>Apple</Filter>
+    </ClInclude>
+    <ClInclude Include="Apple\RottenApple.h">
+      <Filter>Apple</Filter>
+    </ClInclude>
+    <ClInclude Include="Color.h">
+      <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

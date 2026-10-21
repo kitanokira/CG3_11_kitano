@@ -1,5 +1,6 @@
 #pragma once
 #include<Engine.h>
+#include "../Timer/Timer.h"
 
 class Player {
 public:
@@ -15,6 +16,11 @@ public:
 	Collision::AABB GetPlayerAABB() const;   
 	Collision::AABB GetBasketAABB() const;
 
+	// 硬直させる(duration 秒の間、動けなくなる)
+	void Stun(float duration);
+	bool IsStunned() const {
+		return !stunTimer_.IsFinished();
+	}
 private:
 	//移動
 	void Move();
@@ -37,4 +43,5 @@ private:
 	static constexpr Vector3 kBodyHalfSize_ = { 0.5f, 1.0f, 0.5f };
 	static constexpr Vector3 kBasketHalfSize_ = { 0.4f, 0.3f, 0.5f };
 
+	Timer stunTimer_;   // 硬直の残り時間(Start 前は長さ 0 なので、硬直していない扱い)
 };

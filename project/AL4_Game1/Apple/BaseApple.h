@@ -1,6 +1,8 @@
 #pragma once
-#include "../GameConfig.h"
+#include"AppleConfig.h"
+#include"../GameConfig.h"
 #include "../GameStats.h"
+#include "../Timer/Timer.h" 
 #include <Engine.h>
 #include <memory>
 
@@ -43,6 +45,11 @@ public:
 	/// </summary>
 	Collision::Sphere GetSphere() const;
 
+	void Bounce(const Vector3& fromPosition);   // fromPosition: 当たった相手の位置
+	bool  IsAirborne() const {                       // 地面に落ちる判定をしてよいか
+		return phase_ == Phase::kFall || phase_ == Phase::kBounce;
+	}
+
 	/// <summary>
 	/// 消す印をつける(Managerが、あとでまとめて消す)
 	/// </summary>
@@ -54,9 +61,30 @@ public:
 		return isDead_;
 	}
 
+	// 落ちている最中か(カゴで受けられるのは、落ちている間だけ)
+	bool IsFalling() const {
+		return phase_ == Phase::kFall;
+	}
+
 protected:
 	std::unique_ptr<Object3D> object_;                // 見た目と位置(作ると自動で描かれ、消えると自動で外れる)
-	float fallSpeed_ = GameConfig::kAppleFallSpeed;   // 落下の速さ
-	float radius_ = GameConfig::kAppleRadius;         // 当たり判定の半径
+	float fallSpeed_ = AppleConfig::kFallSpeed;   // 落下の速さ
+	float radius_ = AppleConfig::kRadius;         // 当たり判定の半径
 	bool isDead_ = false;
+	Vector3 velocity_ = {};                               // 弾かれたときの速度
+
+
+	enum class Phase {
+		kGrow,  // 大きくなる(scale 0 → 1)
+		kShake, // 揺れる(落下の予告)
+		kBounce,
+		kFall,  // 落ちる
+	};
+	Phase phase_ = Phase::kGrow;
+	Timer phaseTimer_;       // 今のフェーズの残り時間
+	float baseScale_ = 0.0f; // 完成したときの大きさ(拡大率)
+
+private:
+	void ChangePhase(Phase next);
+
 };

@@ -29,4 +29,6 @@ private:
 	bool finished_ = false;
 
 	Camera camera_;
+
+	SceneID nextScene_ = SceneID::kTitle;
 };

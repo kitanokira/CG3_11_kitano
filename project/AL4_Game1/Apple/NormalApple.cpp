@@ -6,7 +6,8 @@ NormalApple::NormalApple(ObjModel* model, const Vector3& startPosition) : BaseAp
 }
 
 void NormalApple::OnCaught(GameStats& stats) {
-	stats.score += GameConfig::kNormalAppleScore; // コンボ倍率は、あとで足す
+	// コンボを足す前の倍率で計算する(10コンボ目を取った瞬間は、まだ ×1.0)
+	stats.score += static_cast<int>(AppleConfig::kNormalScore * stats.GetComboMultiplier());
 	stats.AddCombo();
 	++stats.caughtCount;
 }

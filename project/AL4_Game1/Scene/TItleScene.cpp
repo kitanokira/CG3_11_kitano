@@ -9,7 +9,8 @@ void TitleScene::Initialize() {
 	CameraManager::GetInstance()->Register("main", &camera_);
 
 	//----------------------------------------------------------
-
+	testModel_ = ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/3D/Apple/NormalApple.obj");
+	testObject_ =std::make_unique<Object3D>(testModel_);
 
 	// 初期化処理
 }
@@ -18,7 +19,7 @@ void TitleScene::Update() {
 
 
 	if (Input::IsKeyTrigger(DIK_SPACE)) {
-		nextScene_ = SceneID::kTitle;
+		nextScene_ = SceneID::kGame;
 		finished_ = true;
 	}
 

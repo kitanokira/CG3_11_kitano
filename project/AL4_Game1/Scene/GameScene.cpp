@@ -12,8 +12,8 @@ void GameScene::Initialize() {
 	//---------------------------------------------------------基本セットこれがないと何もできない
 	//カメラが優先
 	camera_.Initialize();
-	 
-	camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,1.8f,-18.0f } };
+
+	camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,3.0f,-25.0f } };
 	CameraManager::GetInstance()->Register("main", &camera_);
 
 	//----------------------------------------------------------
@@ -25,9 +25,7 @@ void GameScene::Initialize() {
 	//リンゴの管理(見た目は仮でスザンヌ。同じパスなら、読み直さずに同じモデルが返る)
 	appleManager_.Initialize();
 
-#ifdef USE_IMGUI
-	state_ = State::kCountdown;
-#endif
+	ChangeState(State::kCountdown);
 }
 
 void GameScene::Update() {
@@ -65,17 +63,22 @@ void GameScene::UpdatePlaying(float deltaTime) {
 	player_->Update();
 	appleManager_.Update(deltaTime, *player_, stats_);
 
+	if (stats_.stunRequested) {                      // 腐ったリンゴを受けた
+		stats_.stunRequested = false;                // 伝えたので下ろす
+		player_->Stun(AppleConfig::kStunTime);
+	}
+
 	// プレイ時間のカウントダウン
 	stateTimer_.Update(deltaTime);
 	if (stateTimer_.IsFinished()) {
 		ChangeState(State::kFinish);
 	}
-	
+
 }
 
 //終了演出中の更新
 void GameScene::UpdateFinish([[maybe_unused]] float deltaTime) {
-	
+
 	stateTimer_.Update(deltaTime);
 	if (stateTimer_.IsFinished()) {
 		GameResult::lastStats = stats_;   // 成績を残してから
@@ -102,10 +105,13 @@ void GameScene::Draw() {
 
 
 void GameScene::DebugDraw() {
+
+#ifdef USE_IMGUI
+
 	// デバッグ用の描画処理
 	Collision::DrawDebug(player_->GetPlayerAABB(), 0x00ff00ff);
 	Collision::DrawDebug(player_->GetBasketAABB(), 0xffff00ff);
-	//appleManager_.DebugDraw();
+	appleManager_.DebugDraw();
 
 	// 成績の表示(文字を描く仕組みができるまでは、ImGuiで代用)
 	ImGui::Begin("Game Stats");
@@ -113,6 +119,8 @@ void GameScene::DebugDraw() {
 	ImGui::Text("Combo: %d (max %d)", stats_.combo, stats_.maxCombo);
 	ImGui::Text("Caught: %d", stats_.caughtCount);
 	ImGui::Text("Apples: %d", static_cast<int>(appleManager_.GetCount()));
+	ImGui::Text("Stunned: %s", player_->IsStunned() ? "YES" : "no");
+	ImGui::Text("Multiplier: x%.1f", stats_.GetComboMultiplier());
 
 	ImGui::Separator();
 	ImGui::DragFloat3("Camera Position", &camera_.transform_.translate.x, 0.1f);
@@ -125,6 +133,7 @@ void GameScene::DebugDraw() {
 	ImGui::Text("Time: %.1f", stateTimer_.GetRemaining());
 
 	ImGui::End();
+#endif
 }
 
 //=============================================

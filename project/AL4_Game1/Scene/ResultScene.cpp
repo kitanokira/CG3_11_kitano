@@ -24,12 +24,22 @@ void ResultScene::Update() {
 	//カメラ更新処理
 	camera_.Update();
 
+
+	//シーンの切り替え
+	if (Input::IsKeyTrigger(DIK_SPACE)) {
+		nextScene_ = SceneID::kTitle;
+		finished_ = true;
+	}else if (Input::IsKeyTrigger(DIK_R)) {
+		nextScene_ = SceneID::kGame;
+		finished_ = true;
+	}
+
 #ifdef USE_IMGUI
 	ImGui::Begin("Result");
 	ImGui::Text("Score: %d", GameResult::lastStats.score);
 	ImGui::Text("Max Combo: %d", GameResult::lastStats.maxCombo);
 	ImGui::Text("Caught: %d", GameResult::lastStats.caughtCount);
-	ImGui::Text("SPACE: Retry   T: Title");
+	ImGui::Text("SPACE: Title   R: Retry");
 	ImGui::End();
 #endif
 }
@@ -47,7 +57,7 @@ bool ResultScene::IsFinished() const {
 
 // ゲームシーンの次はタイトル画面(TitleScene)へ。GameSceneへ直接は行かない。
 SceneID ResultScene::GetNextScene() const {
-	return SceneID::kTitle;
+	return nextScene_;
 }
 
 ResultScene ::~ResultScene() = default;

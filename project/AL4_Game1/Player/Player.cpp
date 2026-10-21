@@ -20,11 +20,13 @@ void Player::Initialize(ObjModel* bodyModel, ObjModel* basketModel) {
 }
 
 void Player::Update() {
-	Move();
+	stunTimer_.Update(TimeManager::GetDeltaTime());
+
+	if (!IsStunned()) {   // 硬直中は、移動できない
+		Move();
+	}
 
 	UpdateTurn();
-
-	
 
 }
 
@@ -55,6 +57,10 @@ void Player::UpdateTurn() {
 		const float targetRotationY = (facing_ == 1) ? MyMath::kHalfPi : MyMath::kPi+MyMath::kHalfPi;
 		body_->transform.rotation_.y = std::lerp(turnFirstRotationY_, targetRotationY, t);
 	}
+}
+
+void Player::Stun(float duration) {
+	stunTimer_.Start(duration);
 }
 
 //==============================================================
