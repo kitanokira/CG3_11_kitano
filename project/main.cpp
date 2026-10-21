@@ -1,8 +1,9 @@
 #include<Windows.h>
 #include<Engine.h>
 #include <memory>
+#ifdef USE_IMGUI
 #include <imgui/imgui.h>
-
+#endif
 
 // このアプリ(ゲーム側)の中身。
 // 初期化・メインループ・終了処理は Engine::Run が持つので、ここには書かない。
