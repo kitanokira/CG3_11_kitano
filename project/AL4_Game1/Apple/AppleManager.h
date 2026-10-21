@@ -22,7 +22,7 @@ public:
 	/// 出現 → 移動 → 判定 → 削除 の順に、毎フレーム処理する
 	/// 判定は、全員が動いたあとに行う(プレイヤーは、呼ぶ前に更新しておくこと)
 	/// </summary>
-	void Update(float deltaTime, const Player& player, GameStats& stats);
+	void Update(float deltaTime, float difficulty, const Player& player, GameStats& stats);
 
 	/// <summary>
 	/// デバッグ用に、全リンゴの当たり判定(球)の枠線を登録する
@@ -34,7 +34,7 @@ public:
 	}
 
 private:
-	void Spawn();
+	void Spawn(float difficulty);
 	void CheckCollisions(const Player& player, GameStats& stats);
 
 private:

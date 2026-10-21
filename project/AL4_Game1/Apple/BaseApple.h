@@ -50,11 +50,14 @@ public:
 		return phase_ == Phase::kFall || phase_ == Phase::kBounce;
 	}
 
-	/// <summary>
 	/// 消す印をつける(Managerが、あとでまとめて消す)
-	/// </summary>
 	void Kill() {
 		isDead_ = true;
+	}
+
+	// 落下の速さを決める(AppleManager が、出すときの難易度に合わせて呼ぶ)
+	void SetFallSpeed(float speed) {
+		fallSpeed_ = speed;
 	}
 
 	bool IsDead() const {
@@ -68,7 +71,7 @@ public:
 
 protected:
 	std::unique_ptr<Object3D> object_;                // 見た目と位置(作ると自動で描かれ、消えると自動で外れる)
-	float fallSpeed_ = AppleConfig::kFallSpeed;   // 落下の速さ
+	float fallSpeed_ = AppleConfig::kFallSpeedStart; // 落下の速さ
 	float radius_ = AppleConfig::kRadius;         // 当たり判定の半径
 	bool isDead_ = false;
 	Vector3 velocity_ = {};                               // 弾かれたときの速度

@@ -4,6 +4,7 @@
 #include "NormalApple.h"
 #include"RottenApple.h"
 #include <algorithm>
+#include <cmath>
 
 void AppleManager::Initialize() {
 	appleModel_ = ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/3D/Apple/NormalApple.obj");
@@ -11,12 +12,17 @@ void AppleManager::Initialize() {
 	spawnTimer_ = 0.0f;
 }
 
-void AppleManager::Update(float deltaTime, const Player& player, GameStats& stats) {
+void AppleManager::Update(float deltaTime, float difficulty, const Player& player, GameStats& stats) {
+	// 終盤は「ラッシュ」(大量に出る稼ぎ時)。それまでは、開始値 → 終了値へ、なめらかに変える
+	const bool isRush = difficulty >= AppleConfig::kRushStartProgress;
+	const float interval = isRush ? AppleConfig::kRushSpawnInterval
+		: std::lerp(AppleConfig::kSpawnIntervalStart, AppleConfig::kSpawnIntervalEnd, difficulty);
+
 	// 一定時間ごとに、1個出す
 	spawnTimer_ += deltaTime;
-	if (spawnTimer_ >= AppleConfig::kSpawnInterval) {
-		spawnTimer_ -= AppleConfig::kSpawnInterval;
-		Spawn();
+	if (spawnTimer_ >= interval) {
+		spawnTimer_ -= interval;
+		Spawn(difficulty);
 	}
 
 	// 全員を動かす
@@ -46,18 +52,28 @@ void AppleManager::DebugDraw() const {
 	}
 }
 
-void AppleManager::Spawn() {
+void AppleManager::Spawn(float difficulty) {
 	// 左右の端の中で、ランダムなXから落とす
 	std::uniform_real_distribution<float> distribution(-GameConfig::kAreaHalfWidth, GameConfig::kAreaHalfWidth);
 	const Vector3 position = { distribution(random_), AppleConfig::kSpawnY, 0.0f };
 
+	// 腐ったリンゴの割合(ラッシュ中は、少なくする)
+	const bool isRush = difficulty >= AppleConfig::kRushStartProgress;
+	const float rottenRate = isRush ? AppleConfig::kRushRottenRate
+		: std::lerp(AppleConfig::kRottenRateStart, AppleConfig::kRottenRateEnd, difficulty);
+
+	std::unique_ptr<BaseApple> apple;
 	std::uniform_real_distribution<float> roll(0.0f, 1.0f);//抽選
-	if (roll(random_) < AppleConfig::kRottenRate) {
-		apples_.push_back(std::make_unique<RottenApple>(appleModel_, position));//腐ったリンゴ
+
+	if (roll(random_) < rottenRate) {
+		apple = std::make_unique<RottenApple>(appleModel_, position);   // 腐ったリンゴ
 	}
 	else {
-		apples_.push_back(std::make_unique<NormalApple>(appleModel_, position));//通常のリンゴ
-	}
+		apple = std::make_unique<NormalApple>(appleModel_, position);   // 通常のリンゴ
+    }
+	// 落下の速さは、出すときの難易度で決める(ラッシュ中も、終盤の速さのまま)
+	apple->SetFallSpeed(std::lerp(AppleConfig::kFallSpeedStart, AppleConfig::kFallSpeedEnd, difficulty));
+	apples_.push_back(std::move(apple));
 }
 
 void AppleManager::CheckCollisions(const Player& player, GameStats& stats) {

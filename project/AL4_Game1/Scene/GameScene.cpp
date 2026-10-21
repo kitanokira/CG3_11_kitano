@@ -61,7 +61,7 @@ void GameScene::UpdateCountdown([[maybe_unused]] float deltaTime) {
 //プレイ中の更新
 void GameScene::UpdatePlaying(float deltaTime) {
 	player_->Update();
-	appleManager_.Update(deltaTime, *player_, stats_);
+	appleManager_.Update(deltaTime, stateTimer_.GetProgress(), *player_, stats_);
 
 	if (stats_.stunRequested) {                      // 腐ったリンゴを受けた
 		stats_.stunRequested = false;                // 伝えたので下ろす
