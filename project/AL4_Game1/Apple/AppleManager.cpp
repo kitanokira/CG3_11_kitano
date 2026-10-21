@@ -14,9 +14,10 @@ void AppleManager::Initialize() {
 
 void AppleManager::Update(float deltaTime, float difficulty, const Player& player, GameStats& stats) {
 	// 終盤は「ラッシュ」(大量に出る稼ぎ時)。それまでは、開始値 → 終了値へ、なめらかに変える
-	const bool isRush = difficulty >= AppleConfig::kRushStartProgress;
-	const float interval = isRush ? AppleConfig::kRushSpawnInterval
-		: std::lerp(AppleConfig::kSpawnIntervalStart, AppleConfig::kSpawnIntervalEnd, difficulty);
+	const bool isRush = difficulty >= AppleConfig::kRushStartProgress;//現在の割合と比較
+
+	const float interval = isRush ? AppleConfig::kRushSpawnInterval//ラッシュ時の速度に固定
+		: std::lerp(AppleConfig::kSpawnIntervalStart, AppleConfig::kSpawnIntervalEnd, difficulty);//速度を滑らかに上げていく
 
 	// 一定時間ごとに、1個出す
 	spawnTimer_ += deltaTime;

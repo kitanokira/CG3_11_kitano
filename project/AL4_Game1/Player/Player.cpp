@@ -10,7 +10,7 @@ void Player::Initialize(ObjModel* bodyModel, ObjModel* basketModel) {
 	body_ = std::make_unique<Object3D>(bodyModel);
 	basket_ = std::make_unique<Object3D>(basketModel);
 
-	//body_->transform.rotation_.y = MyMath::kHalfPi; 
+	body_->transform.rotation_.y = MyMath::kPi;
 	body_->isVisible = false;
 	basket_->isVisible = false;
 	// バスケットを体の子にする
@@ -20,11 +20,15 @@ void Player::Initialize(ObjModel* bodyModel, ObjModel* basketModel) {
 }
 
 void Player::Update() {
-	stunTimer_.Update(TimeManager::GetDeltaTime());
+	const float deltaTime = TimeManager::GetDeltaTime();
+
+	stunTimer_.Update(deltaTime);
 
 	if (!IsStunned()) {   // 硬直中は、移動できない
 		Move();
 	}
+
+	UpdateJump(deltaTime);   // 硬直中も、重力は効かせる
 
 	UpdateTurn();
 
@@ -47,6 +51,26 @@ void Player::Move() {
 	Vector3& pos = body_->transform.translation_;
 	pos.x += move * kPlayerSpeed_ * TimeManager::GetDeltaTime();
 	pos.x = std::clamp(pos.x, -GameConfig::kAreaHalfWidth, GameConfig::kAreaHalfWidth); // 画面の外に出さない
+}
+
+void Player::UpdateJump(float deltaTime) {
+	Vector3& pos = body_->transform.translation_;
+
+	if (isGrounded_ && !IsStunned()&&Input::IsKeyTrigger(DIK_SPACE)) {
+		velocityY_ = kJumpSpeed_;
+		isGrounded_ = false;
+	}
+
+	if (!isGrounded_) {
+		velocityY_ -= kGravity_ * deltaTime;    // 重力で、上向きの速さが減っていき、やがて下向きになる
+		pos.y += velocityY_ * deltaTime;
+
+		if (pos.y <= kStandY_) {                // 着地
+			pos.y = kStandY_;
+			velocityY_ = 0.0f;
+			isGrounded_ = true;
+		}
+	}
 }
 
 void Player::UpdateTurn() {

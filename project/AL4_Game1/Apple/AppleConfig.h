@@ -17,8 +17,8 @@ namespace AppleConfig {
 
 	// ── 出現の演出(大きくなる → 揺れる) ──
 	constexpr float kGrowTime = 0.5f;       // 大きくなる時間(秒)
-	constexpr float kShakeTime = 0.8f;      // 揺れる時間(秒)。仕様書は0.5〜1秒
-	constexpr float kShakeAngle = 25.0f;    // 揺れの最大の傾き
+	constexpr float kShakeTime = 1.0f;      // 揺れる時間(秒)。
+	constexpr float kShakeAngle = 35.0f;    // 揺れの最大の傾き
 	constexpr float kShakeCount = 4.0f;     // 揺れる往復の回数(整数にすると、終わりで元に戻る)
 
 	/// ── 終盤のラッシュ(最後は、稼ぎ時) ──

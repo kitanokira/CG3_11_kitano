@@ -1,6 +1,7 @@
 #pragma once
 #include<Engine.h>
 #include "../Timer/Timer.h"
+#include "../GameConfig.h"
 
 class Player {
 public:
@@ -27,10 +28,13 @@ private:
 	//旋回制御
 	void UpdateTurn();
 
+	// ジャンプ
+	void UpdateJump(float deltaTime);
+
 private:
 	std::unique_ptr<Object3D> body_;     // 先に宣言(親)
 	std::unique_ptr<Object3D> basket_;   // 体の子
-	int facing_ = 1;                     // 右 = +1、左 = -1
+	int facing_ = 0;   // 右 = +1、左 = -1、0 = まだ動いていない(最初は、Z方向を向いている)
 
 	float turnFirstRotationY_ = 0.0f;
 	float turnTimer_ = 0.0f;
@@ -42,6 +46,14 @@ private:
 	//当たり判定
 	static constexpr Vector3 kBodyHalfSize_ = { 0.5f, 1.0f, 0.5f };
 	static constexpr Vector3 kBasketHalfSize_ = { 0.4f, 0.3f, 0.5f };
+
+	float velocityY_ = 0.0f;
+	bool isGrounded_ = true;
+
+	static constexpr float kJumpSpeed_ = 8.0f;    // 跳ぶ瞬間の上向きの速さ
+	static constexpr float kGravity_ = 25.0f;     // 重力(1秒あたりに、速さが減る量)
+	// 地面にいるときの、体の原点の高さ(足元が kGroundY に着く高さ)
+	static constexpr float kStandY_ = GameConfig::kGroundY + kBodyHalfSize_.y;
 
 	Timer stunTimer_;   // 硬直の残り時間(Start 前は長さ 0 なので、硬直していない扱い)
 };
