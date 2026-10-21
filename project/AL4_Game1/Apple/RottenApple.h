@@ -12,4 +12,7 @@ public:
 
 	void OnCaught(GameStats& stats) override;
 	void OnLanded(GameStats& stats) override;
+	bool CanBeStomped() const override {
+		return true;   // 腐ったリンゴだけが、踏める
+	}
 };

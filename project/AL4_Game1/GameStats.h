@@ -10,6 +10,10 @@ struct GameStats {
 	int caughtCount = 0; // 取ったリンゴの数(リザルト用)
 	bool stunRequested = false;   // 硬直の依頼
 
+	bool feverRequested = false;   // フィーバー開始の依頼
+	bool isFever = false;          // フィーバー中か
+
+
 	// コンボを +1 する(最大コンボも更新する)
 	void AddCombo() {
 		++combo;
@@ -20,7 +24,11 @@ struct GameStats {
 
 	// コンボ倍率を計算
 	float GetComboMultiplier() const {
-		return 1.0f + static_cast<float>(combo / GameConfig::kComboStep) * GameConfig::kComboBonus;
+		float multiplier=1.0f + static_cast<float>(combo / GameConfig::kComboStep) * GameConfig::kComboBonus;
+		if (isFever) {
+			multiplier *= GameConfig::kFeverScoreRate;
+		}
+		return multiplier;
 	}
 
 	// コンボを切る

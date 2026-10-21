@@ -24,4 +24,5 @@ public:
 	virtual SceneID GetNextScene() const {
 		return SceneID::kUnknown;
 	}
+
 };

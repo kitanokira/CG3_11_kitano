@@ -66,6 +66,9 @@
     <ClCompile Include="Apple\RottenApple.cpp">
       <Filter>Apple</Filter>
     </ClCompile>
+    <ClCompile Include="Apple\GoldenApple.cpp">
+      <Filter>Apple</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game.h">
@@ -118,6 +121,9 @@
     </ClInclude>
     <ClInclude Include="Color.h">
       <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Apple\GoldenApple.h">
+      <Filter>Apple</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

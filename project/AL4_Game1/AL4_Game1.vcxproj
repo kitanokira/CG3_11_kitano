@@ -17,6 +17,7 @@
   <ItemGroup>
     <ClCompile Include="Apple\AppleManager.cpp" />
     <ClCompile Include="Apple\BaseApple.cpp" />
+    <ClCompile Include="Apple\GoldenApple.cpp" />
     <ClCompile Include="Apple\NormalApple.cpp" />
     <ClCompile Include="Apple\RottenApple.cpp" />
     <ClCompile Include="Game.cpp" />
@@ -38,6 +39,7 @@
     <ClInclude Include="Apple\AppleConfig.h" />
     <ClInclude Include="Apple\AppleManager.h" />
     <ClInclude Include="Apple\BaseApple.h" />
+    <ClInclude Include="Apple\GoldenApple.h" />
     <ClInclude Include="Apple\NormalApple.h" />
     <ClInclude Include="Apple\RottenApple.h" />
     <ClInclude Include="Color.h" />

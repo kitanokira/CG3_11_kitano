@@ -13,7 +13,7 @@ void  SceneManager::Initialize() {
 	delete currentScene_;
 	currentScene_ = nullptr;
 
-	currentScene_ = new GameScene();
+	currentScene_ = new TitleScene();
 	currentScene_->Initialize();
 #endif // _DEBUG
 

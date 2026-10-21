@@ -65,4 +65,5 @@ private:
 
 	Timer stateTimer_;   // 今の状態の残り時間(状態が変わるたびに Start し直す)
 
+	Timer feverTimer_;   // フィーバーの残り時間
 };

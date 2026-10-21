@@ -8,6 +8,8 @@ void TitleScene::Initialize() {
 	camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-12.0f } };
 	CameraManager::GetInstance()->Register("main", &camera_);
 
+	// 手前(カメラ側)から、少し上と横の角度で照らす。向きは、光が進む方向
+	Engine::SetDirectionalLight({ 1.0f, 1.0f, 1.0f, 1.0f }, Normalize({ 0.3f, -0.5f, 1.0f }), 1.0f);
 	//----------------------------------------------------------
 	testModel_ = ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/3D/Apple/NormalApple.obj");
 	testObject_ =std::make_unique<Object3D>(testModel_);

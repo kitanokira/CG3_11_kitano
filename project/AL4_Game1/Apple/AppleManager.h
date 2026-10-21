@@ -22,7 +22,7 @@ public:
 	/// 出現 → 移動 → 判定 → 削除 の順に、毎フレーム処理する
 	/// 判定は、全員が動いたあとに行う(プレイヤーは、呼ぶ前に更新しておくこと)
 	/// </summary>
-	void Update(float deltaTime, float difficulty, const Player& player, GameStats& stats);
+	void Update(float deltaTime, float difficulty,Player& player, GameStats& stats);
 
 	/// <summary>
 	/// デバッグ用に、全リンゴの当たり判定(球)の枠線を登録する
@@ -34,12 +34,15 @@ public:
 	}
 
 private:
-	void Spawn(float difficulty);
-	void CheckCollisions(const Player& player, GameStats& stats);
+	void SpawnGold(float difficulty);
+	void Spawn(float difficulty, bool isFever);
+	void CheckCollisions(Player& player, GameStats& stats);
 
 private:
 	ObjModel* appleModel_ = nullptr; // 借りているだけ
 	std::vector<std::unique_ptr<BaseApple>> apples_;
 	float spawnTimer_ = 0.0f;
 	std::mt19937 random_{ std::random_device{}() };
+
+	size_t nextGoldIndex_ = 0;
 };

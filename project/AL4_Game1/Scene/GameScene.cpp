@@ -25,6 +25,9 @@ void GameScene::Initialize() {
 	//リンゴの管理(見た目は仮でスザンヌ。同じパスなら、読み直さずに同じモデルが返る)
 	appleManager_.Initialize();
 
+	// 手前(カメラ側)から、少し上と横の角度で照らす。向きは、光が進む方向
+	Engine::SetDirectionalLight({ 1.0f, 1.0f, 1.0f, 1.0f }, Normalize({ 0.3f, -0.5f, 1.0f }), 1.0f);
+
 	ChangeState(State::kCountdown);
 }
 
@@ -37,6 +40,24 @@ void GameScene::Update() {
 	case State::kPlaying:   UpdatePlaying(deltaTime);   break;
 	case State::kFinish:    UpdateFinish(deltaTime);    break;
 	}
+
+	// フィーバーの開始依頼(金のリンゴを受けた)
+	if (stats_.feverRequested) {
+		stats_.feverRequested = false;
+		stats_.isFever = true;
+		feverTimer_.Start(GameConfig::kFeverTime);
+	}
+
+	// フィーバー中の更新
+	if (stats_.isFever) {
+		feverTimer_.Update(deltaTime);
+		if (feverTimer_.IsFinished()) {
+			stats_.isFever = false;
+		}
+	}
+
+	// フィーバー中は、プレイヤーが速く動く
+	player_->SetSpeedScale(stats_.isFever ? GameConfig::kFeverPlayerSpeedScale : 1.0f);
 
 	// カメラ更新はどの状態でも行う
 	camera_.Update();

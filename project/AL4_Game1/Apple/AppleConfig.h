@@ -31,9 +31,17 @@ namespace AppleConfig {
 	// ── 腐ったリンゴ ──
 	constexpr float kStunTime = 0.5f;       // カゴで受けたときの硬直(秒)
 
+	// ── 金のリンゴ ──
+	// 金のリンゴを出す時刻(プレイ時間の何%か)。数と時刻は、配列の中身で調整する
+	constexpr float kGoldSpawnProgress[] = { 0.25f, 0.50f,0.75f };
+	constexpr float kGoldSpeedScale = 1.6f;          // 落下の速さの倍率(速い
+
+	// ── フィーバー中の出現 ──
+	constexpr float kFeverSpawnInterval = 0.2f;      // 大量に降る
+
 	// ── 弾かれたとき ──
 	constexpr float kBounceSpeedX = 3.0f;   // 横へ飛ぶ速さ
-	constexpr float kBounceSpeedY = 4.0f;   // 上へ跳ねる速さ
+	constexpr float kBounceSpeedY = 5.0f;   // 上へ跳ねる速さ
 	constexpr float kBounceGravity = 12.0f; // 落ちる加速
 
 

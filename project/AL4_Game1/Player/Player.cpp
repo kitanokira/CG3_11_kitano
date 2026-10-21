@@ -4,6 +4,11 @@
 #include <algorithm>
 #include<cmath>
 
+#ifdef USE_IMGUI
+#include <imgui/imgui.h>
+#endif
+
+
 using namespace MyMath;
 
 void Player::Initialize(ObjModel* bodyModel, ObjModel* basketModel) {
@@ -32,6 +37,13 @@ void Player::Update() {
 
 	UpdateTurn();
 
+#ifdef USE_IMGUI
+	ImGui::Begin("PlayerStete");
+	ImGui::DragFloat("JumpSpeed",&kJumpSpeed_,0.1f,0.1f,20.0f);
+	ImGui::End();
+#endif
+
+
 }
 
 void Player::Move() {
@@ -49,7 +61,7 @@ void Player::Move() {
 	}
 
 	Vector3& pos = body_->transform.translation_;
-	pos.x += move * kPlayerSpeed_ * TimeManager::GetDeltaTime();
+	pos.x += move * kPlayerSpeed_*speedScale_ * TimeManager::GetDeltaTime();
 	pos.x = std::clamp(pos.x, -GameConfig::kAreaHalfWidth, GameConfig::kAreaHalfWidth); // 画面の外に出さない
 }
 
@@ -71,6 +83,11 @@ void Player::UpdateJump(float deltaTime) {
 			isGrounded_ = true;
 		}
 	}
+}
+
+void Player::Stomp() {
+	velocityY_ = kStompJumpSpeed_;   // 上向きの速さを与える。あとは、UpdateJump が重力で戻す
+	isGrounded_ = false;
 }
 
 void Player::UpdateTurn() {

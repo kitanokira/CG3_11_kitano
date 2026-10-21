@@ -22,6 +22,18 @@ public:
 	bool IsStunned() const {
 		return !stunTimer_.IsFinished();
 	}
+
+	// 下へ落ちている最中か(踏みつけの判定に使う)
+	bool IsDescending() const {
+		return !isGrounded_ && velocityY_ < 0.0f;
+	}
+
+	// 踏みつけたときの、小ジャンプ
+	void Stomp();
+
+	void SetSpeedScale(float scale) {
+		speedScale_ = scale;
+	}
 private:
 	//移動
 	void Move();
@@ -41,6 +53,7 @@ private:
 
 	static constexpr float kTimeTurn = 0.2f;        // 旋回にかかる時間(秒)
 	static constexpr float kPlayerSpeed_ = 6.0f;
+	float speedScale_ = 1.0f;   // 移動速度の倍率(フィーバー中は大きくなる)
 	static constexpr float kBasketOffset = 1.2f;
 
 	//当たり判定
@@ -50,7 +63,8 @@ private:
 	float velocityY_ = 0.0f;
 	bool isGrounded_ = true;
 
-	static constexpr float kJumpSpeed_ = 8.0f;    // 跳ぶ瞬間の上向きの速さ
+	float kJumpSpeed_ = 13.0f;    // 跳ぶ瞬間の上向きの速さ
+	static constexpr float kStompJumpSpeed_ = 5.0f;
 	static constexpr float kGravity_ = 25.0f;     // 重力(1秒あたりに、速さが減る量)
 	// 地面にいるときの、体の原点の高さ(足元が kGroundY に着く高さ)
 	static constexpr float kStandY_ = GameConfig::kGroundY + kBodyHalfSize_.y;
