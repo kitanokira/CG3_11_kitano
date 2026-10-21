@@ -21,6 +21,7 @@ void Player::Initialize(ObjModel* bodyModel, ObjModel* basketModel) {
 	// バスケットを体の子にする
 	basket_->SetParent(body_.get());
 	basket_->transform.translation_.z = kBasketOffset;
+	basket_->transform.translation_.y = kBasketOffsetY;
 	
 }
 

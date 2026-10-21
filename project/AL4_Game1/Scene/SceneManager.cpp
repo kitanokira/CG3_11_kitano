@@ -2,8 +2,14 @@
 #include"TitleScene.h"
 #include"GameScene.h"
 #include"ResultScene.h"
+#include"../Asset/GameResources.h"
+#include"../Asset/GameAudio.h"
 
 void  SceneManager::Initialize() {
+	// 素材を全部読み込む(シーンの Initialize より先に行う)
+	GameResources::LoadAll();
+	GameAudio::LoadAll();
+
 	// 最初のシーンを生成（タイトルシーンから開始する）
 	currentScene_ = new TitleScene();
 	currentScene_->Initialize();

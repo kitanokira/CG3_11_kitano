@@ -28,6 +28,9 @@
     <Filter Include="TImer">
       <UniqueIdentifier>{62f8aa17-7899-4a09-b7bc-66150413da4a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Asset">
+      <UniqueIdentifier>{b4221cc9-1dce-4a36-84ea-f93fd66d32df}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -68,6 +71,12 @@
     </ClCompile>
     <ClCompile Include="Apple\GoldenApple.cpp">
       <Filter>Apple</Filter>
+    </ClCompile>
+    <ClCompile Include="Asset\GameAudio.cpp">
+      <Filter>Asset</Filter>
+    </ClCompile>
+    <ClCompile Include="Asset\GameResources.cpp">
+      <Filter>Asset</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -124,6 +133,15 @@
     </ClInclude>
     <ClInclude Include="Apple\GoldenApple.h">
       <Filter>Apple</Filter>
+    </ClInclude>
+    <ClInclude Include="Asset\AssetID.h">
+      <Filter>Asset</Filter>
+    </ClInclude>
+    <ClInclude Include="Asset\GameAudio.h">
+      <Filter>Asset</Filter>
+    </ClInclude>
+    <ClInclude Include="Asset\GameResources.h">
+      <Filter>Asset</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

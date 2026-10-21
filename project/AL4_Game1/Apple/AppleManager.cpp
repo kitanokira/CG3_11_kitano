@@ -4,11 +4,14 @@
 #include "NormalApple.h"
 #include"RottenApple.h"
 #include"GoldenApple.h"
+#include"../Asset/GameResources.h"
 #include <algorithm>
 #include <cmath>
 
 void AppleManager::Initialize() {
-	appleModel_ = ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/3D/Apple/NormalApple.obj");
+	appleModel_ = GameResources::GetModel(ModelID::NormalApple);
+	rottenModel_ = GameResources::GetModel(ModelID::RottenApple);
+	goldenModel_ = GameResources::GetModel(ModelID::GoldenApple);
 	apples_.clear();
 	spawnTimer_ = 0.0f;
 	nextGoldIndex_ = 0;
@@ -89,7 +92,7 @@ void AppleManager::Spawn(float difficulty, bool isFever) {
 	}
 
 	if (roll(random_) < rottenRate) {
-		apple = std::make_unique<RottenApple>(appleModel_, position);   // 腐ったリンゴ
+		apple = std::make_unique<RottenApple>(rottenModel_, position);   // 腐ったリンゴ
 	}
 	else {
 		apple = std::make_unique<NormalApple>(appleModel_, position);   // 通常のリンゴ
@@ -103,7 +106,7 @@ void AppleManager::SpawnGold(float difficulty) {
 	std::uniform_real_distribution<float> distribution(-GameConfig::kAreaHalfWidth, GameConfig::kAreaHalfWidth);
 	const Vector3 position = { distribution(random_), AppleConfig::kSpawnY, 0.0f };
 
-	std::unique_ptr<BaseApple> apple = std::make_unique<GoldenApple>(appleModel_, position);
+	std::unique_ptr<BaseApple> apple = std::make_unique<GoldenApple>(goldenModel_, position);
 	apple->SetFallSpeed(std::lerp(AppleConfig::kFallSpeedStart, AppleConfig::kFallSpeedEnd, difficulty));
 	apples_.push_back(std::move(apple));
 }
@@ -125,7 +128,7 @@ void AppleManager::CheckCollisions(Player& player, GameStats& stats) {
 			apple->OnCaught(stats);
 			apple->Kill();
 		}
-		else if (apple->IsFalling() && Collision::IsCollision(body, sphere)) {              // 当たらなければ体
+		else if (Collision::IsCollision(body, sphere)) {              // 当たらなければ体
 			// リンゴの中心が、体の中心より下なら、足元に当たった
 			const bool belowCenter = sphere.center.y < (body.min.y + body.max.y) * 0.5f;
 

@@ -1,8 +1,7 @@
 #include "NormalApple.h"
 
 NormalApple::NormalApple(ObjModel* model, const Vector3& startPosition) : BaseApple(model, startPosition) {
-	// 赤い色(このリンゴ専用のMaterial。モデルは、ほかのリンゴと共有していても、色は混ざらない)
-	object_->CreateOwnMaterial().SetColor({ 1.0f, 0.2f, 0.2f, 1.0f });
+	
 }
 
 void NormalApple::OnCaught(GameStats& stats) {

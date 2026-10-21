@@ -41,7 +41,7 @@ namespace AppleConfig {
 
 	// ── 弾かれたとき ──
 	constexpr float kBounceSpeedX = 3.0f;   // 横へ飛ぶ速さ
-	constexpr float kBounceSpeedY = 5.0f;   // 上へ跳ねる速さ
+	constexpr float kBounceSpeedY = 7.0f;   // 上へ跳ねる速さ
 	constexpr float kBounceGravity = 12.0f; // 落ちる加速
 
 

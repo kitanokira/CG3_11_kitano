@@ -1,4 +1,5 @@
 #include"TitleScene.h"
+#include"../Asset/GameResources.h"
 
 void TitleScene::Initialize() {
 	//---------------------------------------------------------基本セットこれがないと何もできない
@@ -11,7 +12,7 @@ void TitleScene::Initialize() {
 	// 手前(カメラ側)から、少し上と横の角度で照らす。向きは、光が進む方向
 	Engine::SetDirectionalLight({ 1.0f, 1.0f, 1.0f, 1.0f }, Normalize({ 0.3f, -0.5f, 1.0f }), 1.0f);
 	//----------------------------------------------------------
-	testModel_ = ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/3D/Apple/NormalApple.obj");
+	testModel_ = GameResources::GetModel(ModelID::NormalApple);
 	testObject_ =std::make_unique<Object3D>(testModel_);
 
 	// 初期化処理

@@ -1,6 +1,7 @@
 #include"GameScene.h"
 #include"../Player/Player.h"
 #include"../GameConfig.h"
+#include"../Asset/GameResources.h"
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -20,7 +21,7 @@ void GameScene::Initialize() {
 	//プレイヤーの初期化
 	player_ = std::make_unique<Player>();
 	player_->Initialize(ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/bossEnemy/bossEnemy.obj"),
-		ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/3D/Apple/NormalApple.obj"));
+		GameResources::GetModel(ModelID::NormalApple));
 
 	//リンゴの管理(見た目は仮でスザンヌ。同じパスなら、読み直さずに同じモデルが返る)
 	appleManager_.Initialize();

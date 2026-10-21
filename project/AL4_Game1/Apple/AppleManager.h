@@ -40,6 +40,8 @@ private:
 
 private:
 	ObjModel* appleModel_ = nullptr; // 借りているだけ
+	ObjModel* rottenModel_ = nullptr;
+	ObjModel* goldenModel_ = nullptr;
 	std::vector<std::unique_ptr<BaseApple>> apples_;
 	float spawnTimer_ = 0.0f;
 	std::mt19937 random_{ std::random_device{}() };

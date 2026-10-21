@@ -2,7 +2,7 @@
 #include"../Color.h"
 
 RottenApple::RottenApple(ObjModel* model, const Vector3& startPosition) : BaseApple(model, startPosition) {
-	object_->CreateOwnMaterial().SetColor({ ColorToVector4(0x674e04FF) });   // 茶色
+	
 }
 
 void RottenApple::OnCaught(GameStats& stats) {

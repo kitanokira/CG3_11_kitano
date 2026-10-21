@@ -20,6 +20,8 @@
     <ClCompile Include="Apple\GoldenApple.cpp" />
     <ClCompile Include="Apple\NormalApple.cpp" />
     <ClCompile Include="Apple\RottenApple.cpp" />
+    <ClCompile Include="Asset\GameAudio.cpp" />
+    <ClCompile Include="Asset\GameResources.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Player\Player.cpp" />
@@ -42,6 +44,9 @@
     <ClInclude Include="Apple\GoldenApple.h" />
     <ClInclude Include="Apple\NormalApple.h" />
     <ClInclude Include="Apple\RottenApple.h" />
+    <ClInclude Include="Asset\AssetID.h" />
+    <ClInclude Include="Asset\GameAudio.h" />
+    <ClInclude Include="Asset\GameResources.h" />
     <ClInclude Include="Color.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameConfig.h" />
