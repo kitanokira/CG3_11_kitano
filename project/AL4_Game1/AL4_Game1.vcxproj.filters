@@ -31,6 +31,9 @@
     <Filter Include="Asset">
       <UniqueIdentifier>{b4221cc9-1dce-4a36-84ea-f93fd66d32df}</UniqueIdentifier>
     </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{ff2d82bf-fbb0-4dd4-8a83-84edd2dd4757}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -77,6 +80,9 @@
     </ClCompile>
     <ClCompile Include="Asset\GameResources.cpp">
       <Filter>Asset</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\NumberDisplay.cpp">
+      <Filter>UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -142,6 +148,9 @@
     </ClInclude>
     <ClInclude Include="Asset\GameResources.h">
       <Filter>Asset</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\NumberDisplay.h">
+      <Filter>UI</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

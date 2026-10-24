@@ -30,6 +30,7 @@
     <ClCompile Include="Scene\SceneManager.cpp" />
     <ClCompile Include="Scene\TItleScene.cpp" />
     <ClCompile Include="Timer\Timer.cpp" />
+    <ClCompile Include="UI\NumberDisplay.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Engine\EngineLib.vcxproj">
@@ -58,6 +59,7 @@
     <ClInclude Include="Scene\SceneManager.h" />
     <ClInclude Include="Scene\TitleScene.h" />
     <ClInclude Include="Timer\Timer.h" />
+    <ClInclude Include="UI\NumberDisplay.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

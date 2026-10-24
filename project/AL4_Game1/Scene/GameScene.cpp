@@ -2,6 +2,7 @@
 #include"../Player/Player.h"
 #include"../GameConfig.h"
 #include"../Asset/GameResources.h"
+#include <cmath>
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -28,6 +29,28 @@ void GameScene::Initialize() {
 
 	// 手前(カメラ側)から、少し上と横の角度で照らす。向きは、光が進む方向
 	Engine::SetDirectionalLight({ 1.0f, 1.0f, 1.0f, 1.0f }, Normalize({ 0.3f, -0.5f, 1.0f }), 1.0f);
+
+	// ----- 数字の表示の準備 -----
+	// 画面は 1280x720(左上が原点、Yは下向き)
+	const uint32_t numbersTexture = static_cast<uint32_t>(GameResources::GetTexture(TextureID::Numbers));
+
+	// 残り時間: 上の中央、2桁(99秒まで)
+	timeDisplay_.Initialize(numbersTexture, 2);
+	timeDisplay_.SetPosition({ 640.0f, 50.0f });
+	timeDisplay_.SetDigitSize(56.0f);
+	timeDisplay_.SetAlign(NumberDisplay::Align::kCenter);
+
+	// スコア: 右上、6桁(999999点まで)。右端をそろえる
+	scoreDisplay_.Initialize(numbersTexture, 6);
+	scoreDisplay_.SetPosition({ 1240.0f, 50.0f });
+	scoreDisplay_.SetDigitSize(40.0f);
+	scoreDisplay_.SetAlign(NumberDisplay::Align::kRight);
+
+	// カウントダウン: 画面の中央、1桁(3, 2, 1)
+	countdownDisplay_.Initialize(numbersTexture, 1);
+	countdownDisplay_.SetPosition({ 640.0f, 360.0f });
+	countdownDisplay_.SetDigitSize(160.0f);
+	countdownDisplay_.SetAlign(NumberDisplay::Align::kCenter);
 
 	ChangeState(State::kCountdown);
 }
@@ -121,8 +144,43 @@ void  GameScene::ChangeState(State next) {
 //=============================================
 // 描画
 void GameScene::Draw() {
-	//UIなどの2D描画をセット
+	// ----- 残り時間 -----
+	int remainingSeconds = 0;
+	switch (state_) {
+	case State::kCountdown:
+		remainingSeconds = static_cast<int>(GameConfig::kPlayTime);   // 開始前は、プレイ時間をそのまま見せる
+		break;
+	case State::kPlaying:
+		// 切り上げる: 残り 0.3秒 でも「1」と見せる(0 になるのは、本当に終わった瞬間)
+		remainingSeconds = static_cast<int>(std::ceil(stateTimer_.GetRemaining()));
+		break;
+	case State::kFinish:
+		remainingSeconds = 0;
+		break;
+	}
+	timeDisplay_.SetValue(remainingSeconds);
+	// 残り10秒以下は、赤にして、あせらせる(白い画像に色を掛けているので、赤くなる)
+	timeDisplay_.SetColor(remainingSeconds <= 10 ? Vector4{ 1.0f, 0.2f, 0.2f, 1.0f } : Vector4{ 1.0f, 1.0f, 1.0f, 1.0f });
+	timeDisplay_.Draw();
 
+	// ----- スコア -----
+	scoreDisplay_.SetValue(stats_.score);
+	scoreDisplay_.Draw();
+
+	// ----- カウントダウン(開始前だけ) -----
+	if (state_ == State::kCountdown) {
+		const float remaining = stateTimer_.GetRemaining();
+		const int count = static_cast<int>(std::ceil(remaining));   // 2.3秒 → 3
+
+		if (count >= 1) {
+			// その数字になって、何秒たったか(0.0 ~ 1.0)
+			const float elapsedInSecond = static_cast<float>(count) - remaining;
+			// 出た瞬間は大きく(1.8倍)、1秒かけて、元の大きさ(1.0倍)に縮む
+			countdownDisplay_.SetScale(1.0f + 0.8f * (1.0f - elapsedInSecond));
+			countdownDisplay_.SetValue(count);
+			countdownDisplay_.Draw();
+		}
+	}
 }
 
 

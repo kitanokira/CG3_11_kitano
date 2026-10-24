@@ -5,6 +5,7 @@
 #include"../Apple/AppleManager.h"
 #include"../GameStats.h"
 #include "../Timer/Timer.h"
+#include "../UI/NumberDisplay.h"
 
 class Player;
 
@@ -66,4 +67,9 @@ private:
 	Timer stateTimer_;   // 今の状態の残り時間(状態が変わるたびに Start し直す)
 
 	Timer feverTimer_;   // フィーバーの残り時間
+
+	// ----- 画面に出す数字(UI) -----
+	NumberDisplay timeDisplay_;        // 残り時間(画面上の中央)
+	NumberDisplay scoreDisplay_;       // スコア(画面上の右)
+	NumberDisplay countdownDisplay_;   // 開始前の 3, 2, 1(画面の中央に大きく)
 };
