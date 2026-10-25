@@ -16,8 +16,8 @@ namespace AppleConfig {
 	constexpr float kRadius = 0.5f;        // 当たり判定(球)の半径。見た目の大きさにも使う
 
 	// ── 出現の演出(大きくなる → 揺れる) ──
-	constexpr float kGrowTime = 0.5f;       // 大きくなる時間(秒)
-	constexpr float kShakeTime = 1.0f;      // 揺れる時間(秒)。
+	constexpr float kGrowTime = 0.75f;       // 大きくなる時間(秒)
+	constexpr float kShakeTime = 1.5f;      // 揺れる時間(秒)。
 	constexpr float kShakeAngle = 35.0f;    // 揺れの最大の傾き
 	constexpr float kShakeCount = 4.0f;     // 揺れる往復の回数(整数にすると、終わりで元に戻る)
 

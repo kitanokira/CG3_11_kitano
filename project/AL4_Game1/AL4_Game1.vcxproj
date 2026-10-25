@@ -30,6 +30,7 @@
     <ClCompile Include="Scene\SceneManager.cpp" />
     <ClCompile Include="Scene\TItleScene.cpp" />
     <ClCompile Include="Timer\Timer.cpp" />
+    <ClCompile Include="UI\GaugeBar.cpp" />
     <ClCompile Include="UI\NumberDisplay.cpp" />
     <ClCompile Include="UI\ScorePopupManager.cpp" />
     <ClCompile Include="UI\UIImage.cpp" />
@@ -61,6 +62,7 @@
     <ClInclude Include="Scene\SceneManager.h" />
     <ClInclude Include="Scene\TitleScene.h" />
     <ClInclude Include="Timer\Timer.h" />
+    <ClInclude Include="UI\GaugeBar.h" />
     <ClInclude Include="UI\NumberDisplay.h" />
     <ClInclude Include="UI\ScorePopupManager.h" />
     <ClInclude Include="UI\UIImage.h" />

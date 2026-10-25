@@ -10,12 +10,16 @@ void GameResources::LoadAll() {
 	textures_[TextureID::Restart] = Engine::LoadTexture("AL4_Game1/Resources/2D/restart.png");
 	textures_[TextureID::ToTitle] = Engine::LoadTexture("AL4_Game1/Resources/2D/to_title.png");
 	textures_[TextureID::ScoreLabel] = Engine::LoadTexture("AL4_Game1/Resources/2D/score_label.png");
+	textures_[TextureID::GaugeFrame] = Engine::LoadTexture("AL4_Game1/Resources/2D/gauge_frame.png");
+	textures_[TextureID::GaugeFill] = Engine::LoadTexture("AL4_Game1/Resources/2D/gauge_fill.png");
 
 	// ===== モデル =====
 	ModelManager* modelManager = ModelManager::GetInstance();
 	models_[ModelID::NormalApple] = modelManager->LoadModel("AL4_Game1/Resources/3D/Apple/NormalApple.obj");
 	models_[ModelID::RottenApple] = modelManager->LoadModel("AL4_Game1/Resources/3D/Apple/RottenApple.obj");
 	models_[ModelID::GoldenApple] = modelManager->LoadModel("AL4_Game1/Resources/3D/Apple/GoldenApple.obj");
+	models_[ModelID::Player] = modelManager->LoadModel("AL4_Game1/Resources/3D/Player/player.obj");
+	models_[ModelID::Basket] = modelManager->LoadModel("AL4_Game1/Resources/3D/Basket/basket.obj");
 }
 
 int GameResources::GetTexture(TextureID id) {

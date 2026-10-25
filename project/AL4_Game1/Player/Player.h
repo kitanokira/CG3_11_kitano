@@ -34,6 +34,18 @@ public:
 	void SetSpeedScale(float scale) {
 		speedScale_ = scale;
 	}
+
+	// リンゴを受けたときに呼ぶ(ダッシュのゲージが増える)
+	void OnCatchApple();
+
+	// ダッシュのゲージの割合(0.0 ~ 1.0)
+	float GetDashGaugeRatio() const {
+		return dashGauge_;
+	}
+	// いま、ダッシュしているか(ゲージの色を変えるのに使う)
+	bool IsDashing() const {
+		return isDashing_;
+	}
 private:
 	//移動
 	void Move();
@@ -70,6 +82,14 @@ private:
 	static constexpr float kGravity_ = 25.0f;     // 重力(1秒あたりに、速さが減る量)
 	// 地面にいるときの、体の原点の高さ(足元が kGroundY に着く高さ)
 	static constexpr float kStandY_ = GameConfig::kGroundY + kBodyHalfSize_.y;
+
+	// ----- ダッシュ(ENTER を押しながら移動すると、速くなる。ゲージを使う) -----
+	// 値は、ImGui のスライダーで、実行中に変えられる(気持ちのいい値を見つけるため)
+	float dashGauge_ = 0.0f;                // ゲージ(0.0 ~ 1.0。最初は空)
+	bool isDashing_ = false;                // いま、ダッシュしているか
+	float dashSpeedScale_ = 1.8f;           // ダッシュ中の、移動の速さの倍率
+	float dashDrainPerSecond_ = 0.4f;       // ダッシュ中に、1秒で減るゲージの量
+	float gaugePerCatch_ = 0.15f;           // リンゴを1個受けたときに、増えるゲージの量
 
 	Timer stunTimer_;   // 硬直の残り時間(Start 前は長さ 0 なので、硬直していない扱い)
 };

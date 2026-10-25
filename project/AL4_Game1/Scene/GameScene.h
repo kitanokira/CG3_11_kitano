@@ -8,6 +8,7 @@
 #include "../UI/NumberDisplay.h"
 #include "../UI/ScorePopupManager.h"
 #include "../UI/UIImage.h"
+#include "../UI/GaugeBar.h"
 
 class Player;
 
@@ -79,4 +80,6 @@ private:
 
 	UIImage startImage_;    // 「START!」(プレイ開始の直後に出る)
 	UIImage finishImage_;   // 「FINISH!」(終了演出の間に出る)
+
+	GaugeBar dashGauge_;    // ダッシュのゲージ(画面の左上)
 };

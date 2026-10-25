@@ -16,8 +16,8 @@ void Player::Initialize(ObjModel* bodyModel, ObjModel* basketModel) {
 	basket_ = std::make_unique<Object3D>(basketModel);
 
 	body_->transform.rotation_.y = MyMath::kPi;
-	body_->isVisible = false;
-	basket_->isVisible = false;
+	body_->isVisible = true;
+	basket_->isVisible = true;
 	// バスケットを体の子にする
 	basket_->SetParent(body_.get());
 	basket_->transform.translation_.z = kBasketOffset;
@@ -30,7 +30,8 @@ void Player::Update() {
 
 	stunTimer_.Update(deltaTime);
 
-	if (!IsStunned()) {   // 硬直中は、移動できない
+	isDashing_ = false;   // 毎フレーム、いったん下ろす(Move の中で、条件が合えば、また立てる)
+	if (!IsStunned()) {   // 硬直中は、移動できない(ダッシュもできない)
 		Move();
 	}
 
@@ -41,6 +42,14 @@ void Player::Update() {
 #ifdef USE_IMGUI
 	ImGui::Begin("PlayerStete");
 	ImGui::DragFloat("JumpSpeed",&kJumpSpeed_,0.1f,0.1f,20.0f);
+	ImGui::Separator();
+	ImGui::Text("DashGauge: %.2f", dashGauge_);
+	ImGui::DragFloat("DashSpeedScale", &dashSpeedScale_, 0.05f, 1.0f, 4.0f);
+	ImGui::DragFloat("DashDrainPerSecond", &dashDrainPerSecond_, 0.01f, 0.0f, 3.0f);
+	ImGui::DragFloat("GaugePerCatch", &gaugePerCatch_, 0.01f, 0.0f, 1.0f);
+	if (ImGui::Button("Fill Gauge")) {
+		dashGauge_ = 1.0f;   // 調整用: ゲージを満タンにする
+	}
 	ImGui::End();
 #endif
 
@@ -61,9 +70,26 @@ void Player::Move() {
 		}
 	}
 
+	const float deltaTime = TimeManager::GetDeltaTime();
+
+	// ダッシュ: ENTER を押しながら移動していて、ゲージが残っているときだけ
+	const bool dashKeyDown = Input::IsKeyDown(DIK_RETURN) || Input::IsKeyDown(DIK_NUMPADENTER);
+	isDashing_ = (move != 0.0f) && dashKeyDown && (dashGauge_ > 0.0f);
+
+	float speed = kPlayerSpeed_ * speedScale_;   // フィーバー中の倍率も、ここに入っている
+	if (isDashing_) {
+		speed *= dashSpeedScale_;                                                 // 速くなる
+		dashGauge_ = std::clamp(dashGauge_ - dashDrainPerSecond_ * deltaTime, 0.0f, 1.0f);   // ゲージが減る(0 を下回らない)
+	}
+
 	Vector3& pos = body_->transform.translation_;
-	pos.x += move * kPlayerSpeed_*speedScale_ * TimeManager::GetDeltaTime();
+	pos.x += move * speed * deltaTime;
 	pos.x = std::clamp(pos.x, -GameConfig::kAreaHalfWidth, GameConfig::kAreaHalfWidth); // 画面の外に出さない
+}
+
+void Player::OnCatchApple() {
+	// リンゴを受けるたびに、ゲージが増える(満タンを超えない)
+	dashGauge_ = std::clamp(dashGauge_ + gaugePerCatch_, 0.0f, 1.0f);
 }
 
 void Player::UpdateJump(float deltaTime) {

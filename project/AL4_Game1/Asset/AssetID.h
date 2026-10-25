@@ -12,12 +12,17 @@ enum class TextureID {
 	Restart,    // 「RETRY」(512x128。リザルトのメニュー)
 	ToTitle,    // 「TITLE」(512x128。リザルトのメニュー)
 	ScoreLabel, // 「SCORE」(512x128)
+
+	GaugeFrame, // ダッシュのゲージの枠(640x72)
+	GaugeFill,  // ダッシュのゲージの中身(616x48。白い絵。色はコードで付ける)
 };
 
 enum class ModelID {
 	NormalApple,
 	RottenApple,
 	GoldenApple,
+	Player,      // プレイヤーの体(高さ 2.0、中心が原点)
+	Basket,      // プレイヤーが持つカゴ(横 0.7、高さ 0.67、奥行き 1.03。中心が原点)
 };
 
 enum class SoundID {

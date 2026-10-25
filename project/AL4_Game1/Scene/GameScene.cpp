@@ -44,8 +44,8 @@ void GameScene::Initialize() {
 	//----------------------------------------------------------
 	//プレイヤーの初期化
 	player_ = std::make_unique<Player>();
-	player_->Initialize(ModelManager::GetInstance()->LoadModel("AL4_Game1/Resources/bossEnemy/bossEnemy.obj"),
-		GameResources::GetModel(ModelID::NormalApple));
+	player_->Initialize(GameResources::GetModel(ModelID::Player),
+		GameResources::GetModel(ModelID::Basket));
 
 	//リンゴの管理(見た目は仮でスザンヌ。同じパスなら、読み直さずに同じモデルが返る)
 	appleManager_.Initialize();
@@ -83,6 +83,13 @@ void GameScene::Initialize() {
 	startImage_.SetPosition({ 640.0f, 330.0f });
 	finishImage_.Initialize(static_cast<uint32_t>(GameResources::GetTexture(TextureID::Finish)), { 512.0f, 128.0f });
 	finishImage_.SetPosition({ 640.0f, 330.0f });
+
+	// ダッシュのゲージ: 左上。左に、あとで作るアイコンの場所(約 64px)を空けておく
+	//   枠 320x36、中身 308x24(枠の内側に、左右 6px、上下 6px の余白)
+	dashGauge_.Initialize(
+		static_cast<uint32_t>(GameResources::GetTexture(TextureID::GaugeFrame)),
+		static_cast<uint32_t>(GameResources::GetTexture(TextureID::GaugeFill)),
+		{ 90.0f, 24.0f }, { 320.0f, 36.0f }, { 6.0f, 6.0f }, { 308.0f, 24.0f });
 
 	ChangeState(State::kCountdown);
 }
@@ -146,6 +153,7 @@ void GameScene::UpdatePlaying(float deltaTime) {
 	// 受けたリンゴの位置に、増えた点を出す
 	for (const auto& event : appleManager_.TakeCaughtEvents()) {
 		scorePopups_.Spawn(event.position, event.score, camera_);
+		player_->OnCatchApple();   // ダッシュのゲージが増える
 	}
 
 	if (stats_.stunRequested) {                      // 腐ったリンゴを受けた
@@ -229,6 +237,20 @@ void GameScene::Draw() {
 	// ----- スコア -----
 	scoreDisplay_.SetValue(stats_.score);
 	scoreDisplay_.Draw();
+
+	// ----- ダッシュのゲージ -----
+	//   ふだんは水色、満タンで金色、ダッシュ中はオレンジ
+	const float gaugeRatio = player_->GetDashGaugeRatio();
+	Vector4 gaugeColor = { 0.3f, 0.85f, 1.0f, 1.0f };
+	if (player_->IsDashing()) {
+		gaugeColor = { 1.0f, 0.55f, 0.15f, 1.0f };
+	}
+	else if (gaugeRatio >= 1.0f) {
+		gaugeColor = { 1.0f, 0.85f, 0.2f, 1.0f };
+	}
+	dashGauge_.SetRatio(gaugeRatio);
+	dashGauge_.SetFillColor(gaugeColor);
+	dashGauge_.Draw();
 
 	// ----- スコアの飛び出し表示 -----
 	scorePopups_.Draw();
