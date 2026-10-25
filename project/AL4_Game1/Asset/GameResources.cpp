@@ -4,6 +4,12 @@ void GameResources::LoadAll() {
 	// ===== 画像 =====
 	// ※ ファイルが無いと止まるので、画像ができた行から有効にすること
 	textures_[TextureID::Numbers] = Engine::LoadTexture("AL4_Game1/Resources/2D/numbers.png");
+	textures_[TextureID::Plus] = Engine::LoadTexture("AL4_Game1/Resources/2D/plus.png");
+	textures_[TextureID::Start] = Engine::LoadTexture("AL4_Game1/Resources/2D/start.png");
+	textures_[TextureID::Finish] = Engine::LoadTexture("AL4_Game1/Resources/2D/finish.png");
+	textures_[TextureID::Restart] = Engine::LoadTexture("AL4_Game1/Resources/2D/restart.png");
+	textures_[TextureID::ToTitle] = Engine::LoadTexture("AL4_Game1/Resources/2D/to_title.png");
+	textures_[TextureID::ScoreLabel] = Engine::LoadTexture("AL4_Game1/Resources/2D/score_label.png");
 
 	// ===== モデル =====
 	ModelManager* modelManager = ModelManager::GetInstance();

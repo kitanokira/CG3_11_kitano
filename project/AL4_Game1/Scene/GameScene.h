@@ -6,6 +6,8 @@
 #include"../GameStats.h"
 #include "../Timer/Timer.h"
 #include "../UI/NumberDisplay.h"
+#include "../UI/ScorePopupManager.h"
+#include "../UI/UIImage.h"
 
 class Player;
 
@@ -72,4 +74,9 @@ private:
 	NumberDisplay timeDisplay_;        // 残り時間(画面上の中央)
 	NumberDisplay scoreDisplay_;       // スコア(画面上の右)
 	NumberDisplay countdownDisplay_;   // 開始前の 3, 2, 1(画面の中央に大きく)
+
+	ScorePopupManager scorePopups_;    // リンゴを受けた場所に出る「＋100」などの表示
+
+	UIImage startImage_;    // 「START!」(プレイ開始の直後に出る)
+	UIImage finishImage_;   // 「FINISH!」(終了演出の間に出る)
 };

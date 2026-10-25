@@ -111,6 +111,13 @@ void AppleManager::SpawnGold(float difficulty) {
 	apples_.push_back(std::move(apple));
 }
 
+std::vector<AppleManager::CaughtEvent> AppleManager::TakeCaughtEvents() {
+	// 中身を渡して、自分は空になる(swap)
+	std::vector<CaughtEvent> events;
+	events.swap(caughtEvents_);
+	return events;
+}
+
 //==========================================================================
 void AppleManager::CheckCollisions(Player& player, GameStats& stats) {
 	const Collision::AABB basket = player.GetBasketAABB();
@@ -125,7 +132,15 @@ void AppleManager::CheckCollisions(Player& player, GameStats& stats) {
 
 		// カゴで受けた
 		if (Collision::IsCollision(basket, sphere)) {                   // カゴを先に
+			// OnCaught の前後で、スコアの差を見る(リンゴの種類のクラスは、直さなくていい)
+			const int scoreBefore = stats.score;
 			apple->OnCaught(stats);
+			const int gained = stats.score - scoreBefore;
+
+			// 点が増えたときだけ記録する(腐ったリンゴは、増えないので、記録しない)
+			if (gained > 0) {
+				caughtEvents_.push_back({ sphere.center, gained });
+			}
 			apple->Kill();
 		}
 		else if (Collision::IsCollision(body, sphere)) {              // 当たらなければ体

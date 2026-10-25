@@ -53,7 +53,7 @@ private:
 
 	//当たり判定
 	static constexpr Vector3 kBodyHalfSize_ = { 0.5f, 1.0f, 0.5f };
-	static constexpr Vector3 kBasketHalfSize_ = { 0.4f, 0.35f, 0.5f };
+	static constexpr Vector3 kBasketHalfSize_ = { 0.65f, 0.35f, 0.5f };   // 横(X)を広げて、受けやすくした
 
 	static constexpr float kTimeTurn = 0.2f;        // 旋回にかかる時間(秒)
 	static constexpr float kPlayerSpeed_ = 6.0f;

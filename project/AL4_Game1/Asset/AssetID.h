@@ -5,6 +5,13 @@
 
 enum class TextureID {
 	Numbers, // 数字 0~9 を横に並べた画像(1マス 128x128)
+	Plus,    // 「＋」の記号(128x128。スコアの飛び出し用)
+
+	Start,      // 「START!」(1024x256)
+	Finish,     // 「FINISH!」(1024x256)
+	Restart,    // 「RETRY」(512x128。リザルトのメニュー)
+	ToTitle,    // 「TITLE」(512x128。リザルトのメニュー)
+	ScoreLabel, // 「SCORE」(512x128)
 };
 
 enum class ModelID {

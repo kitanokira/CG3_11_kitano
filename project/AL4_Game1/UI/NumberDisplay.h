@@ -29,8 +29,14 @@ public:
 	void SetPosition(const Vector2& position) { position_ = position; }
 	void SetDigitSize(float size) { digitSize_ = size; }   // 1桁の高さ(ピクセル)
 	void SetScale(float scale) { scale_ = scale; }         // 拡大率(カウントダウンの演出用)
+	void SetRotation(float radians) { rotation_ = radians; } // 数字全体の回転(ラジアン。残り時間の揺れの演出用)
 	void SetAlign(Align align) { align_ = align; }
 	void SetColor(const Vector4& color);                   // 白い画像に、色を掛ける
+
+	/// <summary>
+	/// いま表示している数字全体の幅(ピクセル)。「＋」を数字の横に置くときなどに使う
+	/// </summary>
+	float GetTotalWidth() const;
 
 	/// <summary>
 	/// 描画の登録をする(毎フレーム呼ぶ。実際に描かれるのは EndFrame)
@@ -50,5 +56,6 @@ private:
 	Vector2 position_ = { 0.0f, 0.0f };
 	float digitSize_ = 64.0f;
 	float scale_ = 1.0f;
+	float rotation_ = 0.0f;       // 数字全体の回転(ラジアン)。0 なら回転しない
 	Align align_ = Align::kLeft;
 };

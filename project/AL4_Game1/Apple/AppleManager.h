@@ -33,6 +33,15 @@ public:
 		return apples_.size();
 	}
 
+	// リンゴを受けたときの記録(スコアの飛び出し表示に使う)
+	struct CaughtEvent {
+		Vector3 position;   // 受けたときの、リンゴの位置(3D)
+		int score;          // そのとき、増えた点
+	};
+
+	// 記録を受け取る(受け取ったら、中身は空になる。毎フレーム、GameScene が呼ぶ)
+	std::vector<CaughtEvent> TakeCaughtEvents();
+
 private:
 	void SpawnGold(float difficulty);
 	void Spawn(float difficulty, bool isFever);
@@ -47,4 +56,6 @@ private:
 	std::mt19937 random_{ std::random_device{}() };
 
 	size_t nextGoldIndex_ = 0;
+
+	std::vector<CaughtEvent> caughtEvents_;   // まだ GameScene が受け取っていない記録
 };

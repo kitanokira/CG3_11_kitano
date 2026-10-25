@@ -2,10 +2,33 @@
 #include"../Player/Player.h"
 #include"../GameConfig.h"
 #include"../Asset/GameResources.h"
+#include"../Angle/Angle.h"
 #include <cmath>
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
+
+namespace {
+	// 残り時間の警告演出(プレイ中に、残りがこの秒数以下になると始まる)
+	constexpr int kWarningSeconds = 10;
+	constexpr float kWarningShakeAngle = 8.0f;   // 揺れの大きさ(度。±この角度まで傾く)
+	constexpr float kWarningShakeSpeed = 3.0f;   // 揺れの速さ(1秒あたりの往復回数)
+	constexpr float kWarningPulseScale = 0.8f;   // 脈打つときに増える大きさ(1.0f+kWarningPulseScale)
+
+	// START! / FINISH! の演出
+	constexpr float kStartShowTime = 1.0f;    // START! を出している時間(秒)
+	constexpr float kStartFadeTime = 0.3f;    // START! が、最後の何秒で透明になるか
+	constexpr float kBannerPopTime = 0.25f;   // 出た瞬間の「ぽん」と大きく出る時間(秒)
+	constexpr float kBannerPopScale = 0.5f;   // 出た瞬間に増える大きさ(0.5 = 1.5倍)
+
+	// 出てから elapsed 秒後の大きさ(最初は大きく、kBannerPopTime かけて、元の大きさへ)
+	float BannerScale(float elapsed) {
+		if (elapsed >= kBannerPopTime) {
+			return 1.0f;
+		}
+		return 1.0f + kBannerPopScale * (1.0f - elapsed / kBannerPopTime);
+	}
+}
 
 GameScene::GameScene() = default;
 
@@ -37,13 +60,13 @@ void GameScene::Initialize() {
 	// 残り時間: 上の中央、2桁(99秒まで)
 	timeDisplay_.Initialize(numbersTexture, 2);
 	timeDisplay_.SetPosition({ 640.0f, 50.0f });
-	timeDisplay_.SetDigitSize(56.0f);
+	timeDisplay_.SetDigitSize(60.0f);
 	timeDisplay_.SetAlign(NumberDisplay::Align::kCenter);
 
 	// スコア: 右上、6桁(999999点まで)。右端をそろえる
 	scoreDisplay_.Initialize(numbersTexture, 6);
 	scoreDisplay_.SetPosition({ 1240.0f, 50.0f });
-	scoreDisplay_.SetDigitSize(40.0f);
+	scoreDisplay_.SetDigitSize(50.0f);
 	scoreDisplay_.SetAlign(NumberDisplay::Align::kRight);
 
 	// カウントダウン: 画面の中央、1桁(3, 2, 1)
@@ -51,6 +74,15 @@ void GameScene::Initialize() {
 	countdownDisplay_.SetPosition({ 640.0f, 360.0f });
 	countdownDisplay_.SetDigitSize(160.0f);
 	countdownDisplay_.SetAlign(NumberDisplay::Align::kCenter);
+
+	// スコアの飛び出し表示(数字の画像と、「＋」の画像を渡す)
+	scorePopups_.Initialize(numbersTexture, static_cast<uint32_t>(GameResources::GetTexture(TextureID::Plus)));
+
+	// START! / FINISH!: 画面の中央(画像の2倍サイズで描いてあるので、半分の大きさで出す)
+	startImage_.Initialize(static_cast<uint32_t>(GameResources::GetTexture(TextureID::Start)), { 512.0f, 128.0f });
+	startImage_.SetPosition({ 640.0f, 330.0f });
+	finishImage_.Initialize(static_cast<uint32_t>(GameResources::GetTexture(TextureID::Finish)), { 512.0f, 128.0f });
+	finishImage_.SetPosition({ 640.0f, 330.0f });
 
 	ChangeState(State::kCountdown);
 }
@@ -64,6 +96,9 @@ void GameScene::Update() {
 	case State::kPlaying:   UpdatePlaying(deltaTime);   break;
 	case State::kFinish:    UpdateFinish(deltaTime);    break;
 	}
+
+	// 出ている飛び出し表示を動かす(終了演出の間も、消えるまで動かす)
+	scorePopups_.Update(deltaTime);
 
 	// フィーバーの開始依頼(金のリンゴを受けた)
 	if (stats_.feverRequested) {
@@ -107,6 +142,11 @@ void GameScene::UpdateCountdown([[maybe_unused]] float deltaTime) {
 void GameScene::UpdatePlaying(float deltaTime) {
 	player_->Update();
 	appleManager_.Update(deltaTime, stateTimer_.GetProgress(), *player_, stats_);
+
+	// 受けたリンゴの位置に、増えた点を出す
+	for (const auto& event : appleManager_.TakeCaughtEvents()) {
+		scorePopups_.Spawn(event.position, event.score, camera_);
+	}
 
 	if (stats_.stunRequested) {                      // 腐ったリンゴを受けた
 		stats_.stunRequested = false;                // 伝えたので下ろす
@@ -159,13 +199,39 @@ void GameScene::Draw() {
 		break;
 	}
 	timeDisplay_.SetValue(remainingSeconds);
-	// 残り10秒以下は、赤にして、あせらせる(白い画像に色を掛けているので、赤くなる)
-	timeDisplay_.SetColor(remainingSeconds <= 10 ? Vector4{ 1.0f, 0.2f, 0.2f, 1.0f } : Vector4{ 1.0f, 1.0f, 1.0f, 1.0f });
+
+	// 警告演出(プレイ中で、残りが kWarningSeconds 以下のときだけ)
+	//   ・色: 赤にする(白い画像に色を掛けているので、赤く見える)
+	//   ・脈打つ: 数字が切り替わった瞬間に大きくなり、1秒かけて元の大きさへ戻る
+	//   ・揺れる: 数字全体が、左右に傾く(sin の波で、角度を往復させる)
+	const bool isWarning = (state_ == State::kPlaying) && (remainingSeconds <= kWarningSeconds);
+	if (isWarning) {
+		const float remaining = stateTimer_.GetRemaining();
+
+		// 今の秒の数字になってから、何秒たったか(0.0 ~ 1.0)。数字が切り替わるたびに 0 へ戻る
+		const float elapsedInSecond = static_cast<float>(remainingSeconds) - remaining;
+		timeDisplay_.SetScale(1.0f + kWarningPulseScale * (1.0f - elapsedInSecond));
+
+		// 残り時間をそのまま波の入力に使う(1秒で、kWarningShakeSpeed 往復)
+		timeDisplay_.SetRotation(DegToRad(kWarningShakeAngle) * std::sin(remaining * 2.0f * MyMath::kPi * kWarningShakeSpeed));
+
+		timeDisplay_.SetColor({ 1.0f, 0.2f, 0.2f, 1.0f });
+	}
+	else {
+		// 警告中でないときは、演出を元に戻す(終了後の「0」は、動かさずに赤だけにする)
+		timeDisplay_.SetScale(1.0f);
+		timeDisplay_.SetRotation(0.0f);
+		const bool isFinished = (state_ == State::kFinish);
+		timeDisplay_.SetColor(isFinished ? Vector4{ 1.0f, 0.2f, 0.2f, 1.0f } : Vector4{ 1.0f, 1.0f, 1.0f, 1.0f });
+	}
 	timeDisplay_.Draw();
 
 	// ----- スコア -----
 	scoreDisplay_.SetValue(stats_.score);
 	scoreDisplay_.Draw();
+
+	// ----- スコアの飛び出し表示 -----
+	scorePopups_.Draw();
 
 	// ----- カウントダウン(開始前だけ) -----
 	if (state_ == State::kCountdown) {
@@ -180,6 +246,26 @@ void GameScene::Draw() {
 			countdownDisplay_.SetValue(count);
 			countdownDisplay_.Draw();
 		}
+	}
+
+	// ----- START!(プレイ開始の直後だけ) -----
+	if (state_ == State::kPlaying) {
+		const float elapsed = GameConfig::kPlayTime - stateTimer_.GetRemaining();   // プレイが始まってからの秒数
+		if (elapsed < kStartShowTime) {
+			startImage_.SetScale(BannerScale(elapsed));
+			// 最後の kStartFadeTime 秒で、だんだん透明にする
+			const float remainingShow = kStartShowTime - elapsed;
+			const float alpha = (remainingShow < kStartFadeTime) ? remainingShow / kStartFadeTime : 1.0f;
+			startImage_.SetColor({ 1.0f, 1.0f, 1.0f, alpha });
+			startImage_.Draw();
+		}
+	}
+
+	// ----- FINISH!(終了演出の間) -----
+	if (state_ == State::kFinish) {
+		const float elapsed = GameConfig::kFinishTime - stateTimer_.GetRemaining();   // 終了演出が始まってからの秒数
+		finishImage_.SetScale(BannerScale(elapsed));
+		finishImage_.Draw();
 	}
 }
 

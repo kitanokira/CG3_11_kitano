@@ -1,5 +1,6 @@
 #include "NumberDisplay.h"
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 void NumberDisplay::Initialize(uint32_t textureHandle, int maxDigits) {
@@ -27,6 +28,12 @@ void NumberDisplay::SetColor(const Vector4& color) {
 	}
 }
 
+float NumberDisplay::GetTotalWidth() const {
+	// 1桁の幅 × 桁数(いま表示する数の桁数。123 なら 3桁)
+	const float width = digitSize_ * scale_ * (kCellWidth / kCellHeight);
+	return width * static_cast<float>(std::to_string(value_).size());
+}
+
 void NumberDisplay::Draw() {
 	// 数を文字にして、1文字ずつ見る(123 → "1" "2" "3")
 	const std::string text = std::to_string(value_);
@@ -45,16 +52,29 @@ void NumberDisplay::Draw() {
 		left -= totalWidth;
 	}
 
+	// 回転の軸 = 数字全体の中心(ここを中心に、桁の並びごと回す)
+	const float centerX = left + totalWidth * 0.5f;
+	const float centerY = position_.y;
+	const float cosR = std::cos(rotation_);
+	const float sinR = std::sin(rotation_);
+
 	for (size_t i = 0; i < text.size() && i < sprites_.size(); ++i) {
 		const int digit = text[i] - '0';   // 文字 '7' → 数 7
+
+		// この桁の中心が、全体の中心から、横にどれだけ離れているか(回転する前の値)
+		const float offsetX = width * (static_cast<float>(i) + 0.5f) - totalWidth * 0.5f;
 
 		Sprite* sprite = sprites_[i].get();
 		// 画像の中から、この数字のマスだけを切り出す(digit番目のマス)
 		sprite->SetTextureLeftTop({ static_cast<float>(digit) * kCellWidth, 0.0f });
 		sprite->SetTextureSize({ kCellWidth, kCellHeight });
-		// 画面に出す大きさと、場所(アンカーが中心なので、桁の中心を指定する)
+		// 画面に出す大きさ
 		sprite->SetSize({ width, height });
-		sprite->SetPosition({ left + width * (static_cast<float>(i) + 0.5f), position_.y });
+		// 場所: 横のずれ(offsetX, 0)を回転させてから、全体の中心に足す(アンカーが中心なので、桁の中心を指定する)
+		// 回転の式は、Engine の MakeRotateZMatrix と同じ向き(x' = x*cos - y*sin, y' = x*sin + y*cos)。y のずれは 0 なので、式が短くなる
+		sprite->SetPosition({ centerX + offsetX * cosR, centerY + offsetX * sinR });
+		// 桁の画像そのものも、同じ角度だけ傾ける(位置だけ回すと、数字が立ったまま並びだけ傾く)
+		sprite->SetRotation(rotation_);
 		sprite->Draw();
 	}
 }
