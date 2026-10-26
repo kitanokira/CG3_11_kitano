@@ -32,7 +32,7 @@ std::unique_ptr<ModelBatcher> ModelBatcher::sInstance_ = nullptr;
 
 ModelBatcher* ModelBatcher::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<ModelBatcher>(new ModelBatcher());
+		sInstance_ = std::make_unique<ModelBatcher>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

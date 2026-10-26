@@ -36,9 +36,16 @@ public:
         return kClientHeight;
     }
 
+public:
+    // make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+    class ConstructorKey {
+    private:
+        ConstructorKey() = default;
+        friend class WinApp;
+    };
+    explicit WinApp(ConstructorKey) {}
+
 private:
-    // インスタンス化を禁止(staticクラスとして使うため)
-    WinApp() = default;
     ~WinApp() = default;
     WinApp(const WinApp&) = delete;
     WinApp& operator=(const WinApp&) = delete;

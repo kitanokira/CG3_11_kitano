@@ -34,7 +34,16 @@ public:
 private:
 	static std::unique_ptr<SpriteBatcher> sInstance_;
 
-	SpriteBatcher() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class SpriteBatcher;
+	};
+	explicit SpriteBatcher(ConstructorKey) {}
+
+private:
 	~SpriteBatcher() = default;
 	SpriteBatcher(const SpriteBatcher&) = delete;
 	SpriteBatcher& operator=(const SpriteBatcher&) = delete;

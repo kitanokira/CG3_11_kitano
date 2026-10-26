@@ -56,7 +56,16 @@ private:
 	static std::unique_ptr<SrvManager> sInstance_;
 
 	// シングルトンなのでコピー禁止＋コンストラクタ/デストラクタを外から呼べないようにする
-	SrvManager() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class SrvManager;
+	};
+	explicit SrvManager(ConstructorKey) {}
+
+private:
 	~SrvManager() = default;
 	SrvManager(const SrvManager&) = delete;
 	SrvManager& operator=(const SrvManager&) = delete;

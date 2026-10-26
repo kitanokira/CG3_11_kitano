@@ -91,8 +91,16 @@ public:
 	/// <param name="soundHandle">再開する音声のハンドル</param>
 	void ResumeWave(uint32_t soundHandle);
 
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class SoundManager;
+	};
+	explicit SoundManager(ConstructorKey) {}
+
 private:
-	SoundManager() = default;
 	~SoundManager();
 	SoundManager(const SoundManager&) = delete;
 	SoundManager& operator=(const SoundManager&) = delete;

@@ -6,7 +6,7 @@
 std::unique_ptr<PipelineManager> PipelineManager::sInstance_ = nullptr;
 PipelineManager* PipelineManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<PipelineManager>(new PipelineManager());
+		sInstance_ = std::make_unique<PipelineManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

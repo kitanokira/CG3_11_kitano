@@ -11,8 +11,8 @@
 
 // ─── ファクトリ ───
 std::unique_ptr<ObjModel> ObjModel::CreateFromOBJ(const std::string& directoryPath, const std::string& filename) {
-	// コンストラクタがprivateなので、make_uniqueではなくnewで作ってunique_ptrに入れる
-	std::unique_ptr<ObjModel> model(new ObjModel());
+	// 鍵(ConstructorKey)を渡して、make_uniqueで作る(newは使わない)
+	auto model = std::make_unique<ObjModel>(ConstructorKey());
 	model->Initialize(directoryPath, filename);
 	return model;
 }

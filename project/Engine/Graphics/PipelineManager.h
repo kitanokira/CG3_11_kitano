@@ -81,7 +81,16 @@ private:
 
 	static std::unique_ptr<PipelineManager> sInstance_;
 
-	PipelineManager() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class PipelineManager;
+	};
+	explicit PipelineManager(ConstructorKey) {}
+
+private:
 	~PipelineManager() = default;
 	friend std::default_delete<PipelineManager>;
 

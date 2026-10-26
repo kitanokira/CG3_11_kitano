@@ -70,7 +70,16 @@ public:
 private:
 	static std::unique_ptr<ModelBatcher> sInstance_;
 
-	ModelBatcher() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class ModelBatcher;
+	};
+	explicit ModelBatcher(ConstructorKey) {}
+
+private:
 	~ModelBatcher() = default;
 	ModelBatcher(const ModelBatcher&) = delete;
 	ModelBatcher& operator=(const ModelBatcher&) = delete;

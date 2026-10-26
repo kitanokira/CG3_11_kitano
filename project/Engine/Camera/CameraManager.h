@@ -47,7 +47,16 @@ public:
 private:
 	static std::unique_ptr<CameraManager> sInstance_;
 
-	CameraManager() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class CameraManager;
+	};
+	explicit CameraManager(ConstructorKey) {}
+
+private:
 	~CameraManager() = default;
 	CameraManager(const CameraManager&) = delete;
 	CameraManager& operator=(const CameraManager&) = delete;

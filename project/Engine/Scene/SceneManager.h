@@ -22,8 +22,16 @@ public:
 	// 切り替えは、次のUpdateの頭で行う(Updateの途中で、今のシーンが消えないため)
 	void ChangeScene(const std::string& sceneName);
 
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class SceneManager;
+	};
+	explicit SceneManager(ConstructorKey) {}
+
 private:
-	SceneManager() = default;
 	~SceneManager();   // 最後のシーンのFinalizeと解放
 	SceneManager(const SceneManager&) = delete;
 	SceneManager& operator=(const SceneManager&) = delete;

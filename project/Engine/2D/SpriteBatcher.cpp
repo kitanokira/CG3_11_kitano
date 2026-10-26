@@ -6,7 +6,7 @@ std::unique_ptr<SpriteBatcher> SpriteBatcher::sInstance_ = nullptr;
 
 SpriteBatcher* SpriteBatcher::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<SpriteBatcher>(new SpriteBatcher());
+		sInstance_ = std::make_unique<SpriteBatcher>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

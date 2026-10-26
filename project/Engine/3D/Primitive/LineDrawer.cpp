@@ -9,7 +9,7 @@ std::unique_ptr<LineDrawer> LineDrawer::sInstance_ = nullptr;
 
 LineDrawer* LineDrawer::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<LineDrawer>(new LineDrawer());
+		sInstance_ = std::make_unique<LineDrawer>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

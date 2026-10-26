@@ -125,8 +125,16 @@ public:
 	/// </summary>
 	void DrawImGui(const char* label = "Sprite");
 
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class Sprite;
+	};
+	explicit Sprite(ConstructorKey) {}
+
 private:
-	Sprite() = default;
 	// SpriteBatcherが、Flushの中でDrawImmediateを呼べるようにする
 	friend class SpriteBatcher;
 

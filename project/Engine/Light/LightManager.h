@@ -26,7 +26,16 @@ private:
 
     static std::unique_ptr<LightManager> sInstance_;
 
-    LightManager() = default;
+public:
+    // make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+    class ConstructorKey {
+    private:
+        ConstructorKey() = default;
+        friend class LightManager;
+    };
+    explicit LightManager(ConstructorKey) {}
+
+private:
     ~LightManager() = default;
     friend std::default_delete<LightManager>;
 

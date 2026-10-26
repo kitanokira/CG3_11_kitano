@@ -5,7 +5,7 @@ std::unique_ptr<LightManager> LightManager::sInstance_ = nullptr;
 
 LightManager* LightManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<LightManager>(new LightManager());
+		sInstance_ = std::make_unique<LightManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

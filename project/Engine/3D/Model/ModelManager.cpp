@@ -5,7 +5,7 @@ std::unique_ptr<ModelManager> ModelManager::sInstance_ = nullptr;
 
 ModelManager* ModelManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<ModelManager>(new ModelManager());
+		sInstance_ = std::make_unique<ModelManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

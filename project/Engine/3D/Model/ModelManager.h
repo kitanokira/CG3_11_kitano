@@ -36,7 +36,16 @@ public:
 private:
 	static std::unique_ptr<ModelManager> sInstance_;
 
-	ModelManager() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class ModelManager;
+	};
+	explicit ModelManager(ConstructorKey) {}
+
+private:
 	~ModelManager() = default;
 	ModelManager(const ModelManager&) = delete;
 	ModelManager& operator=(const ModelManager&) = delete;

@@ -10,7 +10,7 @@ std::unique_ptr<DirectXCommon> DirectXCommon::sInstance_ = nullptr;
 
 DirectXCommon* DirectXCommon::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<DirectXCommon>(new DirectXCommon());
+		sInstance_ = std::make_unique<DirectXCommon>(ConstructorKey());
 	}
 	return sInstance_.get();
 }
@@ -20,7 +20,7 @@ void DirectXCommon::Terminate() {
 }
 
 //コンストラクタ
-DirectXCommon::DirectXCommon() {
+DirectXCommon::DirectXCommon(ConstructorKey) {
 	//デバックレイヤー
 	Enable();
 	// DirectX初期化

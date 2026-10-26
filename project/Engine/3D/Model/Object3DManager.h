@@ -41,7 +41,16 @@ public:
 private:
 	static std::unique_ptr<Object3DManager> sInstance_;
 
-	Object3DManager() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class Object3DManager;
+	};
+	explicit Object3DManager(ConstructorKey) {}
+
+private:
 	~Object3DManager() = default;
 	Object3DManager(const Object3DManager&) = delete;
 	Object3DManager& operator=(const Object3DManager&) = delete;

@@ -5,7 +5,7 @@ std::unique_ptr<SceneManager> SceneManager::sInstance_ = nullptr;
 
 SceneManager* SceneManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<SceneManager>(new SceneManager());
+		sInstance_ = std::make_unique<SceneManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

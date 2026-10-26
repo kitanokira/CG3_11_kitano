@@ -8,7 +8,7 @@ std::unique_ptr<Object3DManager> Object3DManager::sInstance_ = nullptr;
 
 Object3DManager* Object3DManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<Object3DManager>(new Object3DManager());
+		sInstance_ = std::make_unique<Object3DManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

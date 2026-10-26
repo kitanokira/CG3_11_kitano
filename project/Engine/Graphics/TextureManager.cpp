@@ -10,7 +10,7 @@ std::unique_ptr<TextureManager> TextureManager::sInstance_ = nullptr;
 
 TextureManager* TextureManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<TextureManager>(new TextureManager());
+		sInstance_ = std::make_unique<TextureManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

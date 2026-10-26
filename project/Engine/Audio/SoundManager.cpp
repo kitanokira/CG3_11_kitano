@@ -17,7 +17,7 @@ std::unique_ptr<SoundManager> SoundManager::sInstance_ = nullptr;
 
 SoundManager* SoundManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<SoundManager>(new SoundManager());
+		sInstance_ = std::make_unique<SoundManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

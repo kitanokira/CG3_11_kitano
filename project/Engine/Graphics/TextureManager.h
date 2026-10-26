@@ -60,7 +60,16 @@ private:
 	static std::unique_ptr<TextureManager> sInstance_;
 
 	// シングルトンなのでコピー禁止＋コンストラクタ/デストラクタを外から呼べないようにする
-	TextureManager() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class TextureManager;
+	};
+	explicit TextureManager(ConstructorKey) {}
+
+private:
 	~TextureManager() = default;
 	TextureManager(const TextureManager&) = delete;
 	TextureManager& operator=(const TextureManager&) = delete;

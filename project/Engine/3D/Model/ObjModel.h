@@ -111,8 +111,16 @@ public:
 	/// </summary>
 	/// <param name="textureOptions">選択肢として出すテクスチャ(表示名, ハンドル)のリスト</param>
 	void DrawTextureSwitchImGui(const std::vector<std::pair<std::string, uint32_t>>& textureOptions);
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class ObjModel;
+	};
+	explicit ObjModel(ConstructorKey) {}
+
 private:
-	ObjModel() = default;
 	static constexpr int kMaxDrawCount = 128;
 
 	void Initialize(const std::string& directoryPath, const std::string& filename);

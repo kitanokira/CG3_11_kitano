@@ -15,7 +15,7 @@ std::unique_ptr<ParticleManager> ParticleManager::sInstance_ = nullptr;
 
 ParticleManager* ParticleManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<ParticleManager>(new ParticleManager());
+		sInstance_ = std::make_unique<ParticleManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

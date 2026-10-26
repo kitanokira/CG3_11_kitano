@@ -76,8 +76,8 @@ void Sprite::CreateSharedIndexResource() {
 // ─── ファクトリ ───
 std::unique_ptr<Sprite> Sprite::Create(uint32_t textureHandle, Vector2 position, Vector4 color,
 	Vector2 anchorPoint, bool isFlipX, bool isFlipY) {
-	// コンストラクタがprivateなので、make_uniqueではなくnewで作ってunique_ptrに入れる
-	std::unique_ptr<Sprite> sprite(new Sprite());
+	// 鍵(ConstructorKey)を渡して、make_uniqueで作る(newは使わない)
+	auto sprite = std::make_unique<Sprite>(ConstructorKey());
 	sprite->Initialize(textureHandle, position, color, anchorPoint, isFlipX, isFlipY);
 	return sprite;
 }

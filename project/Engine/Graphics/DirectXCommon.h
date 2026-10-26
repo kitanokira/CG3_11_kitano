@@ -84,7 +84,16 @@ private:
 	DirectXCommon& operator=(const DirectXCommon&) = delete;
 	static std::unique_ptr<DirectXCommon> sInstance_;
 
-	DirectXCommon();
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class DirectXCommon;
+	};
+	explicit DirectXCommon(ConstructorKey);
+
+private:
 	~DirectXCommon();
 	friend std::default_delete<DirectXCommon>;
 

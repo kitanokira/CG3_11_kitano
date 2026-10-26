@@ -70,7 +70,16 @@ public:
 private:
 	static std::unique_ptr<ParticleManager> sInstance_;
 
-	ParticleManager() = default;
+public:
+	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	class ConstructorKey {
+	private:
+		ConstructorKey() = default;
+		friend class ParticleManager;
+	};
+	explicit ParticleManager(ConstructorKey) {}
+
+private:
 	~ParticleManager() = default;
 	ParticleManager(const ParticleManager&) = delete;
 	ParticleManager& operator=(const ParticleManager&) = delete;

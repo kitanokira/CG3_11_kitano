@@ -34,7 +34,7 @@ LRESULT  WinApp::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 
 WinApp* WinApp::GetInstance() {
     if (sInstance_ == nullptr) {
-        sInstance_ = std::unique_ptr<WinApp>(new WinApp());
+        sInstance_ = std::make_unique<WinApp>(ConstructorKey());
     }
     return sInstance_.get();
 }

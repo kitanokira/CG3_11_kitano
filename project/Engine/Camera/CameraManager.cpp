@@ -6,7 +6,7 @@ std::unique_ptr<CameraManager> CameraManager::sInstance_ = nullptr;
 
 CameraManager* CameraManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<CameraManager>(new CameraManager());
+		sInstance_ = std::make_unique<CameraManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }

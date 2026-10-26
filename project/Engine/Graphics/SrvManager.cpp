@@ -6,7 +6,7 @@ std::unique_ptr<SrvManager> SrvManager::sInstance_ = nullptr;
 
 SrvManager* SrvManager::GetInstance() {
 	if (sInstance_ == nullptr) {
-		sInstance_ = std::unique_ptr<SrvManager>(new SrvManager());
+		sInstance_ = std::make_unique<SrvManager>(ConstructorKey());
 	}
 	return sInstance_.get();
 }
