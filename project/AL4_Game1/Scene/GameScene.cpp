@@ -2,6 +2,7 @@
 #include"../Player/Player.h"
 #include"../GameConfig.h"
 #include"../Asset/GameResources.h"
+#include"../Asset/GameAudio.h"
 #include"../Angle/Angle.h"
 #include <cmath>
 #ifdef USE_IMGUI
@@ -127,6 +128,8 @@ void GameScene::Initialize() {
 	keySpace_.SetPosition({ 640.0f, 694.0f });
 
 	ChangeState(State::kCountdown);
+
+	GameAudio::PlayBGM(SoundID::BGM_Play);
 }
 
 void GameScene::Update() {

@@ -5,9 +5,9 @@ void GameAudio::LoadAll() {
 	//   (読み込んでいないIDを鳴らそうとしても、PlaySE / PlayBGM は何もしないので落ちない)
 
 	// ===== BGM =====
-	// sounds_[SoundID::BGM_Title]  = Engine::LoadSound("AL4_Game1/Resources/Sound/BGM/Title.mp3");
-	// sounds_[SoundID::BGM_Play]   = Engine::LoadSound("AL4_Game1/Resources/Sound/BGM/Play.mp3");
-	// sounds_[SoundID::BGM_Result] = Engine::LoadSound("AL4_Game1/Resources/Sound/BGM/Result.mp3");
+	sounds_[SoundID::BGM_Title]  = Engine::LoadSound("AL4_Game1/Resources/Sound/BGM/titleBGM.mp3");
+	sounds_[SoundID::BGM_Play]   = Engine::LoadSound("AL4_Game1/Resources/Sound/BGM/playBGM.mp3");
+	sounds_[SoundID::BGM_Result] = Engine::LoadSound("AL4_Game1/Resources/Sound/BGM/resultBGM.mp3");
 
 	// ===== SE =====
 	// sounds_[SoundID::SE_Select] = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Select.wav");

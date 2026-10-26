@@ -1,6 +1,7 @@
 #include"ResultScene.h"
 #include"../GameStats.h"
 #include"../Asset/GameResources.h"
+#include"../Asset/GameAudio.h"
 #include<cmath>
 
 #ifdef USE_IMGUI
@@ -51,6 +52,8 @@ void  ResultScene::Initialize() {
 	restartImage_.SetPosition({ 420.0f, 540.0f });
 	titleImage_.Initialize(static_cast<uint32_t>(GameResources::GetTexture(TextureID::ToTitle)), { 320.0f, 80.0f });
 	titleImage_.SetPosition({ 860.0f, 540.0f });
+
+	GameAudio::PlayBGM(SoundID::BGM_Result);
 }
 
 

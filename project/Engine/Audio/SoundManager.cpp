@@ -86,15 +86,13 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume, f
 
 	// すでに同じハンドルのSourceVoiceがあるか(= 一度でも鳴らしたことがあるか)チェック
 	if (soundHandle < activeVoices_.size() && activeVoices_[soundHandle] != nullptr) {
-		// BuffersQueued = 再生待ち(再生中を含む)のバッファの数。0なら、鳴り終わっている
-		XAUDIO2_VOICE_STATE state;
-		activeVoices_[soundHandle]->GetState(&state);
-		if (state.BuffersQueued > 0) {
-			// まだ再生中(または一時停止中)なので、何もせず終了(多重再生を防止)
-			return;
-		}
+		// 鳴っている最中でも、いったん止めて、再生待ちを捨ててから、最初から鳴らし直す
+		//   ・Stop: 再生を止める
+		//   ・FlushSourceBuffers: 再生待ちのデータを捨てる(これで、次に入れるデータが、最初から鳴る)
+		activeVoices_[soundHandle]->Stop();
+		activeVoices_[soundHandle]->FlushSourceBuffers();
 
-		// 再生が終わっているので、同じVoiceを使い回して再生し直す(新しくVoiceを作らない)
+		// 同じVoiceを使い回して再生し直す(新しくVoiceを作らない)
 		const SoundData& soundData = soundDataContainer_[soundHandle];
 		XAUDIO2_BUFFER buf{};
 		buf.pAudioData = soundData.buffer.data();

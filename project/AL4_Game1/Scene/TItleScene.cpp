@@ -1,5 +1,6 @@
 #include"TitleScene.h"
 #include"../Asset/GameResources.h"
+#include"../Asset/GameAudio.h"
 #include<cmath>
 
 namespace {
@@ -42,6 +43,8 @@ void TitleScene::Initialize() {
 	howToPage1_.SetPosition({ 640.0f, 360.0f });
 	howToPage2_.Initialize(static_cast<uint32_t>(GameResources::GetTexture(TextureID::HowTo2)), { 1280.0f, 720.0f });
 	howToPage2_.SetPosition({ 640.0f, 360.0f });
+
+	GameAudio::PlayBGM(SoundID::BGM_Title);
 }
 
 void TitleScene::Update() {
