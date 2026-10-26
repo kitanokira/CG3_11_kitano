@@ -93,6 +93,9 @@
     <ClCompile Include="UI\GaugeBar.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="Apple\AppleRain.cpp">
+      <Filter>Apple</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Game.h">
@@ -169,6 +172,9 @@
     </ClInclude>
     <ClInclude Include="UI\GaugeBar.h">
       <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Apple\AppleRain.h">
+      <Filter>Apple</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

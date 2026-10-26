@@ -15,6 +15,12 @@ enum class TextureID {
 
 	GaugeFrame, // ダッシュのゲージの枠(640x72)
 	GaugeFill,  // ダッシュのゲージの中身(616x48。白い絵。色はコードで付ける)
+
+	RunIcon,    // ダッシュのアイコン(256x256)
+	KeyA,       // 「A」のキー(128x128)
+	KeyD,       // 「D」のキー(128x128)
+	KeySpace,   // 「SPACE」のキー(512x128)
+	KeyEnter,   // 「ENTER」のキー(170x170)
 };
 
 enum class ModelID {
@@ -23,6 +29,7 @@ enum class ModelID {
 	GoldenApple,
 	Player,      // プレイヤーの体(高さ 2.0、中心が原点)
 	Basket,      // プレイヤーが持つカゴ(横 0.7、高さ 0.67、奥行き 1.03。中心が原点)
+	Ground,      // 地面(横 80、奥行き 40、厚さ 2。上の面が高さ 0)
 };
 
 enum class SoundID {

@@ -28,6 +28,17 @@ namespace {
 		}
 		return 1.0f + kBannerPopScale * (1.0f - elapsed / kBannerPopTime);
 	}
+
+	// 操作ガイドの見た目
+	constexpr float kGuidePressedScale = 1.15f;   // 押している間の大きさ
+	constexpr float kGuideIdleAlpha = 0.65f;      // 押していないときの透け具合
+
+	// キーの絵を1枚出す。押している間は、大きく、はっきり。押していないときは、少し透ける
+	void DrawGuide(UIImage& image, bool isPressed) {
+		image.SetScale(isPressed ? kGuidePressedScale : 1.0f);
+		image.SetColor({ 1.0f, 1.0f, 1.0f, isPressed ? 1.0f : kGuideIdleAlpha });
+		image.Draw();
+	}
 }
 
 GameScene::GameScene() = default;
@@ -46,6 +57,10 @@ void GameScene::Initialize() {
 	player_ = std::make_unique<Player>();
 	player_->Initialize(GameResources::GetModel(ModelID::Player),
 		GameResources::GetModel(ModelID::Basket));
+
+	// 地面: 上の面が、モデルの高さ 0 にあるので、kGroundY に置けば、足元に合う
+	ground_ = std::make_unique<Object3D>(GameResources::GetModel(ModelID::Ground));
+	ground_->transform.translation_.y = GameConfig::kGroundY;
 
 	//リンゴの管理(見た目は仮でスザンヌ。同じパスなら、読み直さずに同じモデルが返る)
 	appleManager_.Initialize();
@@ -90,6 +105,23 @@ void GameScene::Initialize() {
 		static_cast<uint32_t>(GameResources::GetTexture(TextureID::GaugeFrame)),
 		static_cast<uint32_t>(GameResources::GetTexture(TextureID::GaugeFill)),
 		{ 90.0f, 24.0f }, { 320.0f, 36.0f }, { 6.0f, 6.0f }, { 308.0f, 24.0f });
+
+	// ----- 操作ガイドの準備 -----
+	auto texture = [](TextureID id) { return static_cast<uint32_t>(GameResources::GetTexture(id)); };
+
+	// ダッシュ: [走るアイコン] [ゲージ] [ENTER] を、左上に1列で並べる
+	runIcon_.Initialize(texture(TextureID::RunIcon), { 80.0f, 80.0f });
+	runIcon_.SetPosition({ 50.0f, 42.0f });
+	keyEnter_.Initialize(texture(TextureID::KeyEnter), { 72.0f, 72.0f });
+	keyEnter_.SetPosition({ 450.0f, 42.0f });
+
+	// 移動(A / D)とジャンプ(SPACE): 画面の下、中央から少し離して置く
+	keyA_.Initialize(texture(TextureID::KeyA), { 68.0f, 68.0f });
+	keyA_.SetPosition({ 525.0f, 636.0f });
+	keyD_.Initialize(texture(TextureID::KeyD), { 68.0f, 68.0f });
+	keyD_.SetPosition({ 755.0f, 636.0f });
+	keySpace_.Initialize(texture(TextureID::KeySpace), { 192.0f, 48.0f });
+	keySpace_.SetPosition({ 640.0f, 694.0f });
 
 	ChangeState(State::kCountdown);
 }
@@ -251,6 +283,18 @@ void GameScene::Draw() {
 	dashGauge_.SetRatio(gaugeRatio);
 	dashGauge_.SetFillColor(gaugeColor);
 	dashGauge_.Draw();
+
+	// ----- 操作ガイド(終了演出では、消す) -----
+	if (state_ != State::kFinish) {
+		// 走るアイコンは、ダッシュ中だけ、少し大きくする(黒い絵なので、色は変えられない)
+		runIcon_.SetScale(player_->IsDashing() ? kGuidePressedScale : 1.0f);
+		runIcon_.Draw();
+
+		DrawGuide(keyEnter_, Input::IsKeyDown(DIK_RETURN) || Input::IsKeyDown(DIK_NUMPADENTER));
+		DrawGuide(keyA_, Input::IsKeyDown(DIK_A));
+		DrawGuide(keyD_, Input::IsKeyDown(DIK_D));
+		DrawGuide(keySpace_, Input::IsKeyDown(DIK_SPACE));
+	}
 
 	// ----- スコアの飛び出し表示 -----
 	scorePopups_.Draw();

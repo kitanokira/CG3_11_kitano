@@ -62,6 +62,8 @@ private:
 
 	std::unique_ptr<Player> player_;
 
+	std::unique_ptr<Object3D> ground_;   // 地面(作ると自動で描かれる)
+
 	// リンゴの管理
 	AppleManager appleManager_;
 	//プレイの成績(スコア・コンボ)
@@ -82,4 +84,11 @@ private:
 	UIImage finishImage_;   // 「FINISH!」(終了演出の間に出る)
 
 	GaugeBar dashGauge_;    // ダッシュのゲージ(画面の左上)
+
+	// ----- 操作ガイド(画面に出す、キーの絵) -----
+	UIImage runIcon_;     // ダッシュのアイコン(ゲージの左)
+	UIImage keyEnter_;    // ENTER(ゲージの右。ダッシュのキー)
+	UIImage keyA_;        // A(画面の下。左へ移動)
+	UIImage keyD_;        // D(画面の下。右へ移動)
+	UIImage keySpace_;    // SPACE(画面の下。ジャンプ)
 };

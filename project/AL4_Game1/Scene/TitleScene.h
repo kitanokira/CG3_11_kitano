@@ -2,6 +2,7 @@
 #include "BaseScene.h"
 #include<Engine.h>
 #include <memory>
+#include "../Apple/AppleRain.h"
 
 class TitleScene : public BaseScene {
 public:
@@ -32,8 +33,7 @@ private:
 	//各シーンカメラ一つ
 	Camera camera_;
 
-	ObjModel* testModel_ = nullptr;   // 借りているだけ(持ち主はModelManager。deleteしない)
-	std::unique_ptr<Object3D> testObject_;
+	AppleRain appleRain_;   // 画面に降り続けるリンゴ(見た目だけ)
 
 	SceneID nextScene_ = SceneID::kGame;  // 次のシーン
 
