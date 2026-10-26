@@ -1,6 +1,7 @@
 #pragma once
 #include <d3d12.h>
 #include <wrl.h>
+#include <memory>
 #include "Math/Material.h"
 
 // GPUに転送するデータ(Sprite.VS.hlslのTransformationMatrixと一致)
@@ -25,7 +26,7 @@ public:
 	/// <summary>
 	/// スプライト生成
 	/// </summary>
-	static Sprite* Create(uint32_t textureHandle, Vector2 position, Vector4 color = { 1,1,1,1 },
+	static std::unique_ptr<Sprite> Create(uint32_t textureHandle, Vector2 position, Vector4 color = { 1,1,1,1 },
 		Vector2 anchorPoint = { 0.0f, 0.0f }, bool isFlipX = false, bool isFlipY = false);
 
 	~Sprite();
