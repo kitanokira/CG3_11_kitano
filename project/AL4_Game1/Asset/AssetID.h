@@ -21,6 +21,13 @@ enum class TextureID {
 	KeyD,       // 「D」のキー(128x128)
 	KeySpace,   // 「SPACE」のキー(512x128)
 	KeyEnter,   // 「ENTER」のキー(170x170)
+
+	TitleLogo,  // タイトルのロゴ(1536x512)
+	TitleStart, // 「はじめる」(512x128。タイトルのメニュー)
+	TitleHowTo, // 「せつめい」(512x128。タイトルのメニュー)
+
+	HowTo1,     // 説明の1枚目: 操作(1280x720)
+    HowTo2,     // 説明の2枚目: 遊び方(1280x720)
 };
 
 enum class ModelID {
@@ -29,7 +36,8 @@ enum class ModelID {
 	GoldenApple,
 	Player,      // プレイヤーの体(高さ 2.0、中心が原点)
 	Basket,      // プレイヤーが持つカゴ(横 0.7、高さ 0.67、奥行き 1.03。中心が原点)
-	Ground,      // 地面(横 80、奥行き 40、厚さ 2。上の面が高さ 0)
+	Ground,      // 地面
+	Sky,         // 天球(半径 70。面が内向き。中心が原点)
 };
 
 enum class SoundID {

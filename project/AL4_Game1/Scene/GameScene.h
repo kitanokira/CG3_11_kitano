@@ -9,6 +9,7 @@
 #include "../UI/ScorePopupManager.h"
 #include "../UI/UIImage.h"
 #include "../UI/GaugeBar.h"
+#include "../Sky/SkyDome.h"
 
 class Player;
 
@@ -63,6 +64,7 @@ private:
 	std::unique_ptr<Player> player_;
 
 	std::unique_ptr<Object3D> ground_;   // 地面(作ると自動で描かれる)
+	SkyDome skyDome_;                    // 背景の天球(ゆっくり回る)
 
 	// リンゴの管理
 	AppleManager appleManager_;

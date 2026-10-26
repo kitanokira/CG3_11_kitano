@@ -28,6 +28,9 @@ void  ResultScene::Initialize() {
 	// 手前(カメラ側)から、少し上と横の角度で照らす。向きは、光が進む方向
 	Engine::SetDirectionalLight({ 1.0f, 1.0f, 1.0f, 1.0f }, Normalize({ 0.3f, -0.5f, 1.0f }), 1.0f);
 
+	// 背景の天球(1秒に 0.04 ラジアン = 約 2.3度。タイトルと同じ速さ)
+	skyDome_.Initialize(0.04f);
+
 	// ----- スコアの表示の準備 -----
 	// 画面の中央に、大きく出す。6桁(999999点まで)で、1桁 180px なら、幅は 1080px で、画面(1280px)に収まる
 	const uint32_t numbersTexture = static_cast<uint32_t>(GameResources::GetTexture(TextureID::Numbers));
@@ -57,6 +60,9 @@ void ResultScene::Update() {
 	camera_.Update();
 
 	const float deltaTime = TimeManager::GetDeltaTime();
+
+	// 天球を回して、カメラの位置に合わせる
+	skyDome_.Update(deltaTime, camera_.GetTranslate());
 
 	if (!countTimer_.IsFinished()) {
 		// 数字が増えている間

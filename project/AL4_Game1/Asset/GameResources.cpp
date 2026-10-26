@@ -17,6 +17,11 @@ void GameResources::LoadAll() {
 	textures_[TextureID::KeyD] = Engine::LoadTexture("AL4_Game1/Resources/2D/bottonD.png");
 	textures_[TextureID::KeySpace] = Engine::LoadTexture("AL4_Game1/Resources/2D/space.png");
 	textures_[TextureID::KeyEnter] = Engine::LoadTexture("AL4_Game1/Resources/2D/enter.png");
+	textures_[TextureID::TitleLogo] = Engine::LoadTexture("AL4_Game1/Resources/2D/title_logo.png");
+	textures_[TextureID::TitleStart] = Engine::LoadTexture("AL4_Game1/Resources/2D/title_start.png");
+	textures_[TextureID::TitleHowTo] = Engine::LoadTexture("AL4_Game1/Resources/2D/title_howto.png");
+	textures_[TextureID::HowTo1] = Engine::LoadTexture("AL4_Game1/Resources/2D/howto_1.png");
+	textures_[TextureID::HowTo2] = Engine::LoadTexture("AL4_Game1/Resources/2D/howto_2.png");
 
 	// ===== モデル =====
 	ModelManager* modelManager = ModelManager::GetInstance();
@@ -26,6 +31,7 @@ void GameResources::LoadAll() {
 	models_[ModelID::Player] = modelManager->LoadModel("AL4_Game1/Resources/3D/Player/player.obj");
 	models_[ModelID::Basket] = modelManager->LoadModel("AL4_Game1/Resources/3D/Basket/basket.obj");
 	models_[ModelID::Ground] = modelManager->LoadModel("AL4_Game1/Resources/3D/Ground/ground.obj");
+	models_[ModelID::Sky] = modelManager->LoadModel("AL4_Game1/Resources/3D/Sky/sky.obj");
 }
 
 int GameResources::GetTexture(TextureID id) {

@@ -58,6 +58,9 @@ void GameScene::Initialize() {
 	player_->Initialize(GameResources::GetModel(ModelID::Player),
 		GameResources::GetModel(ModelID::Basket));
 
+	// 背景の天球(1秒に 0.02 ラジアン = 約 1.1度。ゲーム中は、気にならない、ゆっくりした速さ)
+	skyDome_.Initialize(0.02f);
+
 	// 地面: 上の面が、モデルの高さ 0 にあるので、kGroundY に置けば、足元に合う
 	ground_ = std::make_unique<Object3D>(GameResources::GetModel(ModelID::Ground));
 	ground_->transform.translation_.y = GameConfig::kGroundY;
@@ -159,6 +162,9 @@ void GameScene::Update() {
 
 	// カメラ更新はどの状態でも行う
 	camera_.Update();
+
+	// 天球を回して、カメラの位置に合わせる
+	skyDome_.Update(deltaTime, camera_.GetTranslate());
 
 #ifdef USE_IMGUI
 	DebugDraw();

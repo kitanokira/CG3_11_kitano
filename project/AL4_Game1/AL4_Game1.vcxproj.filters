@@ -34,6 +34,9 @@
     <Filter Include="UI">
       <UniqueIdentifier>{ff2d82bf-fbb0-4dd4-8a83-84edd2dd4757}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Sky">
+      <UniqueIdentifier>{d8a3a3a1-32ad-4b33-ab3f-9be09793cdbd}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -95,6 +98,9 @@
     </ClCompile>
     <ClCompile Include="Apple\AppleRain.cpp">
       <Filter>Apple</Filter>
+    </ClCompile>
+    <ClCompile Include="Sky\SkyDome.cpp">
+      <Filter>Sky</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -175,6 +181,9 @@
     </ClInclude>
     <ClInclude Include="Apple\AppleRain.h">
       <Filter>Apple</Filter>
+    </ClInclude>
+    <ClInclude Include="Sky\SkyDome.h">
+      <Filter>Sky</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

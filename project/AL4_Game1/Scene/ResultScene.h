@@ -4,6 +4,7 @@
 #include"../UI/NumberDisplay.h"
 #include"../Timer/Timer.h"
 #include"../UI/UIImage.h"
+#include"../Sky/SkyDome.h"
 
 class ResultScene : public BaseScene
 {
@@ -49,4 +50,6 @@ private:
 	UIImage titleImage_;    // メニュー: タイトルへ(右)
 	MenuItem selected_ = MenuItem::kRestart;   // いま選んでいる項目(最初は「もう一度」)
 	float menuTime_ = 0.0f;                    // 脈打つ動きに使う時間
+
+	SkyDome skyDome_;                          // 背景の天球(ゆっくり回る)
 };
