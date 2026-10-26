@@ -94,6 +94,7 @@
     <ClCompile Include="Graphics\TextureManager.cpp" />
     <ClCompile Include="Base\ExceptionHandler.cpp" />
     <ClCompile Include="Engine.cpp" />
+    <ClCompile Include="Game.cpp" />
     <ClCompile Include="Math\Material.cpp" />
     <ClCompile Include="Math\Matrix\Matrix4x4.cpp" />
     <ClCompile Include="Math\Random.cpp" />
@@ -142,6 +143,7 @@
     <ClInclude Include="Base\ExceptionHandler.h" />
     <ClInclude Include="Engine.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="Scene\BaseScene.h" />
     <ClInclude Include="Math\Color.h" />
     <ClInclude Include="Math\DirectStruct.h" />
     <ClInclude Include="Math\Material.h" />
