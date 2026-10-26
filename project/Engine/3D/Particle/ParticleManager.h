@@ -41,6 +41,12 @@ public:
 	void CreateParticleGroup(const std::string& name, const std::string& textureFilePath);
 
 	/// <summary>
+	/// パーティクルグループを削除する(シーンのFinalizeで、自分が作ったグループを片付けるために使う)
+	/// 注意: SRVの番号は、SrvManagerにFreeがないので戻らない(将来の課題)
+	/// </summary>
+	void RemoveParticleGroup(const std::string& name);
+
+	/// <summary>
 	/// 指定したグループに、粒をcount個発生させる(positionは基準位置。そこからランダムにずらす)
 	/// </summary>
 	void Emit(const std::string& name, const Vector3& position, uint32_t count);

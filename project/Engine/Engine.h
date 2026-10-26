@@ -25,6 +25,7 @@
 #include"Base/TimeManager.h"
 #include "Math/Random.h"
 #include"Game.h"
+#include"Scene/SceneManager.h"
 
 
 // 前方宣言（循環参照を防ぐ）

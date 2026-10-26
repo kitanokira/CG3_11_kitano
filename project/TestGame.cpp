@@ -1,9 +1,11 @@
 #include "TestGame.h"
-#include "GamePlayScene.h"
+#include "SceneFactory.h"
 
 void TestGame::Start() {
-	// 最初のシーンを決める(以降のUpdate / Draw / 終了処理は、Gameが行う)
-	SetScene(std::make_unique<GamePlayScene>());
+	// このゲーム用のシーン工場を、SceneManagerに渡す(以降、シーンは名前で呼び出せる)
+	SceneManager::GetInstance()->SetSceneFactory(std::make_unique<SceneFactory>());
+	// 最初のシーンを決める(初期化は、最初のUpdateで、SceneManagerが行う)
+	SceneManager::GetInstance()->ChangeScene("TITLE");
 }
 
 void TestGame::Update() {

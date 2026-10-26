@@ -88,6 +88,11 @@ void ParticleManager::CreateParticleGroup(const std::string& name, const std::st
 
 }
 
+void ParticleManager::RemoveParticleGroup(const std::string& name) {
+	// 消す前に、GPUが使い終わっていること(PostDrawが毎フレームGPUを待つので、Updateの頭では安全)
+	particleGroups_.erase(name);
+}
+
 void ParticleManager::Emit(const std::string& name, const Vector3& position, uint32_t count) {
 	const auto it = particleGroups_.find(name);
 	assert(it != particleGroups_.end() && "未登録のパーティクルグループ名。先にCreateParticleGroupを呼ぶこと");

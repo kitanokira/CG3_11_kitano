@@ -102,6 +102,9 @@ void Engine::Initialize(const wchar_t* title) {
 void Engine::Finalize() {
 	// 終了処理
 
+	// シーンは、Camera・Spriteなど、DirectXのリソースを持っているので、一番先に解放する
+	// (シーンのFinalizeが、ParticleManagerなどを呼ぶので、それらより前でもある)
+	SceneManager::Terminate();
 
 	if (imguiManager_) {
 		imguiManager_->Finalize();

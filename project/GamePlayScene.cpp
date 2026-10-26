@@ -4,8 +4,6 @@
 #endif
 
 void GamePlayScene::Initialize() {
-//	int circle = Engine::LoadTexture(GetEngineResourcePath("2D/circle.png"));
-
 	auto* particleManager = ParticleManager::GetInstance();
 	particleManager->CreateParticleGroup("circle", GetEngineResourcePath("2D/circle.png"));
 	particleManager->CreateParticleGroup("ball", GetEngineResourcePath("2D/monsterBall.png"));
@@ -25,7 +23,10 @@ void GamePlayScene::Initialize() {
 }
 
 void GamePlayScene::Finalize() {
-	// 今は、特別な後始末はない(Cameraのデストラクタが、CameraManagerへの登録を解除する)
+	// Initializeで作ったパーティクルグループを片付ける(再び入ったとき、同じ名前で作れるようにする)
+	// (Cameraは、デストラクタがCameraManagerへの登録を解除する)
+	ParticleManager::GetInstance()->RemoveParticleGroup("circle");
+	ParticleManager::GetInstance()->RemoveParticleGroup("ball");
 }
 
 void GamePlayScene::Update() {
