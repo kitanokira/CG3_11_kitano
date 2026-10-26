@@ -2,7 +2,6 @@
 #include <format>
 #include "Base/Logger.h"
 #include "Base/StringUtility.h"
-#include"Base/WinApp.h"
 #include"DebugLayer.h"
 #include <cassert>
 
@@ -48,7 +47,11 @@ DirectXCommon::~DirectXCommon() {
 }
 
 //DirectXの細かい設定
-void DirectXCommon::Initialize(const HWND& hwnd) {
+void DirectXCommon::Initialize(const HWND& hwnd, int32_t width, int32_t height) {
+	// 画面サイズを保存する(スワップチェーンなどの生成より前に必要)
+	width_ = width;
+	height_ = height;
+
 	// デスクリプタ1個分のサイズを取得しておく
 	descriptorSizeRTV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	descriptorSizeDSV_ = device_->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
@@ -196,8 +199,8 @@ void DirectXCommon::InitializeSwapChain(const HWND& hwnd) {
 	//スワップチェーンを生成する
 
 	DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
-	swapChainDesc.Width = WinApp::GetInstance()->GetClientWidth();  //画面の幅
-	swapChainDesc.Height = WinApp::GetInstance()->GetClientHeight(); //画面の高さ
+	swapChainDesc.Width = width_;  //画面の幅
+	swapChainDesc.Height = height_; //画面の高さ
 	swapChainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; //色の形式
 	swapChainDesc.SampleDesc.Count = 1;//マルチサンプルしない
 	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;//描画のターゲットとして利用する
@@ -211,7 +214,7 @@ void DirectXCommon::InitializeSwapChain(const HWND& hwnd) {
 //深度バッファの生成
 void DirectXCommon::InitializeDepthBuffer() {
 	// DepthStencilResourceを作る
-	depthStencilResource_ = CreateDepthStencilTextureResource(WinApp::GetInstance()->GetClientWidth(), WinApp::GetInstance()->GetClientHeight());
+	depthStencilResource_ = CreateDepthStencilTextureResource(width_, height_);
 }
 
 //各種デスクリプタヒープの生成
@@ -478,9 +481,9 @@ D3D12_CPU_DESCRIPTOR_HANDLE DirectXCommon::GetDSVCPUDescriptorHandle(uint32_t in
 //==================================================================
 //ビューポート矩形の初期化
 void DirectXCommon::InitializeViewport() {
-	//クライアント領域サイズと一緒にして画面全体に表示
-	viewport_.Width = float(WinApp::GetInstance()->GetClientWidth());
-	viewport_.Height = float(WinApp::GetInstance()->GetClientHeight());
+	//画面サイズと一緒にして画面全体に表示
+	viewport_.Width = float(width_);
+	viewport_.Height = float(height_);
 	viewport_.TopLeftX = 0;
 	viewport_.TopLeftY = 0;
 	viewport_.MinDepth = 0.0f;
@@ -492,9 +495,9 @@ void DirectXCommon::InitializeViewport() {
 void DirectXCommon::InitializeScissorRect() {
 	//基本的にビューポートと同じ形が構成されるようにする
 	scissorRect_.left = 0;
-	scissorRect_.right = LONG(WinApp::GetInstance()->GetClientWidth());
+	scissorRect_.right = LONG(width_);
 	scissorRect_.top = 0;
-	scissorRect_.bottom = LONG(WinApp::GetInstance()->GetClientHeight());
+	scissorRect_.bottom = LONG(height_);
 }
 
 //==================================================================

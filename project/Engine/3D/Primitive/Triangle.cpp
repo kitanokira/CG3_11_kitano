@@ -21,7 +21,7 @@ Triangle::~Triangle() {
 void Triangle::VertexResource() {
 
 #pragma region VertexResourceを生成する
-	vertexResource_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(VertexData) * 6);
+	vertexResource_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(VertexData) * 3);
 
 #pragma endregion
 
@@ -31,7 +31,7 @@ void Triangle::VertexResource() {
 	//リソースの先頭のアドレスから使う
 	vertexBufferView_.BufferLocation = vertexResource_->GetGPUVirtualAddress();
 	//使用するリソースのサイズは頂点3つ分のサイズ
-	vertexBufferView_.SizeInBytes = sizeof(VertexData) * 6;
+	vertexBufferView_.SizeInBytes = sizeof(VertexData) * 3;
 	//１頂点あたりのサイズ
 	vertexBufferView_.StrideInBytes = sizeof(VertexData);
 
@@ -54,20 +54,6 @@ void Triangle::VertexResource() {
 	vertexData[2].texcoord = { 1.0f, 1.0f };
 	vertexData[2].normal = { 0.0f, 0.0f, -1.0f };
 
-
-	// 左下2
-	vertexData[3].position = { -0.5f,-0.5f, 0.5f, 1.0f };
-	vertexData[3].texcoord = { 0.0f, 1.0f };
-	vertexData[3].normal = { 0.0f, 0.0f, -1.0f };
-	// 上2
-	vertexData[4].position = { 0.0f, 0.0f, 0.0f, 1.0f };
-	vertexData[4].texcoord = { 0.5f, 0.0f };
-	vertexData[4].normal = { 0.0f, 0.0f, -1.0f };
-	// 右下2
-	vertexData[5].position = { 0.5f,-0.5f,-0.5f, 1.0f };
-	vertexData[5].texcoord = { 1.0f, 1.0f };
-	vertexData[5].normal = { 0.0f, 0.0f, -1.0f };
-
 #pragma endregion
 }
 
@@ -88,5 +74,5 @@ void Triangle::Draw(const WorldTransform& worldTransform, const Camera& camera,
 	commandList->SetGraphicsRootConstantBufferView(2, camera.GetGPUVirtualAddress());
 	commandList->SetGraphicsRootDescriptorTable(3, useTexture);
 	commandList->SetGraphicsRootConstantBufferView(5, camera.GetGPUVirtualAddressForPS());
-	commandList->DrawInstanced(6, 1, 0, 0);
+	commandList->DrawInstanced(3, 1, 0, 0);
 }

@@ -24,7 +24,8 @@ public:
 
 
 	//DirectXの初期化(デバイスの生成はコンストラクタで行う)
-	void Initialize(const HWND& hwnd);
+	// width / height は、描画する画面(バックバッファ)のサイズ。ウィンドウの情報は、呼び出し側(Engine)が渡す
+	void Initialize(const HWND& hwnd, int32_t width, int32_t height);
 
 	//描画処理前
 	void PreDraw(); // 青バック・バリア・RTVセット
@@ -52,6 +53,14 @@ public:
 	// バックバッファ(スワップチェーンのリソース)の数を渡す
 	size_t GetSwapChainResourcesNum() const {
 		return swapChainResources_.size();
+	}
+
+	// 描画する画面(バックバッファ)のサイズ。CameraのアスペクトやSpriteの投影行列は、ここから取る
+	int32_t GetWidth() const {
+		return width_;
+	}
+	int32_t GetHeight() const {
+		return height_;
 	}
 
 	// 画面(RTV)と深度(DSV)のフォーマット。ImGuiなど、外からも同じ値を使うために1か所にまとめる
@@ -150,6 +159,10 @@ private:
 	// デスクリプタ1個分のサイズ(Initializerで取得して保存する)
 	uint32_t descriptorSizeRTV_ = 0;
 	uint32_t descriptorSizeDSV_ = 0;
+
+	// 描画する画面のサイズ(Initializeで受け取る。スワップチェーン・深度バッファ・ビューポートの基準)
+	int32_t width_ = 0;
+	int32_t height_ = 0;
 
 	// ビューポート矩形(描画結果をウィンドウのどこに表示するか)
 	D3D12_VIEWPORT viewport_{};

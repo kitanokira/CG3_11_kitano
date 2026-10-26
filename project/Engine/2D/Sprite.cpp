@@ -2,7 +2,6 @@
 #include"Graphics/DirectXCommon.h"
 #include "Graphics/PipelineManager.h"
 #include "Graphics/TextureManager.h"
-#include "Base/WinApp.h"
 #include "SpriteBatcher.h"  
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
@@ -147,7 +146,7 @@ void Sprite::UpdateMatrixIfDirty() {
 	Matrix4x4 worldMatrix = Multiply(scaleMatrix, Multiply(anchorMatrix, Multiply(rotateMatrix, translateMatrix)));
 
 	Matrix4x4 viewMatrix = MakeIdentity4x4();
-	Matrix4x4 projectionMatrix = MakeOrthographicMatrix(0.0f, 0.0f, float(WinApp::GetInstance()->GetClientWidth()), float(WinApp::GetInstance()->GetClientHeight()), 0.0f, 100.0f);
+	Matrix4x4 projectionMatrix = MakeOrthographicMatrix(0.0f, 0.0f, float(DirectXCommon::GetInstance()->GetWidth()), float(DirectXCommon::GetInstance()->GetHeight()), 0.0f, 100.0f);
 
 	transformConstMap_->WVP = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
 	transformConstMap_->World = worldMatrix;

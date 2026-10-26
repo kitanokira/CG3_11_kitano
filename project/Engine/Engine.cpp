@@ -13,10 +13,8 @@
 #include <cstdlib>
 
 // ─── staticメンバ変数の実体定義(追加分) ───
-SoundManager Engine::soundManager_;
-
-Triangle* Engine::defaultTriangle_ = nullptr;
-Sphere* Engine::defaultSphere_ = nullptr;
+std::unique_ptr<Triangle> Engine::defaultTriangle_ = nullptr;
+std::unique_ptr<Sphere> Engine::defaultSphere_ = nullptr;
 
 std::unique_ptr<ImguiManager> Engine::imguiManager_ = nullptr;
 
@@ -40,7 +38,11 @@ void Engine::Initialize(const wchar_t* title) {
 	/*=====================
 	 2. DirectX初期化
 	======================*/
-	DirectXCommon::GetInstance()->Initialize(WinApp::GetInstance()->GetHwnd());
+	// 画面サイズは、ウィンドウ(WinApp)から受け取って、DirectXCommonに渡す(以降は、描画側がサイズを持つ)
+	DirectXCommon::GetInstance()->Initialize(
+		WinApp::GetInstance()->GetHwnd(),
+		WinApp::GetInstance()->GetClientWidth(),
+		WinApp::GetInstance()->GetClientHeight());
 
 	// SRVヒープの管理(DirectXCommonの後、TextureManagerやImGuiの前に初期化する)
 	SrvManager::GetInstance()->Initialize();
@@ -66,10 +68,10 @@ void Engine::Initialize(const wchar_t* title) {
 	//White1x1を制作&保存しておく　これ以上前にモデルを作成してはならない!!
 	TextureManager::GetInstance()->CreateWhiteTexture1x1();
 
-	defaultTriangle_ = new Triangle();
+	defaultTriangle_ = std::make_unique<Triangle>();
 	defaultTriangle_->SetTexture(TextureManager::GetInstance()->GetWhiteTextureSRVHandle());
 
-	defaultSphere_ = new Sphere();
+	defaultSphere_ = std::make_unique<Sphere>();
 	defaultSphere_->SetTexture(TextureManager::GetInstance()->GetWhiteTextureSRVHandle());
 
 	Sprite::StaticInitialize();
@@ -82,7 +84,7 @@ void Engine::Initialize(const wchar_t* title) {
 	ParticleManager::GetInstance()->Initialize();
 
 	//サウンド管理を初期化
-	soundManager_.Initialize();
+	SoundManager::GetInstance()->Initialize();
 
 	// 6. ImGuiの初期化をエンジンに隠蔽！
 	imguiManager_ = std::make_unique<ImguiManager>();
@@ -106,8 +108,12 @@ void Engine::Finalize() {
 		imguiManager_.reset();
 	}
 
-	delete defaultSphere_;
-	delete defaultTriangle_;
+	// Initializeの逆順(Sound → ImGuiの順で作ったので、ImGuiの次に解放する)。COMが生きているうちに片付ける
+	SoundManager::Terminate();
+
+	// DirectXCommonより先に、GPUリソースを持つものを解放する
+	defaultSphere_.reset();
+	defaultTriangle_.reset();
 
 	ParticleManager::Terminate();
 	Object3DManager::Terminate();
@@ -128,10 +134,10 @@ void Engine::Finalize() {
 	WinApp::GetInstance()->TerminateWindow();  // ウィンドウを閉じる
 	WinApp::Terminate();
 
-	// リソースリークの確認は、WinMainのローカル変数(Camera等)が全て破棄された後に行いたい。
-	// Finalizeの時点ではそれらがまだ生きていてデバイスを参照し続けているため、
-	// ここで直接呼ぶと誤検知で止まってしまう。
-	// atexitに登録した関数は、WinMainが終了した後に自動で呼ばれる。
+	// リソースリークの確認は、Finalizeの中ではなく、プログラム終了時(atexit)に行う。
+	// 以前は、WinMainのローカル変数(Camera等)がデバイスを参照し続けていたため、Finalize内で呼ぶと誤検知で止まっていた。
+	// 今は、ゲーム側のメンバはEngine::Runのスコープを抜けた時点で解放済みだが、
+	// 他にデバイスを参照し続けているものが残っていないかは未確認のため、方式は変えずに残している。
 	std::atexit(ReportLiveObjects);
 
 	// COMの終了処理
@@ -237,30 +243,6 @@ void Engine::DrawSphere(const WorldTransform& worldTransform, const Camera& came
 	}
 
 }
-
-// ---- サウンド関連 ----
-// どれも、SoundManager(Engineが内部に持っている)への、取り次ぎだけを行う。
-// ハンドルは、外にはint、中ではuint32_tなので、ここで型を変換している
-int Engine::LoadSound(const std::string& filePath) {
-	return static_cast<int>(soundManager_.LoadWave(filePath));
-}
-
-void Engine::PlayAudio(int soundHandle, bool loopFlag, float volume, float pitch) {
-	soundManager_.PlayWave(static_cast<uint32_t>(soundHandle), loopFlag, volume, pitch);
-}
-
-void Engine::StopAudio(int soundHandle) {
-	soundManager_.StopWave(static_cast<uint32_t>(soundHandle));
-}
-
-void Engine::PauseAudio(int soundHandle) {
-	soundManager_.PauseWave(static_cast<uint32_t>(soundHandle));
-}
-
-void Engine::ResumeAudio(int soundHandle) {
-	soundManager_.ResumeWave(static_cast<uint32_t>(soundHandle));
-}
-
 
 void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity) {
 	LightManager::GetInstance()->SetDirectionalLight(

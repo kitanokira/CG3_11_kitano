@@ -13,6 +13,19 @@
    ・ハンドルで音声を管理し、停止・一時停止・再開・ループ・音量・ピッチにも対応している
 */
 
+std::unique_ptr<SoundManager> SoundManager::sInstance_ = nullptr;
+
+SoundManager* SoundManager::GetInstance() {
+	if (sInstance_ == nullptr) {
+		sInstance_ = std::unique_ptr<SoundManager>(new SoundManager());
+	}
+	return sInstance_.get();
+}
+
+void SoundManager::Terminate() {
+	sInstance_.reset();
+}
+
 //==================================================
 // 終了：読み込んだ全音声データをまとめて解放
 SoundManager::~SoundManager() {

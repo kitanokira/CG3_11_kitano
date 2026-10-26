@@ -7,6 +7,8 @@
 
 #include<fstream>
 #include <wrl.h>
+#include<memory>
+#include<string>
 #include<vector>
 #include"Base/ComPtr.h"
 #include"SoundData.h"
@@ -29,8 +31,21 @@
 /// /// </remarks>
 class SoundManager {
 public:
-	SoundManager() = default;
-	~SoundManager();
+	static SoundManager* GetInstance();
+	// 終了処理(インスタンスを破棄する。Engine::Finalizeから呼ぶ)
+	static void Terminate();
+
+	// ---- ゲームから使う短い窓口(中身は、GetInstance()の同じ働きの関数を呼ぶだけ) ----
+	// 使い方: ゲーム開始前にLoadで読み込んでハンドルを受け取り、鳴らしたいときにそのハンドルをPlayに渡す
+	//   uint32_t se = SoundManager::Load(GetEngineResourcePath("sanpo.wav"));   // .wav / .mp3 が読める
+	//   SoundManager::Play(se, false, 0.3f);
+	static uint32_t Load(const std::string& filePath) { return GetInstance()->LoadWave(filePath); }
+	static void Play(uint32_t soundHandle, bool loopFlag = false, float volume = 1.0f, float pitch = 1.0f) {
+		GetInstance()->PlayWave(soundHandle, loopFlag, volume, pitch);
+	}
+	static void Stop(uint32_t soundHandle) { GetInstance()->StopWave(soundHandle); }
+	static void Pause(uint32_t soundHandle) { GetInstance()->PauseWave(soundHandle); }
+	static void Resume(uint32_t soundHandle) { GetInstance()->ResumeWave(soundHandle); }
 
 	/// <summary>
 	/// XAudio2エンジンとマスターボイスを作る。Media Foundationも起動する(Engine::Initializeから1回だけ呼ぶ)
@@ -77,6 +92,13 @@ public:
 	void ResumeWave(uint32_t soundHandle);
 
 private:
+	SoundManager() = default;
+	~SoundManager();
+	SoundManager(const SoundManager&) = delete;
+	SoundManager& operator=(const SoundManager&) = delete;
+	friend std::default_delete<SoundManager>;
+	static std::unique_ptr<SoundManager> sInstance_;
+
 	// XAudio2エンジン本体(COMオブジェクトなので、ComPtrで管理する)
 	ComPtr<IXAudio2> xAudio2_;
 	// マスターボイス = 全ての音の最終的な出力先。

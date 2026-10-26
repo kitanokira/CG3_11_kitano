@@ -74,7 +74,7 @@ public:
 			T game; // Initializeの後に作る。このスコープを抜けると、Finalizeより先に解放される
 			game.Start();
 
-			while (ProcessMessage()) {
+			while (ProcessMessage() && !game.IsEndRequest()) {
 				BeginFrame();
 				game.Update();
 				game.Draw();
@@ -100,30 +100,13 @@ public:
 	static void DrawSphere(const WorldTransform& worldTransform, const Camera& camera,
 		const Material* material = nullptr, int textureHandle = -1);
 
-	// ---- サウンド関連 ----
-	// 使い方: ゲーム開始前(Startなど)にLoadSoundで読み込んでハンドルを受け取り、鳴らしたいときにそのハンドルをPlayAudioに渡す
-	//   int se = Engine::LoadSound(GetEngineResourcePath("sanpo.wav"));   // .wav / .mp3 が読める
-	// 音声読み込み(重い処理なので、ゲーム中には呼ばないこと)。戻り値は、再生・停止などに使うハンドル
-	static int LoadSound(const std::string& filePath);
-	/// 音声再生(loopFlag:ループするか / volume:音量 0.0~1.0 / pitch:再生速度の倍率)
-	/// 同じ音がまだ鳴っている間は、何もしない(多重再生の防止)
-	static void PlayAudio(int soundHandle, bool loopFlag = false, float volume = 1.0f, float pitch = 1.0f);
-	// 音声停止(次のPlayAudioは、最初から鳴る)
-	static void StopAudio(int soundHandle);
-	// 一時停止(ResumeAudioとセットで使用。止めた位置から再開できる)
-	static void PauseAudio(int soundHandle);
-	// 一時停止から再開(PauseAudioとセットで使用)
-	static void ResumeAudio(int soundHandle);
-
 	// ---- ライト関連 ----
 	static void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
 private:
-	// エンジンが内部で隠し持つシステム
-	static SoundManager soundManager_;
-
 	// エンジンが内部で使い回す「描画の仕組み」
-	static Triangle* defaultTriangle_;
-	static Sphere* defaultSphere_;
+	// unique_ptrで所有する(Finalizeでresetして解放する)
+	static std::unique_ptr<Triangle> defaultTriangle_;
+	static std::unique_ptr<Sphere> defaultSphere_;
 
 	// ImGuiの管理(Engineだけが触るので、シングルトンではなくunique_ptrで所有する)
 	static std::unique_ptr<ImguiManager> imguiManager_;
