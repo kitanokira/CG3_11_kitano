@@ -55,6 +55,13 @@ public:
 	/// </summary>
 	void Draw();
 
+	/// <summary>
+    /// パーティクルグループを削除する(シーンのFinalizeで、自分が作ったグループを片付けるために使う)
+    /// 注意: SRVの番号は、SrvManagerにFreeがないので戻らない(将来の課題)
+    /// </summary>
+	void RemoveParticleGroup(const std::string& name);
+
+
 	// trueなら、板が常にカメラのほうを向く(ビルボード)
 	bool useBillboard_ = true;
 

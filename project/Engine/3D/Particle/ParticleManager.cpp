@@ -37,6 +37,12 @@ ParticleManager::Particle ParticleManager::MakeNewParticle(const Vector3& transl
 	return particle;
 }
 
+void ParticleManager::RemoveParticleGroup(const std::string& name) {
+	// 消す前に、GPUが使い終わっていること(PostDrawが毎フレームGPUを待つので、Updateの頭では安全)
+	particleGroups_.erase(name);
+}
+
+
 void ParticleManager::Initialize() {
 	auto* dx = DirectXCommon::GetInstance();
 
