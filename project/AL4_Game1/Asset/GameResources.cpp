@@ -22,6 +22,8 @@ void GameResources::LoadAll() {
 	textures_[TextureID::TitleHowTo] = Engine::LoadTexture("AL4_Game1/Resources/2D/title_howto.png");
 	textures_[TextureID::HowTo1] = Engine::LoadTexture("AL4_Game1/Resources/2D/howto_1.png");
 	textures_[TextureID::HowTo2] = Engine::LoadTexture("AL4_Game1/Resources/2D/howto_2.png");
+	textures_[TextureID::Sparkle] = Engine::LoadTexture("AL4_Game1/Resources/2D/sparkle.png");
+	textures_[TextureID::Dust] = Engine::LoadTexture("AL4_Game1/Resources/2D/dust.png");
 
 	// ===== モデル =====
 	ModelManager* modelManager = ModelManager::GetInstance();

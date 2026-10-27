@@ -3,7 +3,7 @@
 #include"../GameConfig.h"
 #include <algorithm>
 #include<cmath>
-
+#include"../Effect/GameEffect.h" 
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -47,6 +47,7 @@ void Player::Update() {
 	ImGui::DragFloat("DashSpeedScale", &dashSpeedScale_, 0.05f, 1.0f, 4.0f);
 	ImGui::DragFloat("DashDrainPerSecond", &dashDrainPerSecond_, 0.01f, 0.0f, 3.0f);
 	ImGui::DragFloat("GaugePerCatch", &gaugePerCatch_, 0.01f, 0.0f, 1.0f);
+	ImGui::DragFloat("DustInterval", &kDustInterval, 0.01f, 0.01f, 0.1f);
 	if (ImGui::Button("Fill Gauge")) {
 		dashGauge_ = 1.0f;   // 調整用: ゲージを満タンにする
 	}
@@ -81,6 +82,20 @@ void Player::Move() {
 		speed *= dashSpeedScale_;                                                 // 速くなる
 		dashGauge_ = std::clamp(dashGauge_ - dashDrainPerSecond_ * deltaTime, 0.0f, 1.0f);   // ゲージが減る(0 を下回らない)
 	}
+
+	//ホコリエフェクト
+	if (isDashing_ && isGrounded_) {
+		dustTimer_ += deltaTime;
+		if (dustTimer_ >= kDustInterval) {
+			dustTimer_ -= kDustInterval;
+			const Vector3 footPosition = body_->transform.translation_ - Vector3{ 0.0f, kBodyHalfSize_.y, 0.0f };
+			GameEffects::SpawnDust(footPosition);
+		}
+	}
+	else {
+		dustTimer_ = 0.0f;   // ダッシュをやめたら、数え直す(次に走り出した時、すぐ出る)
+	}
+
 
 	Vector3& pos = body_->transform.translation_;
 	pos.x += move * speed * deltaTime;

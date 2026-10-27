@@ -28,6 +28,9 @@ enum class TextureID {
 
 	HowTo1,     // 説明の1枚目: 操作(1280x720)
     HowTo2,     // 説明の2枚目: 遊び方(1280x720)
+
+	Sparkle,    //キラキラ(128x128)
+	Dust,       //煙(128x128)
 };
 
 enum class ModelID {

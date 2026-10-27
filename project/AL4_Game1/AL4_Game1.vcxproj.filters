@@ -37,6 +37,9 @@
     <Filter Include="Sky">
       <UniqueIdentifier>{d8a3a3a1-32ad-4b33-ab3f-9be09793cdbd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Effect">
+      <UniqueIdentifier>{01db6a1d-b4fc-41fa-b872-c6749429b759}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -101,6 +104,9 @@
     </ClCompile>
     <ClCompile Include="Sky\SkyDome.cpp">
       <Filter>Sky</Filter>
+    </ClCompile>
+    <ClCompile Include="Effect\GameEffect.cpp">
+      <Filter>Effect</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -184,6 +190,9 @@
     </ClInclude>
     <ClInclude Include="Sky\SkyDome.h">
       <Filter>Sky</Filter>
+    </ClInclude>
+    <ClInclude Include="Effect\GameEffect.h">
+      <Filter>Effect</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

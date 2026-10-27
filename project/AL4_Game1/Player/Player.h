@@ -90,6 +90,8 @@ private:
 	float dashSpeedScale_ = 1.8f;           // ダッシュ中の、移動の速さの倍率
 	float dashDrainPerSecond_ = 0.4f;       // ダッシュ中に、1秒で減るゲージの量
 	float gaugePerCatch_ = 0.15f;           // リンゴを1個受けたときに、増えるゲージの量
+    float kDustInterval = 0.1f;   // ホコリを出す間隔(秒)
+	float dustTimer_ = 0.0f;
 
 	Timer stunTimer_;   // 硬直の残り時間(Start 前は長さ 0 なので、硬直していない扱い)
 };
