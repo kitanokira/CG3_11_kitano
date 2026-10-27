@@ -12,5 +12,8 @@ void NormalApple::OnCaught(GameStats& stats) {
 }
 
 void NormalApple::OnLanded(GameStats& stats) {
+	if (stats.isFever) {
+		return;
+	}
 	stats.ResetCombo(); // 通常リンゴは、地面に落とすとコンボが切れる(仕様書)
 }
