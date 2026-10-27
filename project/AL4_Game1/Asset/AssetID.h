@@ -31,6 +31,7 @@ enum class TextureID {
 
 	Sparkle,    //キラキラ(128x128)
 	Dust,       //煙(128x128)
+	FeverFrame
 };
 
 enum class ModelID {

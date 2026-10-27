@@ -22,6 +22,12 @@ namespace {
 	constexpr float kBannerPopTime = 0.25f;   // 出た瞬間の「ぽん」と大きく出る時間(秒)
 	constexpr float kBannerPopScale = 0.5f;   // 出た瞬間に増える大きさ(0.5 = 1.5倍)
 
+	// フィーバーのふち取り
+	constexpr float kFeverFrameFadeIn = 0.3f;      // 出始めに、濃くなるまでの時間(秒)
+	constexpr float kFeverFrameFadeOut = 1.0f;     // 終わる前の、消えていく時間(秒)
+	constexpr float kFeverFramePulseSpeed = 5.0f;  // 脈打つ速さ(ラジアン/秒)
+	constexpr float kFeverFramePulseDepth = 0.25f; // 脈打つ幅(0.25 なら、濃さが 0.75 ~ 1.0 を往復する)
+
 	// 出てから elapsed 秒後の大きさ(最初は大きく、kBannerPopTime かけて、元の大きさへ)
 	float BannerScale(float elapsed) {
 		if (elapsed >= kBannerPopTime) {
@@ -126,6 +132,10 @@ void GameScene::Initialize() {
 	keyD_.SetPosition({ 755.0f, 636.0f });
 	keySpace_.Initialize(texture(TextureID::KeySpace), { 192.0f, 48.0f });
 	keySpace_.SetPosition({ 640.0f, 694.0f });
+
+	// フィーバーのふち取り: 画面いっぱい(1280x720)を、画面の中心に置く
+	feverFrame_.Initialize(texture(TextureID::FeverFrame), { 1280.0f, 720.0f });
+	feverFrame_.SetPosition({ 640.0f, 360.0f });
 
 	ChangeState(State::kCountdown);
 
@@ -233,6 +243,25 @@ void  GameScene::ChangeState(State next) {
 //=============================================
 // 描画
 void GameScene::Draw() {
+
+	if (stats_.isFever) {
+		// ・elapsed: フィーバーが始まってから、何秒たったか
+		// ・remaining: フィーバーが終わるまで、あと何秒か
+		const float remaining = feverTimer_.GetRemaining();
+		const float elapsed = GameConfig::kFeverTime - remaining;
+
+		// 濃さ = 出始めの増え方 × 終わり際の減り方 × 脈打ち
+		//   ・fadeIn: 0 → 1(出始めの kFeverFrameFadeIn 秒かけて)
+		//   ・fadeOut: 1 → 0(終わる前の kFeverFrameFadeOut 秒かけて)
+		//   ・pulse: (1 - kFeverFramePulseDepth) ~ 1.0 を、sin の波で往復する
+		const float fadeIn = std::clamp(elapsed / kFeverFrameFadeIn, 0.0f, 1.0f);
+		const float fadeOut = std::clamp(remaining / kFeverFrameFadeOut, 0.0f, 1.0f);
+		const float pulse = 1.0f - kFeverFramePulseDepth * 0.5f * (1.0f + std::sin(elapsed * kFeverFramePulseSpeed));
+
+		feverFrame_.SetColor({ 1.0f, 0.85f, 0.2f, fadeIn * fadeOut * pulse });   // 金色
+		feverFrame_.Draw();
+	}
+
 	// ----- 残り時間 -----
 	int remainingSeconds = 0;
 	switch (state_) {

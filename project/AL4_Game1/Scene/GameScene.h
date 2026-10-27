@@ -93,4 +93,6 @@ private:
 	UIImage keyA_;        // A(画面の下。左へ移動)
 	UIImage keyD_;        // D(画面の下。右へ移動)
 	UIImage keySpace_;    // SPACE(画面の下。ジャンプ)
+
+	UIImage feverFrame_;
 };
