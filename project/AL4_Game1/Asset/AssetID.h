@@ -56,8 +56,10 @@ enum class SoundID {
 	SE_Start,    // GO!(プレイ開始)
 	SE_Finish,   // FINISH
 	SE_Catch,    // リンゴを受けた
-	SE_Golden,   // 金のリンゴを受けた(フィーバー開始)
+	SE_Fever,        // 金のリンゴを受けた(フィーバー開始)
+	SE_SpawnGolden,  // 金のリンゴが出現した
 	SE_Rotten,   // 腐ったリンゴを受けた
+	SE_Warning,  // 残り時間が少ない(残り10秒から、1秒ごと)
 	SE_Stomp,    // リンゴを踏んだ
 	SE_Jump,     // ジャンプ
 };

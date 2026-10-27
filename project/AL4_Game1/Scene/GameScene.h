@@ -59,6 +59,8 @@ private:
 
 	//ゲームシーンのフェーズを表す
 	State state_ = State::kCountdown;
+	int lastWarningNumber_ = 0;     // 前のフレームで見せていた、残り時間の数字(切り替わりで警告音を鳴らすため)
+	int lastCountdownNumber_ = 0;   // 前のフレームで見せていた、カウントダウンの数字(切り替わりで音を鳴らすため)
 	Camera camera_;
 
 	std::unique_ptr<Player> player_;

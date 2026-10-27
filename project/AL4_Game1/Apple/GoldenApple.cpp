@@ -14,7 +14,6 @@ void GoldenApple::OnCaught(GameStats& stats) {
 
 void GoldenApple::OnLanded(GameStats& stats) {
 	if (stats.isFever) {
-		stats.ResetCombo();
 		return;
 	}
 	stats.ResetCombo();   // 落とすと、コンボが切れる

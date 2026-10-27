@@ -10,13 +10,16 @@ void GameAudio::LoadAll() {
 	sounds_[SoundID::BGM_Result] = Engine::LoadSound("AL4_Game1/Resources/Sound/BGM/resultBGM.mp3");
 
 	// ===== SE =====
-	// sounds_[SoundID::SE_Select] = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Select.wav");
-	// sounds_[SoundID::SE_Count]  = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Count.wav");
-	// sounds_[SoundID::SE_Start]  = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Start.wav");
-	// sounds_[SoundID::SE_Finish] = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Finish.wav");
-	// sounds_[SoundID::SE_Catch]  = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Catch.wav");
-	// sounds_[SoundID::SE_Golden] = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Golden.wav");
-	// sounds_[SoundID::SE_Rotten] = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Rotten.wav");
+	sounds_[SoundID::SE_Select]      = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_Select.mp3");
+	sounds_[SoundID::SE_Count]       = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_Count.mp3");
+	sounds_[SoundID::SE_Start]       = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_Start.mp3");
+	sounds_[SoundID::SE_Finish]      = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_Finish.mp3");
+	sounds_[SoundID::SE_Catch]       = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_Catch.mp3");
+	sounds_[SoundID::SE_Fever]       = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_Fever.mp3");
+	sounds_[SoundID::SE_SpawnGolden] = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_SpwanGolden.mp3");
+	sounds_[SoundID::SE_Rotten]      = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_Rotten.mp3");
+	sounds_[SoundID::SE_Warning]     = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/SE_Warning.mp3");
+	// SE_Stomp、SE_Jump は、素材ができてから
 	// sounds_[SoundID::SE_Stomp]  = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Stomp.wav");
 	// sounds_[SoundID::SE_Jump]   = Engine::LoadSound("AL4_Game1/Resources/Sound/SE/Jump.wav");
 }

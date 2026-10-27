@@ -53,7 +53,7 @@ void  ResultScene::Initialize() {
 	titleImage_.Initialize(static_cast<uint32_t>(GameResources::GetTexture(TextureID::ToTitle)), { 320.0f, 80.0f });
 	titleImage_.SetPosition({ 860.0f, 540.0f });
 
-	GameAudio::PlayBGM(SoundID::BGM_Result);
+	GameAudio::PlayBGM(SoundID::BGM_Result,0.7f);
 }
 
 
@@ -84,15 +84,22 @@ void ResultScene::Update() {
 		// 選ぶ(左・上・A・W で左の項目へ、右・下・D・S で右の項目へ)
 		if (Input::IsKeyTrigger(DIK_LEFT) || Input::IsKeyTrigger(DIK_UP) ||
 			Input::IsKeyTrigger(DIK_A) || Input::IsKeyTrigger(DIK_W)) {
+			if (selected_ != MenuItem::kRestart) {
+				GameAudio::PlaySE(SoundID::SE_Select);   // 項目が変わった時だけ鳴らす
+			}
 			selected_ = MenuItem::kRestart;
 		}
 		if (Input::IsKeyTrigger(DIK_RIGHT) || Input::IsKeyTrigger(DIK_DOWN) ||
 			Input::IsKeyTrigger(DIK_D) || Input::IsKeyTrigger(DIK_S)) {
+			if (selected_ != MenuItem::kToTitle) {
+				GameAudio::PlaySE(SoundID::SE_Select);
+			}
 			selected_ = MenuItem::kToTitle;
 		}
 
 		// 決める(SPACE か ENTER)。選んでいる項目の行き先へ進む
 		if (Input::IsKeyTrigger(DIK_SPACE) || Input::IsKeyTrigger(DIK_RETURN)) {
+			GameAudio::PlaySE(SoundID::SE_Select);
 			nextScene_ = (selected_ == MenuItem::kRestart) ? SceneID::kGame : SceneID::kTitle;
 			finished_ = true;
 		}

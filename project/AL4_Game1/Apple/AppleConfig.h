@@ -5,12 +5,12 @@ namespace AppleConfig {
 
 	// ── 共通 ──
 	// ── 難易度(プレイ時間の進みに合わせて、開始値 → 終了値へ変わる) ──
-	constexpr float kSpawnIntervalStart = 1.2f;   // 出現の間隔(秒)
-	constexpr float kSpawnIntervalEnd = 0.8f;
+	constexpr float kSpawnIntervalStart = 1.5f;   // 出現の間隔(秒)
+	constexpr float kSpawnIntervalEnd = 1.0f;
 	constexpr float kFallSpeedStart = 2.5f;   // 落下の速さ
 	constexpr float kFallSpeedEnd = 3.5f;
 	constexpr float kRottenRateStart = 0.2f;   // 腐ったリンゴの割合
-	constexpr float kRottenRateEnd = 0.3f;
+	constexpr float kRottenRateEnd = 0.25f;
 
 	constexpr float kSpawnY = 7.5f;         // 出現する高さ    
 	constexpr float kRadius = 0.5f;        // 当たり判定(球)の半径。見た目の大きさにも使う

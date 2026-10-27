@@ -139,7 +139,7 @@ void GameScene::Initialize() {
 
 	ChangeState(State::kCountdown);
 
-	GameAudio::PlayBGM(SoundID::BGM_Play);
+	GameAudio::PlayBGM(SoundID::BGM_Play,0.7f);
 }
 
 void GameScene::Update() {
@@ -160,6 +160,7 @@ void GameScene::Update() {
 		stats_.feverRequested = false;
 		stats_.isFever = true;
 		feverTimer_.Start(GameConfig::kFeverTime);
+		GameAudio::PlaySE(SoundID::SE_Fever);
 	}
 
 	// フィーバー中の更新
@@ -190,6 +191,15 @@ void GameScene::Update() {
 void GameScene::UpdateCountdown([[maybe_unused]] float deltaTime) {
 	stateTimer_.Update(deltaTime);
 
+	// 3、2、1 の数字が切り替わった瞬間だけ、音を鳴らす
+	//   ・number: いま見せている数字(2.3秒 → 3)
+	//   ・lastCountdownNumber_: 前のフレームの数字(同じ数字の間は、鳴らさない)
+	const int number = static_cast<int>(std::ceil(stateTimer_.GetRemaining()));
+	if (number >= 1 && number != lastCountdownNumber_) {
+		GameAudio::PlaySE(SoundID::SE_Count,1.5f);
+	}
+	lastCountdownNumber_ = number;
+
 	// カウントダウンが終わったら、プレイ中に切り替える
 	if (stateTimer_.IsFinished()) {
 		ChangeState(State::kPlaying);
@@ -205,15 +215,31 @@ void GameScene::UpdatePlaying(float deltaTime) {
 	for (const auto& event : appleManager_.TakeCaughtEvents()) {
 		scorePopups_.Spawn(event.position, event.score, camera_);
 		player_->OnCatchApple();   // ダッシュのゲージが増える
+
+		// 金リンゴ(フィーバー開始)は、専用の音を鳴らすので、ここでは鳴らさない
+		if (!stats_.feverRequested) {
+			GameAudio::PlaySE(SoundID::SE_Catch,1.5f);
+		}
 	}
 
 	if (stats_.stunRequested) {                      // 腐ったリンゴを受けた
 		stats_.stunRequested = false;                // 伝えたので下ろす
 		player_->Stun(AppleConfig::kStunTime);
+		GameAudio::PlaySE(SoundID::SE_Rotten,1.2f);
 	}
 
 	// プレイ時間のカウントダウン
 	stateTimer_.Update(deltaTime);
+
+	// 残り時間が少ない間(kWarningSeconds 秒以下)、数字が切り替わった瞬間だけ、警告音を鳴らす
+	//   ・number: 画面に見せている、残り秒数(切り上げ。残り 9.3秒 → 10)
+	//   ・lastWarningNumber_: 前のフレームの数字(同じ数字の間は、鳴らさない)
+	const int number = static_cast<int>(std::ceil(stateTimer_.GetRemaining()));
+	if (number >= 1 && number <= kWarningSeconds && number != lastWarningNumber_) {
+		GameAudio::PlaySE(SoundID::SE_Warning);
+	}
+	lastWarningNumber_ = number;
+
 	if (stateTimer_.IsFinished()) {
 		ChangeState(State::kFinish);
 	}
@@ -235,8 +261,8 @@ void  GameScene::ChangeState(State next) {
 	state_ = next;
 	switch (next) {// 状態が変わった瞬間にタイマーをセットする
 	case State::kCountdown: stateTimer_.Start(GameConfig::kCountdownTime); break;
-	case State::kPlaying:   stateTimer_.Start(GameConfig::kPlayTime);      break;
-	case State::kFinish:    stateTimer_.Start(GameConfig::kFinishTime);    break;
+	case State::kPlaying:   stateTimer_.Start(GameConfig::kPlayTime);   GameAudio::PlaySE(SoundID::SE_Start,1.5f);  break;
+	case State::kFinish:    stateTimer_.Start(GameConfig::kFinishTime); GameAudio::PlaySE(SoundID::SE_Finish,1.5f); break;
 	}
 }
 

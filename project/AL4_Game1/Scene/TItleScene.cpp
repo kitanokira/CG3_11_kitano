@@ -44,7 +44,7 @@ void TitleScene::Initialize() {
 	howToPage2_.Initialize(static_cast<uint32_t>(GameResources::GetTexture(TextureID::HowTo2)), { 1280.0f, 720.0f });
 	howToPage2_.SetPosition({ 640.0f, 360.0f });
 
-	GameAudio::PlayBGM(SoundID::BGM_Title);
+	GameAudio::PlayBGM(SoundID::BGM_Title,0.7f);
 }
 
 void TitleScene::Update() {
@@ -56,15 +56,19 @@ void TitleScene::Update() {
 
 		if (Input::IsKeyTrigger(DIK_R)) {
 			howToPage_ = 0;                          // タイトルへ戻る
+			GameAudio::PlaySE(SoundID::SE_Select);
 		}
 		else if (howToPage_ == 1 && (confirm || next)) {
 			howToPage_ = 2;                          // 1枚目 → 2枚目
+			GameAudio::PlaySE(SoundID::SE_Select);
 		}
 		else if (howToPage_ == 2 && back) {
 			howToPage_ = 1;                          // 2枚目 → 1枚目
+			GameAudio::PlaySE(SoundID::SE_Select);
 		}
 		else if (howToPage_ == 2 && confirm) {
 			howToPage_ = 0;                          // 2枚目の最後で決定 → タイトルへ
+			GameAudio::PlaySE(SoundID::SE_Select);
 		}
 
 		camera_.Update();
@@ -80,15 +84,23 @@ void TitleScene::Update() {
 	menuTime_ += TimeManager::GetDeltaTime();
 
 	// 選ぶ(上・W で上の項目へ、下・S で下の項目へ)
+	// 項目が変わった時だけ、選択音を鳴らす
 	if (Input::IsKeyTrigger(DIK_UP) || Input::IsKeyTrigger(DIK_W)) {
+		if (selected_ != MenuItem::kStart) {
+			GameAudio::PlaySE(SoundID::SE_Select);
+		}
 		selected_ = MenuItem::kStart;
 	}
 	if (Input::IsKeyTrigger(DIK_DOWN) || Input::IsKeyTrigger(DIK_S)) {
+		if (selected_ != MenuItem::kHowTo) {
+			GameAudio::PlaySE(SoundID::SE_Select);
+		}
 		selected_ = MenuItem::kHowTo;
 	}
 
-	// 決める(SPACE か ENTER)
+	// 決める(SPACE か ENTER): どちらの項目でも、決定音を鳴らす
 	if (Input::IsKeyTrigger(DIK_SPACE) || Input::IsKeyTrigger(DIK_RETURN)) {
+		GameAudio::PlaySE(SoundID::SE_Select);
 		if (selected_ == MenuItem::kStart) {
 			nextScene_ = SceneID::kGame;
 			finished_ = true;

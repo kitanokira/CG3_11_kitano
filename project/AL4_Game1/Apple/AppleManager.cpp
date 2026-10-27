@@ -5,6 +5,7 @@
 #include"RottenApple.h"
 #include"GoldenApple.h"
 #include"../Asset/GameResources.h"
+#include"../Asset/GameAudio.h"
 #include <algorithm>
 #include <cmath>
 
@@ -109,6 +110,7 @@ void AppleManager::SpawnGold(float difficulty) {
 	std::unique_ptr<BaseApple> apple = std::make_unique<GoldenApple>(goldenModel_, position);
 	apple->SetFallSpeed(std::lerp(AppleConfig::kFallSpeedStart, AppleConfig::kFallSpeedEnd, difficulty));
 	apples_.push_back(std::move(apple));
+	GameAudio::PlaySE(SoundID::SE_SpawnGolden,2.5f);
 }
 
 std::vector<AppleManager::CaughtEvent> AppleManager::TakeCaughtEvents() {
