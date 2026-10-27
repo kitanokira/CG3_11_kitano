@@ -24,15 +24,30 @@ void ParticleManager::Terminate() {
 	sInstance_.reset();
 }
 
-ParticleManager::Particle ParticleManager::MakeNewParticle(const Vector3& translate) {
+ParticleManager::Particle ParticleManager::MakeNewParticle(const Vector3& translate, const EmitParams& params) {
 
 	Particle particle;
-	particle.transform.scale = { 1.0f, 1.0f, 1.0f };
+	//大きさ: scaleMin ~ scaleMax のランダムな値。縦・横・奥行きは、同じ値にそろえる
+	const float scale = Random::Range(params.scaleMin, params.scaleMax);
+	particle.startScale = scale;
+	particle.transform.scale = { scale, scale, scale };
+
 	particle.transform.rotate = { 0.0f, 0.0f, Random::Range(-std::numbers::pi_v<float>, std::numbers::pi_v<float>) };
-	particle.transform.translate = translate + Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
-	particle.velocity = Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
-	particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
-	particle.lifeTime = Random::Range(10.0f, 11.0f);
+	particle.transform.translate = translate + Random::RangeVector3(params.offsetMin, params.offsetMax);
+
+	particle.velocity = Random::RangeVector3(params.velocityMin, params.velocityMax);
+	particle.acceleration = params.acceleration;
+	particle.endScaleRatio = params.endScaleRatio;
+
+	//色: ランダム指定ならこれまでどおり。そうでなければ、渡された色を使う
+	if (params.randomColor) {
+		particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
+	}
+	else {
+		particle.color = params.color;
+	}
+
+	particle.lifeTime = Random::Range(params.lifeMin, params.lifeMax);
 	particle.currentTime = 0.0f;
 	return particle;
 }
@@ -95,13 +110,18 @@ void ParticleManager::CreateParticleGroup(const std::string& name, const std::st
 }
 
 void ParticleManager::Emit(const std::string& name, const Vector3& position, uint32_t count) {
+	// 性質を指定しない時は、初期値(これまでと同じ動き)で発生させる
+	Emit(name, position, count, EmitParams{});
+}
+
+void ParticleManager::Emit(const std::string& name, const Vector3& position, uint32_t count, const EmitParams& params) {
 	const auto it = particleGroups_.find(name);
 	assert(it != particleGroups_.end() && "未登録のパーティクルグループ名。先にCreateParticleGroupを呼ぶこと");
 	if (it == particleGroups_.end()) {
 		return;
 	}
 	for (uint32_t i = 0; i < count; ++i) {
-		it->second.particles.push_back(MakeNewParticle(position));
+		it->second.particles.push_back(MakeNewParticle(position, params));
 	}
 }
 
@@ -144,8 +164,16 @@ void ParticleManager::Update(float deltaTime) {
 			}
 
 			// 動かす・経過時間を加算する
+			particle.velocity += particle.acceleration * deltaTime;
 			particle.transform.translate += particle.velocity * deltaTime;
 			particle.currentTime += deltaTime;
+
+			// 大きさを、寿命に合わせて変える
+			// progress: 0.0(生まれた時)~ 1.0(消える時)
+			// 大きさの割合: 1.0 から endScaleRatio へ、まっすぐ変わる
+			const float progress = std::clamp(particle.currentTime / particle.lifeTime, 0.0f, 1.0f);
+			const float scale = particle.startScale * (1.0f + (particle.endScaleRatio - 1.0f) * progress);
+			particle.transform.scale = { scale, scale, scale };
 
 			if (group.numInstance < kMaxInstance) {
 				const float alpha = std::clamp(1.0f - (particle.currentTime / particle.lifeTime), 0.0f, 1.0f);

@@ -29,6 +29,29 @@ public:
 	// 1グループで描ける最大数(バッファの大きさ)。足りなければ増やすだけでよい
 	static constexpr uint32_t kMaxInstance = 1024;
 
+	// 粒1つを作る時の性質(Emit に渡す)。初期値は、これまでの動きと同じ
+	struct EmitParams {
+		//大きさ: min ~ max の間でランダム
+		float scaleMin = 1.0f;
+		float scaleMax = 1.0f;
+		//寿命(秒): min ~ max の間でランダム
+		float lifeMin = 10.0f;
+		float lifeMax = 11.0f;
+		//発生位置のずれ: 基準位置に、min ~ max の間のランダムな値を足す(軸ごと)
+		Vector3 offsetMin{ -1.0f, -1.0f, -1.0f };
+		Vector3 offsetMax{ 1.0f, 1.0f, 1.0f };
+		//最初の速度: min ~ max の間でランダム(軸ごと)
+		Vector3 velocityMin{ -1.0f, -1.0f, -1.0f };
+		Vector3 velocityMax{ 1.0f, 1.0f, 1.0f };
+		//毎秒、速度に足す値(下へ落とす、上へ浮かせる、など)。初期値は、動かさない
+		Vector3 acceleration{ 0.0f, 0.0f, 0.0f };
+		//色: randomColor が true なら、粒ごとにランダムな色(これまでの動き)。false なら、color を使う
+		bool randomColor = true;
+		Vector4 color{ 1.0f, 1.0f, 1.0f, 1.0f };
+		//寿命の終わりでの、大きさの割合(1.0: 変わらない、0.0: 消える時に、大きさが 0 になる)
+		float endScaleRatio = 1.0f;
+	};
+
 	/// <summary>
 	/// 板ポリの頂点バッファを作る(Engine::Initializeで、1回だけ呼ぶ)
 	/// </summary>
@@ -44,6 +67,7 @@ public:
 	/// 指定したグループに、粒をcount個発生させる(positionは基準位置。そこからランダムにずらす)
 	/// </summary>
 	void Emit(const std::string& name, const Vector3& position, uint32_t count);
+	void Emit(const std::string& name, const Vector3& position, uint32_t count, const EmitParams& params);
 
 	/// <summary>
 	/// 全グループの粒を動かし、GPU用バッファに詰める(Engine::EndFrameから呼ばれる)
@@ -84,6 +108,10 @@ private:
 		Vector4 color;         // 色(aは寿命で上書きする)
 		float lifeTime;        // 生きていられる時間(秒)
 		float currentTime;     // 生まれてからの経過時間(秒)
+
+		Vector3 acceleration;  // 毎秒、速度に足す値
+		float startScale;      // 生まれた時の大きさ
+		float endScaleRatio;   // 寿命の終わりでの、大きさの割合
 	};
 
 	// GPUに渡す、粒1個ぶんのデータ。Particle.VS.hlslのParticleForGPUと同じ並び
@@ -91,6 +119,7 @@ private:
 		Matrix4x4 world;
 		Vector4 color;
 	};
+
 	static_assert(sizeof(ParticleForGPU) == 80, "Particle.VS.hlslのParticleForGPUと大きさが違う");
 
 	// テクスチャ1枚ぶんの、粒のまとまり
@@ -105,7 +134,7 @@ private:
 	};
 
 	// 粒を1つ作る(translateは、発生場所の基準位置。そこからランダムにずらす)
-	static Particle MakeNewParticle(const Vector3& translate);
+	static Particle MakeNewParticle(const Vector3& translate, const EmitParams& params);
 
 	// グループ名をキーにして、複数のグループを持つ
 	std::unordered_map<std::string, ParticleGroup> particleGroups_;
