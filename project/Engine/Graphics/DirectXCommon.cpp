@@ -414,6 +414,14 @@ void DirectXCommon::WaitForGPU() {
 	}
 }
 
+UINT64 DirectXCommon::GetCompletedFenceValue() const {
+	return fence_->GetCompletedValue();
+}
+
+UINT64 DirectXCommon::GetNextFenceValue() const {
+	return fenceValue_+1;
+}
+
 //================================================================
 //Get関数
 

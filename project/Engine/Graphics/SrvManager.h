@@ -1,6 +1,8 @@
 #pragma once
 #include <d3d12.h>
 #include <cstdint>
+#include<vector>
+#include<deque>
 #include <memory>
 #include "Base/ComPtr.h"
 
@@ -32,6 +34,11 @@ public:
 
 	// 空き番号を1つ確保して返す(0番から順に配る)
 	uint32_t Allocate();
+
+	// 番号を返す GPUが使い終わってから、空きに戻る)
+	void Free(uint32_t index);
+	// ImGui用。デスクリプタハンドルから番号を逆算して、Free(index)と同じ処理をする
+	void Free(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle);
 
 	// まだ確保できるか(ヒープに空きがあるか)
 	bool CanAllocate() const;
@@ -72,7 +79,7 @@ private:
 	friend std::default_delete<SrvManager>;
 
 	// SRVヒープの大きさ(ディスクリプタの数)。足りなくなったら、ここを増やすだけでよい
-	static constexpr uint32_t kMaxSRVCount = 256;
+	static constexpr uint32_t kMaxSRVCount = 12;
 
 	// SRV用のヒープ。SRVはShader内から触るものなので、ShaderVisibleはtrue
 	ComPtr<ID3D12DescriptorHeap> descriptorHeap_;
@@ -80,6 +87,17 @@ private:
 	// デスクリプタ1個分のサイズ(Initializeで取得して保存する)
 	uint32_t descriptorSize_ = 0;
 
-	// 次に配るSRVの番号 ImGuiも、他と同じくAllocateで確保する
-	uint32_t useIndex_ = 0;
+	// GPUの完了待ちの番号(「この値を超えたら再利用してよい」という付箋つき)
+	struct PendingFree {
+		uint32_t index;
+		uint64_t fenceValue;
+	};
+
+	// 完了済みのものを、保留リストから空きリストへ移す
+	void ProcessPendingFrees();
+	
+	uint32_t useIndex_ = 0;                  // 次に配るSRVの番号
+	std::vector<uint32_t> freeIndices_;      // 再利用できる番号(後ろから取り出す)
+	std::deque<PendingFree> pendingFrees_;   // 完了待ちの番号(古い順に並ぶ)
+	std::vector<bool> allocated_;            // 番号ごとの「使用中」フラグ(二重Freeを見つける用)
 };

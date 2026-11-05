@@ -39,6 +39,10 @@ public:
 
 	void WaitForGPU();//GPUが仕事を終えるのを待つ
 
+	// フェンスの値を読む窓口(SrvManagerの遅延Freeが使う。読むだけで、書き換えはできない)
+	UINT64 GetCompletedFenceValue() const;// GPUが、ここまで終わらせたという値
+	UINT64 GetNextFenceValue() const;     // 次にWaitForGPUが打つSignalの値
+
 	const ComPtr<ID3D12GraphicsCommandList> GetCommandList() const;
 
 	//ロード専用コマンドリストを渡す(テクスチャ転送用)

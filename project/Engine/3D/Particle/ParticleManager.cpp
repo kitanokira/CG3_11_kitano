@@ -81,16 +81,25 @@ void ParticleManager::CreateParticleGroup(const std::string& name, const std::st
 
 	// SRVは、SrvManagerから空き番号をもらう(グループごとに、1個ずつ使う)
 	auto* srvManager = SrvManager::GetInstance();
-	const uint32_t srvIndex = srvManager->Allocate();
+	group.srvIndex = srvManager->Allocate();
 	srvManager->CreateSRVforStructuredBuffer(
-		srvIndex, group.instancingResource.Get(), kMaxInstance, sizeof(ParticleForGPU));
-	group.instancingSrvHandleGPU = srvManager->GetGPUDescriptorHandle(srvIndex);
+		group.srvIndex, group.instancingResource.Get(), kMaxInstance, sizeof(ParticleForGPU));
+	group.instancingSrvHandleGPU = srvManager->GetGPUDescriptorHandle(group.srvIndex);
 
 }
 
 void ParticleManager::RemoveParticleGroup(const std::string& name) {
+	const auto it = particleGroups_.find(name);
+	if (it == particleGroups_.end()) {
+		return;   // 無い名前なら、何もしない
+	}
+
+	// SRVの番号を返す(GPUが使い終わるまで、SrvManager側で再利用を待ってくれる)
+	SrvManager::GetInstance()->Free(it->second.srvIndex);
+
+	// 粒の配列(instancingResource)は、ここで即座に解放される
 	// 消す前に、GPUが使い終わっていること(PostDrawが毎フレームGPUを待つので、Updateの頭では安全)
-	particleGroups_.erase(name);
+	particleGroups_.erase(it);
 }
 
 void ParticleManager::Emit(const std::string& name, const Vector3& position, uint32_t count) {

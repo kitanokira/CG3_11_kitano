@@ -42,7 +42,7 @@ public:
 
 	/// <summary>
 	/// パーティクルグループを削除する(シーンのFinalizeで、自分が作ったグループを片付けるために使う)
-	/// 注意: SRVの番号は、SrvManagerにFreeがないので戻らない(将来の課題)
+	/// SRVの番号は、SrvManager::Freeで返す(GPUが使い終わるまで、再利用は遅れる)
 	/// </summary>
 	void RemoveParticleGroup(const std::string& name);
 
@@ -108,6 +108,7 @@ private:
 		std::list<Particle> particles;                            // 生きている粒
 		ComPtr<ID3D12Resource> instancingResource;                // 粒の配列(Upload Heap。Mapしたまま持つ)
 		ParticleForGPU* instancingData = nullptr;                 // 書き込み用のポインタ
+		uint32_t srvIndex = 0;                                    // SrvManagerから確保したSRVの番号(グループを消すときに、Freeで返す)
 		D3D12_GPU_DESCRIPTOR_HANDLE instancingSrvHandleGPU{};     // 粒の配列を指すSRV(VertexShaderのt0)
 		uint32_t numInstance = 0;                                 // 今フレーム描く数
 	};

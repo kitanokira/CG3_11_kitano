@@ -49,6 +49,11 @@ void GamePlayScene::Update() {
 	if (Input::IsKeyTrigger(DIK_5)) { SoundManager::Play(bgmHandle_, true, soundVolume_); }
 	if (Input::IsKeyTrigger(DIK_6)) { SoundManager::Stop(bgmHandle_); }
 
+	// 確認用(あとで消す): BACKSPACE で Title に戻る
+	if (Input::IsKeyTrigger(DIK_BACK)) {
+		SceneManager::GetInstance()->ChangeScene("TITLE");
+	}
+
 #ifdef USE_IMGUI
 	//デバックカメラ
 	if (Input::IsKeyTrigger(DIK_SPACE)) {

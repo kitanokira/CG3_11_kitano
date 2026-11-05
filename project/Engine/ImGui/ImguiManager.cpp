@@ -35,9 +35,10 @@ void ImguiManager::Initialize(WinApp* winApp, [[maybe_unused]] DirectXCommon* dx
 			*outGpuHandle = srvManager->GetGPUDescriptorHandle(index);
 		};
 
-	// SRVの解放用関数:SrvManagerに解放機能を作っていないため、ここでは何もしない
+	// SRVの解放用関数:ImGuiが「席を返す」と言ったら、SrvManagerに返す(ハンドルから番号を逆算する)
 	initInfo.SrvDescriptorFreeFn = [](ImGui_ImplDX12_InitInfo*,
-		D3D12_CPU_DESCRIPTOR_HANDLE, D3D12_GPU_DESCRIPTOR_HANDLE) {
+		D3D12_CPU_DESCRIPTOR_HANDLE, D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle) {
+			SrvManager::GetInstance()->Free(gpuHandle);
 		};
 
 	// DirectX12用の初期化を行う

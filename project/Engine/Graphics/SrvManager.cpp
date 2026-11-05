@@ -25,6 +25,9 @@ void SrvManager::Initialize() {
 
 	// デスクリプタ1個分のサイズを取得しておく
 	descriptorSize_ = dx->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+
+	// 空き番号の管理用配列を初期化する
+	allocated_.assign(kMaxSRVCount, false);
 }
 
 //===================================================
@@ -38,15 +41,50 @@ void SrvManager::PreDraw() {
 //===================================================
 // 空き番号の確保
 uint32_t SrvManager::Allocate() {
-	// ヒープの大きさを超えたら、ここで止める(超えると、メモリの外に書いてしまうため)
-	assert(CanAllocate() && "SRVヒープが一杯です。kMaxSRVCountを増やしてください");
 
-	// 今の番号を返してから、次の番号に進める
-	return useIndex_++;
+	//完了済みの保留を、空きリストへ移す
+	ProcessPendingFrees();
+
+	uint32_t index = 0;
+	if (!freeIndices_.empty()) {
+		//空きリストがあれば、そこから取る
+		index = freeIndices_.back();
+		freeIndices_.pop_back();
+	}
+	else {
+		//なければ、今まで通り新しい番号を配る
+		assert(useIndex_ < kMaxSRVCount && "SRVヒープが一杯です。kMaxSRVCountを増やしてください");
+		index = useIndex_++;
+	}
+
+	allocated_[index] = true;
+	return index;
+}
+
+//=================================================
+// 番号の解放(Free)
+void SrvManager::Free(uint32_t index) {
+	assert(index < kMaxSRVCount);
+	assert(allocated_[index] && "二重Free、または確保していない番号です");
+
+	allocated_[index] = false;   // ここで「持ち主がいない」にしておく(二重Freeを、保留中でも検出する)
+	pendingFrees_.push_back({ index, DirectXCommon::GetInstance()->GetNextFenceValue() });
+}
+
+void SrvManager::Free(D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle) {
+	const UINT64 heapStart = descriptorHeap_->GetGPUDescriptorHandleForHeapStart().ptr;//0番の枠の場所
+	assert(gpuHandle.ptr >= heapStart);
+
+	const UINT64 offset = gpuHandle.ptr - heapStart;//先頭からの距離を出す
+	assert(offset % descriptorSize_ == 0);   // 割り切れない = このヒープのハンドルではない
+
+	Free(static_cast<uint32_t>(offset / descriptorSize_));
 }
 
 bool SrvManager::CanAllocate() const {
-	return useIndex_ < kMaxSRVCount;
+	// 空きリストにあるか、新しい番号が残っていれば確保できる
+	// (保留中のものは、GPUの完了確認が要るので、ここでは数えない)
+	return !freeIndices_.empty() || useIndex_ < kMaxSRVCount;
 }
 
 //===================================================
@@ -102,4 +140,15 @@ void SrvManager::CreateSRVforStructuredBuffer(uint32_t srvIndex, ID3D12Resource*
 // SRVヒープそのものを返す
 ID3D12DescriptorHeap* SrvManager::GetDescriptorHeap() const {
 	return descriptorHeap_.Get();
+}
+
+//===================================================
+//完了済みのものを飽きリストに移す。
+void SrvManager::ProcessPendingFrees() {
+	const uint64_t completed = DirectXCommon::GetInstance()->GetCompletedFenceValue();
+
+	while (!pendingFrees_.empty() && pendingFrees_.front().fenceValue <= completed) {
+		freeIndices_.push_back(pendingFrees_.front().index);
+		pendingFrees_.pop_front();
+	}
 }
