@@ -79,7 +79,7 @@ private:
 	friend std::default_delete<SrvManager>;
 
 	// SRVヒープの大きさ(ディスクリプタの数)。足りなくなったら、ここを増やすだけでよい
-	static constexpr uint32_t kMaxSRVCount = 12;
+	static constexpr uint32_t kMaxSRVCount = 256;
 
 	// SRV用のヒープ。SRVはShader内から触るものなので、ShaderVisibleはtrue
 	ComPtr<ID3D12DescriptorHeap> descriptorHeap_;
