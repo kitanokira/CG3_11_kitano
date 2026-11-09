@@ -87,6 +87,12 @@
     <ClCompile Include="Graphics\DirectXCommon.cpp" />
     <ClCompile Include="Light\LightManager.cpp" />
     <ClCompile Include="Graphics\PipelineManager.cpp" />
+    <ClCompile Include="Graphics\Pipeline\RootSignatureBuilder.cpp" />
+    <ClCompile Include="Graphics\Pipeline\GraphicsPipeline.cpp" />
+    <ClCompile Include="Graphics\Pipeline\Definitions\Object3DPipeline.cpp" />
+    <ClCompile Include="Graphics\Pipeline\Definitions\SpritePipeline.cpp" />
+    <ClCompile Include="Graphics\Pipeline\Definitions\PrimitivePipeline.cpp" />
+    <ClCompile Include="Graphics\Pipeline\Definitions\ParticlePipeline.cpp" />
     <ClCompile Include="Audio\SoundManager.cpp" />
     <ClCompile Include="Collision\Collision.cpp" />
     <ClCompile Include="Collision\CollisionDebug.cpp" />
@@ -135,6 +141,11 @@
     <ClInclude Include="Graphics\DirectXCommon.h" />
     <ClInclude Include="Light\LightManager.h" />
     <ClInclude Include="Graphics\PipelineManager.h" />
+    <ClInclude Include="Graphics\Pipeline\BlendMode.h" />
+    <ClInclude Include="Graphics\Pipeline\RootSignatureBuilder.h" />
+    <ClInclude Include="Graphics\Pipeline\PipelineDesc.h" />
+    <ClInclude Include="Graphics\Pipeline\GraphicsPipeline.h" />
+    <ClInclude Include="Graphics\Pipeline\PipelineDefinitions.h" />
     <ClInclude Include="Audio\SoundData.h" />
     <ClInclude Include="Audio\SoundManager.h" />
     <ClInclude Include="Collision\Collision.h" />

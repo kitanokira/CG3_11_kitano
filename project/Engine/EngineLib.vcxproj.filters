@@ -31,6 +31,12 @@
     <Filter Include="Graphics">
       <UniqueIdentifier>{80457d43-aea9-d5c1-f30a-e84abcb717b8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Graphics\Pipeline">
+      <UniqueIdentifier>{6579b407-896f-42fe-9318-f712426f9d0d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Graphics\Pipeline\Definitions">
+      <UniqueIdentifier>{f50a77b3-7806-4802-a688-0c359fbfffa0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ImGui">
       <UniqueIdentifier>{96541b6e-66b0-9f70-f0ef-8f96b44765ea}</UniqueIdentifier>
     </Filter>
@@ -134,6 +140,24 @@
     </ClCompile>
     <ClCompile Include="Graphics\PipelineManager.cpp">
       <Filter>Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Pipeline\RootSignatureBuilder.cpp">
+      <Filter>Graphics\Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Pipeline\GraphicsPipeline.cpp">
+      <Filter>Graphics\Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Pipeline\Definitions\Object3DPipeline.cpp">
+      <Filter>Graphics\Pipeline\Definitions</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Pipeline\Definitions\SpritePipeline.cpp">
+      <Filter>Graphics\Pipeline\Definitions</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Pipeline\Definitions\PrimitivePipeline.cpp">
+      <Filter>Graphics\Pipeline\Definitions</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Pipeline\Definitions\ParticlePipeline.cpp">
+      <Filter>Graphics\Pipeline\Definitions</Filter>
     </ClCompile>
     <ClCompile Include="Audio\SoundManager.cpp">
       <Filter>Audio</Filter>
@@ -268,6 +292,21 @@
     </ClInclude>
     <ClInclude Include="Graphics\PipelineManager.h">
       <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Pipeline\BlendMode.h">
+      <Filter>Graphics\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Pipeline\RootSignatureBuilder.h">
+      <Filter>Graphics\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Pipeline\PipelineDesc.h">
+      <Filter>Graphics\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Pipeline\GraphicsPipeline.h">
+      <Filter>Graphics\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Pipeline\PipelineDefinitions.h">
+      <Filter>Graphics\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="Audio\SoundData.h">
       <Filter>Audio</Filter>

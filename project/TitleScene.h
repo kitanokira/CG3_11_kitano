@@ -14,7 +14,7 @@ private:
 	void DrawImGui();
 #endif
 
-	// ── 鏡面反射のデモ(02_00 / 02_01 の資料の再現) ──
+	// ── 鏡面反射のデモ──
 	Camera camera_;
 	WorldTransform sphereTransform_;   // 球の位置・大きさ・回転
 	Material sphereMaterial_;          // 球の色・Shininess・SpecularColor・LightingMode

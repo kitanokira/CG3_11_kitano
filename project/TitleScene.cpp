@@ -14,6 +14,8 @@ void TitleScene::Initialize() {
 	sphereTransform_.scale_ = { 1.0f, 1.0f, 1.0f };
 	sphereMaterial_.Initialize();
 	sphereTextureHandle_ = Engine::LoadTexture(GetEngineResourcePath("3D/monsterBall.png"));
+
+	const uint32_t checker = static_cast<uint32_t>(Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png")));
 }
 
 void TitleScene::Update() {
