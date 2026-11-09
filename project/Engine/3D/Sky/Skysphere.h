@@ -1,0 +1,46 @@
+#pragma once
+#include <d3d12.h>
+#include <stdint.h>
+#include "Base/ComPtr.h"
+
+class Camera;
+
+/// <summary>
+/// 空(天球)。カメラを囲む球に、空の画像を貼って描く
+/// 専用のパイプライン(PipelineKind::Sky)で描くので、常に一番奥に描かれ、カメラの移動にもついてくる
+/// 使い方: SetTexture で画像を渡し、シーンのDraw()の最初で Draw(camera) を呼ぶ
+/// 注意: Engine::Initialize の後に作ること(頂点バッファを作るため)
+/// </summary>
+class Skysphere {
+public:
+	/// <summary>頂点バッファとインデックスバッファを作る</summary>
+	Skysphere();
+	~Skysphere() = default;
+
+	/// <summary>空の画像を設定する(Engine::LoadTexture が返したハンドル)</summary>
+	void SetTexture(uint32_t textureHandle) {
+		textureHandle_ = textureHandle;
+	}
+
+	/// <summary>
+	/// 描く(その場で描画コマンドを積む)
+	/// ほかの物より先に呼ぶこと(半透明の物などが、空の上に重なるようにするため)
+	/// </summary>
+	void Draw(const Camera& camera);
+
+private:
+	void CreateVertexBuffer();
+	void CreateIndexBuffer();
+
+	// 球の分割数(経度・緯度)
+	static constexpr uint32_t kSubdivision = 32;
+	static constexpr uint32_t kVertexCount = (kSubdivision + 1) * (kSubdivision + 1);
+	static constexpr uint32_t kIndexCount = kSubdivision * kSubdivision * 6;
+
+	ComPtr<ID3D12Resource> vertexResource_;
+	D3D12_VERTEX_BUFFER_VIEW vertexBufferView_{};
+	ComPtr<ID3D12Resource> indexResource_;
+	D3D12_INDEX_BUFFER_VIEW indexBufferView_{};
+
+	uint32_t textureHandle_ = 0;   // 空の画像(TextureManagerのハンドル)
+};

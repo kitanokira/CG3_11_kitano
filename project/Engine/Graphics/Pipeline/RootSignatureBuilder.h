@@ -30,6 +30,13 @@ public:
 	/// <param name="shaderRegister">HLSLのs○○の番号</param>
 	RootSignatureBuilder& UseLinearWrapSampler(UINT shaderRegister);
 
+	/// <summary>静的サンプラーを足す(バイリニア。横(U)と縦(V)の端の扱いを、別々に指定できる)</summary>
+	/// <param name="shaderRegister">HLSLのs○○の番号</param>
+	/// <param name="addressU">横の0~1の範囲外の扱い(WRAP=繰り返す / CLAMP=端の色を伸ばす)</param>
+	/// <param name="addressV">縦の0~1の範囲外の扱い</param>
+	RootSignatureBuilder& UseLinearSampler(UINT shaderRegister,
+		D3D12_TEXTURE_ADDRESS_MODE addressU, D3D12_TEXTURE_ADDRESS_MODE addressV);
+
 	/// <summary>足した内容から、ルートシグネチャを作る</summary>
 	ComPtr<ID3D12RootSignature> Build(ID3D12Device* device) const;
 
@@ -44,4 +51,6 @@ private:
 
 	bool useSampler_ = false;     // 静的サンプラーを使うか
 	UINT samplerRegister_ = 0;    // HLSLのs0の「0」
+	D3D12_TEXTURE_ADDRESS_MODE samplerAddressU_ = D3D12_TEXTURE_ADDRESS_MODE_WRAP;   // 横の範囲外の扱い
+	D3D12_TEXTURE_ADDRESS_MODE samplerAddressV_ = D3D12_TEXTURE_ADDRESS_MODE_WRAP;   // 縦の範囲外の扱い
 };

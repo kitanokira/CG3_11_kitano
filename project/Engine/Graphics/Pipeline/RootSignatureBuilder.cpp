@@ -13,8 +13,16 @@ RootSignatureBuilder& RootSignatureBuilder::AddSRVTable(UINT shaderRegister, D3D
 }
 
 RootSignatureBuilder& RootSignatureBuilder::UseLinearWrapSampler(UINT shaderRegister) {
+	// 縦も横もWRAP(従来どおり)
+	return UseLinearSampler(shaderRegister, D3D12_TEXTURE_ADDRESS_MODE_WRAP, D3D12_TEXTURE_ADDRESS_MODE_WRAP);
+}
+
+RootSignatureBuilder& RootSignatureBuilder::UseLinearSampler(UINT shaderRegister,
+	D3D12_TEXTURE_ADDRESS_MODE addressU, D3D12_TEXTURE_ADDRESS_MODE addressV) {
 	useSampler_ = true;
 	samplerRegister_ = shaderRegister;
+	samplerAddressU_ = addressU;
+	samplerAddressV_ = addressV;
 	return *this;
 }
 
@@ -53,7 +61,9 @@ ComPtr<ID3D12RootSignature> RootSignatureBuilder::Build(ID3D12Device* device) co
 	D3D12_STATIC_SAMPLER_DESC sampler{};
 	if (useSampler_) {
 		sampler.Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;   // バイリニアフィルタ
-		sampler.AddressU = sampler.AddressV = sampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;   // 0~1の範囲外をリピート
+		sampler.AddressU = samplerAddressU_;   // 横の0~1の範囲外の扱い
+		sampler.AddressV = samplerAddressV_;   // 縦の0~1の範囲外の扱い
+		sampler.AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
 		sampler.ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;   // 比較しない
 		sampler.MaxLOD = D3D12_FLOAT32_MAX;   // ありったけのMipmapを使う
 		sampler.ShaderRegister = samplerRegister_;

@@ -8,3 +8,4 @@ PipelineDesc MakeObject3DPipelineDesc();
 PipelineDesc MakeSpritePipelineDesc();
 PipelineDesc MakePrimitivePipelineDesc();
 PipelineDesc MakeParticlePipelineDesc();
+PipelineDesc MakeSkyPipelineDesc();

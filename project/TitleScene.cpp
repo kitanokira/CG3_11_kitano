@@ -15,7 +15,8 @@ void TitleScene::Initialize() {
 	sphereMaterial_.Initialize();
 	sphereTextureHandle_ = Engine::LoadTexture(GetEngineResourcePath("3D/monsterBall.png"));
 
-	const uint32_t checker = static_cast<uint32_t>(Engine::LoadTexture(GetEngineResourcePath("2D/uvChecker.png")));
+	// 空(画像は Engine/Resources/2D/sky_background.png)
+	skysphere_.SetTexture(static_cast<uint32_t>(Engine::LoadTexture(GetEngineResourcePath("2D/sky_background.png"))));
 }
 
 void TitleScene::Update() {
@@ -36,6 +37,9 @@ void TitleScene::Update() {
 }
 
 void TitleScene::Draw() {
+	// 空を最初に描く(あとで描く物は、空の手前に重なる)
+	skysphere_.Draw(camera_);
+
 	// 球を描く(Object3D用のパイプライン = 鏡面反射入りのシェーダーで描かれる)
 	Engine::DrawSphere(sphereTransform_, camera_, &sphereMaterial_, sphereTextureHandle_);
 }
@@ -45,6 +49,12 @@ void TitleScene::DrawImGui() {
 	ImGui::Begin("Specular Demo");
 
 	ImGui::Text("ENTER: GamePlayScene");
+
+	// カメラの向き(空の見え方の確認用。上を向くと濃い青、横を向くと雲が回る)
+	if (ImGui::CollapsingHeader("Camera (Sky check)", ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::SliderAngle("Pitch (X)", &camera_.transform_.rotate.x, -89.0f, 89.0f);
+		ImGui::SliderAngle("Yaw (Y)", &camera_.transform_.rotate.y, -180.0f, 180.0f);
+	}
 
 	// 球(回転させると、ハイライトが動かない=光とカメラの関係で決まることが分かる)
 	if (ImGui::CollapsingHeader("Sphere", ImGuiTreeNodeFlags_DefaultOpen)) {

@@ -14,6 +14,7 @@ enum class PipelineKind {
 	Sprite,   // Sprite用（Material, WVP, Texture）
 	Primitive,//Line,
 	Particle,// Particle用(StructuredBufferでインスタンシング)
+	Sky,     // 空(Skysphere)用（Camera, Texture）
 	// 種類の数(利用してはいけない)。PipelineKindを足すときは、この1つ上に足す
 	Count,
 };

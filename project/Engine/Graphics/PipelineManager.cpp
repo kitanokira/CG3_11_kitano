@@ -20,6 +20,7 @@ void PipelineManager::Initialize(ID3D12Device* device) {
 	pipelines_[static_cast<size_t>(PipelineKind::Sprite)].Initialize(device, MakeSpritePipelineDesc());         //2dSprite対応
 	pipelines_[static_cast<size_t>(PipelineKind::Primitive)].Initialize(device, MakePrimitivePipelineDesc());   //Primitive(線)対応
 	pipelines_[static_cast<size_t>(PipelineKind::Particle)].Initialize(device, MakeParticlePipelineDesc());     //Particle(StructuredBufferのインスタンシング)対応
+	pipelines_[static_cast<size_t>(PipelineKind::Sky)].Initialize(device, MakeSkyPipelineDesc());               //空(Skysphere)対応
 
 	// ブレンドモードの初期値(切り替えられない種類は、Noneで固定)
 	for (size_t i = 0; i < kPipelineKindCount; ++i) {

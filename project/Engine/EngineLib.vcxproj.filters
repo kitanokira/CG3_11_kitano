@@ -16,6 +16,9 @@
     <Filter Include="3D\Primitive">
       <UniqueIdentifier>{901c299b-29d9-8076-7eb7-886f36d0b67a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="3D\Sky">
+      <UniqueIdentifier>{928ba98f-a23f-4404-89f7-c9af976815ef}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Audio">
       <UniqueIdentifier>{5e4d4cc3-ab68-8e67-92e3-102b2150c151}</UniqueIdentifier>
     </Filter>
@@ -102,6 +105,9 @@
     <ClCompile Include="3D\Primitive\Sphere.cpp">
       <Filter>3D\Primitive</Filter>
     </ClCompile>
+    <ClCompile Include="3D\Sky\Skysphere.cpp">
+      <Filter>3D\Sky</Filter>
+    </ClCompile>
     <ClCompile Include="2D\Sprite.cpp">
       <Filter>2D</Filter>
     </ClCompile>
@@ -157,6 +163,9 @@
       <Filter>Graphics\Pipeline\Definitions</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Pipeline\Definitions\ParticlePipeline.cpp">
+      <Filter>Graphics\Pipeline\Definitions</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Pipeline\Definitions\SkyPipeline.cpp">
       <Filter>Graphics\Pipeline\Definitions</Filter>
     </ClCompile>
     <ClCompile Include="Audio\SoundManager.cpp">
@@ -250,6 +259,9 @@
     </ClInclude>
     <ClInclude Include="3D\Primitive\Sphere.h">
       <Filter>3D\Primitive</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Sky\Skysphere.h">
+      <Filter>3D\Sky</Filter>
     </ClInclude>
     <ClInclude Include="2D\Sprite.h">
       <Filter>2D</Filter>
@@ -388,6 +400,9 @@
     <None Include="Shaders\Primitive.hlsli">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Shaders\Sky.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
     <None Include="Shaders\Particle.hlsli" />
   </ItemGroup>
   <ItemGroup>
@@ -407,6 +422,12 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Sprite.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Sky.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Sky.VS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Particle.VS.hlsl" />

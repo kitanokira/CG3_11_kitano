@@ -74,6 +74,7 @@
     <ClCompile Include="3D\Model\ObjLoader.cpp" />
     <ClCompile Include="3D\Model\ObjModel.cpp" />
     <ClCompile Include="3D\Primitive\Sphere.cpp" />
+    <ClCompile Include="3D\Sky\Skysphere.cpp" />
     <ClCompile Include="2D\Sprite.cpp" />
     <ClCompile Include="2D\SpriteBatcher.cpp" />
     <ClCompile Include="3D\Primitive\Triangle.cpp" />
@@ -93,6 +94,7 @@
     <ClCompile Include="Graphics\Pipeline\Definitions\SpritePipeline.cpp" />
     <ClCompile Include="Graphics\Pipeline\Definitions\PrimitivePipeline.cpp" />
     <ClCompile Include="Graphics\Pipeline\Definitions\ParticlePipeline.cpp" />
+    <ClCompile Include="Graphics\Pipeline\Definitions\SkyPipeline.cpp" />
     <ClCompile Include="Audio\SoundManager.cpp" />
     <ClCompile Include="Collision\Collision.cpp" />
     <ClCompile Include="Collision\CollisionDebug.cpp" />
@@ -127,6 +129,7 @@
     <ClInclude Include="3D\Model\ObjLoader.h" />
     <ClInclude Include="3D\Model\ObjModel.h" />
     <ClInclude Include="3D\Primitive\Sphere.h" />
+    <ClInclude Include="3D\Sky\Skysphere.h" />
     <ClInclude Include="2D\Sprite.h" />
     <ClInclude Include="2D\SpriteBatcher.h" />
     <ClInclude Include="3D\Primitive\Triangle.h" />
@@ -175,8 +178,19 @@
     <None Include="Shaders\Object3d.hlsli" />
     <None Include="Shaders\Particle.hlsli" />
     <None Include="Shaders\Primitive.hlsli" />
+    <None Include="Shaders\Sky.hlsli" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shaders\Sky.PS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\Sky.VS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="Shaders\Object3d.PS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
