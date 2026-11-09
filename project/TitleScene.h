@@ -2,6 +2,7 @@
 #include <Engine.h>
 
 // タイトルシーン(アプリ側)。ENTERキーで、GamePlaySceneへ移る
+// 今は、鏡面反射(Phong / Blinn-Phong)の確認用に、モンスターボールの球を表示している
 class TitleScene : public BaseScene {
 public:
 	void Initialize() override;
@@ -9,5 +10,17 @@ public:
 	void Draw() override;
 
 private:
-	std::unique_ptr<Sprite> sprite_;   // タイトル画面の画像(unique_ptrなので、シーンが消えるときに自動で解放される)
+#ifdef USE_IMGUI
+	void DrawImGui();
+#endif
+
+	// ── 鏡面反射のデモ(02_00 / 02_01 の資料の再現) ──
+	Camera camera_;
+	WorldTransform sphereTransform_;   // 球の位置・大きさ・回転
+	Material sphereMaterial_;          // 球の色・Shininess・SpecularColor・LightingMode
+	int sphereTextureHandle_ = -1;     // monsterBall.png
+
+	Vector4 lightColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
+	Vector3 lightDirection_ = { -1.0f, -1.0f, 1.0f };   // 右上手前から当たる向き(光が進む向き)
+	float   lightIntensity_ = 1.0f;
 };
