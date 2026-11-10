@@ -1,5 +1,4 @@
 #include "TitleScene.h"
-#include "Graphics/TextureManager.h" 
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -20,19 +19,19 @@ void TitleScene::Initialize() {
 	sphereMaterial_.Initialize();
 	sphereTextureHandle_ = Engine::LoadTexture(GetEngineResourcePath("3D/monsterBall.png"));
 
-	ObjModel* planeModel = ModelManager::LoadModel(GetEngineResourcePath("3D/plane.obj"));
-	planeModel->SetMeshTexture(0, TextureManager::GetInstance()->GetWhiteTextureHandle());
-	water_.SetModel(planeModel);
-	water_.transform.Initialize();
+	// 水(好きなモデルを渡せる。transform.Initializeは、Waterのコンストラクタが済ませている)
+	water_.SetModel(ModelManager::LoadModel(GetEngineResourcePath("3D/plane.obj")));
 	water_.transform.scale_ = { 50.0f, 50.0f, 50.0f };
 	water_.transform.rotation_.x = 1.5707963f;               // 寝かせる
 	water_.transform.translation_ = { 0.0f, -1.5f, 0.0f };    // 球の少し下
-	Material& waterMaterial = water_.CreateOwnMaterial();     // この板だけの Material(白で始まる)
-	waterMaterial.SetColor(0x2060A0FF);                       // 0xRRGGBBAA。水っぽい青
-	waterMaterial.SetReflectivity(0.04f);                     // 水の F0
+	water_.params.color = ColorCodeToVector4(0x2060A0FF);     // 0xRRGGBBAA。水っぽい青(ImGuiで変えられる)
+	water_.params.reflectivity = 0.04f;                       // 水の F0
+	// 法線マップ(波の模様)。色ではなく数値の画像なので、sRGBにしない(false)
+	water_.SetNormalMap(static_cast<uint32_t>(
+		Engine::LoadTexture(GetEngineResourcePath("2D/water_normal.png"), false)));
 
 	// 空(画像は Engine/Resources/2D/sky_background.png)
-	const int skyTexture = Engine::LoadTexture(GetEngineResourcePath("2D/sky_background.png"));
+	const int skyTexture = Engine::LoadTexture(GetEngineResourcePath("2D/sky_sphere.png"));
 	skysphere_.SetTexture(static_cast<uint32_t>(skyTexture));
 	Engine::SetEnvironmentMap(skyTexture);     // 同じ画像を、反射にも使う
 	sphereMaterial_.SetReflectivity(0.5f);     // 確認用: 球に、半分、空を映す(ImGuiで変えられる)
@@ -58,6 +57,7 @@ void TitleScene::Update() {
 		camera_.Update();
 	}
 	sphereTransform_.TransferMatrix();   // 行列をGPUへ送る(毎フレーム必要)
+	water_.Update();                     // 水の行列と値をGPUへ送る
 
 	// ライト(directionは「光が進む向き」。正規化して渡す)
 	Engine::SetDirectionalLight(lightColor_, Normalize(lightDirection_), lightIntensity_);
@@ -73,6 +73,9 @@ void TitleScene::Draw() {
 
 	// 空を最初に描く(あとで描く物は、空の手前に重なる)
 	skysphere_.Draw(camera);
+
+	// 水を描く(専用のWaterパイプライン)
+	water_.Draw(camera);
 
 	// 球を描く(Object3D用のパイプライン = 鏡面反射入りのシェーダーで描かれる)
 	Engine::DrawSphere(sphereTransform_, camera, &sphereMaterial_, sphereTextureHandle_);
@@ -109,7 +112,7 @@ void TitleScene::DrawImGui() {
 	// Material(Shininess / SpecularColor / Lighting の切り替えが出る)
 	sphereMaterial_.DrawImGui("Sphere Material");
 
-	water_.GetMaterial()->DrawImGui("Water Material");
+	water_.DrawImGui("Water");
 
 	ImGui::End();
 }

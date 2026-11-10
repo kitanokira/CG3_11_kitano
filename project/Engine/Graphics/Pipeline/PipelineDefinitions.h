@@ -9,3 +9,4 @@ PipelineDesc MakeSpritePipelineDesc();
 PipelineDesc MakePrimitivePipelineDesc();
 PipelineDesc MakeParticlePipelineDesc();
 PipelineDesc MakeSkyPipelineDesc();
+PipelineDesc MakeWaterPipelineDesc();

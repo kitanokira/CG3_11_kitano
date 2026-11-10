@@ -19,6 +19,9 @@
     <Filter Include="3D\Sky">
       <UniqueIdentifier>{928ba98f-a23f-4404-89f7-c9af976815ef}</UniqueIdentifier>
     </Filter>
+    <Filter Include="3D\Water">
+      <UniqueIdentifier>{3c7a1e52-8d4b-4f6a-9b2e-5a1d7c9e0f34}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Audio">
       <UniqueIdentifier>{5e4d4cc3-ab68-8e67-92e3-102b2150c151}</UniqueIdentifier>
     </Filter>
@@ -108,6 +111,9 @@
     <ClCompile Include="3D\Sky\Skysphere.cpp">
       <Filter>3D\Sky</Filter>
     </ClCompile>
+    <ClCompile Include="3D\Water\Water.cpp">
+      <Filter>3D\Water</Filter>
+    </ClCompile>
     <ClCompile Include="2D\Sprite.cpp">
       <Filter>2D</Filter>
     </ClCompile>
@@ -166,6 +172,9 @@
       <Filter>Graphics\Pipeline\Definitions</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Pipeline\Definitions\SkyPipeline.cpp">
+      <Filter>Graphics\Pipeline\Definitions</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Pipeline\Definitions\WaterPipeline.cpp">
       <Filter>Graphics\Pipeline\Definitions</Filter>
     </ClCompile>
     <ClCompile Include="Audio\SoundManager.cpp">
@@ -262,6 +271,9 @@
     </ClInclude>
     <ClInclude Include="3D\Sky\Skysphere.h">
       <Filter>3D\Sky</Filter>
+    </ClInclude>
+    <ClInclude Include="3D\Water\Water.h">
+      <Filter>3D\Water</Filter>
     </ClInclude>
     <ClInclude Include="2D\Sprite.h">
       <Filter>2D</Filter>
@@ -403,7 +415,12 @@
     <None Include="Shaders\Sky.hlsli">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Shaders\Particle.hlsli" />
+    <None Include="Shaders\Water.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\Particle.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\Object3d.PS.hlsl">
@@ -430,7 +447,17 @@
     <FxCompile Include="Shaders\Sky.VS.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="Shaders\Particle.VS.hlsl" />
-    <FxCompile Include="Shaders\Particle.PS.hlsl" />
+    <FxCompile Include="Shaders\Water.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Water.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Particle.VS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\Particle.PS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

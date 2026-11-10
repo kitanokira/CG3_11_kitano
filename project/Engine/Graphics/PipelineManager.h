@@ -15,6 +15,7 @@ enum class PipelineKind {
 	Primitive,//Line,
 	Particle,// Particle用(StructuredBufferでインスタンシング)
 	Sky,     // 空(Skysphere)用（Camera, Texture）
+	Water,   // 水(Water)用（WorldTransform, Camera, WaterData, CameraForPS, 環境マップ）
 	// 種類の数(利用してはいけない)。PipelineKindを足すときは、この1つ上に足す
 	Count,
 };

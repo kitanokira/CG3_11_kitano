@@ -92,7 +92,8 @@ public:
 	static void EndFrame();
 
 	// ---- テクスチャ関連 ----
-	static int LoadTexture(const std::string& filePath);
+	// isSRGB: true=色の画像(既定) / false=数値の画像(法線マップなど。値をそのまま読む)
+	static int LoadTexture(const std::string& filePath, bool isSRGB = true);
 
 	// ---- 3D描画関連(Triangle/Sphereのみ。ObjModelは自分自身のDraw()を直接呼ぶ運用) ----
 	static void DrawTriangle(const WorldTransform& worldTransform, const Camera& camera,

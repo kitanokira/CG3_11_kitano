@@ -1,6 +1,7 @@
 #pragma once
 #include <Engine.h>
 #include "3D/Sky/Skysphere.h"
+#include "3D/Water/Water.h"
 #include<memory>
 
 // タイトルシーン(アプリ側)。ENTERキーで、GamePlaySceneへ移る
@@ -28,7 +29,7 @@ private:
 	Vector3 lightDirection_ = { -1.0f, -1.0f, 1.0f };   // 右上手前から当たる向き(光が進む向き)
 	float   lightIntensity_ = 1.0f;
 
-	Object3D water_;
+	Water water_;   // 水(専用のWaterパイプラインで描く。モデルは好きな物を渡せる)
 
 	// ── 空(専用のSkyパイプラインで、一番奥に描く)──
 	Skysphere skysphere_;

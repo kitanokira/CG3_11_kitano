@@ -75,6 +75,7 @@
     <ClCompile Include="3D\Model\ObjModel.cpp" />
     <ClCompile Include="3D\Primitive\Sphere.cpp" />
     <ClCompile Include="3D\Sky\Skysphere.cpp" />
+    <ClCompile Include="3D\Water\Water.cpp" />
     <ClCompile Include="2D\Sprite.cpp" />
     <ClCompile Include="2D\SpriteBatcher.cpp" />
     <ClCompile Include="3D\Primitive\Triangle.cpp" />
@@ -95,6 +96,7 @@
     <ClCompile Include="Graphics\Pipeline\Definitions\PrimitivePipeline.cpp" />
     <ClCompile Include="Graphics\Pipeline\Definitions\ParticlePipeline.cpp" />
     <ClCompile Include="Graphics\Pipeline\Definitions\SkyPipeline.cpp" />
+    <ClCompile Include="Graphics\Pipeline\Definitions\WaterPipeline.cpp" />
     <ClCompile Include="Audio\SoundManager.cpp" />
     <ClCompile Include="Collision\Collision.cpp" />
     <ClCompile Include="Collision\CollisionDebug.cpp" />
@@ -130,6 +132,7 @@
     <ClInclude Include="3D\Model\ObjModel.h" />
     <ClInclude Include="3D\Primitive\Sphere.h" />
     <ClInclude Include="3D\Sky\Skysphere.h" />
+    <ClInclude Include="3D\Water\Water.h" />
     <ClInclude Include="2D\Sprite.h" />
     <ClInclude Include="2D\SpriteBatcher.h" />
     <ClInclude Include="3D\Primitive\Triangle.h" />
@@ -179,6 +182,7 @@
     <None Include="Shaders\Particle.hlsli" />
     <None Include="Shaders\Primitive.hlsli" />
     <None Include="Shaders\Sky.hlsli" />
+    <None Include="Shaders\Water.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\Sky.PS.hlsl">
@@ -187,6 +191,16 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
     </FxCompile>
     <FxCompile Include="Shaders\Sky.VS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\Water.PS.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Shaders\Water.VS.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>

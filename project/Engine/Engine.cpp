@@ -199,9 +199,9 @@ void Engine::EndFrame() {
 
 //===============================================
 //描画処理
-int Engine::LoadTexture(const std::string& filePath) {
+int Engine::LoadTexture(const std::string& filePath, bool isSRGB) {
 	// GPUへの転送と一時リソースの片付けはTextureManager側で完結する
-	uint32_t handle = TextureManager::GetInstance()->Load(filePath);
+	uint32_t handle = TextureManager::GetInstance()->Load(filePath, isSRGB);
 
 	return static_cast<int>(handle);
 }

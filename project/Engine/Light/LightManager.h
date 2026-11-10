@@ -23,6 +23,11 @@ public:
         environmentTextureHandle_ = textureHandle;
     }
 
+    // 設定されている環境マップのハンドルを返す(未設定は -1)。水など、専用パイプラインで描く物が借りる
+    int GetEnvironmentMap() const {
+        return environmentTextureHandle_;
+    }
+
     // ライトと環境マップを、コマンドリストに渡す(Object3D用のパイプラインを設定した後に呼ぶ)
     void Bind(ID3D12GraphicsCommandList* commandList);
 

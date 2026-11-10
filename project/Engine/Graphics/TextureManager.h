@@ -29,7 +29,9 @@ public:
 
 	// テクスチャを名前付きで読み込む
 	// 名前をキーにすることで後からGetSRVHandleで取得できる
-	uint32_t Load(const std::string& filePath);
+	// isSRGB: true=色の画像(既定。GPUが読むとき、sRGBから線形へ直す) / false=数値の画像(法線マップなど。値をそのまま読む)
+	// 同じパスを、違う指定で2回読むことはできない(最初の指定でキャッシュされる)
+	uint32_t Load(const std::string& filePath, bool isSRGB = true);
 
 	// 1x1の白テクスチャを生成する(テクスチャ省略時のデフォルト用)
 	uint32_t CreateWhiteTexture1x1();
@@ -109,7 +111,7 @@ private:
 		const DirectX::TexMetadata& metadata);
 
 	//Textureデータを読む
-	DirectX::ScratchImage LoadTexture(const std::string& filePath);
+	DirectX::ScratchImage LoadTexture(const std::string& filePath, bool isSRGB);
 
 	//SRVを作るためのDescriptorHeapの場所を決める
 	ComPtr<ID3D12Resource> CreateBufferResource(ID3D12Device* device, size_t sizeInBytes);

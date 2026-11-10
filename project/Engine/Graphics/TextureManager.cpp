@@ -27,14 +27,14 @@ void TextureManager::Initialize(ID3D12Device* device, ID3D12GraphicsCommandList*
 
 //===================================================
 // テクスチャを名前付きで読み込む
-uint32_t TextureManager::Load(const std::string& filePath) {
+uint32_t TextureManager::Load(const std::string& filePath, bool isSRGB) {
 
 	auto it = pathToHandle_.find(filePath);
 	if (it != pathToHandle_.end()) {
 		return it->second;
 	}
 
-	DirectX::ScratchImage mipImages = LoadTexture(filePath);
+	DirectX::ScratchImage mipImages = LoadTexture(filePath, isSRGB);
 
 	uint32_t handle = RegisterTexture(mipImages);
 
@@ -106,16 +106,20 @@ void TextureManager::ReleaseIntermediateResources() {
 privateな内部処理
 ======================*/
 //Textureデータを読む
-DirectX::ScratchImage TextureManager::LoadTexture(const std::string& filePath) {
+DirectX::ScratchImage TextureManager::LoadTexture(const std::string& filePath, bool isSRGB) {
 	//テクスチャを読み込んでプログラムを扱えるようにする
 	DirectX::ScratchImage image{};
 	std::wstring filePathW = StringUtility::ConvertString(filePath);
-	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), DirectX::WIC_FLAGS_FORCE_SRGB, nullptr, image);
+	// 色の画像は、sRGBとして読む。数値の画像は、画像にsRGBの印があっても無視して、値をそのまま読む
+	const DirectX::WIC_FLAGS wicFlags = isSRGB ? DirectX::WIC_FLAGS_FORCE_SRGB : DirectX::WIC_FLAGS_IGNORE_SRGB;
+	HRESULT hr = DirectX::LoadFromWICFile(filePathW.c_str(), wicFlags, nullptr, image);
 	assert(SUCCEEDED(hr));
 
 	//ミニマップを生成する
 	DirectX::ScratchImage mipImages{};
-	hr = DirectX::GenerateMipMaps(image.GetImages(), image.GetImageCount(), image.GetMetadata(), DirectX::TEX_FILTER_SRGB, 0, mipImages);
+	// 縮小の平均も、同じ空間で行う(色の画像=sRGB、数値の画像=そのまま)
+	const DirectX::TEX_FILTER_FLAGS mipFilter = isSRGB ? DirectX::TEX_FILTER_SRGB : DirectX::TEX_FILTER_DEFAULT;
+	hr = DirectX::GenerateMipMaps(image.GetImages(), image.GetImageCount(), image.GetMetadata(), mipFilter, 0, mipImages);
 	assert(SUCCEEDED(hr));
 
 	return mipImages;
