@@ -1,4 +1,5 @@
 #include "TitleScene.h"
+#include "Graphics/TextureManager.h" 
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -18,6 +19,17 @@ void TitleScene::Initialize() {
 	sphereTransform_.scale_ = { 1.0f, 1.0f, 1.0f };
 	sphereMaterial_.Initialize();
 	sphereTextureHandle_ = Engine::LoadTexture(GetEngineResourcePath("3D/monsterBall.png"));
+
+	ObjModel* planeModel = ModelManager::LoadModel(GetEngineResourcePath("3D/plane.obj"));
+	planeModel->SetMeshTexture(0, TextureManager::GetInstance()->GetWhiteTextureHandle());
+	water_.SetModel(planeModel);
+	water_.transform.Initialize();
+	water_.transform.scale_ = { 50.0f, 50.0f, 50.0f };
+	water_.transform.rotation_.x = 1.5707963f;               // 寝かせる
+	water_.transform.translation_ = { 0.0f, -1.5f, 0.0f };    // 球の少し下
+	Material& waterMaterial = water_.CreateOwnMaterial();     // この板だけの Material(白で始まる)
+	waterMaterial.SetColor(0x2060A0FF);                       // 0xRRGGBBAA。水っぽい青
+	waterMaterial.SetReflectivity(0.04f);                     // 水の F0
 
 	// 空(画像は Engine/Resources/2D/sky_background.png)
 	const int skyTexture = Engine::LoadTexture(GetEngineResourcePath("2D/sky_background.png"));
@@ -96,6 +108,8 @@ void TitleScene::DrawImGui() {
 
 	// Material(Shininess / SpecularColor / Lighting の切り替えが出る)
 	sphereMaterial_.DrawImGui("Sphere Material");
+
+	water_.GetMaterial()->DrawImGui("Water Material");
 
 	ImGui::End();
 }

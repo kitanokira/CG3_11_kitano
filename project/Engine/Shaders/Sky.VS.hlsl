@@ -25,6 +25,5 @@ VSOutput main(VSInput input)
     output.position = clipPos.xyww;
 
     output.texcoord = input.texcoord;
-    output.direction = input.position;
     return output;
 }

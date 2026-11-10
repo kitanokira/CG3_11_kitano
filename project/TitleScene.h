@@ -1,6 +1,7 @@
 #pragma once
 #include <Engine.h>
 #include "3D/Sky/Skysphere.h"
+#include<memory>
 
 // タイトルシーン(アプリ側)。ENTERキーで、GamePlaySceneへ移る
 // 今は、鏡面反射(Phong / Blinn-Phong)の確認用に、モンスターボールの球を表示している
@@ -26,6 +27,8 @@ private:
 	Vector4 lightColor_ = { 1.0f, 1.0f, 1.0f, 1.0f };
 	Vector3 lightDirection_ = { -1.0f, -1.0f, 1.0f };   // 右上手前から当たる向き(光が進む向き)
 	float   lightIntensity_ = 1.0f;
+
+	Object3D water_;
 
 	// ── 空(専用のSkyパイプラインで、一番奥に描く)──
 	Skysphere skysphere_;
