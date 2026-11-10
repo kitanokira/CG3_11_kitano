@@ -17,6 +17,7 @@ void Material::Initialize() {
     constMap_->lightingMode = static_cast<int32_t>(lightingMode_);
 	constMap_->shininess = shininess_;
 	constMap_->specularColor = specularColor_;
+	constMap_->reflectivity = reflectivity_;
     constMap_->uvTransform = uvTransform_;
 }
 
@@ -34,6 +35,7 @@ void Material::TransferData() {
     constMap_->uvTransform = uvTransform_;
 	constMap_->shininess = shininess_;
 	constMap_->specularColor = specularColor_;
+	constMap_->reflectivity = reflectivity_;
 }
 
 void Material::DrawImGui([[maybe_unused]] const char* label) {
@@ -75,6 +77,12 @@ void Material::DrawImGui([[maybe_unused]] const char* label) {
 		Vector3 specularColor = specularColor_;
 		if (ImGui::ColorEdit3("SpecularColor", &specularColor.x)) {
 			SetSpecularColor(specularColor);
+		}
+
+		// Reflectivity(環境マッピング。空の映り込みの強さ)
+		float reflectivity = reflectivity_;
+		if (ImGui::SliderFloat("Reflectivity", &reflectivity, 0.0f, 1.0f)) {
+			SetReflectivity(reflectivity);
 		}
 
 	}

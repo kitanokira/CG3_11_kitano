@@ -253,3 +253,7 @@ void Engine::SetDirectionalLight(const Vector4& color, const Vector3& direction,
 		direction,
 		intensity);
 }
+
+void Engine::SetEnvironmentMap(int textureHandle) {
+	LightManager::GetInstance()->SetEnvironmentMap(textureHandle);
+}

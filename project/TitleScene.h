@@ -17,6 +17,8 @@ private:
 
 	// ── 鏡面反射のデモ──
 	Camera camera_;
+	DebugCamera debugCamera_;          // 原点の周りを回れるカメラ(Spaceで切り替え。反射の確認用)
+	bool isDebugCameraActive_ = false;
 	WorldTransform sphereTransform_;   // 球の位置・大きさ・回転
 	Material sphereMaterial_;          // 球の色・Shininess・SpecularColor・LightingMode
 	int sphereTextureHandle_ = -1;     // monsterBall.png

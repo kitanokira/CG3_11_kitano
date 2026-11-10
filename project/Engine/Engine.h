@@ -103,6 +103,9 @@ public:
 
 	// ---- ライト関連 ----
 	static void SetDirectionalLight(const Vector4& color, const Vector3& direction, float intensity);
+
+	// 環境マップ(空の画像)を設定する。textureHandle は LoadTexture の戻り値。-1 で解除
+	static void SetEnvironmentMap(int textureHandle);
 private:
 	// エンジンが内部で使い回す「描画の仕組み」
 	// unique_ptrで所有する(Finalizeでresetして解放する)

@@ -17,6 +17,13 @@ public:
         const Vector3& direction,
         float intensity);
 
+    // 環境マップ(空の画像)を設定する。textureHandle は Engine::LoadTexture の戻り値
+    // -1 で解除する(解除すると、白い1x1の画像が渡される)
+    void SetEnvironmentMap(int textureHandle) {
+        environmentTextureHandle_ = textureHandle;
+    }
+
+    // ライトと環境マップを、コマンドリストに渡す(Object3D用のパイプラインを設定した後に呼ぶ)
     void Bind(ID3D12GraphicsCommandList* commandList);
 
 private:
@@ -44,4 +51,6 @@ private:
     ComPtr<ID3D12Resource> directionalLightResource_;
 
     DirectionalLight* directionalLightData_ = {};
+
+    int environmentTextureHandle_ = -1;   // 環境マップ(TextureManagerのハンドル)。-1 = 未設定
 };

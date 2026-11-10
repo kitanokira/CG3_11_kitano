@@ -1,7 +1,10 @@
 #include"Object3d.hlsli"
 
 Texture2D<float4> gTexture : register(t0);
+Texture2D<float4> gEnvironmentMap : register(t1); // 環境マップ(空の画像)
 SamplerState gSampler : register(s0);
+
+static const float kPi = 3.14159265f; // 円周率(環境マッピングで、向き → 画像の位置に直すのに使う)
 
 struct PixelShaderOutput
 {
@@ -14,7 +17,8 @@ struct Material
     int lightingMode;
     float3 specularColor;
     float shininess;
-    float3 padding;
+    float reflectivity; // 環境マッピング(空の映り込み)の強さ。C++側のMaterialDataと並びを合わせる
+    float2 padding;
     float4x4 uvTransform;
 };
  
@@ -121,9 +125,42 @@ PixelShaderOutput main(VertexShaderOutput input)
         // 最終的な色 = 拡散反射 + 鏡面反射(アルファは基本色のα)
         output.color.rgb = float3(diffuse + specular);
         output.color.a = baseα;
-      
+
     }
-    
-  
+
+    // ───────── 環境マッピング:空の画像を映す ─────────
+    //  ・reflectivity が 0 のモデルは、この中を通らない(今までと完全に同じ)
+    //  ・Lightingの種類(None/Lambert/HalfLambert)に関わらず、最後に混ぜる
+    if (material.reflectivity > 0.0f)
+    {
+        float3 envNormal = normalize(input.normal);
+        float3 envToEye = normalize(gCamera.worldPosition - input.worldPosition);
+
+        // 反射の向き(カメラから来た視線が、面で跳ね返る向き)
+        float3 r = reflect(-envToEye, envNormal);
+
+        // 向き → 画像の位置(Skysphereの貼り方の逆。経度=atan2、緯度=asin)
+        float u = atan2(r.z, r.x) / (2.0f * kPi); // -0.5〜0.5
+        if (u < 0.0f)
+        {
+            u += 1.0f; // 0〜1に直す
+        }
+        float v = 0.5f - asin(clamp(r.y, -1.0f, 1.0f)) / kPi; // 真上=0、真下=1
+
+        // ifの中なので、Sampleではなく、ミップを指定して読むSampleLevelを使う(ミップは0固定)
+        float3 envColor = gEnvironmentMap.SampleLevel(gSampler, float2(u, v), 0).rgb;
+
+        // フレネル(Schlickの近似): 見る角度で、反射の強さが変わる
+        //  ・cosTheta : 面の向きとカメラへの向きの内積。1=正面から見ている / 0=真横(ふち)
+        //  ・f0       : 正面から見たときの反射の強さ(reflectivityをそのまま使う)
+        //  ・fresnel  : 正面ではf0、ふちに近づくほど1(完全な鏡)に近づく
+        float cosTheta = saturate(dot(envNormal, envToEye));
+        float f0 = saturate(material.reflectivity);
+        float fresnel = f0 + (1.0f - f0) * pow(1.0f - cosTheta, 5.0f);
+
+        // 今の色(拡散+鏡面)と、空の色を、fresnelの割合で混ぜる
+        output.color.rgb = lerp(output.color.rgb, envColor, fresnel);
+    }
+
     return output;
 }

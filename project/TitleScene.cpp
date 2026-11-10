@@ -9,6 +9,10 @@ void TitleScene::Initialize() {
 	camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-12.0f } };
 	CameraManager::GetInstance()->Register("main", &camera_);
 
+	// デバッグカメラ(Initializeしてから登録する。右ドラッグで回り、ホイールで近づく)
+	debugCamera_.Initialize();
+	CameraManager::GetInstance()->Register("debug", &debugCamera_.GetCamera());
+
 	// 球(原点に置く。半径1 × 拡大1。大きさはImGuiのScaleで変えられる)
 	sphereTransform_.Initialize();
 	sphereTransform_.scale_ = { 1.0f, 1.0f, 1.0f };
@@ -16,7 +20,10 @@ void TitleScene::Initialize() {
 	sphereTextureHandle_ = Engine::LoadTexture(GetEngineResourcePath("3D/monsterBall.png"));
 
 	// 空(画像は Engine/Resources/2D/sky_background.png)
-	skysphere_.SetTexture(static_cast<uint32_t>(Engine::LoadTexture(GetEngineResourcePath("2D/sky_background.png"))));
+	const int skyTexture = Engine::LoadTexture(GetEngineResourcePath("2D/sky_background.png"));
+	skysphere_.SetTexture(static_cast<uint32_t>(skyTexture));
+	Engine::SetEnvironmentMap(skyTexture);     // 同じ画像を、反射にも使う
+	sphereMaterial_.SetReflectivity(0.5f);     // 確認用: 球に、半分、空を映す(ImGuiで変えられる)
 }
 
 void TitleScene::Update() {
@@ -25,7 +32,19 @@ void TitleScene::Update() {
 		SceneManager::GetInstance()->ChangeScene("GAMEPLAY");
 	}
 
-	camera_.Update();
+#ifdef USE_IMGUI
+	// Spaceで、メインカメラとデバッグカメラを切り替える(GamePlaySceneと同じ)
+	if (Input::IsKeyTrigger(DIK_SPACE)) {
+		isDebugCameraActive_ = !isDebugCameraActive_;
+		CameraManager::GetInstance()->SetActiveCamera(isDebugCameraActive_ ? "debug" : "main");
+	}
+#endif
+	if (isDebugCameraActive_) {
+		debugCamera_.Update();   // 入力を受けて動き、自分の定数バッファへ転送する
+	}
+	else {
+		camera_.Update();
+	}
 	sphereTransform_.TransferMatrix();   // 行列をGPUへ送る(毎フレーム必要)
 
 	// ライト(directionは「光が進む向き」。正規化して渡す)
@@ -37,11 +56,14 @@ void TitleScene::Update() {
 }
 
 void TitleScene::Draw() {
+	// 今、使っているカメラ(メインかデバッグか)で描く
+	const Camera& camera = *CameraManager::GetInstance()->GetActiveCamera();
+
 	// 空を最初に描く(あとで描く物は、空の手前に重なる)
-	skysphere_.Draw(camera_);
+	skysphere_.Draw(camera);
 
 	// 球を描く(Object3D用のパイプライン = 鏡面反射入りのシェーダーで描かれる)
-	Engine::DrawSphere(sphereTransform_, camera_, &sphereMaterial_, sphereTextureHandle_);
+	Engine::DrawSphere(sphereTransform_, camera, &sphereMaterial_, sphereTextureHandle_);
 }
 
 #ifdef USE_IMGUI
@@ -52,6 +74,8 @@ void TitleScene::DrawImGui() {
 
 	// カメラの向き(空の見え方の確認用。上を向くと濃い青、横を向くと雲が回る)
 	if (ImGui::CollapsingHeader("Camera (Sky check)", ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::Text("Active: %s (Space to switch)", isDebugCameraActive_ ? "debug" : "main");
+		ImGui::Text("Debug: right-drag = rotate, wheel = zoom");
 		ImGui::SliderAngle("Pitch (X)", &camera_.transform_.rotate.x, -89.0f, 89.0f);
 		ImGui::SliderAngle("Yaw (Y)", &camera_.transform_.rotate.y, -180.0f, 180.0f);
 	}

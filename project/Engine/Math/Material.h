@@ -17,7 +17,8 @@ struct MaterialData {
 	int32_t lightingMode;
 	Vector3 specularColor;  //Specularの色・強さ(黒にすればテカリなし)
 	float shininess;        //Specularの鋭さ
-	float padding[3];          // 16byteアライメント調整用
+	float reflectivity;     //環境マッピング(空の映り込み)。正面から見たときの強さ(F0)。0=反射の計算をしない。ふちほど強くなる(フレネル)
+	float padding[2];          // 16byteアライメント調整用
 	Matrix4x4 uvTransform;
 };
 
@@ -103,6 +104,16 @@ public:
 		return specularColor_;
 	}
 
+	// 環境マッピング(空の映り込み)の、正面から見たときの強さ(F0)。0なら、反射の計算をしない
+	// 見る角度が浅い(ふち)ほど、反射が強くなる(フレネル)。水やガラスは0.04前後、金属は0.5以上
+	void SetReflectivity(float reflectivity) {
+		reflectivity_ = reflectivity;
+		constMap_->reflectivity = reflectivity_;
+	}
+	float GetReflectivity() const {
+		return reflectivity_;
+	}
+
 	const Vector4& GetColor() const {
 		return color_;
 	}
@@ -130,6 +141,7 @@ private:
 	Transform uvTransformParameter_ = {};
 	float shininess_ = 20.0f; // デフォルトのハイライトの鋭さ
 	Vector3 specularColor_ = { 1.0f, 1.0f, 1.0f };
+	float reflectivity_ = 0.0f; // 初期値0 = 反射の計算をしない(今までと同じ見た目)
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
 	MaterialData* constMap_ = nullptr;

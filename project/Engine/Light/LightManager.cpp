@@ -1,5 +1,6 @@
 #include"LightManager.h"
 #include"Graphics/DirectXCommon.h"
+#include"Graphics/TextureManager.h"
 
 std::unique_ptr<LightManager> LightManager::sInstance_ = nullptr;
 
@@ -37,4 +38,13 @@ void LightManager::Bind(ID3D12GraphicsCommandList* commandList) {
 	commandList->SetGraphicsRootConstantBufferView(
 		4,
 		directionalLightResource_->GetGPUVirtualAddress());
+
+	// 環境マップ (PS, t1)。未設定のときは、白い1x1を渡す
+	// (ルートシグネチャに枠を作ったので、何かを入れておく必要がある。見た目には影響しない)
+	// 白い1x1はLightManager::Initializeより後に作られるので、ここ(Bindのとき)で取りに行く
+	TextureManager* textureManager = TextureManager::GetInstance();
+	commandList->SetGraphicsRootDescriptorTable(6,
+		environmentTextureHandle_ >= 0
+			? textureManager->GetSRVHandle(static_cast<uint32_t>(environmentTextureHandle_))
+			: textureManager->GetWhiteTextureSRVHandle());
 }
