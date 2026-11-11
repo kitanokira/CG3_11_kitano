@@ -15,7 +15,7 @@ struct SkyVertex {
 };
 }
 
-Skysphere::Skysphere() {
+Skysphere::Skysphere() : Renderable(RenderPhase::Background) {
 	CreateVertexBuffer();
 	CreateIndexBuffer();
 }
@@ -75,6 +75,10 @@ void Skysphere::CreateIndexBuffer() {
 }
 
 void Skysphere::Draw(const Camera& camera) {
+	if (!hasTexture_) {
+		return;   // 画像が未設定のあいだは、描かない
+	}
+
 	auto commandList = DirectXCommon::GetInstance()->GetCommandList().Get();
 
 	// Sky用のルートシグネチャ・PSOを設定する(前回と同じ設定なら、Bindが省略してくれる)

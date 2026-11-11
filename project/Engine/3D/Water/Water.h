@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include "Base/ComPtr.h"
 #include "Math/WorldTransform.h"
+#include "Render/Renderable.h"
 
 class Camera;
 class ObjModel;
@@ -22,10 +23,10 @@ struct WaterParams {
 /// <summary>
 /// 水。好きなモデル(板・球・池の形など)を、水用のシェーダー(PipelineKind::Water)で描く
 /// ObjModelのMaterialやテクスチャは使わず、見た目はWaterParamsで決まる
-/// 使い方: SetModel でモデルを渡し、シーンのUpdate()で Update()、Draw()で Draw(camera) を呼ぶ
-/// 注意: Engine::Initialize の後に作ること(定数バッファを作るため)
+/// Renderable(フェーズ: Opaque)。作ると RenderSystem が、視点ごとに自動で描く(シーンは Draw を呼ばなくてよい)
+/// 使い方: SetModel でモデルを渡し、シーンのUpdate()で Update() を呼ぶ
 /// </summary>
-class Water {
+class Water : public Renderable {
 public:
 	/// <summary>定数バッファを作る</summary>
 	Water();
@@ -56,10 +57,10 @@ public:
 	void Update();
 
 	/// <summary>
-	/// 描く(その場で描画コマンドを積む)
-	/// 空のあとに呼ぶこと
+	/// 描く(その場で描画コマンドを積む。RenderSystem が呼ぶ。RenderTexture に手で描く時は、直接呼んでもよい)
+	/// モデルが未設定のあいだは、何もしない
 	/// </summary>
-	void Draw(const Camera& camera);
+	void Draw(const Camera& camera) override;
 
 	/// <summary>
 	/// ImGuiで、位置・大きさ・回転と、水の見た目を編集するUIを表示する

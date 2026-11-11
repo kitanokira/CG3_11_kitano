@@ -1,5 +1,7 @@
 #pragma once
 #include <memory>
+#include <vector>
+#include "Renderable.h"
 
 class Camera;
 
@@ -17,6 +19,12 @@ public:
 	/// 1フレーム分の描画を、まとめて行う(Engine::EndFrame から呼ぶ。ImGui と Present の前)
 	/// </summary>
 	void Render();
+
+	/// <summary>Renderable を一覧に登録する(Renderable のコンストラクタが呼ぶ)。一覧は、持ち主ではない</summary>
+	void Register(Renderable* renderable);
+
+	/// <summary>一覧から外す(Renderable のデストラクタが呼ぶ)。Terminate済みなら、何もしない</summary>
+	static void Unregister(Renderable* renderable);
 
 private:
 	static std::unique_ptr<RenderSystem> sInstance_;
@@ -36,9 +44,14 @@ private:
 	RenderSystem& operator=(const RenderSystem&) = delete;
 	friend std::default_delete<RenderSystem>; // unique_ptrがprivateデストラクタを呼べるようにする
 
-	/// <summary>1つの視点(カメラ)から見える物を描く(3D → パーティクル)</summary>
+	/// <summary>1つの視点(カメラ)から見える物を描く(Renderable → 3D → パーティクル)</summary>
 	void RenderView(const Camera& camera);
+
+	/// <summary>指定のフェーズの Renderable だけを、登録順に描く(isVisible が false の物は、飛ばす)</summary>
+	void DrawRenderables(const Camera& camera, RenderPhase phase);
 
 	/// <summary>画面の上乗せを描く(2D → デバッグ線)。カメラを使わないので、画面だけに描く</summary>
 	void RenderOverlay();
+
+	std::vector<Renderable*> renderables_;   // 登録された物(持ち主ではない。登録順に描かれる)
 };

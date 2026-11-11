@@ -10,7 +10,7 @@
 #include <imgui/imgui.h>
 #endif
 
-Water::Water() {
+Water::Water() : Renderable(RenderPhase::Opaque) {
 	transform.Initialize();
 
 	constBuffer_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(WaterData));

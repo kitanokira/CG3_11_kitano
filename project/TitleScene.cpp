@@ -89,12 +89,8 @@ void TitleScene::Draw() {
 	Engine::DrawSphere(sphereTransform_, rtCamera_, &sphereMaterial_, sphereTextureHandle_);
 	rt_.End();
 
-	// ── 次に、画面に描く(今まで通り) ──
-	// 空を最初に描く(あとで描く物は、空の手前に重なる)
-	skysphere_.Draw(camera);
-
-	// 水を描く(専用のWaterパイプライン)
-	water_.Draw(camera);
+	// ── 次に、画面に描く ──
+	// 空と水は、Renderable なので、RenderSystem が(EndFrame で)自動で描く
 
 	// 球を描く(Object3D用のパイプライン = 鏡面反射入りのシェーダーで描かれる)
 	// チェックが入っていれば、rt_ を貼る(End のあとなので、読める)

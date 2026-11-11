@@ -10,6 +10,7 @@
 #include"Camera/CameraManager.h"
 #include"Graphics/PipelineManager.h"
 #include"Graphics/RenderTexture/RenderTexture.h"
+#include"Render/Renderable.h"
 #include"Light/LightManager.h"
 #include"3D/Model/ObjModel.h"
 #include"3D/Model/ModelBatcher.h"

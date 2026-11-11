@@ -126,6 +126,9 @@
     <ClCompile Include="Render\RenderSystem.cpp">
       <Filter>Render</Filter>
     </ClCompile>
+    <ClCompile Include="Render\Renderable.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="2D\Sprite.cpp">
       <Filter>2D</Filter>
     </ClCompile>
@@ -291,6 +294,9 @@
       <Filter>Graphics\RenderTexture</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderSystem.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Renderable.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="2D\Sprite.h">
