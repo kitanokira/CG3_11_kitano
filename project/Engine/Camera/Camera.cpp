@@ -1,6 +1,7 @@
 #include "Camera.h"
 #include "Graphics/DirectXCommon.h"
 #include "Camera/CameraManager.h"
+#include "Graphics/RenderTexture/RenderTexture.h"
 
 Camera::Camera() {
     // 画面サイズからアスペクト比を決める(Engine::Initializeより後に作ること)
@@ -29,6 +30,13 @@ void Camera::Map() {
 	constBufferForPS_->Map(0, nullptr, reinterpret_cast<void**>(&constMapForPS_));
 }
 
+
+void Camera::SetTargetTexture(RenderTexture* target) {
+	targetTexture_ = target;
+	if (target != nullptr) {
+		aspectRatio_ = target->GetAspectRatio();   // 画像の縦横比に合わせる(合わせないと、絵が伸び縮みする)
+	}
+}
 
 void Camera::UpdateMatrix() {
 	SetWorldMatrix(MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate));

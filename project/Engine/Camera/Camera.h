@@ -16,6 +16,8 @@ struct ConstBufferDataCameraForPS {
     float padding;
 };
 
+class RenderTexture;
+
 class Camera {
 public:
     Camera();
@@ -92,6 +94,21 @@ public:
     void SetFarClip(float farZ) {
         farZ_ = farZ;
     }
+
+    /// <summary>
+    /// 描き先の RenderTexture を決める(nullptr で解除。Unity の Target Texture と同じ)
+    /// 決めると、CameraManager に登録されたこのカメラの絵が、毎フレーム自動で、その画像に描かれる
+    /// 縦横比も、画像に合わせる(次の Update で行列に反映される)
+    /// </summary>
+    /// <remarks>
+    /// 持ち主ではない。RenderTexture が先に壊れる場合は、先に nullptr にすること
+    /// 画面を映しているカメラ(アクティブカメラ)に付けても、描き先は無視される
+    /// </remarks>
+    void SetTargetTexture(RenderTexture* target);
+
+    RenderTexture* GetTargetTexture() const {
+        return targetTexture_;
+    }
     /// <summary>
     /// カメラのワールド座標を取得(Specular計算などに使う)
     /// </summary>
@@ -126,6 +143,9 @@ public:
     Matrix4x4 matProjection = {};
 
 private:
+    // 描き先(nullptrなら、画面用のカメラ)。持ち主ではない
+    RenderTexture* targetTexture_ = nullptr;
+
     // ワールド行列(transform_から計算した、カメラ自身の位置と向き)
     Matrix4x4 matWorld_ = {};
     // 合成行列(ビュー × 射影)

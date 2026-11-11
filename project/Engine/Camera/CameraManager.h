@@ -44,6 +44,14 @@ public:
 		return activeCamera_;
 	}
 
+	/// <summary>
+	/// 登録されたカメラの一覧(名前 → カメラ)。読み取り専用
+	/// RenderSystem が、描き先(RenderTexture)を持つカメラを探すのに使う。並び順は、決まっていない
+	/// </summary>
+	const std::unordered_map<std::string, Camera*>& GetCameras() const {
+		return cameras_;
+	}
+
 private:
 	static std::unique_ptr<CameraManager> sInstance_;
 

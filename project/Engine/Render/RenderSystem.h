@@ -7,8 +7,9 @@ class Camera;
 
 /// <summary>
 /// 描画の司令塔。毎フレームの EndFrame で、「視点」ごとに、登録された物を、決まった順番で描く
-/// いまの視点は、画面を描くカメラ(CameraManager のアクティブカメラ)の1つだけ
-/// 今後: 描き先が RenderTexture の視点(Camera::SetTargetTexture)、Renderable の自動登録、レイヤー
+/// 視点は2種類: 描き先(Camera::SetTargetTexture)を持つカメラは、その RenderTexture に描く(先に描く)
+///              画面を描くカメラ(CameraManager のアクティブカメラ)は、画面に描く
+/// 今後: パーティクルの視点ごとのカメラ、レイヤー
 /// </summary>
 class RenderSystem {
 public:
@@ -44,8 +45,11 @@ private:
 	RenderSystem& operator=(const RenderSystem&) = delete;
 	friend std::default_delete<RenderSystem>; // unique_ptrがprivateデストラクタを呼べるようにする
 
-	/// <summary>1つの視点(カメラ)から見える物を描く(Renderable → 3D → パーティクル)</summary>
-	void RenderView(const Camera& camera);
+	/// <summary>
+	/// 1つの視点(カメラ)から見える物を描く(Renderable → 3D → パーティクル)
+	/// </summary>
+	/// <param name="drawParticles">パーティクルも描くか。パーティクルは、まだ、アクティブカメラ固定で描くので、画面用の視点だけ true にする</param>
+	void RenderView(const Camera& camera, bool drawParticles);
 
 	/// <summary>指定のフェーズの Renderable だけを、登録順に描く(isVisible が false の物は、飛ばす)</summary>
 	void DrawRenderables(const Camera& camera, RenderPhase phase);

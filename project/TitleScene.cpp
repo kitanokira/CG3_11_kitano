@@ -39,8 +39,15 @@ void TitleScene::Initialize() {
 	// RenderTexture のデモ(画面と同じ縦横比 16:9。Initialize は1回だけ)
 	rt_.Initialize(640, 360, { 0.1f, 0.25f, 0.5f, 1.0f });
 	rtCamera_.Initialize();
-	rtCamera_.SetAspectRatio(rt_.GetAspectRatio());     // 画像の縦横比に合わせる(合わせないと、絵が伸び縮みする)
 	rtCamera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-6.0f } };   // メインより、球に近い
+	rtCamera_.SetTargetTexture(&rt_);                    // 描き先を rt_ に(縦横比も、画像に合わせる)
+	CameraManager::GetInstance()->Register("rt", &rtCamera_);   // 登録すると、RenderSystem が毎フレーム rt_ に描く(画面のカメラにはならない)
+
+	// 球の横に、モデルを置く(画面にも小窓にも映る)。向きは、カメラのほうへ(手前を向かせる)
+	suzanne_.SetModel(ModelManager::LoadModel(GetEngineResourcePath("3D/suzanne.obj")));
+	suzanne_.transform.Initialize();
+	suzanne_.transform.translation_ = { 2.5f, 0.0f, 0.0f };
+	//suzanne_.transform.rotation_.y = 3.1415927f;
 	rtSprite_ = Sprite::Create(rt_.GetTextureHandle(), { 16.0f, 16.0f });   // 左上に置く
 	rtSprite_->SetSize({ 320.0f, 180.0f });             // 画像の半分の大きさで表示
 }
@@ -80,20 +87,11 @@ void TitleScene::Draw() {
 	// 今、使っているカメラ(メインかデバッグか)で描く
 	const Camera& camera = *CameraManager::GetInstance()->GetActiveCamera();
 
-	// ── まず、RenderTexture に描く(別のカメラから見た、空・水・球) ──
-	// ここで描けるのは、その場で描く物だけ(Object3D などは、EndFrame で画面に描かれる)
-	// rt_ を貼った物は、ここでは描かない(描きながら読めないため)。球は、必ず元の画像で描く
-	rt_.Begin();
-	skysphere_.Draw(rtCamera_);
-	water_.Draw(rtCamera_);
-	Engine::DrawSphere(sphereTransform_, rtCamera_, &sphereMaterial_, sphereTextureHandle_);
-	rt_.End();
-
-	// ── 次に、画面に描く ──
-	// 空と水は、Renderable なので、RenderSystem が(EndFrame で)自動で描く
+	// 空・水・Object3D は、RenderSystem が(EndFrame で)自動で描く
+	// rt_ には、rtCamera_ から見た絵が、画面より先に、自動で描かれる(ここでは何もしない)
 
 	// 球を描く(Object3D用のパイプライン = 鏡面反射入りのシェーダーで描かれる)
-	// チェックが入っていれば、rt_ を貼る(End のあとなので、読める)
+	// チェックが入っていれば、rt_ を貼る(rt_ は EndFrame で描かれるので、映るのは、1フレーム前の絵)
 	const int sphereTexture = sphereUsesRT_ ? static_cast<int>(rt_.GetTextureHandle()) : sphereTextureHandle_;
 	Engine::DrawSphere(sphereTransform_, camera, &sphereMaterial_, sphereTexture);
 
