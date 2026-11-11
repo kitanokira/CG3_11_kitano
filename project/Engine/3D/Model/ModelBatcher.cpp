@@ -2,7 +2,6 @@
 #include "Graphics/DirectXCommon.h"
 #include "Graphics/PipelineManager.h"
 #include "Camera/Camera.h"
-#include "Camera/CameraManager.h"
 #include "Base/Logger.h"
 #include <algorithm>
 #include <cassert>
@@ -81,7 +80,7 @@ bool ModelBatcher::Allocate(size_t sizeBytes, void** outCpuAddress, D3D12_GPU_VI
 	return true;
 }
 
-void ModelBatcher::Flush() {
+void ModelBatcher::Flush(const Camera& camera) {
 	// 注文がなければ、何もしない
 	bool hasRequest = false;
 	for (const auto& requests : requests_) {
@@ -93,16 +92,8 @@ void ModelBatcher::Flush() {
 		return;
 	}
 
-	// 今のアクティブカメラで描く(カメラの切り替えは、CameraManagerで行う)
-	camera_ = CameraManager::GetInstance()->GetActiveCamera();
-	assert(camera_ != nullptr && "CameraManagerにカメラを登録してください");
-	if (camera_ == nullptr) {
-		Logger::Log("ModelBatcher: カメラが未設定のため、描画をスキップしました\n");
-		for (auto& requests : requests_) {
-			requests.clear();
-		}
-		return;
-	}
+	// 今回の視点のカメラ(描画と、半透明の並べ替えに使う)
+	camera_ = &camera;
 
 	// 使う側が設定していたブレンドモードを覚えておき、最後に戻す
 	const BlendMode previousBlend = PipelineManager::GetBlendMode(PipelineKind::Object3D);
@@ -123,7 +114,7 @@ void ModelBatcher::Flush() {
 		SetDepthWrite3D(!isTransparent);
 
 		FlushQueue(requests, isTransparent);// 半透明だけ、距離順に並べる
-		requests.clear();
+		// 注文は、ここでは空にしない(別のカメラでも描けるように、フレームの頭のResetまで残す)
 	}
 
 	SetBlendMode3D(previousBlend);

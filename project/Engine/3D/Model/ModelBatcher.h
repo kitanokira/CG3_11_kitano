@@ -22,7 +22,7 @@ enum class RenderQueue {
 
 /// <summary>
 /// 同じモデルを大量に描くとき、Draw呼び出しを減らす(インスタンシング)ための描画手配クラス
-/// Submitで「描いてほしい」を貯め、EndFrameのFlushで、まとめて描く
+/// Submitで「描いてほしい」を貯め、RenderSystemが、視点(カメラ)ごとにFlushして、まとめて描く
 /// </summary>
 class ModelBatcher
 {
@@ -63,9 +63,10 @@ public:
 		RenderQueue queue = RenderQueue::Opaque);
 
 	/// <summary>
-	/// 貯めた注文を、まとめて描く(Engine::EndFrameから呼ばれる)
+	/// 貯めた注文を、指定のカメラで、まとめて描く(RenderSystemから呼ばれる)
+	/// 注文は、描いたあとも残る(フレームの頭のResetで空になる)ので、別のカメラで、もう一度描ける
 	/// </summary>
-	void Flush();
+	void Flush(const Camera& camera);
 
 private:
 	static std::unique_ptr<ModelBatcher> sInstance_;
@@ -115,6 +116,6 @@ private:
 	D3D12_GPU_VIRTUAL_ADDRESS poolGpuAddress_ = 0;
 	size_t poolOffset_ = 0; // 今フレームで、ここまで使った
 
-	// 今回のFlushで使うカメラ(所有はしない)。Flushの頭で、CameraManagerのアクティブカメラを入れ直す
+	// 今回のFlushで使うカメラ(所有はしない)。Flushの頭で、引数のカメラを入れ直す
 	const Camera* camera_ = nullptr;
 };

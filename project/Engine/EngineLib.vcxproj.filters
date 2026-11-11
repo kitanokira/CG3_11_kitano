@@ -46,6 +46,9 @@
     <Filter Include="Graphics\RenderTexture">
       <UniqueIdentifier>{7d2f4b8e-3a16-4c59-8e0b-91c5a6d3f748}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Render">
+      <UniqueIdentifier>{b3e19c64-52a7-4d08-a1f6-7c0d8e2b9a35}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ImGui">
       <UniqueIdentifier>{96541b6e-66b0-9f70-f0ef-8f96b44765ea}</UniqueIdentifier>
     </Filter>
@@ -119,6 +122,9 @@
     </ClCompile>
     <ClCompile Include="Graphics\RenderTexture\RenderTexture.cpp">
       <Filter>Graphics\RenderTexture</Filter>
+    </ClCompile>
+    <ClCompile Include="Render\RenderSystem.cpp">
+      <Filter>Render</Filter>
     </ClCompile>
     <ClCompile Include="2D\Sprite.cpp">
       <Filter>2D</Filter>
@@ -283,6 +289,9 @@
     </ClInclude>
     <ClInclude Include="Graphics\RenderTexture\RenderTexture.h">
       <Filter>Graphics\RenderTexture</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\RenderSystem.h">
+      <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="2D\Sprite.h">
       <Filter>2D</Filter>

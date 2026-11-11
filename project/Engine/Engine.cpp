@@ -9,6 +9,7 @@
 #include"Graphics/DebugLayer.h"
 #include "2D/SpriteBatcher.h"
 #include "3D/Model/Object3DManager.h"
+#include "Render/RenderSystem.h"
 #include <filesystem>
 #include <cstdlib>
 
@@ -118,6 +119,7 @@ void Engine::Finalize() {
 	defaultSphere_.reset();
 	defaultTriangle_.reset();
 
+	RenderSystem::Terminate();
 	ParticleManager::Terminate();
 	Object3DManager::Terminate();
 	SpriteBatcher::Terminate();
@@ -180,14 +182,11 @@ void Engine::BeginFrame() {
 //フレーム終了処理
 void Engine::EndFrame() {
 
-	Object3DManager::GetInstance()->SubmitAll(); // 作られたObject3Dを、全部「描いてほしい」と登録する
-	ModelBatcher::GetInstance()->Flush();     // 3Dを描く
-
+	// パーティクルの更新(描画とは別。シミュレーション)
 	ParticleManager::GetInstance()->Update(TimeManager::GetUnscaledDeltaTime());
-	ParticleManager::GetInstance()->Draw();
 
-	SpriteBatcher::GetInstance()->Flush();    // 2Dを、3Dのあとに描く(必ず、手前に出る)
-	LineDrawer::GetInstance()->Draw();
+	// 描画(3D → パーティクル → 2D → 線)。視点ごとの処理は、RenderSystemが行う
+	RenderSystem::GetInstance()->Render();
 
 	// ImGuiの描画(PostDrawより前。画面がまだ描ける状態のうちに行う)
 	imguiManager_->End();   // 表示データをまとめる(ImGui::Render)
