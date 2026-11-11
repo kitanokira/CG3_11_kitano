@@ -300,12 +300,10 @@ void DirectXCommon::PreDraw() {
 
 #pragma endregion
 
-	// 描画先のRTVとDSVを設定する
+	// 描画先を画面(バックバッファ)にする(RTV・DSV・ビューポート・シザリング)
+	BindBackBuffer();
+
 	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = GetDSVCPUDescriptorHandle(0);
-
-	commandList_->OMSetRenderTargets(
-		1,&rtvHandles_[backBufferIndex],false,&dsvHandle);
-
 
 	//指定した色で画面全体をクリアにする
 	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };
@@ -317,8 +315,17 @@ void DirectXCommon::PreDraw() {
 		dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 	// (SRVヒープのセットは、SrvManager::PreDrawが行う)
+}
 
-	// ビューポートとシザリング矩形を設定する(毎フレームの最初に1回)
+//描き先を、画面(バックバッファ)にする
+void DirectXCommon::BindBackBuffer() {
+	const UINT backBufferIndex = swapChain_->GetCurrentBackBufferIndex();
+	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = GetDSVCPUDescriptorHandle(0);
+
+	commandList_->OMSetRenderTargets(
+		1, &rtvHandles_[backBufferIndex], false, &dsvHandle);
+
+	// ビューポートとシザリング矩形も、画面の大きさに戻す
 	commandList_->RSSetViewports(1, &viewport_);
 	commandList_->RSSetScissorRects(1, &scissorRect_);
 }

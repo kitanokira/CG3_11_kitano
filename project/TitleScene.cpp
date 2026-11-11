@@ -35,6 +35,14 @@ void TitleScene::Initialize() {
 	skysphere_.SetTexture(static_cast<uint32_t>(skyTexture));
 	Engine::SetEnvironmentMap(skyTexture);     // 同じ画像を、反射にも使う
 	sphereMaterial_.SetReflectivity(0.5f);     // 確認用: 球に、半分、空を映す(ImGuiで変えられる)
+
+	// RenderTexture のデモ(画面と同じ縦横比 16:9。Initialize は1回だけ)
+	rt_.Initialize(640, 360, { 0.1f, 0.25f, 0.5f, 1.0f });
+	rtCamera_.Initialize();
+	rtCamera_.SetAspectRatio(rt_.GetAspectRatio());     // 画像の縦横比に合わせる(合わせないと、絵が伸び縮みする)
+	rtCamera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-6.0f } };   // メインより、球に近い
+	rtSprite_ = Sprite::Create(rt_.GetTextureHandle(), { 16.0f, 16.0f });   // 左上に置く
+	rtSprite_->SetSize({ 320.0f, 180.0f });             // 画像の半分の大きさで表示
 }
 
 void TitleScene::Update() {
@@ -58,6 +66,7 @@ void TitleScene::Update() {
 	}
 	sphereTransform_.TransferMatrix();   // 行列をGPUへ送る(毎フレーム必要)
 	water_.Update();                     // 水の行列と値をGPUへ送る
+	rtCamera_.Update();                  // rt_ 用のカメラの行列を、GPUへ送る
 
 	// ライト(directionは「光が進む向き」。正規化して渡す)
 	Engine::SetDirectionalLight(lightColor_, Normalize(lightDirection_), lightIntensity_);
@@ -71,6 +80,16 @@ void TitleScene::Draw() {
 	// 今、使っているカメラ(メインかデバッグか)で描く
 	const Camera& camera = *CameraManager::GetInstance()->GetActiveCamera();
 
+	// ── まず、RenderTexture に描く(別のカメラから見た、空・水・球) ──
+	// ここで描けるのは、その場で描く物だけ(Object3D などは、EndFrame で画面に描かれる)
+	// rt_ を貼った物は、ここでは描かない(描きながら読めないため)。球は、必ず元の画像で描く
+	rt_.Begin();
+	skysphere_.Draw(rtCamera_);
+	water_.Draw(rtCamera_);
+	Engine::DrawSphere(sphereTransform_, rtCamera_, &sphereMaterial_, sphereTextureHandle_);
+	rt_.End();
+
+	// ── 次に、画面に描く(今まで通り) ──
 	// 空を最初に描く(あとで描く物は、空の手前に重なる)
 	skysphere_.Draw(camera);
 
@@ -78,7 +97,12 @@ void TitleScene::Draw() {
 	water_.Draw(camera);
 
 	// 球を描く(Object3D用のパイプライン = 鏡面反射入りのシェーダーで描かれる)
-	Engine::DrawSphere(sphereTransform_, camera, &sphereMaterial_, sphereTextureHandle_);
+	// チェックが入っていれば、rt_ を貼る(End のあとなので、読める)
+	const int sphereTexture = sphereUsesRT_ ? static_cast<int>(rt_.GetTextureHandle()) : sphereTextureHandle_;
+	Engine::DrawSphere(sphereTransform_, camera, &sphereMaterial_, sphereTexture);
+
+	// 画面の隅の小窓(EndFrame で描かれる)
+	rtSprite_->Draw();
 }
 
 #ifdef USE_IMGUI
@@ -113,6 +137,14 @@ void TitleScene::DrawImGui() {
 	sphereMaterial_.DrawImGui("Sphere Material");
 
 	water_.DrawImGui("Water");
+
+	// RenderTexture のデモ
+	if (ImGui::CollapsingHeader("RenderTexture", ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::Checkbox("Show RenderTexture on sphere", &sphereUsesRT_);
+		ImGui::DragFloat3("RT Camera Position", &rtCamera_.transform_.translate.x, 0.05f);
+		ImGui::SliderAngle("RT Camera Pitch (X)", &rtCamera_.transform_.rotate.x, -89.0f, 89.0f);
+		ImGui::SliderAngle("RT Camera Yaw (Y)", &rtCamera_.transform_.rotate.y, -180.0f, 180.0f);
+	}
 
 	ImGui::End();
 }

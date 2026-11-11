@@ -1,7 +1,5 @@
 #pragma once
 #include <Engine.h>
-#include "3D/Sky/Skysphere.h"
-#include "3D/Water/Water.h"
 #include<memory>
 
 // タイトルシーン(アプリ側)。ENTERキーで、GamePlaySceneへ移る
@@ -33,4 +31,10 @@ private:
 
 	// ── 空(専用のSkyパイプラインで、一番奥に描く)──
 	Skysphere skysphere_;
+
+	// ── RenderTexture のデモ(別のカメラから見た絵を、画像に描いて、画面の隅に出す)──
+	RenderTexture rt_;                    // 描き先の画像
+	Camera rtCamera_;                     // rt_ に描くときの、別のカメラ(CameraManager には登録しない)
+	std::unique_ptr<Sprite> rtSprite_;    // 画面の隅に、rt_ を表示する
+	bool sphereUsesRT_ = false;           // true なら、球の表面に rt_ を貼る(「3Dに貼る」の確認)
 };

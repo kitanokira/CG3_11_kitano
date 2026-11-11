@@ -47,6 +47,13 @@ public:
 	// テクスチャのメタデータ(幅・高さなど)を取得する
 	const DirectX::TexMetadata& GetMetaData(uint32_t textureHandle) const;
 
+	//外で作った画像(RenderTextureなど)をテクスチャとして登録。　
+	uint32_t RegisterExternalTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle,
+		uint32_t width, uint32_t height, DXGI_FORMAT format);
+
+	//登録を外す。(はずした後使うとassertが発生)
+	void UnregisterExternalTexture(uint32_t textureHandle);
+
 	// ExecuteCommandList後に呼ぶ
 	// intermediateResourceはGPUに転送するための一時的なリソースなので、転送が終わったらまとめてReleaseする
 	void ReleaseIntermediateResources();
@@ -105,6 +112,7 @@ private:
 	ComPtr<ID3D12Resource> UploadTextureData(
 		ID3D12Resource* texture,
 		const DirectX::ScratchImage& mipImages);
+
 	//SRVを作成する
 	D3D12_GPU_DESCRIPTOR_HANDLE CreateSRV(
 		ID3D12Resource* textureResource,

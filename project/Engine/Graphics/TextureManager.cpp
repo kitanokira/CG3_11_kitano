@@ -86,6 +86,7 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetWhiteTextureSRVHandle()const {
 // 名前でSRVハンドルを取得する
 D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSRVHandle(uint32_t textureHandle) {
 	assert(textureHandle < textures_.size());
+	assert(textures_[textureHandle].srvHandleGPU.ptr != 0);   // 外した(空にした)ハンドルを使ったら止める
 	return textures_[textureHandle].srvHandleGPU;
 }
 
@@ -94,6 +95,34 @@ D3D12_GPU_DESCRIPTOR_HANDLE TextureManager::GetSRVHandle(uint32_t textureHandle)
 const DirectX::TexMetadata& TextureManager::GetMetaData(uint32_t textureHandle) const {
 	assert(textureHandle < textures_.size());
 	return textures_[textureHandle].metadata;
+}
+
+//==================================================
+//外で作った画像をテクスチャとして登録
+uint32_t TextureManager::RegisterExternalTexture(D3D12_GPU_DESCRIPTOR_HANDLE srvHandle,
+	uint32_t width, uint32_t height, DXGI_FORMAT format) {
+	// resourceは空のまま(持ち主は呼び出し側)。SRVの場所と、大きさ・形式だけを控える
+	TextureData data{};
+	data.srvHandleGPU = srvHandle;
+	data.metadata.width = width;
+	data.metadata.height = height;
+	data.metadata.depth = 1;
+	data.metadata.arraySize = 1;
+	data.metadata.mipLevels = 1;
+	data.metadata.format = format;
+	data.metadata.dimension = DirectX::TEX_DIMENSION_TEXTURE2D;
+
+	const uint32_t handle = static_cast<uint32_t>(textures_.size());   // 足す前の行数 = 新しい行の番号
+	textures_.push_back(data);
+	return handle;
+
+}
+
+//===================================================
+// 登録を外す(行は残し、中身だけ空にする。ハンドルは再利用しない)
+void TextureManager::UnregisterExternalTexture(uint32_t textureHandle) {
+	assert(textureHandle < textures_.size());
+	textures_[textureHandle] = TextureData{};
 }
 
 //===================================================

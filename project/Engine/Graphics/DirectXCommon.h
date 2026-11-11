@@ -32,6 +32,10 @@ public:
 	//描画処理後
 	void PostDraw();   // バリア・Execute・Present・GPU待ち
 
+	// 描き先を、画面(バックバッファ)にする。RTV・DSV・ビューポート・シザリングを、まとめて設定する
+	// PreDrawが使う。RenderTextureに描き終わったあと(RenderTexture::End)に、画面へ戻すのにも使う
+	void BindBackBuffer();
+
 	void ExecuteCommandList();//コマンドリストの内容を確定させてGPUに実行させる
 
 	//ロード専用コマンドリストを実行してGPUの完了を待つ(描画用コマンドリストには影響しない)
@@ -73,6 +77,9 @@ public:
 
 	ComPtr<ID3D12Resource> CreateBufferResource(size_t sizeInBytes);
 
+	// 深度バッファ(DepthStencil)を、指定の大きさで作る。画面用と、RenderTexture用の両方が使う
+	ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(int32_t width, int32_t height);
+
 	//DescriptorHeap作成関数(SRVヒープはSrvManagerが、これを使って作る)
 	ComPtr<ID3D12DescriptorHeap> CreateDescriptorHeap(
 		D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
@@ -113,9 +120,6 @@ private:
 	void InitializeScissorRect();
 	void InitializeDXCCompiler();
 
-
-	//バックバッファのリソースを作る関数
-    ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(int32_t width, int32_t height);
 
 	// 指定番号のデスクリプタハンドルを取得する(メンバ変数を使わないのでstatic)
 	static D3D12_CPU_DESCRIPTOR_HANDLE GetCPUDescriptorHandle(

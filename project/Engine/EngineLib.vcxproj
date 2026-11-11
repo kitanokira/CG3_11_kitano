@@ -76,6 +76,7 @@
     <ClCompile Include="3D\Primitive\Sphere.cpp" />
     <ClCompile Include="3D\Sky\Skysphere.cpp" />
     <ClCompile Include="3D\Water\Water.cpp" />
+    <ClCompile Include="Graphics\RenderTexture\RenderTexture.cpp" />
     <ClCompile Include="2D\Sprite.cpp" />
     <ClCompile Include="2D\SpriteBatcher.cpp" />
     <ClCompile Include="3D\Primitive\Triangle.cpp" />
@@ -133,6 +134,7 @@
     <ClInclude Include="3D\Primitive\Sphere.h" />
     <ClInclude Include="3D\Sky\Skysphere.h" />
     <ClInclude Include="3D\Water\Water.h" />
+    <ClInclude Include="Graphics\RenderTexture\RenderTexture.h" />
     <ClInclude Include="2D\Sprite.h" />
     <ClInclude Include="2D\SpriteBatcher.h" />
     <ClInclude Include="3D\Primitive\Triangle.h" />
