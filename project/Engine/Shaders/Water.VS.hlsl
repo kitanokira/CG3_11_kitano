@@ -32,5 +32,9 @@ VSOutput main(VSInput input)
 
     // ワールド座標を計算してPSへ渡す(カメラへの向きを求めるのに使う)
     output.worldPosition = mul(input.position, gTransform.World).xyz;
+
+    // 反射カメラの画面で、この点がどこに写るか(PSが、反射の画像の読む位置に直す)
+    // 頂点ごとに求める。GPUが、遠近を正しく補間してくれる(ピクセルごとに行列を掛けるより軽い)
+    output.reflectionPosition = mul(float4(output.worldPosition, 1.0f), gWater.reflectionViewProjection);
     return output;
 }

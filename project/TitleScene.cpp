@@ -29,6 +29,7 @@ void TitleScene::Initialize() {
 	// 法線マップ(波の模様)。色ではなく数値の画像なので、sRGBにしない(false)
 	water_.SetNormalMap(static_cast<uint32_t>(
 		Engine::LoadTexture(GetEngineResourcePath("2D/water_normal.png"), false)));
+	water_.EnableReflection();   // 平面反射を使う(モデルも映る)。呼ばなければ、空だけが映る
 
 	// 空(画像は Engine/Resources/2D/sky_background.png)
 	const int skyTexture = Engine::LoadTexture(GetEngineResourcePath("2D/sky_sphere.png"));
@@ -46,7 +47,7 @@ void TitleScene::Initialize() {
 	// 球の横に、モデルを置く(画面にも小窓にも映る)。向きは、カメラのほうへ(手前を向かせる)
 	suzanne_.SetModel(ModelManager::LoadModel(GetEngineResourcePath("3D/suzanne.obj")));
 	suzanne_.transform.Initialize();
-	suzanne_.transform.translation_ = { 2.5f, 0.0f, 0.0f };
+	suzanne_.transform.translation_ = { -2.5f, 0.0f, 0.0f };   // 右側のImGuiの窓に隠れない位置(水への映り込みを確認するため)
 	//suzanne_.transform.rotation_.y = 3.1415927f;
 	rtSprite_ = Sprite::Create(rt_.GetTextureHandle(), { 16.0f, 16.0f });   // 左上に置く
 	rtSprite_->SetSize({ 320.0f, 180.0f });             // 画像の半分の大きさで表示
@@ -131,6 +132,11 @@ void TitleScene::DrawImGui() {
 	sphereMaterial_.DrawImGui("Sphere Material");
 
 	water_.DrawImGui("Water");
+
+	// suzanne(水に映る物。水面の下へ沈めて、映り方を確かめられる)
+	if (ImGui::CollapsingHeader("Suzanne", ImGuiTreeNodeFlags_DefaultOpen)) {
+		ImGui::DragFloat3("Suzanne Translate", &suzanne_.transform.translation_.x, 0.01f);
+	}
 
 	// RenderTexture のデモ
 	if (ImGui::CollapsingHeader("RenderTexture", ImGuiTreeNodeFlags_DefaultOpen)) {

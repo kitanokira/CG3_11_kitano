@@ -123,6 +123,9 @@
     <ClCompile Include="Graphics\RenderTexture\RenderTexture.cpp">
       <Filter>Graphics\RenderTexture</Filter>
     </ClCompile>
+    <ClCompile Include="Render\PlanarReflection.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
     <ClCompile Include="Render\RenderSystem.cpp">
       <Filter>Render</Filter>
     </ClCompile>
@@ -294,6 +297,9 @@
     </ClInclude>
     <ClInclude Include="Graphics\RenderTexture\RenderTexture.h">
       <Filter>Graphics\RenderTexture</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\PlanarReflection.h">
+      <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\RenderSystem.h">
       <Filter>Render</Filter>

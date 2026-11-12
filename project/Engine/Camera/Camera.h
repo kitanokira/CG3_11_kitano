@@ -52,6 +52,17 @@ public:
     /// </summary>
     void SetWorldMatrix(const Matrix4x4& worldMatrix);
 
+    /// <summary>
+    /// 近クリップ面(これより手前は描かない面)を、ワールドの平面に合わせて傾ける(平面反射用)
+    /// 平面の表側だけが描かれ、裏側(水の下など)は GPU が自動で切り捨てる。射影行列の z の列だけを書き換えるので、物の見え方(位置・大きさ)は変わらない
+    /// </summary>
+    /// <param name="worldPlane">(法線x, 法線y, 法線z, -d)。平面の式 Dot(法線, 点) - d = 0。このカメラは、平面の裏側にいること</param>
+    /// <remarks>次の SetWorldMatrix から効く(射影行列は、そのときに作り直すため)</remarks>
+    void SetObliqueClipPlane(const Vector4& worldPlane);
+
+    /// <summary>傾けるのをやめる(次の SetWorldMatrix から、普通の射影行列に戻る)</summary>
+    void ClearObliqueClipPlane();
+
     // ゲッター
     const Matrix4x4& GetWorldMatrix() const {
         return matWorld_;
@@ -118,6 +129,7 @@ public:
     void HideLayer(uint32_t layer) {
         cullingMask &= ~LayerBit(layer);
     }
+    //指定したレイヤーの物を描くかどうか 1なら書く,０なら書かない
     bool IsLayerVisible(uint32_t layer) const {
         return (cullingMask & LayerBit(layer)) != 0;
     }
@@ -166,6 +178,10 @@ private:
     // 合成行列(ビュー × 射影)
     Matrix4x4 matViewProjection_ = {};
 
+    // 斜めの近クリップ面(useObliquePlane_ が true の間だけ使う)
+    Vector4 obliquePlane_ = {};
+    bool useObliquePlane_ = false;
+
     // 定数バッファ本体(Upload Heap)
     Microsoft::WRL::ComPtr<ID3D12Resource> constBuffer_;
     // Map済みポインタ(ここに書き込むとGPUに反映される)
@@ -176,4 +192,7 @@ private:
 
     void CreateConstBuffer();
     void Map();
+
+    // 射影行列の z の列(3列目)を、obliquePlane_ に合わせて書き換える(SetWorldMatrix が、射影行列を作った直後に呼ぶ)
+    void ApplyObliqueClip();
 };

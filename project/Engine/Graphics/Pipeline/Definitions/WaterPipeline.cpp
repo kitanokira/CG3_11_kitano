@@ -11,10 +11,11 @@ PipelineDesc MakeWaterPipelineDesc() {
 	d.rootSignature
 		.AddCBV(0, D3D12_SHADER_VISIBILITY_VERTEX)       // [0] WorldTransform (VS, b0)
 		.AddCBV(1, D3D12_SHADER_VISIBILITY_VERTEX)       // [1] Camera         (VS, b1)
-		.AddCBV(0, D3D12_SHADER_VISIBILITY_PIXEL)        // [2] WaterData      (PS, b0)
+		.AddCBV(2, D3D12_SHADER_VISIBILITY_ALL)          // [2] WaterData      (VS+PS, b2) VS が反射の位置を求めるので ALL。b0 は VS の WorldTransform と重なるので b2
 		.AddCBV(1, D3D12_SHADER_VISIBILITY_PIXEL)        // [3] CameraForPS    (PS, b1)
 		.AddSRVTable(0, D3D12_SHADER_VISIBILITY_PIXEL)   // [4] 空の画像       (PS, t0)
 		.AddSRVTable(1, D3D12_SHADER_VISIBILITY_PIXEL)   // [5] 法線マップ     (PS, t1)
+		.AddSRVTable(2, D3D12_SHADER_VISIBILITY_PIXEL)   // [6] 反射の画像     (PS, t2)
 		.UseLinearWrapSampler(0);                        // 縦横とも繰り返す(法線マップが、縦にも繰り返すため)
 
 	d.cullMode = D3D12_CULL_MODE_BACK;                   // 裏面(時計周り)を表示しない

@@ -4,6 +4,7 @@
 #include "Renderable.h"
 
 class Camera;
+class PlanarReflection;
 
 /// <summary>
 /// 描画の司令塔。毎フレームの EndFrame で、「視点」ごとに、登録された物を、決まった順番で描く
@@ -26,6 +27,12 @@ public:
 
 	/// <summary>一覧から外す(Renderable のデストラクタが呼ぶ)。Terminate済みなら、何もしない</summary>
 	static void Unregister(Renderable* renderable);
+
+	/// <summary>平面反射を名簿に載せる(PlanarReflection::Initialize が呼ぶ)。名簿は、持ち主ではない</summary>
+	void RegisterReflection(PlanarReflection* reflection);
+
+	/// <summary>名簿から外す(PlanarReflection のデストラクタが呼ぶ)。Terminate済みなら、何もしない</summary>
+	static void UnregisterReflection(PlanarReflection* reflection);
 
 private:
 	static std::unique_ptr<RenderSystem> sInstance_;
@@ -58,4 +65,5 @@ private:
 	void RenderOverlay();
 
 	std::vector<Renderable*> renderables_;   // 登録された物(持ち主ではない。登録順に描かれる)
+	std::vector<PlanarReflection*> reflections_;   // 登録された平面反射(持ち主ではない。ほかのどの視点よりも先に描く)
 };

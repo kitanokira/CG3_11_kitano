@@ -4,6 +4,7 @@
 #include "Base/ComPtr.h"
 #include "Math/WorldTransform.h"
 #include "Render/Renderable.h"
+#include "Render/PlanarReflection.h"
 
 class Camera;
 class ObjModel;
@@ -18,6 +19,7 @@ struct WaterParams {
 	float normalStrength = 0.3f;                        // 波(法線の揺れ)の強さ。0で平ら
 	float tiling = 0.1f;                                // 1ワールド単位あたりの、法線マップのタイル数(0.1 = 10単位で1タイル)
 	float flowSpeed = 0.03f;                            // 流れる速さ(1秒で、読む位置が動く量)
+	float reflectionDistortion = 0.03f;                 // 平面反射の画像を、波の傾きで、ずらして読む量(normalStrength と掛け算。0で、ずれない)
 };
 
 /// <summary>
@@ -52,6 +54,15 @@ public:
 	}
 
 	/// <summary>
+	/// 平面反射を使う(シーンの Initialize で1回だけ。呼ばなければ、今までどおり、空の画像だけが映る)
+	/// 反射する平面は、水の高さ(ワールドの y)の、水平な面(板の水・湖向き。立体的なモデルには向かない)
+	/// 反射の画像は、画面を描くカメラから見たときだけ作られる(ほかのカメラや、カメラが水中のときは、空の画像)
+	/// </summary>
+	/// <param name="width">反射の画像の幅(画面の半分で足りる。大きいほど、くっきりして、重い)</param>
+	/// <param name="height">反射の画像の高さ</param>
+	void EnableReflection(uint32_t width = 640, uint32_t height = 360);
+
+	/// <summary>
 	/// 行列とWaterParamsをGPUへ送る(毎フレーム、シーンのUpdateで呼ぶ)
 	/// </summary>
 	void Update();
@@ -74,21 +85,31 @@ public:
 	WaterParams params;
 
 private:
-	// GPUに転送するデータ(PS用)。Water.PS.hlslのWaterDataと、並びを必ず合わせる
+	// GPUに転送するデータ(VS と PS 用)。Water.hlsliのWaterDataと、並びを必ず合わせる
 	struct WaterData {
 		Vector4 color;
 		float reflectivity;
 		float normalStrength;
 		float tiling;
-		float time;         // 流れの計算に使う、経過秒
+		float time;                 // 流れの計算に使う、経過秒
 		float flowSpeed;
-		float padding[3];   // 16byteアライメント調整用
+		uint32_t useReflection;     // 1なら、反射の画像を使う。0なら、空の画像(環境マップ)を使う
+		float reflectionDistortion;
+		float padding;              // 16byteアライメント調整用
+		Matrix4x4 reflectionViewProjection;   // 反射カメラの View × Projection(反射の画像の、読む位置を求める)
 	};
+	static_assert(sizeof(WaterData) == 112, "Water.hlsliのWaterDataと大きさが違う");
 
 	ObjModel* model_ = nullptr;
 	int normalMapHandle_ = -1;   // 法線マップ(TextureManagerのハンドル)。-1 = 未設定
 	float time_ = 0.0f;          // 経過秒(Updateで積算する。スロー演出にも連動する)
 
-	ComPtr<ID3D12Resource> constBuffer_;
+	// 値の用紙は2枚ある。1フレームの中で、反射なしの視点と、反射ありの視点の両方で、同じ水を描く場合があるため
+	// (描画命令は記録だけで、GPUが実行するのはあと。用紙が1枚だと、最後に書いた値が、全部の描画に使われてしまう)
+	ComPtr<ID3D12Resource> constBuffer_;          // 反射なし用(useReflection = 0)
 	WaterData* constMap_ = nullptr;
+	ComPtr<ID3D12Resource> constBufferReflect_;   // 反射あり用(useReflection = 1)。EnableReflection のときに作る
+	WaterData* constMapReflect_ = nullptr;
+
+	PlanarReflection reflection_;                 // 反射カメラと、その画像
 };

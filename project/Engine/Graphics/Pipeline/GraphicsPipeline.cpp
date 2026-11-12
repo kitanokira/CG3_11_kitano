@@ -97,6 +97,9 @@ void GraphicsPipeline::Initialize(ID3D12Device* device, const PipelineDesc& desc
 	D3D12_RASTERIZER_DESC raster{};
 	raster.CullMode = desc.cullMode;
 	raster.FillMode = D3D12_FILL_MODE_SOLID;
+	// 近い・遠いクリップ面の外を、GPUが切り捨てる(零のままだと、切らずに、奥行きを0〜1に押し込むだけになる)
+	// 平面反射の「斜めの近クリップ面」(水面より下を描かない)が、これで効く
+	raster.DepthClipEnable = TRUE;
 
 	D3D12_DEPTH_STENCIL_DESC depth{};
 	depth.DepthEnable = desc.depthTest;

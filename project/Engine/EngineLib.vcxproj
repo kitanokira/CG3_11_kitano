@@ -77,6 +77,7 @@
     <ClCompile Include="3D\Sky\Skysphere.cpp" />
     <ClCompile Include="3D\Water\Water.cpp" />
     <ClCompile Include="Graphics\RenderTexture\RenderTexture.cpp" />
+    <ClCompile Include="Render\PlanarReflection.cpp" />
     <ClCompile Include="Render\RenderSystem.cpp" />
     <ClCompile Include="Render\Renderable.cpp" />
     <ClCompile Include="2D\Sprite.cpp" />
@@ -137,6 +138,7 @@
     <ClInclude Include="3D\Sky\Skysphere.h" />
     <ClInclude Include="3D\Water\Water.h" />
     <ClInclude Include="Graphics\RenderTexture\RenderTexture.h" />
+    <ClInclude Include="Render\PlanarReflection.h" />
     <ClInclude Include="Render\RenderSystem.h" />
     <ClInclude Include="Render\Renderable.h" />
     <ClInclude Include="Render\Layer.h" />

@@ -10,6 +10,7 @@
 #include "Camera/Camera.h"
 #include "Camera/CameraManager.h"
 #include "Graphics/RenderTexture/RenderTexture.h"
+#include "Render/PlanarReflection.h"
 
 std::unique_ptr<RenderSystem> RenderSystem::sInstance_ = nullptr;
 
@@ -40,6 +41,22 @@ void RenderSystem::Unregister(Renderable* renderable) {
 	list.erase(std::remove(list.begin(), list.end(), renderable), list.end());
 }
 
+void RenderSystem::RegisterReflection(PlanarReflection* reflection) {
+	assert(reflection != nullptr);
+	assert(std::find(reflections_.begin(), reflections_.end(), reflection) == reflections_.end()
+		&& "同じ PlanarReflection を、2回登録しました");
+	reflections_.push_back(reflection);
+}
+
+void RenderSystem::UnregisterReflection(PlanarReflection* reflection) {
+	// Terminate済みなら、名簿ごと無くなっているので、何もしない(GetInstanceを呼ぶと、作り直してしまう)
+	if (sInstance_ == nullptr) {
+		return;
+	}
+	auto& list = sInstance_->reflections_;
+	list.erase(std::remove(list.begin(), list.end(), reflection), list.end());
+}
+
 void RenderSystem::Render() {
 	// 「描いてほしい」リストを、1フレームに1回だけ作る(視点が増えても、リストは共通)
 	Object3DManager::GetInstance()->SubmitAll();
@@ -47,6 +64,17 @@ void RenderSystem::Render() {
 	// 画面の視点 = アクティブカメラ
 	const Camera* camera = CameraManager::GetInstance()->GetActiveCamera();
 	assert(camera != nullptr && "CameraManagerにカメラを登録してください");
+
+	// 平面反射: 画面のカメラに合わせて反射カメラを動かし、その絵を、反射の画像へ描く
+	// ほかのどの視点よりも先に描く(水が、今フレームの反射の画像を読めるようにするため)
+	// 作るかどうかは、UpdateCamera が決める(作らないフレームの印を、必ず更新させるため、全員に毎フレーム呼ぶ)
+	for (PlanarReflection* reflection : reflections_) {
+		if (reflection->UpdateCamera(camera)) {
+			reflection->GetRenderTexture().Begin();
+			RenderView(reflection->GetCamera());
+			reflection->GetRenderTexture().End();
+		}
+	}
 
 	// 描き先(RenderTexture)を持つカメラの絵を、先に、その画像へ描く
 	// 先に描くのは、画面の物が、その画像を貼っていても、今フレームの絵を読めるようにするため
