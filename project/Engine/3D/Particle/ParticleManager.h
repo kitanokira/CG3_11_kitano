@@ -41,6 +41,7 @@ public:
 		Vector3 velocityMax{ 1.0f, 1.0f, 1.0f };
 		float lifeTimeMin = 10.0f;                      // 寿命(秒)の範囲。粒ごとに、範囲の中から決まる
 		float lifeTimeMax = 11.0f;
+		bool randomRotateZ = true;                      // true: 粒ごとに、Z回転(板の傾き)をランダムに決める。false: 傾けない(板を、きれいに並べたいとき)
 
 		// ── 毎フレーム計算する(生きている粒にも、すぐ効く)。寿命の進み具合(0〜1)で、始まり → 終わりへ、なめらかに変わる ──
 		float startSize = 1.0f;                         // 生まれたときの大きさ

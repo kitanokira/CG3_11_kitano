@@ -21,7 +21,7 @@
 
 // 設計図のうち、保存する項目の一覧(項目を足したら、ここにも足す。ファイルにない項目は、初期値になる)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ParticleManager::ParticleGroupSettings,
-	spawnRange, velocityMin, velocityMax, lifeTimeMin, lifeTimeMax,
+	spawnRange, velocityMin, velocityMax, lifeTimeMin, lifeTimeMax, randomRotateZ,
 	startSize, endSize, useRandomColor, startColor, endColor, blendMode)
 
 std::unique_ptr<ParticleManager> ParticleManager::sInstance_ = nullptr;
@@ -41,7 +41,8 @@ ParticleManager::Particle ParticleManager::MakeNewParticle(const Vector3& transl
 	// 設計図の「範囲」から、この粒の値を、サイコロで決める(Random::Range は、min と max が逆でも動く)
 	Particle particle;
 	particle.transform.scale = { settings.startSize, settings.startSize, settings.startSize };   // 以後は、Updateが、毎フレーム計算し直す
-	particle.transform.rotate = { 0.0f, 0.0f, Random::Range(-std::numbers::pi_v<float>, std::numbers::pi_v<float>) };
+	const float rotateZ = settings.randomRotateZ ? Random::Range(-std::numbers::pi_v<float>, std::numbers::pi_v<float>) : 0.0f;
+	particle.transform.rotate = { 0.0f, 0.0f, rotateZ };
 	particle.transform.translate = translate + Random::RangeVector3(-settings.spawnRange, settings.spawnRange);
 	particle.velocity = Random::RangeVector3(settings.velocityMin, settings.velocityMax);
 	particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
@@ -214,6 +215,7 @@ void ParticleManager::DrawImGui() {
 			ImGui::DragFloat3("Velocity Min", &settings.velocityMin.x, 0.01f, -100.0f, 100.0f);
 			ImGui::DragFloat3("Velocity Max", &settings.velocityMax.x, 0.01f, -100.0f, 100.0f);
 			ImGui::DragFloatRange2("Life Time", &settings.lifeTimeMin, &settings.lifeTimeMax, 0.01f, 0.01f, 60.0f);
+				ImGui::Checkbox("Random Rotate Z", &settings.randomRotateZ);
 
 			ImGui::Text("-- Over life (affects living particles too) --");
 			ImGui::DragFloat("Start Size", &settings.startSize, 0.01f, 0.0f, 20.0f);
