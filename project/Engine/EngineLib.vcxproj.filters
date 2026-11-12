@@ -230,6 +230,9 @@
     <ClCompile Include="Math\WorldTransform.cpp">
       <Filter>Math</Filter>
     </ClCompile>
+    <ClCompile Include="Base\FileUtility.cpp">
+      <Filter>Base</Filter>
+    </ClCompile>
     <ClCompile Include="Base\Logger.cpp">
       <Filter>Base</Filter>
     </ClCompile>
@@ -419,6 +422,12 @@
     </ClInclude>
     <ClInclude Include="Math\WorldTransform.h">
       <Filter>Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Base\FileUtility.h">
+      <Filter>Base</Filter>
+    </ClInclude>
+    <ClInclude Include="Base\JsonTypes.h">
+      <Filter>Base</Filter>
     </ClInclude>
     <ClInclude Include="Base\Logger.h">
       <Filter>Base</Filter>

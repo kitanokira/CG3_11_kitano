@@ -30,11 +30,16 @@ void PipelineManager::Initialize(ID3D12Device* device) {
 }
 
 void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind) {
+	// 種類ごとに記憶しているブレンドモード(SetBlendMode で決めたもの)で、バインドする
+	Bind(commandList, kind, currentBlend_[static_cast<size_t>(kind)]);
+}
+
+void PipelineManager::Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind, BlendMode requestedBlend) {
 	const size_t index = static_cast<size_t>(kind);
 	const GraphicsPipeline& p = pipelines_[index];
 
 	// ブレンドを切り替えられない種類(Primitive)は、NoneのPSOしか作っていないので、常にNone固定にする
-	const BlendMode blendMode = p.IsBlendSwitchable() ? currentBlend_[index] : kBlendModeNone;
+	const BlendMode blendMode = p.IsBlendSwitchable() ? requestedBlend : kBlendModeNone;
 
 	// 深度書き込みの設定が効くのは、「深度を書かない版」を持つ種類だけ(今はObject3D)
 	// 持たない種類は、設定が変わってもPSOは同じなので、trueに固定して、無駄な再設定を防ぐ

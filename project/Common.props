@@ -97,14 +97,17 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </PostBuildEvent>
   </ItemDefinitionGroup>
 
-  <!-- 配布用(Release のアプリだけ): シェーダーとリソースも、exe の隣に同じフォルダ構成でコピーする。
-       /D = 新しいファイルだけコピー(2回目以降のビルドが遅くならない)。
-       Debug / Development は、作業フォルダが $(SolutionDir) なのでコピー不要 -->
-  <ItemDefinitionGroup Condition="'$(ConfigurationType)'=='Application' And '$(Configuration)'=='Release'">
+  <!-- 配布用(全構成のアプリ): シェーダー・リソース・保存データ(Data)も、exe の隣に同じフォルダ構成でコピーする。
+       exe をダブルクリックで動かしても(作業フォルダ = exe のある場所)、相対パスのファイルが見つかるようにするため。
+       VS の F5 は、作業フォルダが $(SolutionDir) なので、このコピーは使わず、元のファイルを読み書きする。
+       /D = 新しいファイルだけコピー(2回目以降のビルドが遅くならない。exe の隣で保存した新しい Data は、上書きしない)。
+       Data は、まだ無い場合もあるので、あるときだけコピーする。 -->
+  <ItemDefinitionGroup Condition="'$(ConfigurationType)'=='Application'">
     <PostBuildEvent>
       <Command>%(Command)
 xcopy /E /I /Y /D "$(SolutionDir)Engine\Shaders" "$(TargetDir)Engine\Shaders\"
-xcopy /E /I /Y /D "$(SolutionDir)Engine\Resources" "$(TargetDir)Engine\Resources\"</Command>
+xcopy /E /I /Y /D "$(SolutionDir)Engine\Resources" "$(TargetDir)Engine\Resources\"
+if exist "$(SolutionDir)Data" xcopy /E /I /Y /D "$(SolutionDir)Data" "$(TargetDir)Data\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup />

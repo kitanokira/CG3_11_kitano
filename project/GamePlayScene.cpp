@@ -7,6 +7,8 @@ void GamePlayScene::Initialize() {
 	auto* particleManager = ParticleManager::GetInstance();
 	particleManager->CreateParticleGroup("circle", GetEngineResourcePath("2D/circle.png"));
 	particleManager->CreateParticleGroup("ball", GetEngineResourcePath("2D/monsterBall.png"));
+	// 前に保存した設計図があれば、読み込む(グループを作ったあとに呼ぶ。ファイルがなければ、初期値のまま)
+	particleManager->LoadSettings(particleManager->settingsFilePath);
 
 	camera_.Initialize();
 	camera_.transform_ = { { 1.0f,1.0f,1.0f },{ 0.0f,0.0f,0.0f },{ 0.0f,0.0f,-12.0f } };
@@ -134,6 +136,9 @@ void GamePlayScene::DrawImGui() {
 	DrawEmitterImGui("circle Emitter", circleEmitter_);
 	DrawEmitterImGui("ball Emitter", ballEmitter_);
 
+	// グループの設計図(寿命・大きさ・色など)。ここを直すと、そのグループに依頼を出す全エミッターに効く
+	particleManager->DrawImGui();
+
 	ImGui::Checkbox("useField", &particleManager->useField_);
 	ImGui::DragFloat3("FieldAcceleration", &particleManager->accelerationField_.acceleration.x, 0.1f, -100.0f, 100.0f);
 	ImGui::DragFloat3("FieldAreaMin", &particleManager->accelerationField_.area.min.x, 0.01f);
@@ -147,9 +152,6 @@ void GamePlayScene::DrawImGui() {
 		}
 		if (ImGui::Combo("2D BlendMode", &blendMode2DIndex_, kBlendModeNames, kCountOfBlendMode)) {
 			SetBlendMode2D(static_cast<BlendMode>(blendMode2DIndex_));
-		}
-		if (ImGui::Combo("Particle BlendMode", &blendModeParticleIndex_, kBlendModeNames, kCountOfBlendMode)) {
-			SetBlendModeParticle(static_cast<BlendMode>(blendModeParticleIndex_));
 		}
 	}
 

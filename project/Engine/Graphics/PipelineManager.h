@@ -35,6 +35,11 @@ public:
 	// commandListに対し、指定種類のPSO/RootSignatureが既に設定済みでなければセットする
 	void Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind);
 
+	// ブレンドモードを、引数で指定してバインドする(種類ごとの設定 SetBlendMode は使わない)
+	// パーティクルのように、同じ種類の中で、描く物ごとにブレンドを変えたいときに使う
+	// ブレンドだけが変わるときは、PSOの差し替えだけ(RootSignatureと、設定済みのルートパラメーターは、そのまま)
+	void Bind(ID3D12GraphicsCommandList* commandList, PipelineKind kind, BlendMode blendMode);
+
 	static void SetBlendMode(PipelineKind kind, BlendMode mode) {
 		GetInstance()->currentBlend_[static_cast<size_t>(kind)] = mode;
 	}
@@ -119,9 +124,6 @@ inline void SetBlendMode3D(BlendMode mode) {
 }
 inline void SetBlendMode2D(BlendMode mode) {
 	PipelineManager::SetBlendMode(PipelineKind::Sprite, mode);
-}
-inline void SetBlendModeParticle(BlendMode mode) {
-	PipelineManager::SetBlendMode(PipelineKind::Particle, mode);
 }
 
 //        使用例: SetDepthWrite3D(false); (半透明を描く間だけ。ModelBatcher::Flushが自動で切り替える)

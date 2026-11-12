@@ -115,6 +115,7 @@
     <ClCompile Include="Math\Random.cpp" />
     <ClCompile Include="Math\Transform.cpp" />
     <ClCompile Include="Math\WorldTransform.cpp" />
+    <ClCompile Include="Base\FileUtility.cpp" />
     <ClCompile Include="Base\Logger.cpp" />
     <ClCompile Include="Base\StringUtility.cpp" />
     <ClCompile Include="Base\TimeManager.cpp" />
@@ -181,6 +182,8 @@
     <ClInclude Include="Math\Transform.h" />
     <ClInclude Include="Math\Vector.h" />
     <ClInclude Include="Math\WorldTransform.h" />
+    <ClInclude Include="Base\FileUtility.h" />
+    <ClInclude Include="Base\JsonTypes.h" />
     <ClInclude Include="Base\Logger.h" />
     <ClInclude Include="Base\StringUtility.h" />
     <ClInclude Include="Base\TimeManager.h" />

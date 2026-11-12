@@ -44,7 +44,6 @@ private:
 
 	int blendMode3DIndex_ = kBlendModeNormal;
 	int blendMode2DIndex_ = kBlendModeNormal;
-	int blendModeParticleIndex_ = kBlendModeNormal;
 
 	static constexpr const char* kBlendModeNames[] = {
 	  "None",

@@ -7,9 +7,22 @@
 #include "Camera/CameraManager.h"
 #include "Math/Random.h"
 #include "Collision/Collision.h"
+#include "Base/FileUtility.h"
+#include "Base/JsonTypes.h"
+#include "Base/Logger.h"
 #include <algorithm>
 #include <cassert>
+#include <cmath>
+#include <iterator>
 #include <numbers>
+#ifdef USE_IMGUI
+#include <imgui/imgui.h>
+#endif
+
+// 設計図のうち、保存する項目の一覧(項目を足したら、ここにも足す。ファイルにない項目は、初期値になる)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ParticleManager::ParticleGroupSettings,
+	spawnRange, velocityMin, velocityMax, lifeTimeMin, lifeTimeMax,
+	startSize, endSize, useRandomColor, startColor, endColor, blendMode)
 
 std::unique_ptr<ParticleManager> ParticleManager::sInstance_ = nullptr;
 
@@ -24,15 +37,16 @@ void ParticleManager::Terminate() {
 	sInstance_.reset();
 }
 
-ParticleManager::Particle ParticleManager::MakeNewParticle(const Vector3& translate) {
-
+ParticleManager::Particle ParticleManager::MakeNewParticle(const Vector3& translate, const ParticleGroupSettings& settings) {
+	// 設計図の「範囲」から、この粒の値を、サイコロで決める(Random::Range は、min と max が逆でも動く)
 	Particle particle;
-	particle.transform.scale = { 1.0f, 1.0f, 1.0f };
+	particle.transform.scale = { settings.startSize, settings.startSize, settings.startSize };   // 以後は、Updateが、毎フレーム計算し直す
 	particle.transform.rotate = { 0.0f, 0.0f, Random::Range(-std::numbers::pi_v<float>, std::numbers::pi_v<float>) };
-	particle.transform.translate = translate + Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
-	particle.velocity = Random::RangeVector3({ -1.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 1.0f });
+	particle.transform.translate = translate + Random::RangeVector3(-settings.spawnRange, settings.spawnRange);
+	particle.velocity = Random::RangeVector3(settings.velocityMin, settings.velocityMax);
 	particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
-	particle.lifeTime = Random::Range(10.0f, 11.0f);
+	// 寿命は、Updateで割り算に使うので、0以下にならないようにする
+	particle.lifeTime = (std::max)(Random::Range(settings.lifeTimeMin, settings.lifeTimeMax), 0.001f);
 	particle.currentTime = 0.0f;
 	return particle;
 }
@@ -57,24 +71,27 @@ void ParticleManager::Initialize() {
 	vertexResource_->Unmap(0, nullptr);
 }
 
-void ParticleManager::CreateParticleGroup(const std::string& name, const std::string& textureFilePath) {
+void ParticleManager::CreateParticleGroup(const std::string& name, const std::string& textureFilePath, uint32_t maxInstance) {
 	// 同じ名前は、2回作れない(Debugでは止まって知らせる。Releaseでは、2回目を無視する)
 	assert(particleGroups_.find(name) == particleGroups_.end() && "同じ名前のパーティクルグループが、2回作られた");
 	if (particleGroups_.find(name) != particleGroups_.end()) {
 		return;
 	}
 
+	assert(maxInstance > 0 && "maxInstanceは、1以上にすること");
+
 	// 新しい空のグループを、コンテナに登録する
 	ParticleGroup& group = particleGroups_[name];
+	group.capacity = (std::max)(maxInstance, 1u);
 
 	// テクスチャを読み込む(同じパスなら、TextureManagerが、読み込み済みのものを返す)
 	group.textureFilePath = textureFilePath;
 	group.textureHandle = static_cast<int>(TextureManager::GetInstance()->Load(textureFilePath));
 
 	// グループ専用の、粒の配列バッファ
-	group.instancingResource = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(ParticleForGPU) * kMaxInstance);
+	group.instancingResource = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(ParticleForGPU) * group.capacity);
 	group.instancingResource->Map(0, nullptr, reinterpret_cast<void**>(&group.instancingData));
-	for (uint32_t i = 0; i < kMaxInstance; ++i) {
+	for (uint32_t i = 0; i < group.capacity; ++i) {
 		group.instancingData[i].world = MakeIdentity4x4();
 		group.instancingData[i].color = { 1.0f, 1.0f, 1.0f, 1.0f };
 	}
@@ -83,7 +100,7 @@ void ParticleManager::CreateParticleGroup(const std::string& name, const std::st
 	auto* srvManager = SrvManager::GetInstance();
 	group.srvIndex = srvManager->Allocate();
 	srvManager->CreateSRVforStructuredBuffer(
-		group.srvIndex, group.instancingResource.Get(), kMaxInstance, sizeof(ParticleForGPU));
+		group.srvIndex, group.instancingResource.Get(), group.capacity, sizeof(ParticleForGPU));
 	group.instancingSrvHandleGPU = srvManager->GetGPUDescriptorHandle(group.srvIndex);
 
 }
@@ -108,9 +125,114 @@ void ParticleManager::Emit(const std::string& name, const Vector3& position, uin
 	if (it == particleGroups_.end()) {
 		return;
 	}
+	ParticleGroup& group = it->second;
 	for (uint32_t i = 0; i < count; ++i) {
-		it->second.particles.push_back(MakeNewParticle(position));
+		// 上限に達していたら、新しい粒は出さない(出しても、配列に入らず、描かれない粒が溜まるだけなので)
+		if (group.particles.size() >= group.capacity) {
+			break;
+		}
+		group.particles.push_back(MakeNewParticle(position, group.settings));
 	}
+}
+
+ParticleManager::ParticleGroupSettings& ParticleManager::GetSettings(const std::string& name) {
+	const auto it = particleGroups_.find(name);
+	assert(it != particleGroups_.end() && "未登録のパーティクルグループ名。先にCreateParticleGroupを呼ぶこと");
+	return it->second.settings;
+}
+
+bool ParticleManager::SaveSettings(const std::string& path) {
+	// { "version": 1, "groups": { "グループ名": { 設計図 }, ... } }
+	nlohmann::json groups = nlohmann::json::object();
+	for (const auto& pair : particleGroups_) {
+		groups[pair.first] = pair.second.settings;   // 設計図 → JSON(項目の一覧は、ファイルの先頭の NLOHMANN_DEFINE_...)
+	}
+	nlohmann::json root;
+	root["version"] = 1;
+	root["groups"] = groups;
+
+	// 2は、字下げの幅(人が読みやすいように、整えて書く)
+	return FileUtility::SaveTextFile(path, root.dump(2));
+}
+
+bool ParticleManager::LoadSettings(const std::string& path) {
+	std::string text;
+	if (!FileUtility::LoadTextFile(path, text)) {
+		Logger::Log("ParticleManager: 設計図のファイルを読めませんでした。初期値のまま動きます: " + path + "\n");
+		return false;
+	}
+
+	// 3つ目の引数 false = 形が壊れていても、例外を投げずに、「捨てられた」印を返す
+	const nlohmann::json root = nlohmann::json::parse(text, nullptr, false);
+	if (root.is_discarded() || !root.is_object() || !root.contains("groups") || !root["groups"].is_object()) {
+		Logger::Log("ParticleManager: 設計図のファイルの形が正しくありません。初期値のまま動きます: " + path + "\n");
+		return false;
+	}
+
+	for (const auto& item : root["groups"].items()) {
+		const auto groupIterator = particleGroups_.find(item.key());
+		if (groupIterator == particleGroups_.end()) {
+			// アプリが作っていないグループ(古いファイルなど)は、無視する
+			Logger::Log("ParticleManager: ファイルにあるグループ「" + item.key() + "」は、作られていないので無視しました\n");
+			continue;
+		}
+		try {
+			groupIterator->second.settings = item.value().get<ParticleGroupSettings>();   // JSON → 設計図
+		}
+		catch (const nlohmann::json::exception& exception) {
+			Logger::Log("ParticleManager: グループ「" + item.key() + "」の設計図を読めませんでした(そのグループは、変えません): " + exception.what() + "\n");
+		}
+	}
+	return true;
+}
+
+void ParticleManager::DrawImGui() {
+#ifdef USE_IMGUI
+	// 設計図の保存・読み込み(ファイルの場所は、settingsFilePath)
+	ImGui::Text("Settings file: %s", settingsFilePath.c_str());
+	if (ImGui::Button("Save Settings")) {
+		settingsMessage_ = SaveSettings(settingsFilePath) ? "Saved" : "Save failed (see log)";
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Load Settings")) {
+		settingsMessage_ = LoadSettings(settingsFilePath) ? "Loaded" : "Load failed (see log)";
+	}
+	if (!settingsMessage_.empty()) {
+		ImGui::Text("%s", settingsMessage_.c_str());
+	}
+
+	for (auto& pair : particleGroups_) {
+		ParticleGroup& group = pair.second;
+		ParticleGroupSettings& settings = group.settings;
+
+		ImGui::PushID(pair.first.c_str());   // 名前をIDにする(同じ項目名が、グループごとに並ぶため)
+		if (ImGui::CollapsingHeader(pair.first.c_str())) {
+			ImGui::Text("Alive: %zu / %u", group.particles.size(), group.capacity);
+
+			ImGui::Text("-- At spawn (new particles only) --");
+			ImGui::DragFloat3("Spawn Range", &settings.spawnRange.x, 0.01f, 0.0f, 100.0f);
+			ImGui::DragFloat3("Velocity Min", &settings.velocityMin.x, 0.01f, -100.0f, 100.0f);
+			ImGui::DragFloat3("Velocity Max", &settings.velocityMax.x, 0.01f, -100.0f, 100.0f);
+			ImGui::DragFloatRange2("Life Time", &settings.lifeTimeMin, &settings.lifeTimeMax, 0.01f, 0.01f, 60.0f);
+
+			ImGui::Text("-- Over life (affects living particles too) --");
+			ImGui::DragFloat("Start Size", &settings.startSize, 0.01f, 0.0f, 20.0f);
+			ImGui::DragFloat("End Size", &settings.endSize, 0.01f, 0.0f, 20.0f);
+			ImGui::Checkbox("Random Color", &settings.useRandomColor);
+			ImGui::ColorEdit4("Start Color", &settings.startColor.x);
+			ImGui::ColorEdit4("End Color", &settings.endColor.x);
+
+			ImGui::Text("-- Draw --");
+			static constexpr const char* kBlendModeNames[] = { "None", "Normal", "Add", "Subtract", "Multiply", "Screen" };
+			static_assert(std::size(kBlendModeNames) == kCountOfBlendMode, "BlendModeの数と、名前の数が違う");
+			int blend = static_cast<int>(settings.blendMode);
+			if (ImGui::Combo("Blend Mode", &blend, kBlendModeNames, kCountOfBlendMode)) {
+				settings.blendMode = static_cast<BlendMode>(blend);
+			}
+		}
+		ImGui::PopID();
+	}
+#endif
 }
 
 
@@ -143,8 +265,20 @@ void ParticleManager::Update(float deltaTime) {
 			particle.transform.translate += particle.velocity * deltaTime;
 			particle.currentTime += deltaTime;
 
-			if (group.numInstance < kMaxInstance) {
-				const float alpha = std::clamp(1.0f - (particle.currentTime / particle.lifeTime), 0.0f, 1.0f);
+			if (group.numInstance < group.capacity) {
+				// 寿命の進み具合(0〜1)で、設計図の「始まり」と「終わり」の間を、なめらかにつなぐ(毎フレーム計算するので、ImGuiの変更がすぐ効く)
+				const ParticleGroupSettings& settings = group.settings;
+				const float t = std::clamp(particle.currentTime / particle.lifeTime, 0.0f, 1.0f);
+				const float size = std::lerp(settings.startSize, settings.endSize, t);
+				particle.transform.scale = { size, size, size };
+				const float alpha = std::clamp(std::lerp(settings.startColor.w, settings.endColor.w, t), 0.0f, 1.0f);
+				// 色: ランダムなら、生まれたときの色のまま。そうでなければ、始まり → 終わり
+				Vector4 color = particle.color;
+				if (!settings.useRandomColor) {
+					color.x = std::lerp(settings.startColor.x, settings.endColor.x, t);
+					color.y = std::lerp(settings.startColor.y, settings.endColor.y, t);
+					color.z = std::lerp(settings.startColor.z, settings.endColor.z, t);
+				}
 
 				Matrix4x4 worldMatrix;
 				if (useBillboard_) {
@@ -160,7 +294,7 @@ void ParticleManager::Update(float deltaTime) {
 
 				// このグループの配列に、先頭から詰めて書く
 				group.instancingData[group.numInstance].world = worldMatrix;
-				group.instancingData[group.numInstance].color = particle.color;
+				group.instancingData[group.numInstance].color = color;
 				group.instancingData[group.numInstance].color.w = alpha;
 				group.instancingData[group.numInstance].useBillboard = useBillboard_ ? 1u : 0u;
 
@@ -188,6 +322,8 @@ void ParticleManager::Draw(const Camera& camera) {
 			continue;   // 生きている粒がなければ、描かない
 		}
 
+		// このグループのブレンドで、PSOを選ぶ(前のグループと同じブレンドなら、何もしない。違うときは、PSOの差し替えだけ)
+		PipelineManager::GetInstance()->Bind(commandList, PipelineKind::Particle, group.settings.blendMode);
 		commandList->SetGraphicsRootDescriptorTable(0, group.instancingSrvHandleGPU);   // 粒の配列 (VS, t0)
 		commandList->SetGraphicsRootDescriptorTable(2,                                    // テクスチャ (PS, t0)
 			TextureManager::GetInstance()->GetSRVHandle(static_cast<uint32_t>(group.textureHandle)));

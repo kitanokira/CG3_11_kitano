@@ -1,5 +1,6 @@
 #pragma once
 #include "Base/ComPtr.h"
+#include "Graphics/Pipeline/BlendMode.h"
 #include "Math/DirectStruct.h"      // VertexData, Matrix4x4, Vector4
 #include "Math/Transform.h"
 #include "Collision/CollisionShapes.h"
@@ -28,8 +29,32 @@ public:
 		Collision::AABB area{ { -1.0f, -1.0f, -1.0f },{ 1.0f, 1.0f, 1.0f } };
 	};
 
-	// 1グループで描ける最大数(バッファの大きさ)。足りなければ増やすだけでよい
-	static constexpr uint32_t kMaxInstance = 1024;
+	/// <summary>
+	/// グループの設計図(どんな粒を、どう出すか)。グループごとに1つ。粒1個の状態(Particle)とは別物
+	/// 同じグループに依頼を出すエミッターは、すべて、この設計図で粒が作られる(ImGuiで1回直せば、全部に効く)
+	/// 初期値は、設計図を導入する前の動きと同じ(寿命10〜11秒、ランダムな色、だんだん透明になる)
+	/// </summary>
+	struct ParticleGroupSettings {
+		// ── 粒が生まれるときに決まる(すでにいる粒には、効かない)──
+		Vector3 spawnRange{ 1.0f, 1.0f, 1.0f };        // 発生位置を、エミッターの位置から、この範囲(±)でずらす
+		Vector3 velocityMin{ -1.0f, -1.0f, -1.0f };    // 速さの範囲(m/s。成分ごとに、範囲の中から決まる)
+		Vector3 velocityMax{ 1.0f, 1.0f, 1.0f };
+		float lifeTimeMin = 10.0f;                      // 寿命(秒)の範囲。粒ごとに、範囲の中から決まる
+		float lifeTimeMax = 11.0f;
+
+		// ── 毎フレーム計算する(生きている粒にも、すぐ効く)。寿命の進み具合(0〜1)で、始まり → 終わりへ、なめらかに変わる ──
+		float startSize = 1.0f;                         // 生まれたときの大きさ
+		float endSize = 1.0f;                           // 寿命が尽きるときの大きさ
+		bool useRandomColor = true;                     // true: 粒ごとにランダムな色(アルファだけ、下の色を使う)。false: 下の色の始まり → 終わり
+		Vector4 startColor{ 1.0f, 1.0f, 1.0f, 1.0f };   // 生まれたときの色
+		Vector4 endColor{ 1.0f, 1.0f, 1.0f, 0.0f };     // 寿命が尽きるときの色(アルファ0 = 消える)
+
+		// ── 描き方 ──
+		BlendMode blendMode = kBlendModeNormal;         // このグループの粒の、ブレンド(Add = 発光、Normal = 通常の半透明)。グループごとに変えられる
+	};
+
+	// 1グループで描ける最大数の、初期値(CreateParticleGroupの引数で、グループごとに変えられる)
+	static constexpr uint32_t kDefaultMaxInstance = 4096;
 
 	/// <summary>
 	/// 板ポリの頂点バッファを作る(Engine::Initializeで、1回だけ呼ぶ)
@@ -38,9 +63,38 @@ public:
 
 	/// <summary>
 	/// パーティクルグループを作る(名前をキーにして登録する。同じ名前は2回作れない)
+	/// 作るのは、「効果の種類」ごとに1つ(エミッターの数だけ作らない。SRVは全体で256個しかない)
 	/// テクスチャの読み込みと、グループ専用の粒の配列バッファ・SRVの作成を行う
 	/// </summary>
-	void CreateParticleGroup(const std::string& name, const std::string& textureFilePath);
+	/// <param name="maxInstance">このグループで、同時に生きていられる粒の最大数(1粒96バイトのバッファを、この数だけ確保する)。超えると、新しい粒は出ない</param>
+	void CreateParticleGroup(const std::string& name, const std::string& textureFilePath, uint32_t maxInstance = kDefaultMaxInstance);
+
+	/// <summary>
+	/// グループの設計図を取り出す(そのまま書き換えてよい。作っていない名前だと、assertで止まる)
+	/// </summary>
+	ParticleGroupSettings& GetSettings(const std::string& name);
+
+	/// <summary>
+	/// ImGuiで、全グループの設計図と、粒の数を表示・編集する(現在のImGuiの窓の中に出る。USE_IMGUIが無いときは、何もしない)
+	/// </summary>
+	void DrawImGui();
+
+	/// <summary>
+	/// 全グループの設計図を、JSONファイルに保存する(保存先のフォルダがなければ作る。同じ名前のファイルは上書き)
+	/// </summary>
+	/// <returns>書けたら true</returns>
+	bool SaveSettings(const std::string& path);
+
+	/// <summary>
+	/// JSONファイルから、設計図を読み込む。反映されるのは、すでに CreateParticleGroup で作ってあるグループだけ
+	/// (だから、グループを作ったあとに呼ぶこと。ファイルにあって、作っていないグループは、無視する)
+	/// ファイルがない・壊れている場合は、何も変えずに false を返す(止まらない)。ファイルにない項目は、初期値になる
+	/// </summary>
+	/// <returns>ファイルを読めて、形が正しければ true</returns>
+	bool LoadSettings(const std::string& path);
+
+	// 設計図の保存先(ImGuiの Save / Load ボタンが使う)。アプリが、好きなパスに変えてよい
+	std::string settingsFilePath = "Data/particles.json";
 
 	/// <summary>
 	/// パーティクルグループを削除する(シーンのFinalizeで、自分が作ったグループを片付けるために使う)
@@ -87,16 +141,18 @@ private:
 	ParticleManager& operator=(const ParticleManager&) = delete;
 	friend std::default_delete<ParticleManager>; // unique_ptrがprivateデストラクタを呼べるようにする
 
-	// CPU側で粒の「挙動」を管理するためのデータ(GPUには渡さない)
+	//=====粒1個ぶんのデータ=====//
+	// 粒1個の、今の状態(CPU側。GPUには渡さない)。生きている粒の数だけある
+	// 設計図(ParticleGroupSettings)の範囲から、生まれるときに決まった値と、今の位置・経過時間を持つ
 	struct Particle {
-		Transform transform;   // 位置・回転・拡大
+		Transform transform;   // 位置・回転・拡大(拡大は、毎フレーム、設計図の大きさから計算する)
 		Vector3 velocity;      // 速度(m/s)
-		Vector4 color;         // 色(aは寿命で上書きする)
-		float lifeTime;        // 生きていられる時間(秒)
+		Vector4 color;         // ランダムな色のときの、この粒の色(アルファは、Updateが、設計図から計算する)
+		float lifeTime;        // この粒が、生きていられる時間(秒。設計図の範囲から、1つ決まった値)
 		float currentTime;     // 生まれてからの経過時間(秒)
 	};
 
-	// GPUに渡す、粒1個ぶんのデータ。Particle.VS.hlslのParticleForGPUと同じ並び
+	// GPUに渡すParticle.VS.hlslのParticleForGPUと同じ並び
 	struct ParticleForGPU {
 		Matrix4x4 world;
 		Vector4 color;
@@ -107,6 +163,8 @@ private:
 
 	// テクスチャ1枚ぶんの、粒のまとまり
 	struct ParticleGroup {
+		ParticleGroupSettings settings;                           // 設計図(このグループの粒は、すべて、これで作られる)
+		uint32_t capacity = kDefaultMaxInstance;                  // 同時に生きていられる最大数(粒の配列バッファの大きさ)
 		std::string textureFilePath;                              // マテリアルデータ: テクスチャのパス
 		int textureHandle = -1;                                   // TextureManagerのハンドル(SRVは、Draw時にここから引く)
 		std::list<Particle> particles;                            // 生きている粒
@@ -117,8 +175,11 @@ private:
 		uint32_t numInstance = 0;                                 // 今フレーム描く数
 	};
 
-	// 粒を1つ作る(translateは、発生場所の基準位置。そこからランダムにずらす)
-	static Particle MakeNewParticle(const Vector3& translate);
+	// 粒を1つ作る(translateは、発生場所の基準位置。そこから、設計図の範囲でランダムにずらす)
+	static Particle MakeNewParticle(const Vector3& translate, const ParticleGroupSettings& settings);
+
+	// ImGuiの Save / Load の結果の表示用("Saved" など)
+	std::string settingsMessage_;
 
 	// グループ名をキーにして、複数のグループを持つ
 	std::unordered_map<std::string, ParticleGroup> particleGroups_;
