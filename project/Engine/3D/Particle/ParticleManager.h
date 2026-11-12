@@ -10,6 +10,8 @@
 #include <string>
 #include <unordered_map>
 
+class Camera;
+
 /// <summary>
 /// 板ポリの粒を、グループ(テクスチャ1枚につき1つ)ごとに、インスタンシングで描くクラス
 /// 粒の更新・描画は、Engine::EndFrameが自動で行う。ゲーム側は、グループを作り、ParticleEmitterを置くだけ
@@ -57,11 +59,11 @@ public:
 	void Update(float deltaTime);
 
 	/// <summary>
-	/// 全グループを描く。1グループにつき、DrawCallは1回(Engine::EndFrameから呼ばれる)
+	/// 全グループを、指定のカメラから見た絵として描く。1グループにつき、DrawCallは1回(RenderSystemが、視点ごとに呼ぶ)
 	/// </summary>
-	void Draw();
+	void Draw(const Camera& camera);
 
-	// trueなら、板が常にカメラのほうを向く(ビルボード)
+	// trueなら、板が常にカメラのほうを向く(ビルボード。向きは、描くときに、頂点シェーダーが、視点ごとに決める)
 	bool useBillboard_ = true;
 
 	AccelerationField accelerationField_;
@@ -98,8 +100,10 @@ private:
 	struct ParticleForGPU {
 		Matrix4x4 world;
 		Vector4 color;
+		uint32_t useBillboard;   // 1なら、頂点シェーダーが、描くカメラのほうへ板を向ける(HLSLのboolは4バイトなので、uint32_t)
+		float padding[3];        // 16バイトの区切りに揃える
 	};
-	static_assert(sizeof(ParticleForGPU) == 80, "Particle.VS.hlslのParticleForGPUと大きさが違う");
+	static_assert(sizeof(ParticleForGPU) == 96, "Particle.VS.hlslのParticleForGPUと大きさが違う");
 
 	// テクスチャ1枚ぶんの、粒のまとまり
 	struct ParticleGroup {

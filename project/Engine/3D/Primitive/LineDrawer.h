@@ -24,7 +24,8 @@ public:
 	void Reset();
 	void AddLine(const Vector3& p1, const Vector3& p2, const Vector4& color);
 	void AddLine(const Vector3& p1, const Vector3& p2, uint32_t colorCode);
-	void Draw();
+	/// <summary>貯めた線を、指定のカメラから見た絵として描く(RenderSystem が、視点ごとに呼ぶ。線は、次のフレームの Reset まで残る)</summary>
+	void Draw(const Camera& camera);
 
 private:
 	static std::unique_ptr<LineDrawer> sInstance_;

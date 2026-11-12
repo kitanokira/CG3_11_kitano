@@ -1,6 +1,7 @@
 #pragma once
 #include"Math/Transform.h"
 #include"Base/ComPtr.h"
+#include"Render/Layer.h"
 #include <d3d12.h>
 #include <wrl.h>
 
@@ -109,6 +110,20 @@ public:
     RenderTexture* GetTargetTexture() const {
         return targetTexture_;
     }
+
+    /// <summary>このカメラが描くレイヤーを、足す / 外す / 確かめる(中身は cullingMask のビット操作)</summary>
+    void ShowLayer(uint32_t layer) {
+        cullingMask |= LayerBit(layer);
+    }
+    void HideLayer(uint32_t layer) {
+        cullingMask &= ~LayerBit(layer);
+    }
+    bool IsLayerVisible(uint32_t layer) const {
+        return (cullingMask & LayerBit(layer)) != 0;
+    }
+
+    // 描いてよいレイヤーのビット(既定は全部 = 今までと同じ)。直接書き換えてもよい
+    uint32_t cullingMask = kAllLayers;
     /// <summary>
     /// カメラのワールド座標を取得(Specular計算などに使う)
     /// </summary>

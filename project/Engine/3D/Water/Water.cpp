@@ -11,6 +11,7 @@
 #endif
 
 Water::Water() : Renderable(RenderPhase::Opaque) {
+	layer = Layer::Water;   // 反射カメラが、水を描かないための印
 	transform.Initialize();
 
 	constBuffer_ = DirectXCommon::GetInstance()->CreateBufferResource(sizeof(WaterData));

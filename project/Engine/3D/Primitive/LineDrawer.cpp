@@ -49,14 +49,8 @@ void LineDrawer::AddLine(const Vector3& p1, const Vector3& p2, uint32_t colorCod
 	AddLine(p1, p2, ColorCodeToVector4(colorCode));
 }
 
-void LineDrawer::Draw() {
+void LineDrawer::Draw(const Camera& camera) {
 	if (vertexCount_ == 0) {
-		return;
-	}
-	// 今のアクティブカメラで描く(カメラの切り替えは、CameraManagerで行う)
-	const Camera* camera = CameraManager::GetInstance()->GetActiveCamera();
-	assert(camera != nullptr && "CameraManagerにカメラを登録してください");
-	if (camera == nullptr) {
 		return;
 	}
 
@@ -68,7 +62,7 @@ void LineDrawer::Draw() {
 	vbv.SizeInBytes = sizeof(VertexPosColor) * vertexCount_;
 	commandList->IASetVertexBuffers(0, 1, &vbv);
 
-	commandList->SetGraphicsRootConstantBufferView(0, camera->GetGPUVirtualAddress());
+	commandList->SetGraphicsRootConstantBufferView(0, camera.GetGPUVirtualAddress());
 
 	commandList->DrawInstanced(vertexCount_, 1, 0, 0);
 }

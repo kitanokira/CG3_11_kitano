@@ -1,4 +1,5 @@
 #pragma once
+#include "Layer.h"
 
 class Camera;
 
@@ -36,8 +37,11 @@ public:
 		return phase_;
 	}
 
-	// falseの間は、描かない(Object3D の isVisible と同じ)
+	// falseの間は、描かない(Object3D の isVisible と同じ。どのカメラからも描かない)
 	bool isVisible = true;
+
+	// この物のレイヤー。カメラの cullingMask に、このレイヤーが入っていないと、そのカメラからは描かれない
+	uint32_t layer = Layer::Default;
 
 private:
 	RenderPhase phase_;

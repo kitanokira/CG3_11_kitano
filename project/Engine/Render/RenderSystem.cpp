@@ -58,12 +58,12 @@ void RenderSystem::Render() {
 			continue;
 		}
 		target->Begin();
-		RenderView(*rtCamera, false);
+		RenderView(*rtCamera);
 		target->End();
 	}
 
 	if (camera != nullptr) {
-		RenderView(*camera, true);
+		RenderView(*camera);
 	}
 	else {
 		Logger::Log("RenderSystem: カメラが未設定のため、3Dの描画をスキップしました\n");
@@ -74,13 +74,14 @@ void RenderSystem::Render() {
 
 void RenderSystem::DrawRenderables(const Camera& camera, RenderPhase phase) {
 	for (Renderable* renderable : renderables_) {
-		if (renderable->GetPhase() == phase && renderable->isVisible) {
+		if (renderable->GetPhase() == phase && renderable->isVisible
+			&& camera.IsLayerVisible(renderable->layer)) {
 			renderable->Draw(camera);
 		}
 	}
 }
 
-void RenderSystem::RenderView(const Camera& camera, bool drawParticles) {
+void RenderSystem::RenderView(const Camera& camera) {
 	// Renderable を、フェーズの順に描く(背景 → 不透明)
 	DrawRenderables(camera, RenderPhase::Background);
 	DrawRenderables(camera, RenderPhase::Opaque);
@@ -88,16 +89,16 @@ void RenderSystem::RenderView(const Camera& camera, bool drawParticles) {
 	// 3D(Opaque → AlphaTest → Transparent)
 	ModelBatcher::GetInstance()->Flush(camera);
 
-	// パーティクル(今は、まだアクティブカメラで描く。RTの視点で描くと、位置がずれるので、画面だけ)
-	if (drawParticles) {
-		ParticleManager::GetInstance()->Draw();
+	// パーティクル(どの視点でも、その視点のカメラで描く)
+	ParticleManager::GetInstance()->Draw(camera);
+
+	// デバッグ線(DebugLine のレイヤーを描くカメラだけ)
+	if (camera.IsLayerVisible(Layer::DebugLine)) {
+		LineDrawer::GetInstance()->Draw(camera);
 	}
 }
 
 void RenderSystem::RenderOverlay() {
 	// 2Dを、3Dのあとに描く(必ず、手前に出る)
 	SpriteBatcher::GetInstance()->Flush();
-
-	// デバッグ線
-	LineDrawer::GetInstance()->Draw();
 }

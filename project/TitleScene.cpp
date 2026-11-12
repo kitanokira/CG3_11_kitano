@@ -135,6 +135,16 @@ void TitleScene::DrawImGui() {
 	// RenderTexture のデモ
 	if (ImGui::CollapsingHeader("RenderTexture", ImGuiTreeNodeFlags_DefaultOpen)) {
 		ImGui::Checkbox("Show RenderTexture on sphere", &sphereUsesRT_);
+		// レイヤーの確認: 外すと、小窓(rt_)から水が消える(メイン画面の水は、消えない)
+		bool rtDrawsWater = rtCamera_.IsLayerVisible(Layer::Water);
+		if (ImGui::Checkbox("RT Camera: draw Water", &rtDrawsWater)) {
+			if (rtDrawsWater) {
+				rtCamera_.ShowLayer(Layer::Water);
+			}
+			else {
+				rtCamera_.HideLayer(Layer::Water);
+			}
+		}
 		ImGui::DragFloat3("RT Camera Position", &rtCamera_.transform_.translate.x, 0.05f);
 		ImGui::SliderAngle("RT Camera Pitch (X)", &rtCamera_.transform_.rotate.x, -89.0f, 89.0f);
 		ImGui::SliderAngle("RT Camera Yaw (Y)", &rtCamera_.transform_.rotate.y, -180.0f, 180.0f);

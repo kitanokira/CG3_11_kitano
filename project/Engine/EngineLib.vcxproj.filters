@@ -239,12 +239,14 @@
     <ClCompile Include="Base\WinApp.cpp">
       <Filter>Base</Filter>
     </ClCompile>
-    <ClCompile Include="Math\Random.cpp" />
     <ClCompile Include="3D\Particle\ParticleEmitter.cpp">
       <Filter>3D\Particle</Filter>
     </ClCompile>
     <ClCompile Include="3D\Particle\ParticleManager.cpp">
       <Filter>3D\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="Math\Random.cpp">
+      <Filter>Math</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -297,6 +299,9 @@
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="Render\Renderable.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Render\Layer.h">
       <Filter>Render</Filter>
     </ClInclude>
     <ClInclude Include="2D\Sprite.h">
@@ -421,12 +426,14 @@
     <ClInclude Include="Base\WinApp.h">
       <Filter>Base</Filter>
     </ClInclude>
-    <ClInclude Include="Math\Random.h" />
     <ClInclude Include="3D\Particle\ParticleEmitter.h">
       <Filter>3D\Particle</Filter>
     </ClInclude>
     <ClInclude Include="3D\Particle\ParticleManager.h">
       <Filter>3D\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="Math\Random.h">
+      <Filter>Math</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

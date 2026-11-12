@@ -139,6 +139,7 @@
     <ClInclude Include="Graphics\RenderTexture\RenderTexture.h" />
     <ClInclude Include="Render\RenderSystem.h" />
     <ClInclude Include="Render\Renderable.h" />
+    <ClInclude Include="Render\Layer.h" />
     <ClInclude Include="2D\Sprite.h" />
     <ClInclude Include="2D\SpriteBatcher.h" />
     <ClInclude Include="3D\Primitive\Triangle.h" />

@@ -115,20 +115,8 @@ void ParticleManager::Emit(const std::string& name, const Vector3& position, uin
 
 
 void ParticleManager::Update(float deltaTime) {
-	// 今アクティブなカメラを基準にする(ビルボード用)
-	const Camera* camera = CameraManager::GetInstance()->GetActiveCamera();
-	if (camera == nullptr) {
-		return;
-	}
-
-	// ビルボード行列(全グループ・全粒で共通なので、ループの前に1回だけ作る)
-	Matrix4x4 billboardMatrix = MakeIdentity4x4();
-	if (useBillboard_) {
-		billboardMatrix = Inverse(camera->GetViewMatrix());
-		billboardMatrix.m[3][0] = 0.0f;
-		billboardMatrix.m[3][1] = 0.0f;
-		billboardMatrix.m[3][2] = 0.0f;
-	}
+	// ビルボード(板をカメラのほうへ向ける)は、ここではやらない
+	// カメラによって向きが変わるので、描くとき(Particle.VS.hlsl)に、視点ごとに行う
 
 	// ─── 二重ループ: 全グループ → グループ内の全粒 ───
 	for (auto& pair : particleGroups_) {
@@ -163,7 +151,7 @@ void ParticleManager::Update(float deltaTime) {
 					const Matrix4x4 scaleMatrix = MakeScaleMatrix(particle.transform.scale);
 					const Matrix4x4 rotateZMatrix = MakeRotateZMatrix(particle.transform.rotate.z);
 					const Matrix4x4 translateMatrix = MakeTranslateMatrix(particle.transform.translate);
-					worldMatrix = Multiply(Multiply(Multiply(scaleMatrix, rotateZMatrix), billboardMatrix), translateMatrix);
+					worldMatrix = Multiply(Multiply(scaleMatrix, rotateZMatrix), translateMatrix);   // カメラの向きは入れない(向きは、頂点シェーダーが、視点ごとに決める)
 				}
 				else {
 					worldMatrix = MakeAffineMatrix(
@@ -174,6 +162,7 @@ void ParticleManager::Update(float deltaTime) {
 				group.instancingData[group.numInstance].world = worldMatrix;
 				group.instancingData[group.numInstance].color = particle.color;
 				group.instancingData[group.numInstance].color.w = alpha;
+				group.instancingData[group.numInstance].useBillboard = useBillboard_ ? 1u : 0u;
 
 				++group.numInstance;//GPUに渡す粒の数を1つ増やす
 			}
@@ -184,20 +173,15 @@ void ParticleManager::Update(float deltaTime) {
 }
 
 
-void ParticleManager::Draw() {
-	const Camera* camera = CameraManager::GetInstance()->GetActiveCamera();
-	if (camera == nullptr) {
-		return;
-	}
-
+void ParticleManager::Draw(const Camera& camera) {
 	auto commandList = DirectXCommon::GetInstance()->GetCommandList().Get();
 
 	// ─── 全グループで共通の設定(1回だけ) ───
 	PipelineManager::GetInstance()->Bind(commandList, PipelineKind::Particle);
 	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
-	commandList->SetGraphicsRootConstantBufferView(1, camera->GetGPUVirtualAddress());   // カメラ (VS, b0)
+	commandList->SetGraphicsRootConstantBufferView(1, camera.GetGPUVirtualAddress());   // カメラ (VS, b0)
 
-	// ─── グループごとの設定と、DrawCall(1グループにつき1回なので、二重ループにはならない) ───
+	// ─── グループごとの設定と、DrawCall ───
 	for (auto& pair : particleGroups_) {
 		ParticleGroup& group = pair.second;
 		if (group.numInstance == 0) {
