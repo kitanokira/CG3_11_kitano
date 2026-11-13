@@ -66,12 +66,18 @@
     <ClCompile Include="SceneFactory.cpp" />
     <ClCompile Include="DemoScene.cpp" />
     <ClCompile Include="InstancingScene.cpp" />
+    <ClCompile Include="MeteorScene.cpp" />
+    <ClCompile Include="Meteorite.cpp" />
+    <ClCompile Include="MeteoriteManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="DemoGame.h" />
     <ClInclude Include="SceneFactory.h" />
     <ClInclude Include="DemoScene.h" />
     <ClInclude Include="InstancingScene.h" />
+    <ClInclude Include="MeteorScene.h" />
+    <ClInclude Include="Meteorite.h" />
+    <ClInclude Include="MeteoriteManager.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Engine\EngineLib.vcxproj">
