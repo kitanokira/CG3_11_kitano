@@ -2,16 +2,46 @@
 #include "TitleScene.h"
 #include "GamePlayScene.h"
 #include <cassert>
+#include <iterator>
+
+namespace {
+	// シーンTを作って返す(登録表に「作り方」として入れるための、小さなテンプレート関数)
+	template <class T>
+	std::unique_ptr<BaseScene> Create() {
+		return std::make_unique<T>();
+	}
+
+	// 登録表の1行(シーン名と、その作り方)
+	struct SceneEntry {
+		const char* name;                      // シーン名
+		std::unique_ptr<BaseScene>(*create)(); // 作り方(関数ポインタ)
+	};
+
+	// シーンの登録表(具体的なシーンのincludeは、プロジェクト内でここだけ)。
+	// シーンを足すときは、ここに1行足すだけ(CreateSceneもScenes窓も、この表を見る)
+	const SceneEntry kScenes[] = {
+		{ "TITLE",    &Create<TitleScene> },
+		{ "GAMEPLAY", &Create<GamePlayScene> },
+	};
+}
 
 std::unique_ptr<BaseScene> SceneFactory::CreateScene(const std::string& sceneName) {
-	// 文字列と一致するシーンを生成して返す(具体的なシーンのincludeは、プロジェクト内でここだけ)
-	if (sceneName == "TITLE") {
-		return std::make_unique<TitleScene>();
-	}
-	if (sceneName == "GAMEPLAY") {
-		return std::make_unique<GamePlayScene>();
+	// 登録表から、名前が一致するシーンを探して作る
+	for (const SceneEntry& entry : kScenes) {
+		if (sceneName == entry.name) {
+			return entry.create();
+		}
 	}
 
 	assert(false && "SceneFactory: 知らないシーン名");
 	return nullptr;
+}
+
+size_t SceneFactory::GetSceneCount() const {
+	return std::size(kScenes);
+}
+
+const char* SceneFactory::GetSceneName(size_t index) const {
+	assert(index < std::size(kScenes) && "SceneFactory: indexが範囲外");
+	return kScenes[index].name;
 }

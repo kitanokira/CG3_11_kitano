@@ -12,4 +12,9 @@ public:
 
 	// シーン名から、シーンを生成して返す(所有権はunique_ptrで受け渡すので、deleteを書く必要はない)
 	virtual std::unique_ptr<BaseScene> CreateScene(const std::string& sceneName) = 0;
+
+	// 使えるシーンの数と、index番目のシーン名(登録した順)。
+	// エンジン側(SceneManagerのScenes窓など)が、アプリのシーンを知らないまま、一覧として使う
+	virtual size_t GetSceneCount() const = 0;
+	virtual const char* GetSceneName(size_t index) const = 0;
 };

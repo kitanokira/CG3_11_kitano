@@ -14,5 +14,8 @@ void DemoGame::Update() {
 		RequestEnd();
 	}
 
+	// ImGuiの「Scenes」窓(ボタンでシーンを切り替える)。Game::Update()より前に呼ぶと、押したフレームで切り替わる
+	SceneManager::GetInstance()->DrawImGui();
+
 	Game::Update(); // 今のシーンのUpdate
 }
