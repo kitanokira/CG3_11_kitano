@@ -64,7 +64,6 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="DemoGame.cpp" />
     <ClCompile Include="SceneFactory.cpp" />
-    <ClCompile Include="DemoScene.cpp" />
     <ClCompile Include="InstancingScene.cpp" />
     <ClCompile Include="MeteorScene.cpp" />
     <ClCompile Include="Meteorite.cpp" />
@@ -73,7 +72,6 @@
   <ItemGroup>
     <ClInclude Include="DemoGame.h" />
     <ClInclude Include="SceneFactory.h" />
-    <ClInclude Include="DemoScene.h" />
     <ClInclude Include="InstancingScene.h" />
     <ClInclude Include="MeteorScene.h" />
     <ClInclude Include="Meteorite.h" />

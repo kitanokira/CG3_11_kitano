@@ -1,6 +1,5 @@
 #include "SceneFactory.h"
 #include "InstancingScene.h"
-#include "DemoScene.h"
 #include "MeteorScene.h"
 #include <cassert>
 #include <iterator>
@@ -22,8 +21,7 @@ namespace {
 	// シーンを足すときは、ここに1行足すだけ(CreateSceneもScenes窓も、この表を見る)
 	const SceneEntry kScenes[] = {
 		{ "INSTANCING", &Create<InstancingScene> },   // 必須要件(Instancingで板10枚)
-		{ "METEOR",     &Create<MeteorScene> },       // 隕石の演出(第1の状態)
-		{ "DEMO",       &Create<DemoScene> },         // 空の土台
+		{ "METEOR",     &Create<MeteorScene> },       // 隕石の演出(軌跡・水しぶき・水面)
 	};
 }
 
