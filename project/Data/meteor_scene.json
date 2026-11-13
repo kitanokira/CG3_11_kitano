@@ -1,0 +1,42 @@
+{
+  "meteorites": {
+    "color": [
+      1.0,
+      0.5,
+      0.30000001192092896,
+      1.0
+    ],
+    "edgeMargin": 5.0,
+    "maxCount": 10,
+    "scale": 0.6000000238418579,
+    "spawnHeight": 20.0,
+    "spawnInterval": 0.5,
+    "speedMax": 12.0,
+    "speedMin": 8.0,
+    "splashDropCount": 30,
+    "splashMistCount": 8,
+    "tiltDeg": 30.0,
+    "tiltRandomDeg": 10.0,
+    "trailCountPerFrame": 3,
+    "yawDeg": 0.0,
+    "yawRandomDeg": 20.0
+  },
+  "version": 1,
+  "water": {
+    "params": {
+      "color": [
+        0.125490203499794,
+        0.3764705955982208,
+        0.6274510025978088,
+        1.0
+      ],
+      "flowSpeed": 0.029999999329447746,
+      "normalStrength": 0.8840000033378601,
+      "reflectionDistortion": 0.1770000010728836,
+      "reflectivity": 0.9020000100135803,
+      "tiling": 0.10000000149011612
+    },
+    "sizeX": 30.0,
+    "sizeZ": 30.0
+  }
+}
