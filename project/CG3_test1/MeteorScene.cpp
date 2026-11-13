@@ -1,7 +1,32 @@
 #include "MeteorScene.h"
+#include "Base/FileUtility.h"
+#include "Base/JsonTypes.h"   // Vector4 などの変換(nlohmann/json も、ここから入る。重いので .cpp だけで include する)
+#include "Base/Logger.h"
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
+
+// 保存する項目の一覧(項目を足したら、ここにも足す。ファイルにない項目は、初期値になる = 古いファイルも読める)
+// この1行で、構造体 ⇔ JSON の変換関数(to_json / from_json)が作られる
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MeteoriteManager::Settings,
+	maxCount, spawnInterval, spawnHeight, edgeMargin, tiltDeg, tiltRandomDeg, yawDeg, yawRandomDeg,
+	speedMin, speedMax, scale, trailCountPerFrame, splashDropCount, splashMistCount, color)
+
+// 将来、エンジン側でも Water の保存を作るときは、この一覧を消して、エンジン側へ移すこと(同じ型の一覧が2か所にあると、ビルドエラーになりうる)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WaterParams,
+	color, reflectivity, normalStrength, tiling, flowSpeed, reflectionDistortion)
+
+namespace {
+	// 水の保存データ(大きさ + 見た目)。位置と角度は固定なので、保存しない
+	struct WaterSaveData {
+		float sizeX = 30.0f;   // 中心から端までの長さ(X)= scale_.x
+		float sizeZ = 30.0f;   // 中心から端までの長さ(Z)= scale_.y(板を寝かせているため)
+		WaterParams params;
+	};
+
+	// 変換関数は、型と同じ namespace に置く(nlohmann/json は、型のある namespace から探すため)
+	NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WaterSaveData, sizeX, sizeZ, params)
+}
 
 void MeteorScene::Initialize() {
 	auto* particleManager = ParticleManager::GetInstance();
@@ -102,6 +127,9 @@ void MeteorScene::Initialize() {
 	// 使うカメラを、名前を付けて登録する(最初に登録した"main"が、アクティブになる)
 	CameraManager::GetInstance()->Register("main", &camera_);
 	CameraManager::GetInstance()->Register("debug", &debugCamera_.GetCamera());
+
+	// 前に保存した、隕石と水の設定があれば、読み込む(隕石の Material と、水の初期値を作ったあとに呼ぶ)
+	LoadSceneSettings(kSceneSettingsPath);
 }
 
 void MeteorScene::Finalize() {
@@ -149,6 +177,57 @@ void MeteorScene::Draw() {
 	// 隕石(Object3D)と粒は、エンジン(RenderSystem)が、自動で描く
 }
 
+bool MeteorScene::SaveSceneSettings(const std::string& path) {
+	// 今の値を、保存用の形に集める
+	WaterSaveData water;
+	water.sizeX = water_.transform.scale_.x;
+	water.sizeZ = water_.transform.scale_.y;
+	water.params = water_.params;
+
+	// { "version": 1, "meteorites": { ... }, "water": { ... } }
+	nlohmann::json root;
+	root["version"] = 1;
+	root["meteorites"] = meteoriteManager_.settings;   // 構造体 → JSON(項目の一覧は、ファイルの先頭の NLOHMANN_DEFINE_...)
+	root["water"] = water;
+
+	return FileUtility::SaveTextFile(path, root.dump(2));   // 2 = 字下げの幅(人が読みやすいように)
+}
+
+bool MeteorScene::LoadSceneSettings(const std::string& path) {
+	std::string text;
+	if (!FileUtility::LoadTextFile(path, text)) {
+		Logger::Log("MeteorScene: 設定ファイルを読めませんでした。初期値のまま動きます: " + path + "\n");
+		return false;
+	}
+
+	// false = 形が壊れていても、例外を投げずに「捨てられた」印を返す(止まらない)
+	const nlohmann::json root = nlohmann::json::parse(text, nullptr, false);
+	if (root.is_discarded() || !root.is_object()) {
+		Logger::Log("MeteorScene: 設定ファイルの形が正しくありません。初期値のまま動きます: " + path + "\n");
+		return false;
+	}
+
+	try {
+		if (root.contains("meteorites")) {
+			meteoriteManager_.settings = root["meteorites"].get<MeteoriteManager::Settings>();   // JSON → 構造体
+			meteoriteManager_.ApplyColor();   // 色だけは、Material へ送り直す必要がある
+		}
+		if (root.contains("water")) {
+			const WaterSaveData water = root["water"].get<WaterSaveData>();
+			water_.transform.scale_.x = water.sizeX;
+			water_.transform.scale_.y = water.sizeZ;
+			water_.params = water.params;
+			// 位置と角度は、ファイルに何が書かれていても変えない(固定)
+		}
+	}
+	catch (const nlohmann::json::exception& e) {
+		// 型が違う(数字の所に文字が書かれている など)。途中まで読んだ値は残る
+		Logger::Log(std::string("MeteorScene: 設定ファイルの値が読めませんでした: ") + e.what() + "\n");
+		return false;
+	}
+	return true;
+}
+
 #ifdef USE_IMGUI
 void MeteorScene::DrawLandingArea() {
 	// 水面のすぐ上に、着地範囲(±X, ±Z)の四角を描く(y = 0 ちょうどだと、水面と重なって見えにくい)
@@ -169,6 +248,24 @@ void MeteorScene::DrawImGui() {
 	ImGui::Begin("Meteor");
 
 	ImGui::Text("FPS (average): %.1f", ImGui::GetIO().Framerate);
+
+	// 全部の設定(隕石・水・粒の設計図)を、まとめて保存 / 読み込み(片方が失敗しても、もう片方は必ず行う)
+	auto* particleManager = ParticleManager::GetInstance();
+	if (ImGui::Button("Save All")) {
+		const bool sceneOk = SaveSceneSettings(kSceneSettingsPath);
+		const bool particleOk = particleManager->SaveSettings(particleManager->settingsFilePath);
+		settingsMessage_ = (sceneOk && particleOk) ? "Saved" : "Save failed (see log)";
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Load All")) {
+		const bool sceneOk = LoadSceneSettings(kSceneSettingsPath);
+		const bool particleOk = particleManager->LoadSettings(particleManager->settingsFilePath);
+		settingsMessage_ = (sceneOk && particleOk) ? "Loaded" : "Load failed (see log)";
+	}
+	ImGui::Text("Files: %s / %s", kSceneSettingsPath, particleManager->settingsFilePath.c_str());
+	if (!settingsMessage_.empty()) {
+		ImGui::Text("%s", settingsMessage_.c_str());
+	}
 
 	if (ImGui::CollapsingHeader("Camera")) {
 		ImGui::Text("Active: %s (Space to switch)", isDebugCameraActive_ ? "debug" : "main");

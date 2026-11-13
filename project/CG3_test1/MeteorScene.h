@@ -26,6 +26,17 @@ private:
 	void DrawWaterImGui();    // 水の大きさと見た目(WaterParams)だけを編集する(位置と角度は、反射が崩れるので固定)
 #endif
 
+	// ── 設定の保存・読み込み ──
+	// 隕石の設定と、水の設定(大きさ・見た目)を、JSONファイルに保存する / 読み込む。
+	// 粒の設計図は、今までどおり ParticleManager が別のファイル(Data/meteor_particles.json)に保存する
+	bool SaveSceneSettings(const std::string& path);
+	bool LoadSceneSettings(const std::string& path);   // ファイルがない・壊れているときは、何も変えずに false(止まらない)
+
+	// 保存先(起動したフォルダから見た場所。F5 なら project/Data、exe なら exe の隣の Data)
+	static constexpr const char* kSceneSettingsPath = "Data/meteor_scene.json";
+
+	std::string settingsMessage_;   // ImGui に出す、Save / Load の結果("Saved" など)
+
 	// 空と水(Renderable。値で持てば、RenderSystem が自動で描く)
 	Skysphere skysphere_;
 	Water water_;   // y = 0 の水面(plane.obj を寝かせたもの。位置と角度は固定、大きさだけ変えられる)
