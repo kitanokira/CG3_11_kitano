@@ -42,6 +42,13 @@ public:
 		float lifeTimeMin = 10.0f;                      // 寿命(秒)の範囲。粒ごとに、範囲の中から決まる
 		float lifeTimeMax = 11.0f;
 		bool randomRotateZ = true;                      // true: 粒ごとに、Z回転(板の傾き)をランダムに決める。false: 傾けない(板を、きれいに並べたいとき)
+		bool useRadialVelocity = false;                 // true: 横(XZ)の速度を「角度(0〜360度) × 速さ」で決める = 上から見て円形に広がる(水しぶき・花火向き)。
+		                                                //       縦(Y)は velocityMin.y〜velocityMax.y。false: x, y, z を別々に決める(上から見ると四角く広がる)
+		float radialSpeedMin = 2.0f;                    // useRadialVelocity のときの、横に広がる速さの範囲(最小を大きくすると、真ん中が空いてリング状になる)
+		float radialSpeedMax = 4.0f;
+
+		// ── 生きている間、ずっと効く ──
+		Vector3 gravity{ 0.0f, 0.0f, 0.0f };            // 粒の速度に、毎秒この分を足す(重力なら y をマイナスに。上へ飛んだ粒が、弧を描いて落ちる)。0 = まっすぐ飛び続ける
 
 		// ── 毎フレーム計算する(生きている粒にも、すぐ効く)。寿命の進み具合(0〜1)で、始まり → 終わりへ、なめらかに変わる ──
 		float startSize = 1.0f;                         // 生まれたときの大きさ

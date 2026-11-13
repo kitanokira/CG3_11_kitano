@@ -5,7 +5,7 @@
 #include <vector>
 
 // 隕石の管理(Unityでいう、Object Pool つきのスポナー)。
-// 決まった間隔で、着地する範囲の中に、決めた角度で隕石を落とす。着地した隕石は、次の出現で使い回す。
+// 決まった間隔で、着地する範囲(地面の大きさ − 端の余白)の中に、決めた角度で隕石を落とす。着地した隕石は、次の出現で使い回す。
 // 出現位置は、着地点から、向きを逆にたどって求める(角度を変えても、必ず着地範囲に落ちる)。
 class MeteoriteManager {
 public:
@@ -14,7 +14,7 @@ public:
 		uint32_t maxCount = 10;               // 同時に何体まで出すか(着地して空いたら、また出す)
 		float spawnInterval = 0.5f;           // 何秒ごとに1体出すか
 		float spawnHeight = 20.0f;            // 出現する高さ
-		Vector2 landingRange = { 15.0f, 15.0f };   // 着地する範囲(原点から ±X, ±Z)。段階3で「水の大きさ × 割合」に変える
+		float edgeMargin = 5.0f;              // 地面(水)の端から、何m内側までに落とすか(水しぶきが端からはみ出さないように。しぶきは約4m広がる)
 		float tiltDeg = 30.0f;                // 傾き(真下から何度倒すか。0 = 真下。kMaxTiltDeg までに制限)
 		float tiltRandomDeg = 10.0f;          // 傾きのばらつき(±)
 		float yawDeg = 0.0f;                  // 方位(上から見て、どちらへ倒すか。0 = +X、90 = +Z)
@@ -23,6 +23,8 @@ public:
 		float speedMax = 12.0f;
 		float scale = 0.6f;                   // 隕石の大きさ(球の半径)
 		uint32_t trailCountPerFrame = 2;      // 1フレームに、隕石ごとに出す軌跡の粒の数
+		uint32_t splashDropCount = 30;        // 着地したときに出す、水しぶきの水滴の数
+		uint32_t splashMistCount = 8;         // 着地したときに出す、水しぶきの霧の数
 		Vector4 color = { 1.0f, 0.5f, 0.3f, 1.0f };   // 隕石の色(全部の隕石で、1つの Material を共有する)
 	};
 
@@ -33,8 +35,8 @@ public:
 	/// 最初に1回だけ: 共有の Material を作り、隕石を maxCount 個、作っておく
 	/// </summary>
 	/// <param name="model">隕石のモデル(ModelManager::LoadModel が返したもの)</param>
-	/// <param name="trailGroupName">軌跡の粒を入れるパーティクルグループの名前(先に CreateParticleGroup しておく)</param>
-	void Initialize(ObjModel* model, const std::string& trailGroupName);
+	/// <remarks>粒のグループ(Meteorite::k...GroupName)は、シーンが先に CreateParticleGroup しておくこと</remarks>
+	void Initialize(ObjModel* model);
 
 	/// <summary>
 	/// 毎フレーム: 間隔が来たら1体出し、全部の隕石を動かす
@@ -52,6 +54,17 @@ public:
 	// settings.color を、共有の Material へ送る
 	void ApplyColor();
 
+	/// <summary>
+	/// 落とす先の地面(水)の大きさを渡す(中心は原点。中心から端までの長さ ±X, ±Z)。地面の大きさが変わりうるなら、毎フレーム呼ぶ
+	/// 管理クラスは Water を知らない(数字を受け取るだけ)ので、水以外の地面にも使える
+	/// </summary>
+	void SetGroundHalfSize(const Vector2& halfSize) { groundHalfSize_ = halfSize; }
+
+	/// <summary>
+	/// 着地する範囲(中心から ±X, ±Z) = 地面の大きさ − 端の余白(マイナスにはならない)
+	/// </summary>
+	Vector2 GetLandingRange() const;
+
 private:
 	// 空いている隕石を1つ出す(空きがなく、数が maxCount 未満なら、新しく作る)。出せたら true
 	bool SpawnOne();
@@ -59,9 +72,12 @@ private:
 	// 今、飛んでいる隕石の数
 	uint32_t CountActive() const;
 
+	// 隕石を1つ作り、共有の Material を登録して、置き場に足す
+	Meteorite* AddMeteorite();
+
 	ObjModel* model_ = nullptr;      // 隕石のモデル(持ち主ではない)
-	std::string trailGroupName_;     // 軌跡のグループ名
 	float spawnTimer_ = 0.0f;        // 前回の出現からの経過時間(秒)
+	Vector2 groundHalfSize_ = { 20.0f, 20.0f };   // 地面(水)の大きさ(中心から端まで)。SetGroundHalfSize で渡される
 
 	// 宣言の順番が大事: Material を先に宣言する(壊れる順は、宣言の逆。隕石が先に壊れ、Material があとに壊れる)
 	Material material_;                                 // 全部の隕石で共有する Material

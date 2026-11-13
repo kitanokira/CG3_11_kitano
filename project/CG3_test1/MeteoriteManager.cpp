@@ -10,9 +10,8 @@ namespace {
 	constexpr float kDegToRad = 3.14159265f / 180.0f;
 }
 
-void MeteoriteManager::Initialize(ObjModel* model, const std::string& trailGroupName) {
+void MeteoriteManager::Initialize(ObjModel* model) {
 	model_ = model;
-	trailGroupName_ = trailGroupName;
 
 	// 共有の Material(隕石に登録する前に、Initialize しておく)
 	material_.Initialize();
@@ -21,11 +20,17 @@ void MeteoriteManager::Initialize(ObjModel* model, const std::string& trailGroup
 	// 隕石を、最大数だけ作っておく(出現のたびに作ったり壊したりしない)
 	meteorites_.clear();
 	for (uint32_t i = 0; i < settings.maxCount; ++i) {
-		auto meteorite = std::make_unique<Meteorite>(model_, trailGroupName_);
-		meteorite->SetMaterial(&material_);
-		meteorites_.push_back(std::move(meteorite));
+		AddMeteorite();
 	}
 	spawnTimer_ = 0.0f;
+}
+
+Meteorite* MeteoriteManager::AddMeteorite() {
+	auto meteorite = std::make_unique<Meteorite>(model_);
+	meteorite->SetMaterial(&material_);
+	Meteorite* result = meteorite.get();
+	meteorites_.push_back(std::move(meteorite));
+	return result;
 }
 
 void MeteoriteManager::Update(float deltaTime) {
@@ -39,10 +44,16 @@ void MeteoriteManager::Update(float deltaTime) {
 		}
 	}
 
-	// 全部の隕石を動かす(大きさの変更は、飛んでいる最中の隕石にもすぐ効く)
+	// 出す粒の数(毎フレーム渡すので、ImGuiの変更が、飛んでいる最中の隕石にもすぐ効く)
+	Meteorite::EmitCounts counts;
+	counts.trailPerFrame = settings.trailCountPerFrame;
+	counts.splashDrop = settings.splashDropCount;
+	counts.splashMist = settings.splashMistCount;
+
+	// 全部の隕石を動かす(大きさの変更も、飛んでいる最中の隕石にすぐ効く)
 	for (const auto& meteorite : meteorites_) {
 		meteorite->SetScale(settings.scale);
-		meteorite->Update(deltaTime, settings.trailCountPerFrame);
+		meteorite->Update(deltaTime, counts);
 	}
 }
 
@@ -60,17 +71,15 @@ bool MeteoriteManager::SpawnOne() {
 		}
 	}
 	if (target == nullptr) {
-		auto meteorite = std::make_unique<Meteorite>(model_, trailGroupName_);
-		meteorite->SetMaterial(&material_);
-		target = meteorite.get();
-		meteorites_.push_back(std::move(meteorite));
+		target = AddMeteorite();
 	}
 
-	// ① 着地点を、着地範囲の中から決める(y = 0)
+	// ① 着地点を、着地範囲(地面の大きさ − 端の余白)の中から決める(y = 0)
+	const Vector2 range = GetLandingRange();
 	const Vector3 landing = {
-		Random::Range(-settings.landingRange.x, settings.landingRange.x),
+		Random::Range(-range.x, range.x),
 		0.0f,
-		Random::Range(-settings.landingRange.y, settings.landingRange.y),
+		Random::Range(-range.y, range.y),
 	};
 
 	// ② 傾きと方位を決める(ばらつきを足しても、傾きは 0〜kMaxTiltDeg に収める = 必ず下へ向かう)
@@ -111,6 +120,14 @@ void MeteoriteManager::ApplyColor() {
 	material_.SetColor(settings.color);
 }
 
+Vector2 MeteoriteManager::GetLandingRange() const {
+	// 余白が地面より大きいときは、0(真ん中にだけ落ちる)
+	return {
+		(std::max)(groundHalfSize_.x - settings.edgeMargin, 0.0f),
+		(std::max)(groundHalfSize_.y - settings.edgeMargin, 0.0f),
+	};
+}
+
 void MeteoriteManager::DrawImGui() {
 #ifdef USE_IMGUI
 	if (!ImGui::CollapsingHeader("Meteorites", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -126,7 +143,9 @@ void MeteoriteManager::DrawImGui() {
 	}
 	ImGui::DragFloat("Spawn Interval (s)", &settings.spawnInterval, 0.01f, 0.02f, 10.0f);
 	ImGui::DragFloat("Spawn Height", &settings.spawnHeight, 0.1f, 1.0f, 200.0f);
-	ImGui::DragFloat2("Landing Range (+-X, +-Z)", &settings.landingRange.x, 0.1f, 0.0f, 500.0f);
+	ImGui::DragFloat("Edge Margin (m)", &settings.edgeMargin, 0.1f, 0.0f, 100.0f);
+	const Vector2 range = GetLandingRange();
+	ImGui::Text("Landing Range: +-%.1f, +-%.1f (ground +-%.1f, +-%.1f)", range.x, range.y, groundHalfSize_.x, groundHalfSize_.y);
 
 	// 向き
 	ImGui::SliderFloat("Tilt (deg)", &settings.tiltDeg, 0.0f, kMaxTiltDeg);
@@ -140,6 +159,14 @@ void MeteoriteManager::DrawImGui() {
 	int trailCount = static_cast<int>(settings.trailCountPerFrame);
 	if (ImGui::SliderInt("Trail Count / Frame", &trailCount, 0, 20)) {
 		settings.trailCountPerFrame = static_cast<uint32_t>(trailCount);
+	}
+	int splashDrop = static_cast<int>(settings.splashDropCount);
+	if (ImGui::SliderInt("Splash Drops", &splashDrop, 0, 200)) {
+		settings.splashDropCount = static_cast<uint32_t>(splashDrop);
+	}
+	int splashMist = static_cast<int>(settings.splashMistCount);
+	if (ImGui::SliderInt("Splash Mist", &splashMist, 0, 50)) {
+		settings.splashMistCount = static_cast<uint32_t>(splashMist);
 	}
 	if (ImGui::ColorEdit4("Color", &settings.color.x)) {
 		ApplyColor();   // 変えたときだけ、Material へ送る

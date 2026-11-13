@@ -22,7 +22,8 @@
 // 設計図のうち、保存する項目の一覧(項目を足したら、ここにも足す。ファイルにない項目は、初期値になる)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ParticleManager::ParticleGroupSettings,
 	spawnRange, velocityMin, velocityMax, lifeTimeMin, lifeTimeMax, randomRotateZ,
-	startSize, endSize, useRandomColor, startColor, endColor, blendMode)
+	startSize, endSize, useRandomColor, startColor, endColor, blendMode,
+	useRadialVelocity, radialSpeedMin, radialSpeedMax, gravity)
 
 std::unique_ptr<ParticleManager> ParticleManager::sInstance_ = nullptr;
 
@@ -44,7 +45,15 @@ ParticleManager::Particle ParticleManager::MakeNewParticle(const Vector3& transl
 	const float rotateZ = settings.randomRotateZ ? Random::Range(-std::numbers::pi_v<float>, std::numbers::pi_v<float>) : 0.0f;
 	particle.transform.rotate = { 0.0f, 0.0f, rotateZ };
 	particle.transform.translate = translate + Random::RangeVector3(-settings.spawnRange, settings.spawnRange);
-	particle.velocity = Random::RangeVector3(settings.velocityMin, settings.velocityMax);
+	if (settings.useRadialVelocity) {
+		// 横(XZ)は、ランダムな角度の方向へ、ランダムな速さ(上から見て、円形に広がる)。縦(Y)は、範囲から
+		const float angle = Random::Range(0.0f, 2.0f * std::numbers::pi_v<float>);
+		const float speed = Random::Range(settings.radialSpeedMin, settings.radialSpeedMax);
+		particle.velocity = { std::cos(angle) * speed, Random::Range(settings.velocityMin.y, settings.velocityMax.y), std::sin(angle) * speed };
+	}
+	else {
+		particle.velocity = Random::RangeVector3(settings.velocityMin, settings.velocityMax);
+	}
 	particle.color = { Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), Random::Range(0.0f, 1.0f), 1.0f };
 	// 寿命は、Updateで割り算に使うので、0以下にならないようにする
 	particle.lifeTime = (std::max)(Random::Range(settings.lifeTimeMin, settings.lifeTimeMax), 0.001f);
@@ -215,7 +224,14 @@ void ParticleManager::DrawImGui() {
 			ImGui::DragFloat3("Velocity Min", &settings.velocityMin.x, 0.01f, -100.0f, 100.0f);
 			ImGui::DragFloat3("Velocity Max", &settings.velocityMax.x, 0.01f, -100.0f, 100.0f);
 			ImGui::DragFloatRange2("Life Time", &settings.lifeTimeMin, &settings.lifeTimeMax, 0.01f, 0.01f, 60.0f);
-				ImGui::Checkbox("Random Rotate Z", &settings.randomRotateZ);
+			ImGui::Checkbox("Random Rotate Z", &settings.randomRotateZ);
+			ImGui::Checkbox("Radial Velocity (XZ circle)", &settings.useRadialVelocity);
+			if (settings.useRadialVelocity) {
+				ImGui::DragFloatRange2("Radial Speed", &settings.radialSpeedMin, &settings.radialSpeedMax, 0.01f, 0.0f, 100.0f);
+			}
+
+			ImGui::Text("-- While alive --");
+			ImGui::DragFloat3("Gravity", &settings.gravity.x, 0.1f, -100.0f, 100.0f);
 
 			ImGui::Text("-- Over life (affects living particles too) --");
 			ImGui::DragFloat("Start Size", &settings.startSize, 0.01f, 0.0f, 20.0f);
@@ -262,6 +278,9 @@ void ParticleManager::Update(float deltaTime) {
 			if (useField_ && Collision::IsCollision(accelerationField_.area, particle.transform.translate)) {
 				particle.velocity += accelerationField_.acceleration * deltaTime;
 			}
+
+			// グループの重力(位置を動かす前に、速度を更新する。上へ飛んだ粒は、だんだん落ちてくる = 弧を描く)
+			particle.velocity += group.settings.gravity * deltaTime;
 
 			// 動かす・経過時間を加算する
 			particle.transform.translate += particle.velocity * deltaTime;

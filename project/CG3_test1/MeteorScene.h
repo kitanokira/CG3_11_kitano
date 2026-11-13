@@ -2,8 +2,9 @@
 #include <Engine.h>
 #include "MeteoriteManager.h"
 
-// 隕石の演出シーン(第1の状態)。隕石が、決めた角度で斜めに落ちながら軌跡を引き、y = 0 に着くと消える。
-// 隕石の出し方は MeteoriteManager、軌跡の見た目はパーティクルグループ "meteorTrail" の設計図で決まる(どちらもImGuiで編集できる)。
+// 隕石の演出シーン。隕石が、決めた角度で斜めに落ちながら軌跡を引き、y = 0 の水面に着くと水しぶきを上げて消える。
+// 水面には、空と隕石・粒が映る(平面反射)。隕石は、水の大きさから端の余白を引いた範囲に落ちる。
+// 隕石の出し方は MeteoriteManager、粒の見た目はパーティクルグループ(軌跡・水滴・霧。名前は Meteorite::k...GroupName)の設計図で決まる(どちらもImGuiで編集できる)。
 class MeteorScene : public BaseScene {
 public:
 	// 最初に1回だけ: 軌跡のグループ・隕石・カメラを作る
@@ -22,10 +23,12 @@ private:
 #ifdef USE_IMGUI
 	void DrawImGui();
 	void DrawLandingArea();   // 着地する範囲を、デバッグ線の四角で表示する
+	void DrawWaterImGui();    // 水の大きさと見た目(WaterParams)だけを編集する(位置と角度は、反射が崩れるので固定)
 #endif
 
-	// 軌跡の粒のグループ名(CreateParticleGroup / RemoveParticleGroup / エミッターで、同じ名前を使う)
-	static constexpr const char* kTrailGroupName = "meteorTrail";
+	// 空と水(Renderable。値で持てば、RenderSystem が自動で描く)
+	Skysphere skysphere_;
+	Water water_;   // y = 0 の水面(plane.obj を寝かせたもの。位置と角度は固定、大きさだけ変えられる)
 
 	MeteoriteManager meteoriteManager_;
 

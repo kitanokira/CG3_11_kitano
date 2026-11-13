@@ -1,9 +1,16 @@
 #include "Meteorite.h"
 
-Meteorite::Meteorite(ObjModel* model, const std::string& trailGroupName)
+namespace {
+	// エミッターの初期の Transform(位置は、出すときに書き換える)
+	const Transform kEmitterTransform{ { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
+}
+
+Meteorite::Meteorite(ObjModel* model)
 	: object_(model),
-	// 軌跡のエミッター(位置は毎フレーム書き換える。間隔は使わず、Updateで毎フレーム Emit する)
-	trail_(trailGroupName, Transform{ { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } }, 1, 0.0f) {
+	// エミッターは、間隔(frequency)を使わず、Emit() で出したいときに出す
+	trail_(kTrailGroupName, kEmitterTransform, 1, 0.0f),
+	splashDrop_(kSplashDropGroupName, kEmitterTransform, 1, 0.0f),
+	splashMist_(kSplashMistGroupName, kEmitterTransform, 1, 0.0f) {
 	// 出現するまでは、見えないようにしておく
 	object_.isVisible = false;
 }
@@ -15,7 +22,7 @@ void Meteorite::Spawn(const Vector3& position, const Vector3& velocity) {
 	object_.isVisible = true;
 }
 
-void Meteorite::Update(float deltaTime, uint32_t trailCountPerFrame) {
+void Meteorite::Update(float deltaTime, const EmitCounts& counts) {
 	if (!isActive_) {
 		return;
 	}
@@ -24,16 +31,40 @@ void Meteorite::Update(float deltaTime, uint32_t trailCountPerFrame) {
 	Vector3& position = object_.transform.translation_;
 	position += velocity_ * deltaTime;
 
-	// 毎フレーム、今の位置に軌跡の粒を出す
-	if (trailCountPerFrame > 0) {
-		trail_.transform.translate = position;
-		trail_.count = trailCountPerFrame;
-		trail_.Emit();
+	// y = 0 を通り過ぎたら、着地
+	if (position.y <= 0.0f) {
+		Land(counts);
+		return;
 	}
 
-	// y = 0 に着いたら、着地(段階2で、ここから破壊演出を始める)
-	if (position.y <= 0.0f) {
-		isActive_ = false;
-		object_.isVisible = false;
+	// 毎フレーム、今の位置に軌跡の粒を出す
+	if (counts.trailPerFrame > 0) {
+		trail_.transform.translate = position;
+		trail_.count = counts.trailPerFrame;
+		trail_.Emit();
 	}
+}
+
+void Meteorite::Land(const EmitCounts& counts) {
+	// 1フレームで進む間に、y = 0 を少し通り過ぎている。速度から、ちょうど y = 0 を横切った点まで戻す
+	// (velocity_.y はマイナス、position.y は 0 以下なので、back は 0 以上 = 戻る時間)
+	const Vector3& position = object_.transform.translation_;
+	const float back = (velocity_.y < 0.0f) ? position.y / velocity_.y : 0.0f;   // 0 で割らないように
+	Vector3 landing = position - velocity_ * back;
+	landing.y = 0.0f;   // 計算の誤差を消す
+
+	// 水しぶき(水滴と霧)を、着地点から1回だけ出す
+	if (counts.splashDrop > 0) {
+		splashDrop_.transform.translate = landing;
+		splashDrop_.count = counts.splashDrop;
+		splashDrop_.Emit();
+	}
+	if (counts.splashMist > 0) {
+		splashMist_.transform.translate = landing;
+		splashMist_.count = counts.splashMist;
+		splashMist_.Emit();
+	}
+
+	isActive_ = false;
+	object_.isVisible = false;
 }
