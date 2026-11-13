@@ -7,4 +7,8 @@ class DemoGame : public Game {
 public:
 	void Start() override;
 	void Update() override;
+
+private:
+	// 操作説明の窓(画面の左下に、常に表示する)
+	void DrawControlsImGui();
 };
