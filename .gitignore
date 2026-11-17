@@ -78,6 +78,7 @@ StyleCopReport.xml
 *.obj
 !**/Resources/**/*.obj
 !**/Assets/**/*.obj
+!**/Asset/**/*.obj
 *.iobj
 *.pch
 *.pdb

@@ -16,6 +16,24 @@
     <Filter Include="Scene">
       <UniqueIdentifier>{095191c6-f085-475d-9a9a-576b72c60351}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Player">
+      <UniqueIdentifier>{60483090-02c7-4af7-9c05-5ffa7a013302}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Enemy">
+      <UniqueIdentifier>{a531a8c5-99ca-4f55-b774-119efe307628}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Projectile">
+      <UniqueIdentifier>{0a24d834-7a21-49c8-8e64-26f2621b7738}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Bubble">
+      <UniqueIdentifier>{4bfb68df-6bb4-4779-adca-4a8de94cd2cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Effect">
+      <UniqueIdentifier>{8bd19790-688c-4218-9473-cb65a12c8a7a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Util">
+      <UniqueIdentifier>{0b64daff-1e06-4fc3-b791-d5536dc54a2e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -30,9 +48,39 @@
     <ClCompile Include="Scene\GamePlayScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Player\Player.cpp">
+      <Filter>Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy\Enemy.cpp">
+      <Filter>Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy\Boss.cpp">
+      <Filter>Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Projectile\Projectile.cpp">
+      <Filter>Projectile</Filter>
+    </ClCompile>
+    <ClCompile Include="Projectile\BubbleProjectile.cpp">
+      <Filter>Projectile</Filter>
+    </ClCompile>
+    <ClCompile Include="Projectile\NeedleProjectile.cpp">
+      <Filter>Projectile</Filter>
+    </ClCompile>
+    <ClCompile Include="Bubble\Bubble.cpp">
+      <Filter>Bubble</Filter>
+    </ClCompile>
+    <ClCompile Include="Effect\Explosion.cpp">
+      <Filter>Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="Util\MouseAim.cpp">
+      <Filter>Util</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SceneFactory.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="GameConfig.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Scene\AL4Game2.h">
@@ -40,6 +88,39 @@
     </ClInclude>
     <ClInclude Include="Scene\GamePlayScene.h">
       <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Player\Player.h">
+      <Filter>Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\Enemy.h">
+      <Filter>Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\Boss.h">
+      <Filter>Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Projectile\Projectile.h">
+      <Filter>Projectile</Filter>
+    </ClInclude>
+    <ClInclude Include="Projectile\BubbleProjectile.h">
+      <Filter>Projectile</Filter>
+    </ClInclude>
+    <ClInclude Include="Projectile\NeedleProjectile.h">
+      <Filter>Projectile</Filter>
+    </ClInclude>
+    <ClInclude Include="Bubble\Bubble.h">
+      <Filter>Bubble</Filter>
+    </ClInclude>
+    <ClInclude Include="Effect\Explosion.h">
+      <Filter>Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\GameUtil.h">
+      <Filter>Util</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\MouseAim.h">
+      <Filter>Util</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\ObjectPool.h">
+      <Filter>Util</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
