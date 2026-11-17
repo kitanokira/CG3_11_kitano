@@ -48,16 +48,6 @@ public:
 	void ResetMeshTexture(uint32_t meshIndex);
 
 	/// <summary>
-	/// OBJファイルを読み込んでモデルを生成する(KamataEngineのCreateFromOBJ相当)
-	/// </summary>
-	/// <param name="directoryPath">ディレクトリパス</param>
-	/// <param name="filename">ファイル名</param>
-	/// <returns>持ち主はunique_ptr(受け取った側が持つ)。普段はModelManager::LoadModelを使えば、共有・解放までまかせられる</returns>
-	static std::unique_ptr<ObjModel> CreateFromOBJ(const std::string& directoryPath, const std::string& filename);
-
-	~ObjModel();
-
-	/// <summary>
 	/// 描画
 	/// </summary>
 	/// <param name="worldTransform">ワールドトランスフォーム(必須)</param>
@@ -112,15 +102,33 @@ public:
 	/// <param name="textureOptions">選択肢として出すテクスチャ(表示名, ハンドル)のリスト</param>
 	void DrawTextureSwitchImGui(const std::vector<std::pair<std::string, uint32_t>>& textureOptions);
 public:
-	// make_uniqueで作るための鍵(作れるのは自分のクラスだけ。外からは作れないので、実質privateと同じ。Passkey Idiom)
+	// make_uniqueで作るための鍵(Passkey Idiom)。鍵を作れるのはModelManagerだけなので、ObjModelを作れるのもModelManagerだけ
+	// (ModelManagerには「作ること」だけを許す。friend classと違い、ObjModelのprivateは見せない)
 	class ConstructorKey {
 	private:
 		ConstructorKey() = default;
-		friend class ObjModel;
+		friend class ModelManager;
 	};
-	explicit ObjModel(ConstructorKey) {}
+
+	/// <summary>
+	/// OBJファイルを読み込んで、モデルを作る(ModelManager::LoadModelから呼ばれる。使う側は、LoadModelを使う)
+	/// 作ると同時に読み込むので、「作ったけど読み込んでいない」モデルはできない
+	/// </summary>
+	/// <param name="directoryPath">ディレクトリパス</param>
+	/// <param name="filename">ファイル名</param>
+	ObjModel(ConstructorKey, const std::string& directoryPath, const std::string& filename);
+
+	// コピーできると、鍵がなくても make_unique<ObjModel>(*model) で、ModelManagerの外に複製が作れてしまうので禁止
+	ObjModel(const ObjModel&) = delete;
+	ObjModel& operator=(const ObjModel&) = delete;
+	ObjModel(ObjModel&&) = delete;
+	ObjModel& operator=(ObjModel&&) = delete;
 
 private:
+	// 持ち主はModelManager。借りた側が delete できないように、デストラクタはprivate
+	~ObjModel();
+	friend std::default_delete<ObjModel>; // ModelManagerが持つunique_ptrだけは、消せるようにする
+
 	static constexpr int kMaxDrawCount = 128;
 
 	void Initialize(const std::string& directoryPath, const std::string& filename);

@@ -9,7 +9,8 @@
 /// 同じパスを何度読み込んでも、実際に読むのは最初の1回だけ。モデルの持ち主はここ(終了時にまとめて解放される)
 /// </summary>
 /// <remarks>
-/// 返すポインタは「借りているだけ」。deleteしてはいけない。Engine::Finalizeまで有効。
+/// 返すポインタは「借りているだけ」。Engine::Finalizeまで有効。
+/// モデルを作れるのも消せるのもModelManagerだけ(delete・コピー・ObjModelの直接作成は、コンパイルエラーになる)。
 /// モデルは共有なので、モデル自身のMaterialを変えると、同じモデルを使う全員に効く。
 /// 1つのObject3Dだけ変えたいときは、Object3D::CreateOwnMaterialを使う。
 /// </remarks>

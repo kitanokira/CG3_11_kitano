@@ -30,8 +30,14 @@ ObjModel* ModelManager::LoadModel(const std::string& filePath) {
 
 	// "dir/file.obj" を、既存のLoadObjFileが受け取る形(ディレクトリ + ファイル名)に分ける
 	const std::filesystem::path path(key);
-	std::unique_ptr<ObjModel> model = ObjModel::CreateFromOBJ(
-		path.parent_path().generic_string(), path.filename().generic_string());
+
+	// 鍵を作れるのはModelManagerだけなので、ObjModelを作れるのもここだけ
+	// (ObjModel:: を付ける。付けないと、ModelManager自身の鍵になってしまう)
+	// コンストラクタの中で、ファイルの読み込みとGPUへの転送まで終わる
+	std::unique_ptr<ObjModel> model = std::make_unique<ObjModel>(
+		ObjModel::ConstructorKey(),
+		path.parent_path().generic_string(),
+		path.filename().generic_string());
 
 	ObjModel* result = model.get();
 	models.emplace(key, std::move(model));

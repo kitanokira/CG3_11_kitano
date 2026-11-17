@@ -9,12 +9,10 @@
 #include <imgui/imgui.h>
 #endif
 
-// ─── ファクトリ ───
-std::unique_ptr<ObjModel> ObjModel::CreateFromOBJ(const std::string& directoryPath, const std::string& filename) {
-	// 鍵(ConstructorKey)を渡して、make_uniqueで作る(newは使わない)
-	auto model = std::make_unique<ObjModel>(ConstructorKey());
-	model->Initialize(directoryPath, filename);
-	return model;
+// ─── コンストラクタ ───
+ObjModel::ObjModel(ConstructorKey, const std::string& directoryPath, const std::string& filename) {
+	// 作ると同時に読み込む(読み込みの中身はInitialize)
+	Initialize(directoryPath, filename);
 }
 
 // ─── デストラクタ ───
