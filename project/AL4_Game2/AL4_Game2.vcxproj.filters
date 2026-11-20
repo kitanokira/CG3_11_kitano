@@ -75,6 +75,12 @@
     <ClCompile Include="Util\MouseAim.cpp">
       <Filter>Util</Filter>
     </ClCompile>
+    <ClCompile Include="Bubble\BubuleManager.cpp">
+      <Filter>Bubble</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy\EnemyManager.cpp">
+      <Filter>Enemy</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SceneFactory.h">
@@ -122,5 +128,11 @@
     <ClInclude Include="Util\ObjectPool.h">
       <Filter>Util</Filter>
     </ClInclude>
+    <ClInclude Include="Bubble\BubuleManager.h">
+      <Filter>Bubble</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\EnemyManager.h">
+      <Filter>Enemy</Filter>
+    </ClInclude>
   </ItemGroup>
-</Project>
+</Project>

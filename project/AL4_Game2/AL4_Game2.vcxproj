@@ -70,6 +70,8 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Bubble\BubuleManager.cpp" />
+    <ClCompile Include="Enemy\EnemyManager.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="SceneFactory.cpp" />
     <ClCompile Include="Scene\AL4Game2.cpp" />
@@ -85,6 +87,8 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClCompile Include="Util\MouseAim.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Bubble\BubuleManager.h" />
+    <ClInclude Include="Enemy\EnemyManager.h" />
     <ClInclude Include="SceneFactory.h" />
     <ClInclude Include="GameConfig.h" />
     <ClInclude Include="Scene\AL4Game2.h" />
@@ -109,4 +113,4 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
-</Project>
+</Project>

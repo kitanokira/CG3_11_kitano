@@ -1,12 +1,11 @@
 #pragma once
 #include <Engine.h>
 #include "../Player/Player.h"
-#include "../Enemy/Enemy.h"
+#include "../Enemy/EnemyManager.h"
 #include "../Enemy/Boss.h"
 #include "../Projectile/BubbleProjectile.h"
 #include "../Projectile/NeedleProjectile.h"
-#include "../Bubble/Bubble.h"
-#include "../Effect/Explosion.h"
+#include "../Bubble/BubuleManager.h"
 #include "../Util/ObjectPool.h"
 
 // ゲームプレイシーン(仕様書の GameScene)。BUBBLE BUSTER の、ゲーム全体の進行を管理する。
@@ -40,29 +39,16 @@ private:
 	void UpdateGame(float deltaTime);          // プレイ中の1フレーム
 	void UpdateAim();                          // マウスで狙う点を求める
 	void UpdateShooting();                     // プレイヤーの攻撃(泡弾・針を出す)
-	void UpdateEnemySpawn(float deltaTime);    // 通常敵を、一定の間隔で出す
 	void UpdateObjects(float deltaTime);       // 敵・弾・泡・演出を動かす
 	void CheckCollisions();                    // 当たり判定
 	void UpdatePhase();                        // ボスの出現と、クリア・ゲームオーバーの判定
 	void UpdateCamera();                       // カメラを、プレイヤーについていかせる
 
-	// ── 泡の爆発 ──
-
 	/// <summary>
-	/// 泡を破裂させて、連鎖爆発を起こす(爆発の範囲にある泡も、次々に破裂する)
+	/// 泡を割る: BubbleManager に連鎖を計算させ、起きた爆発を、敵とボスに渡す
 	/// </summary>
-	/// <param name="firstBubble">針が当たった、最初の泡</param>
-	void ExplodeChain(Bubble* firstBubble);
-
-	/// <summary>
-	/// 爆発1回ぶん: 範囲の中の敵とボスに、ダメージを与える
-	/// </summary>
-	void ApplyExplosionDamage(const Vector3& center, float damage);
-
-	/// <summary>
-	/// 中の敵が倒された泡を、消す(爆発のあとに呼ぶ)
-	/// </summary>
-	void RemoveEmptyBubbles();
+	/// <param name="bubble">針が当たった泡</param>
+	void PopBubble(Bubble* bubble);
 
 #ifdef USE_IMGUI
 	void DrawImGui();             // 状態の表示と、確認用の操作
@@ -87,17 +73,15 @@ private:
 	// ── ゲームの登場物 ──
 	Player player_;
 	Boss boss_;
+	EnemyManager enemyManager_;     // 通常敵(出現・移動・爆発のダメージ)
+	BubbleManager bubbleManager_;   // 泡と爆発(捕獲・連鎖・爆発の演出)
 	// 使い回すもの(最初にまとめて作る。IsActive() が true のものだけが、出ている)
-	ObjectPool<Enemy> enemies_;
 	ObjectPool<BubbleProjectile> bubbleProjectiles_;
 	ObjectPool<NeedleProjectile> needleProjectiles_;
-	ObjectPool<Bubble> bubbles_;
-	ObjectPool<Explosion> explosions_;
 
 	// ── ゲームの進行 ──
 	Phase phase_ = Phase::Playing;
 	Vector3 aimPoint_ = { 0.0f, 0.0f, 10.0f };   // 狙う点(マウスカーソルが指している、水面上の点)
-	float enemySpawnTimer_ = 0.0f;               // 次の敵が出るまでの残り秒
 	int killCount_ = 0;                          // 倒した通常敵の数
 	bool hasBossAppeared_ = false;               // ボスが、もう出現したか
 	int lastChainCount_ = 0;                     // 最後の爆発の連鎖数(確認用の表示)

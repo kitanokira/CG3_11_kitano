@@ -11,7 +11,7 @@ template <class T>
 class ObjectPool {
 public:
 	// count 個を、同じ引数で作っておく(シーンの Initialize で、1回だけ呼ぶ)
-	template <class... Args>
+	template <class... Args>//可変長テンプレート引数　0個でもいい
 	void Create(size_t count, const Args&... args) {
 		objects_.reserve(count);
 		for (size_t i = 0; i < count; ++i) {
