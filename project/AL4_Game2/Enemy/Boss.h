@@ -1,14 +1,10 @@
 #pragma once
 #include <Engine.h>
+#include <memory>
+#include "BossState/BossState.h"
 
 // ボス(巨大なサメ)。倒すとゲームクリア。
 // 泡弾では捕獲できない。泡の爆発に巻き込むことでだけ、ダメージを与えられる。
-//
-// 今は土台だけ: 出現・HP・プレイヤーを、ゆっくり追いかける・触れるとダメージ。
-// TODO(仕様書 STEP 5): 攻撃のAIを足す。Update の中を、状態(enum class State)で分けるとよい
-//   ・突進攻撃    : プレイヤーの方向を向く → 予備動作 → 高速で突進 → 短い隙
-//   ・水しぶき攻撃: プレイヤーの方向を基準に、複数の水弾(BossProjectile)を撃つ
-//   ・噛みつき攻撃: 余裕があれば
 class Boss {
 public:
 	/// <summary>
@@ -23,7 +19,7 @@ public:
 	void Appear(const Vector3& position);
 
 	/// <summary>
-	/// 毎フレーム: プレイヤーを追いかける
+	/// 今の状態の Update を呼ぶ
 	/// </summary>
 	void Update(float deltaTime, const Vector3& playerPosition);
 
@@ -32,15 +28,39 @@ public:
 	/// </summary>
 	void TakeDamage(float damage);
 
+	// ── 状態クラス(BossState)から使う窓口 ──
+	
+	// 次の状態を予約する
+	void ChangeState(std::unique_ptr<BossState> nextState);
+
+	// 目標のほうを向いて、近づく(目標とほぼ同じ位置なら、何もしない)
+	void MoveToward(const Vector3& target, float speed, float deltaTime);
+
+	// 向いている方向へ、まっすぐ進む
+	void MoveForward(float speed, float deltaTime);
+	// 目標のほうを向く(動かない)
+	void FaceToward(const Vector3& target);
+	// 体の色を変える
+	void SetColor(const Vector4& color);
+
 	// ── 状態を読む ──
 	bool IsActive() const { return isActive_; }       // 出現していて、まだ倒されていないか
 	bool IsDefeated() const { return isDefeated_; }   // 倒されたか(ゲームクリアの判定に使う)
 	float GetHp() const { return hp_; }
+	const Vector3& GetPosition() const {return object_.transform.translation_;}
+	const char* GetStateName() const;                 // 今の状態の名前(確認用)
 	Collision::Sphere GetCollider() const;            // 当たり判定の球
 
 private:
+	// 予約された状態があれば、切り替える(今の状態の Exit → 次の状態の Enter)
+	void ApplyNextState(const Vector3& playerPosition);
+
 	Object3D object_;          // 見た目と位置
+	Vector3 forward_ = { 0.0f, 0.0f, 1.0f };   // 向いている方向(長さ1)
 	float hp_ = 0.0f;
 	bool isActive_ = false;
 	bool isDefeated_ = false;
+
+	std::unique_ptr<BossState> state_;       // 今の状態
+	std::unique_ptr<BossState> nextState_;   // 予約された次の状態(なければ nullptr)
 };

@@ -1,4 +1,4 @@
-#include"BubuleManager.h"
+#include"BubbleManager.h"
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
 #include <iterator>
@@ -22,8 +22,8 @@ namespace {
 void BubbleManager::Initialize(ObjModel* bubbleModel){
 
 	//敵の数と同じだけの泡を作っておく
-	bubbles_.Create(EffectConfig::kExplosionPoolSize,bubbleModel);
-	explosions_.Create(EnemyConfig::kPoolSize,bubbleModel);
+	bubbles_.Create(EnemyConfig::kPoolSize, bubbleModel);
+	explosions_.Create(EffectConfig::kExplosionPoolSize, bubbleModel);
 
 }
 

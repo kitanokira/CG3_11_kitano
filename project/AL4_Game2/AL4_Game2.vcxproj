@@ -70,7 +70,9 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Bubble\BubuleManager.cpp" />
+    <ClCompile Include="Bubble\BubbleManager.cpp" />
+    <ClCompile Include="Enemy\BossState\BossStateCharge.cpp" />
+    <ClCompile Include="Enemy\BossState\BossStateChase.cpp" />
     <ClCompile Include="Enemy\EnemyManager.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="SceneFactory.cpp" />
@@ -87,7 +89,11 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClCompile Include="Util\MouseAim.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Bubble\BubuleManager.h" />
+    <ClInclude Include="Bubble\BubbleManager.h" />
+    <ClInclude Include="Enemy\BossConfig.h" />
+    <ClInclude Include="Enemy\BossState\BossState.h" />
+    <ClInclude Include="Enemy\BossState\BossStateCharge.h" />
+    <ClInclude Include="Enemy\BossState\BossStateChase.h" />
     <ClInclude Include="Enemy\EnemyManager.h" />
     <ClInclude Include="SceneFactory.h" />
     <ClInclude Include="GameConfig.h" />

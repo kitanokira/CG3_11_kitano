@@ -1,9 +1,9 @@
 #include "GamePlayScene.h"
 #include "../GameConfig.h"
+#include "../Enemy/BossConfig.h"
 #include "../Util/GameUtil.h"
 #include "../Util/MouseAim.h"
 #include <cmath>
-#include <iterator>
 #include <numbers>
 #include <vector>
 #ifdef USE_IMGUI
@@ -372,6 +372,7 @@ void GamePlayScene::DrawImGui() {
 	ImGui::Text("Kills: %d  (boss appears at %d)", killCount_, BossConfig::kAppearKillCount);
 	if (hasBossAppeared_) {
 		ImGui::Text("Boss HP: %.1f / %.1f", boss_.GetHp(), BossConfig::kMaxHp);
+		ImGui::Text("Boss state: %s", boss_.GetStateName());
 	}
 	ImGui::Text("Last chain: %d", lastChainCount_);
 

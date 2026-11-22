@@ -82,17 +82,6 @@ namespace EnemyConfig {
 	inline constexpr float  kSpawnDistance = 24.0f;    // プレイヤーから、どれだけ離れた所に出すか(画面の外)
 }
 
-// ── ボス(巨大なサメ) ──
-namespace BossConfig {
-	inline constexpr float kMaxHp = 40.0f;            // HP
-	inline constexpr float kMoveSpeed = 2.0f;         // プレイヤーへ近づく速さ
-	inline constexpr float kScale = 4.0f;             // 魚のモデルを、何倍にして使うか(サメのモデルができるまでの仮)
-	inline constexpr float kRadius = 3.0f;            // 当たり判定の半径
-	inline constexpr int   kContactDamage = 2;        // プレイヤーに触れたときのダメージ
-	inline constexpr int   kAppearKillCount = 10;     // 通常敵を何体倒したら、出現するか
-	inline constexpr float kAppearDistance = 28.0f;   // プレイヤーから、どれだけ離れた所に出すか
-}
-
 // ── 演出 ──
 namespace EffectConfig {
 	inline constexpr float  kExplosionTime = 0.35f;        // 爆発の球が、広がって消えるまでの時間

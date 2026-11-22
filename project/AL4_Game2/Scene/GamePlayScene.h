@@ -5,7 +5,7 @@
 #include "../Enemy/Boss.h"
 #include "../Projectile/BubbleProjectile.h"
 #include "../Projectile/NeedleProjectile.h"
-#include "../Bubble/BubuleManager.h"
+#include "../Bubble/BubbleManager.h"
 #include "../Util/ObjectPool.h"
 
 // ゲームプレイシーン(仕様書の GameScene)。BUBBLE BUSTER の、ゲーム全体の進行を管理する。

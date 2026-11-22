@@ -1,4 +1,6 @@
 #include "Boss.h"
+#include "BossConfig.h"
+#include "BossState/BossStateChase.h"
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
 
@@ -12,7 +14,7 @@ void Boss::Initialize(ObjModel* model) {
 
 	// ボスだけの Material を作って、サメらしい青灰色にする(魚のモデル自身の色は、変えない)
 	Material& material = object_.CreateOwnMaterial();
-	material.SetColor({ 0.45f, 0.55f, 0.65f, 1.0f });
+	material.SetColor({ BossConfig::kBodyColor });
 }
 
 void Boss::Appear(const Vector3& position) {
@@ -21,6 +23,9 @@ void Boss::Appear(const Vector3& position) {
 	isActive_ = true;
 	isDefeated_ = false;
 	object_.isVisible = true;
+
+	// 最初の状態は「追いかける」(次の Update の最初に始まる)
+	ChangeState(std::make_unique<BossStateChase>());
 }
 
 void Boss::Update(float deltaTime, const Vector3& playerPosition) {
@@ -28,14 +33,13 @@ void Boss::Update(float deltaTime, const Vector3& playerPosition) {
 		return;
 	}
 
-	// 今は、プレイヤーを追いかけるだけ(攻撃のAIは、ここに足していく)
-	const Vector3 toPlayer = GameUtil::Flatten(playerPosition - object_.transform.translation_);
-	if (LengthSquared(toPlayer) < 0.0001f) {
-		return; // ほぼ同じ位置にいるときは、向きが決まらないので、動かない
+	// 予約された状態があれば、先に切り替える(前のフレームに ChangeState されたもの)
+	ApplyNextState(playerPosition);
+
+	// 今の状態に、このフレームの行動を任せる
+	if (state_) {
+		state_->Update(*this, deltaTime, playerPosition);
 	}
-	const Vector3 direction = Normalize(toPlayer);
-	object_.transform.translation_ += direction * (BossConfig::kMoveSpeed * deltaTime);
-	object_.transform.rotation_.y = GameUtil::DirectionToYaw(direction); // 進む向きを向く
 }
 
 void Boss::TakeDamage(float damage) {
@@ -53,6 +57,60 @@ void Boss::TakeDamage(float damage) {
 	isActive_ = false;
 	isDefeated_ = true;
 	object_.isVisible = false;
+}
+
+/*==================================================
+　　　　　状態の切り替え
+===================================================*/
+void Boss::ChangeState(std::unique_ptr<BossState> nextState) {
+	//ここは予約するだけ
+	nextState_ = std::move(nextState);
+}
+
+void Boss::ApplyNextState(const Vector3& playerPosition) {
+	if (!nextState_) {
+		return;//予約がない
+	}
+
+	if (state_) {
+		state_->Exit(*this);
+	}
+	//古い状態を破棄
+	state_ = std::move(nextState_);
+	state_->Enter(*this, playerPosition);
+}
+
+const char* Boss::GetStateName() const {
+	return state_ ? state_->GetName() : "None";
+}
+
+/*==================================================
+　　　　　状態クラスから使う窓口
+===================================================*/
+void Boss::MoveToward(const Vector3& target, float speed, float deltaTime) {
+	const Vector3 toTarget = GameUtil::Flatten(target - GetPosition());
+	if (LengthSquared(toTarget) < 0.0001f) {
+		return; //ほぼ同じ位置にいるときは、向きが決まらないので、動かない
+	}
+	FaceToward(target);
+	MoveForward(speed, deltaTime);
+}
+
+void Boss::MoveForward(float speed, float deltaTime) {
+	object_.transform.translation_ += forward_ * (speed * deltaTime);
+}
+
+void Boss::FaceToward(const Vector3& target) {
+	const Vector3 toTarget = GameUtil::Flatten(target - GetPosition());
+	if (LengthSquared(toTarget) < 0.0001f) {
+		return; // 向きが決まらないので、今の向きのまま
+	}
+	forward_ = Normalize(toTarget);
+	object_.transform.rotation_.y = GameUtil::DirectionToYaw(forward_);
+}
+
+void Boss::SetColor(const Vector4& color) {
+	object_.GetMaterial()->SetColor(color);
 }
 
 Collision::Sphere Boss::GetCollider() const {

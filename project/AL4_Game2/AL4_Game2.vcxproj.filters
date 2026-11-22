@@ -34,6 +34,9 @@
     <Filter Include="Util">
       <UniqueIdentifier>{0b64daff-1e06-4fc3-b791-d5536dc54a2e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Enemy\BossState">
+      <UniqueIdentifier>{30dee1cc-5acc-42c0-859f-520bd50293c4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -75,11 +78,17 @@
     <ClCompile Include="Util\MouseAim.cpp">
       <Filter>Util</Filter>
     </ClCompile>
-    <ClCompile Include="Bubble\BubuleManager.cpp">
+    <ClCompile Include="Bubble\BubbleManager.cpp">
       <Filter>Bubble</Filter>
     </ClCompile>
     <ClCompile Include="Enemy\EnemyManager.cpp">
       <Filter>Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy\BossState\BossStateChase.cpp">
+      <Filter>Enemy\BossState</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy\BossState\BossStateCharge.cpp">
+      <Filter>Enemy\BossState</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -128,11 +137,23 @@
     <ClInclude Include="Util\ObjectPool.h">
       <Filter>Util</Filter>
     </ClInclude>
-    <ClInclude Include="Bubble\BubuleManager.h">
+    <ClInclude Include="Bubble\BubbleManager.h">
       <Filter>Bubble</Filter>
     </ClInclude>
     <ClInclude Include="Enemy\EnemyManager.h">
       <Filter>Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\BossState\BossState.h">
+      <Filter>Enemy\BossState</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\BossConfig.h">
+      <Filter>Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\BossState\BossStateChase.h">
+      <Filter>Enemy\BossState</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\BossState\BossStateCharge.h">
+      <Filter>Enemy\BossState</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
