@@ -15,6 +15,9 @@ void Boss::Initialize(ObjModel* model) {
 	// ボスだけの Material を作って、サメらしい青灰色にする(魚のモデル自身の色は、変えない)
 	Material& material = object_.CreateOwnMaterial();
 	material.SetColor({ BossConfig::kBodyColor });
+
+	//1回に撃つ数だけ、先にメモリを確保しておく
+	shotRequests_.reserve(BossConfig::Splash::kShotCount);
 }
 
 void Boss::Appear(const Vector3& position) {
@@ -111,6 +114,11 @@ void Boss::FaceToward(const Vector3& target) {
 
 void Boss::SetColor(const Vector4& color) {
 	object_.GetMaterial()->SetColor(color);
+}
+
+void Boss::RequestShot(const Vector3& position, const Vector3& direction) {
+	// ここでは貯めるだけ。GamePlayScene::SpawnBossShots が読んで撃ち、ClearShotRequests で空にする
+	shotRequests_.push_back({ position, direction });
 }
 
 Collision::Sphere Boss::GetCollider() const {

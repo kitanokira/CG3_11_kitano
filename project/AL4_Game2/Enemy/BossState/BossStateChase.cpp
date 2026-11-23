@@ -1,5 +1,6 @@
 #include"BossStateChase.h"
 #include"BossStateCharge.h"
+#include"BossStateSplash.h"
 #include"../Boss.h"
 #include"../BossConfig.h"
 #include"../../Util/GameUtil.h"
@@ -15,7 +16,13 @@ void BossStateChase::Update(Boss& boss, float deltaTime, const Vector3& playerPo
 	// 時間が来たら、攻撃に移る
 	GameUtil::CountDown(timer_, deltaTime);
 	if (timer_ <= 0.0f) {
-		// TODO(段階2): 水しぶき攻撃ができたら、ここで、突進と水しぶきのどちらにするかを選ぶ
-		boss.ChangeState(std::make_unique<BossStateCharge>());
+		switch (nextAttack_) {
+		case Attack::Charge:
+			boss.ChangeState(std::make_unique<BossStateCharge>());
+			break;
+		case Attack::Splash:
+			boss.ChangeState(std::make_unique<BossStateSplash>());
+			break;
+		}
 	}
 }

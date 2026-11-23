@@ -17,6 +17,11 @@ namespace GameUtil {
 		return std::atan2(direction.x, direction.z);
 	}
 
+	//Y軸まわりの回転から向きを求める。(DirectionToYaw)の逆
+	inline Vector3 YawToDirection(float yaw) {
+		return {std::sin(yaw),0.0f,std::cos(yaw)};
+	}
+
 	// 当たり判定用の球を作る。高さの違いで判定が外れないよう、中心の高さは0にそろえる(上から見て重なっていれば、当たり)
 	inline Collision::Sphere MakeCollider(const Vector3& position, float radius) {
 		return { Flatten(position), radius };

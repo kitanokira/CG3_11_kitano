@@ -1,5 +1,7 @@
 #pragma once
 #include"Math/Vector.h"
+#include <cstddef> 
+#include <numbers>
 
 // ボス(巨大なサメ)の調整用の値
 namespace BossConfig 
@@ -28,5 +30,23 @@ namespace BossConfig
 		inline constexpr float kSpeed = 18.0f;        // 突進の速さ
 		inline constexpr float kDashTime = 0.8f;      // 突進する時間(速さ × 時間 = 突進の距離)
 		inline constexpr float kRecoverTime = 1.0f;   // 突進のあとの隙(止まっている時間)
+	}
+
+	//水しぶき
+	namespace Splash {
+		inline constexpr float kWindupTime = 0.6f;    //構え
+		inline constexpr int kVolleyCount = 3;        //何回撃つか
+		inline constexpr float kVolleyInterval = 0.4f;//撃つ間隔
+		inline constexpr int kShotCount = 5;        //１回に撃つ数(扇形)
+		inline constexpr float kShotAngleGap = 15.0f * std::numbers::pi_v<float> / 180.0f; //隣の弾との角度
+		inline constexpr float kRecoverTime = 1.0f;      // 撃ち終わったあとの隙
+
+		// 水の弾(WaterProjectile)
+		inline constexpr float   kShotSpeed = 10.0f;      // 速さ
+		inline constexpr float   kShotLifeTime = 2.5f;    // 何秒で消えるか(速さ × 時間 = 射程)
+		inline constexpr float   kShotRadius = 0.5f;      // 見た目と当たり判定の半径
+		inline constexpr int     kShotDamage = 1;         // プレイヤーに当たったときのダメージ
+		inline constexpr Vector4 kShotColor = { 0.4f, 0.7f, 1.0f, 1.0f };   // 色(明るい水色)
+		inline constexpr size_t  kShotPoolSize = 24;      // 同時に出せる数(5発 × 3回 = 15発に、余裕を足した)
 	}
 }

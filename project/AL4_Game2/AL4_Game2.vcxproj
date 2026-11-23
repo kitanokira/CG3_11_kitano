@@ -73,8 +73,10 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClCompile Include="Bubble\BubbleManager.cpp" />
     <ClCompile Include="Enemy\BossState\BossStateCharge.cpp" />
     <ClCompile Include="Enemy\BossState\BossStateChase.cpp" />
+    <ClCompile Include="Enemy\BossState\BossStateSplash.cpp" />
     <ClCompile Include="Enemy\EnemyManager.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Projectile\WaterProjectile.cpp" />
     <ClCompile Include="SceneFactory.cpp" />
     <ClCompile Include="Scene\AL4Game2.cpp" />
     <ClCompile Include="Scene\GamePlayScene.cpp" />
@@ -94,7 +96,9 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClInclude Include="Enemy\BossState\BossState.h" />
     <ClInclude Include="Enemy\BossState\BossStateCharge.h" />
     <ClInclude Include="Enemy\BossState\BossStateChase.h" />
+    <ClInclude Include="Enemy\BossState\BossStateSplash.h" />
     <ClInclude Include="Enemy\EnemyManager.h" />
+    <ClInclude Include="Projectile\WaterProjectile.h" />
     <ClInclude Include="SceneFactory.h" />
     <ClInclude Include="GameConfig.h" />
     <ClInclude Include="Scene\AL4Game2.h" />

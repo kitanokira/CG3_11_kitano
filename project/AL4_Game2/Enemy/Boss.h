@@ -1,12 +1,18 @@
 #pragma once
 #include <Engine.h>
 #include <memory>
+#include <vector>
 #include "BossState/BossState.h"
 
 // ボス(巨大なサメ)。倒すとゲームクリア。
 // 泡弾では捕獲できない。泡の爆発に巻き込むことでだけ、ダメージを与えられる。
 class Boss {
 public:
+	struct ShotRequest {
+		Vector3 position;    // 出る位置
+		Vector3 direction;   // 飛ぶ向き(長さ1)
+	};
+
 	/// <summary>
 	/// 最初に1回だけ: モデルを設定する(出現するまでは、隠しておく)
 	/// </summary>
@@ -42,12 +48,24 @@ public:
 	void FaceToward(const Vector3& target);
 	// 体の色を変える
 	void SetColor(const Vector4& color);
+	//の弾を撃ちたい、と頼む
+	void RequestShot(const Vector3& position, const Vector3& direction);
+
+	//GamePlayScene が使う(頼まれた弾を撃つ) ──
+	const std::vector<ShotRequest>& GetShotRequests() const {
+		return shotRequests_;
+	}
+	// 頼みごとを空にする(撃ち終わったら呼ぶ。中身を消すだけで、確保したメモリは残るので、次も作り直さない)
+	void ClearShotRequests() {
+		shotRequests_.clear();
+	}
 
 	// ── 状態を読む ──
 	bool IsActive() const { return isActive_; }       // 出現していて、まだ倒されていないか
 	bool IsDefeated() const { return isDefeated_; }   // 倒されたか(ゲームクリアの判定に使う)
 	float GetHp() const { return hp_; }
 	const Vector3& GetPosition() const {return object_.transform.translation_;}
+	const Vector3& GetForward() const {return forward_;}
 	const char* GetStateName() const;                 // 今の状態の名前(確認用)
 	Collision::Sphere GetCollider() const;            // 当たり判定の球
 
@@ -63,4 +81,6 @@ private:
 
 	std::unique_ptr<BossState> state_;       // 今の状態
 	std::unique_ptr<BossState> nextState_;   // 予約された次の状態(なければ nullptr)
+
+	std::vector<ShotRequest> shotRequests_;  //このフレームに、撃ちたいと頼まれた弾
 };

@@ -34,6 +34,7 @@ void GamePlayScene::Initialize() {
 	// ── 使い回すもの(ここで全部作っておき、ゲーム中は、作ったり壊したりしない) ──
 	bubbleProjectiles_.Create(BubbleShotConfig::kPoolSize, bubbleModel);
 	needleProjectiles_.Create(NeedleConfig::kPoolSize, bubbleModel);       // 針のモデルができるまでは、泡の球を細長くして代用する
+	waterProjectiles_.Create(BossConfig::Splash::kShotPoolSize, bubbleModel);
 
 	InitializeCamera();
 }
@@ -161,6 +162,7 @@ void GamePlayScene::UpdateObjects(float deltaTime) {
 
 	enemyManager_.Update(deltaTime, playerPosition);   // 敵の出現と移動
 	boss_.Update(deltaTime, playerPosition);
+	SpawnBossShots();
 
 	for (const auto& shot : bubbleProjectiles_) {
 		shot->Update(deltaTime);
@@ -169,7 +171,22 @@ void GamePlayScene::UpdateObjects(float deltaTime) {
 		needle->Update(deltaTime);
 	}
 
+	for (const auto& water : waterProjectiles_) {
+		water->Update(deltaTime);
+	}
+
 	bubbleManager_.Update(deltaTime);
+}
+
+void GamePlayScene::SpawnBossShots() {
+	for (const Boss::ShotRequest& request : boss_.GetShotRequests()) {
+		if (WaterProjectile* water = waterProjectiles_.FindInactive()) {
+			water->Fire(request.position, request.direction);
+		}
+		// 空きがないときは、その弾は撃たない
+	}
+	// 撃ち終わったので、頼みごとを空にする(空にしないと、次のフレームにも同じ弾が出る)
+	boss_.ClearShotRequests();
 }
 
 void GamePlayScene::UpdatePhase() {
@@ -272,6 +289,21 @@ void GamePlayScene::CheckCollisions() {
 	if (boss_.IsActive() && IsCollision(boss_.GetCollider(), player_.GetCollider())) {
 		player_.TakeDamage(BossConfig::kContactDamage);
 	}
+
+	// ── ⑤ 水の弾 × プレイヤー → プレイヤーにダメージ ──
+	// (当たった弾は消える。無敵の間に当たっても、弾は消える)
+	if (boss_.IsActive()) {
+		for (const auto& water : waterProjectiles_) {
+			if (!water->IsActive()) {
+				continue;
+			}
+			if (IsCollision(water->GetCollider(), player_.GetCollider())) {
+				player_.TakeDamage(BossConfig::Splash::kShotDamage);
+				water->Deactivate();
+			}
+		}
+	}
+
 }
 
 /*==================================================
@@ -342,6 +374,12 @@ void GamePlayScene::DrawDebugColliders() {
 	for (const auto& needle : needleProjectiles_) {
 		if (needle->IsActive()) {
 			Collision::DrawDebug(needle->GetCollider(), 0xFFFFFFFF);   // 針: 白
+		}
+	}
+
+	for (const auto& water : waterProjectiles_) {
+		if (water->IsActive()) {
+			Collision::DrawDebug(water->GetCollider(), 0x3080FFFF);   // 水の弾: 青
 		}
 	}
 }

@@ -5,6 +5,7 @@
 #include "../Enemy/Boss.h"
 #include "../Projectile/BubbleProjectile.h"
 #include "../Projectile/NeedleProjectile.h"
+#include"../Projectile/WaterProjectile.h"
 #include "../Bubble/BubbleManager.h"
 #include "../Util/ObjectPool.h"
 
@@ -40,6 +41,7 @@ private:
 	void UpdateAim();                          // マウスで狙う点を求める
 	void UpdateShooting();                     // プレイヤーの攻撃(泡弾・針を出す)
 	void UpdateObjects(float deltaTime);       // 敵・弾・泡・演出を動かす
+	void SpawnBossShots();
 	void CheckCollisions();                    // 当たり判定
 	void UpdatePhase();                        // ボスの出現と、クリア・ゲームオーバーの判定
 	void UpdateCamera();                       // カメラを、プレイヤーについていかせる
@@ -78,6 +80,7 @@ private:
 	// 使い回すもの(最初にまとめて作る。IsActive() が true のものだけが、出ている)
 	ObjectPool<BubbleProjectile> bubbleProjectiles_;
 	ObjectPool<NeedleProjectile> needleProjectiles_;
+	ObjectPool<WaterProjectile> waterProjectiles_;
 
 	// ── ゲームの進行 ──
 	Phase phase_ = Phase::Playing;

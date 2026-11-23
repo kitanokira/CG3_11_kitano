@@ -90,6 +90,12 @@
     <ClCompile Include="Enemy\BossState\BossStateCharge.cpp">
       <Filter>Enemy\BossState</Filter>
     </ClCompile>
+    <ClCompile Include="Projectile\WaterProjectile.cpp">
+      <Filter>Projectile</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy\BossState\BossStateSplash.cpp">
+      <Filter>Enemy\BossState</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SceneFactory.h">
@@ -153,6 +159,12 @@
       <Filter>Enemy\BossState</Filter>
     </ClInclude>
     <ClInclude Include="Enemy\BossState\BossStateCharge.h">
+      <Filter>Enemy\BossState</Filter>
+    </ClInclude>
+    <ClInclude Include="Projectile\WaterProjectile.h">
+      <Filter>Projectile</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy\BossState\BossStateSplash.h">
       <Filter>Enemy\BossState</Filter>
     </ClInclude>
   </ItemGroup>

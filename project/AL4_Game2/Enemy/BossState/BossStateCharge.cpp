@@ -39,7 +39,7 @@ void BossStateCharge::Update(Boss& boss,float deltaTime, [[maybe_unused]] const 
 	case Phase::Recover:
 		// ③ 隙: 止まって待つ。終わったら、追いかけるに戻る(突進の状態は、ここで終わり)
 		if (timer_ <= 0.0f) {
-			boss.ChangeState(std::make_unique<BossStateChase>());
+			boss.ChangeState(std::make_unique<BossStateChase>(BossStateChase::Attack::Splash));
 		}
 		break;
 	default:
