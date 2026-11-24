@@ -96,6 +96,9 @@
     <ClCompile Include="Enemy\BossState\BossStateSplash.cpp">
       <Filter>Enemy\BossState</Filter>
     </ClCompile>
+    <ClCompile Include="Util\RangeIndicator.cpp">
+      <Filter>Util</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SceneFactory.h">
@@ -166,6 +169,9 @@
     </ClInclude>
     <ClInclude Include="Enemy\BossState\BossStateSplash.h">
       <Filter>Enemy\BossState</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\RangeIndicator.h">
+      <Filter>Util</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

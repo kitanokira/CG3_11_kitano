@@ -3,9 +3,11 @@
 #include "BossState/BossStateChase.h"
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
+#include "../Util/RangeIndicator.h"
 
-void Boss::Initialize(ObjModel* model) {
+void Boss::Initialize(ObjModel* model, RangeIndicator* indicator) {
 	object_.SetModel(model);
+	indicator_ = indicator;
 	object_.isVisible = false; // 出現するまでは、隠しておく
 
 	// 通常敵との大きさの差で、ボスだと分かるようにする
@@ -119,6 +121,13 @@ void Boss::SetColor(const Vector4& color) {
 void Boss::RequestShot(const Vector3& position, const Vector3& direction) {
 	// ここでは貯めるだけ。GamePlayScene::SpawnBossShots が読んで撃ち、ClearShotRequests で空にする
 	shotRequests_.push_back({ position, direction });
+}
+
+void Boss::ShowWarningLine(const Vector3& start, const Vector3& direction, float length, float width) {
+
+	if (indicator_ != nullptr) {
+		indicator_->DrawLine(start,direction,length,width,BossConfig::kIndicatorColor);
+	}
 }
 
 Collision::Sphere Boss::GetCollider() const {

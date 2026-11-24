@@ -21,15 +21,20 @@ void GamePlayScene::Initialize() {
 	ObjModel* fishModel = ModelManager::LoadModel(GetAssetPath("Model/Fish/fish.obj"));
 	ObjModel* bubbleModel = ModelManager::LoadModel(GetAssetPath("Model/Bubble/bubble.obj"));
 
+	ObjModel* circleModel = ModelManager::LoadModel(GetAssetPath("Model/Circle/circle.obj"));
+	ObjModel* squareModel = ModelManager::LoadModel(GetAssetPath("Model/Square/square.obj"));
+
 	InitializeStage();
+
+	rangeIndicator_.Initialize(circleModel, squareModel);
 
 	// ── プレイヤーとボス(1つずつ) ──
 	player_.Initialize(boatModel);
-	boss_.Initialize(fishModel);   // サメのモデルができるまでは、魚を大きくして代用する
+	boss_.Initialize(fishModel, &rangeIndicator_);   // サメのモデルができるまでは、魚を大きくして代用する
 
 	//　敵と泡(それぞれのマネージャーが使いまわす分をまとめる)
 	enemyManager_.Initialize(fishModel);
-	bubbleManager_.Initialize(bubbleModel);
+	bubbleManager_.Initialize(bubbleModel, &rangeIndicator_);
 
 	// ── 使い回すもの(ここで全部作っておき、ゲーム中は、作ったり壊したりしない) ──
 	bubbleProjectiles_.Create(BubbleShotConfig::kPoolSize, bubbleModel);
@@ -79,6 +84,9 @@ void GamePlayScene::InitializeCamera() {
 ===================================================*/
 
 void GamePlayScene::Update() {
+
+	rangeIndicator_.Reset();
+
 #ifdef USE_IMGUI
 	// デバッグカメラの切り替え
 	if (Input::IsKeyTrigger(DIK_SPACE)) {
@@ -87,6 +95,7 @@ void GamePlayScene::Update() {
 		CameraManager::GetInstance()->SetActiveCamera(isDebugCameraActive_ ? "debug" : "main");
 	}
 #endif
+
 
 	if (phase_ == Phase::Playing) {
 		UpdateGame(TimeManager::GetDeltaTime());

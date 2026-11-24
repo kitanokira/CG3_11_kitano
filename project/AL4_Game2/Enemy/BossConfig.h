@@ -17,6 +17,7 @@ namespace BossConfig
 	//色
 	inline constexpr Vector4 kBodyColor = { 0.45f, 0.55f, 0.65f, 1.0f };   // ふだんの色(サメらしい青灰色)
 	inline constexpr Vector4 kWarningColor = { 1.0f, 0.3f, 0.3f, 1.0f };   // 攻撃の構え〜攻撃中の色(赤)
+	inline constexpr Vector4 kIndicatorColor = { 1.0f, 0.2f, 0.2f, 0.35f };//攻撃が来る範囲を表示する色
 
 	// ── 追いかける(BossStateChase) ──
 	namespace Chase {
@@ -36,9 +37,10 @@ namespace BossConfig
 	namespace Splash {
 		inline constexpr float kWindupTime = 0.6f;    //構え
 		inline constexpr int kVolleyCount = 3;        //何回撃つか
-		inline constexpr float kVolleyInterval = 0.4f;//撃つ間隔
+		inline constexpr float kVolleyInterval = 1.0f;//撃つ間隔
 		inline constexpr int kShotCount = 5;        //１回に撃つ数(扇形)
 		inline constexpr float kShotAngleGap = 15.0f * std::numbers::pi_v<float> / 180.0f; //隣の弾との角度
+		inline constexpr float kAimLockTime = 0.25f;      // 撃つ何秒前から、狙いを止めるか
 		inline constexpr float kRecoverTime = 1.0f;      // 撃ち終わったあとの隙
 
 		// 水の弾(WaterProjectile)

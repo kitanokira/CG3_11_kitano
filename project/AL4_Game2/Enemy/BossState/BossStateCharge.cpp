@@ -4,6 +4,18 @@
 #include "../BossConfig.h"
 #include "../../Util/GameUtil.h"
 
+namespace {
+	void ShowDashPath(Boss& boss) {
+		//長さ=突進で進む距離+体の半径
+		const float length = BossConfig::Charge::kSpeed * BossConfig::Charge::kDashTime 
+			+ BossConfig::kRadius;
+		//幅
+		const float width = BossConfig::kRadius * 2.0f;
+		boss.ShowWarningLine(boss.GetPosition(),
+			boss.GetForward(),length,width);
+
+	}
+}
 
 void BossStateCharge::Enter(Boss& boss,const Vector3& playerPosition) {
 	//構えから始める
@@ -20,9 +32,9 @@ void BossStateCharge::Update(Boss& boss,float deltaTime, [[maybe_unused]] const 
 
 	//時間経過
 	GameUtil::CountDown(timer_,deltaTime);
-
 	switch (phase_) {
 	case Phase::Windup:
+		ShowDashPath(boss);
 		// ① 構え: 動かずに待つ(向きと色は、Enter で決めてある)
 		if (timer_ <= 0.0f) {
 			StartPhase(Phase::Dash, BossConfig::Charge::kDashTime);

@@ -4,6 +4,8 @@
 #include <vector>
 #include "BossState/BossState.h"
 
+class RangeIndicator;
+
 // ボス(巨大なサメ)。倒すとゲームクリア。
 // 泡弾では捕獲できない。泡の爆発に巻き込むことでだけ、ダメージを与えられる。
 class Boss {
@@ -17,7 +19,7 @@ public:
 	/// 最初に1回だけ: モデルを設定する(出現するまでは、隠しておく)
 	/// </summary>
 	/// <param name="model">見た目のモデル(持ち主ではない)。サメのモデルができるまでは、魚を大きくして代用する</param>
-	void Initialize(ObjModel* model);
+	void Initialize(ObjModel* model,RangeIndicator* indicator);
 
 	/// <summary>
 	/// 出現させる(HPを満タンにして、指定の位置に表示する)
@@ -50,6 +52,9 @@ public:
 	void SetColor(const Vector4& color);
 	//の弾を撃ちたい、と頼む
 	void RequestShot(const Vector3& position, const Vector3& direction);
+	//攻撃が来る帯を表示するのをリクエスト
+	void ShowWarningLine(const Vector3& start, const Vector3& direction, float length, float width);
+
 
 	//GamePlayScene が使う(頼まれた弾を撃つ) ──
 	const std::vector<ShotRequest>& GetShotRequests() const {
@@ -83,4 +88,5 @@ private:
 	std::unique_ptr<BossState> nextState_;   // 予約された次の状態(なければ nullptr)
 
 	std::vector<ShotRequest> shotRequests_;  //このフレームに、撃ちたいと頼まれた弾
+	RangeIndicator* indicator_ = nullptr;
 };

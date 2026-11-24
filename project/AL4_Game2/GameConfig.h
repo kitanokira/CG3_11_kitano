@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 #include <string>
+#include"Math/Vector.h"
 
 // ゲームの調整用の値を、1か所にまとめたファイル(仕様書の「12. 仮仕様・調整可能な項目」)。
 // ここの数字を変えるだけで、ゲームのバランスを調整できる。今の値は、どれも仮の値。
@@ -65,6 +66,9 @@ namespace BubbleConfig {
 
 	// 連鎖のダメージ倍率(1回目, 2回目, …)。これより多い連鎖は、最後の値を使う
 	inline constexpr float kChainMultipliers[] = { 1.0f, 1.5f, 2.0f, 2.5f, 3.0f };
+
+	// 爆発の範囲を、泡のまわりに表示する色
+	inline constexpr Vector4 kRangeColor = { 1.0f, 0.9f, 0.3f, 0.15f };
 }
 
 // ── 通常敵(魚) ──
@@ -88,4 +92,11 @@ namespace EffectConfig {
 	inline constexpr float  kExplosionStartScale = 0.2f;   // 爆発の球の、最初の大きさ(爆発の範囲に対する割合。ここから範囲いっぱいまで広がる)
 	inline constexpr float  kExplosionStartAlpha = 0.6f;   // 爆発の球の、最初の濃さ(だんだん透明になる)
 	inline constexpr size_t kExplosionPoolSize = 16;       // 同時に出せる数
+}
+
+// ── 範囲の表示(RangeIndicator) ── 追加
+namespace IndicatorConfig {
+	inline constexpr float  kHeight = 0.02f;    // 表示する高さ(水面 y = 0 のすぐ上。水面と同じ高さだと、重なってちらつくため)
+	inline constexpr size_t kMaxCircles = 24;   // 1フレームに出せる円の数(泡の数 16 に、余裕を足した)
+	inline constexpr size_t kMaxLines = 16;     // 1フレームに出せる帯の数(水しぶき 5本 + 突進 1本に、余裕を足した)
 }

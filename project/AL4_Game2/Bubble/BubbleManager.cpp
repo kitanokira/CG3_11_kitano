@@ -1,6 +1,7 @@
 #include"BubbleManager.h"
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
+#include"../Util/RangeIndicator.h"
 #include <iterator>
 
 namespace {
@@ -19,17 +20,22 @@ namespace {
 	}
 }
 
-void BubbleManager::Initialize(ObjModel* bubbleModel){
+void BubbleManager::Initialize(ObjModel* bubbleModel, RangeIndicator* indicator){
 
 	//敵の数と同じだけの泡を作っておく
 	bubbles_.Create(EnemyConfig::kPoolSize, bubbleModel);
 	explosions_.Create(EffectConfig::kExplosionPoolSize, bubbleModel);
 
+	indicator_ = indicator;
 }
 
 void BubbleManager::Update(float deltaTime) {
 	for(const auto&bubble:bubbles_){ 
 		bubble->Update();
+
+		if (indicator_ != nullptr && bubble->IsActive()) {
+			indicator_->DrawCircle(bubble->GetPosition(), BubbleConfig::kExplosionRadius, BubbleConfig::kRangeColor);
+		}
 	}
 	for (const auto&explosion:explosions_) {
 		explosion->Update(deltaTime);

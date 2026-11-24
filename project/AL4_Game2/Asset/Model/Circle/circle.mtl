@@ -1,0 +1,7 @@
+# BUBBLE BUSTER : 範囲表示の円 のマテリアル(circle.obj と circle_quad.obj の両方が使う)
+# 色と濃さは、ゲームの中で RangeIndicator が毎回決めるので、ここは白・不透明にしておく
+
+newmtl circle
+Kd 1.000000 1.000000 1.000000
+d 1.000000
+illum 1

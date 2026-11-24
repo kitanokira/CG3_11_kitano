@@ -6,6 +6,7 @@
 #include "../Util/ObjectPool.h"
 
 class Enemy;
+class RangeIndicator;
 
 //爆発一回分の情報まとめ
 struct Blast
@@ -22,7 +23,7 @@ class BubbleManager
 public:
 	
 	//最初に1回だけ : 泡と爆発の演出を、まとめて作っておく
-	void Initialize(ObjModel* bubbleModel);
+	void Initialize(ObjModel* bubbleModel,RangeIndicator*indicator);
 
 	// 毎フレーム: 泡を敵の位置に合わせ、爆発の演出を進める(敵の Update のあとに呼ぶ)
 	void Update(float deltaTime);
@@ -47,6 +48,6 @@ public:
 private:
 	ObjectPool<Bubble> bubbles_;       //敵を閉じ込める泡
 	ObjectPool<Explosion> explosions_; //爆発演出のみため
-
+	RangeIndicator* indicator_ = nullptr;
 };
 

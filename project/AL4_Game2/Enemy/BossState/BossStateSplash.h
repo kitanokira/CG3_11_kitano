@@ -25,8 +25,11 @@ private:
 
 	void StartPhase(Phase phase, float time);
 
-	// 1回分の弾を、扇の形に撃つ(プレイヤーの方を向き直してから)
-	void FireVolley(Boss& boss, const Vector3& playerPosition);
+	//プレイヤーの方を向き、次に撃つ弾の線を表示する
+	void AimAndShowLines(Boss& boss,const Vector3& playerPosition);
+
+	// 1回分の弾を、扇の形に撃つ(向きは AimAndShowLines で決めてあるので、表示した線と同じ向きに撃つ)
+	void FireVolley(Boss& boss);
 
 	Phase phase_ = Phase::Windup;
 	float timer_ = 0.0f;     // 今の段階が終わるまでの残り秒(発射中は、次に撃つまでの残り秒)

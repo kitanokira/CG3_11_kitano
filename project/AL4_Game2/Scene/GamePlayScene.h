@@ -8,6 +8,7 @@
 #include"../Projectile/WaterProjectile.h"
 #include "../Bubble/BubbleManager.h"
 #include "../Util/ObjectPool.h"
+#include"../Util/RangeIndicator.h"
 
 // ゲームプレイシーン(仕様書の GameScene)。BUBBLE BUSTER の、ゲーム全体の進行を管理する。
 // プレイヤー・敵・弾・泡を持ち、毎フレーム「入力 → 更新 → 当たり判定 → 勝ち負けの判定」の順で動かす。
@@ -81,6 +82,9 @@ private:
 	ObjectPool<BubbleProjectile> bubbleProjectiles_;
 	ObjectPool<NeedleProjectile> needleProjectiles_;
 	ObjectPool<WaterProjectile> waterProjectiles_;
+
+	// 攻撃や爆発の範囲の表示。シーンが持ち、使うクラスにポインタを渡す
+	RangeIndicator rangeIndicator_;
 
 	// ── ゲームの進行 ──
 	Phase phase_ = Phase::Playing;
