@@ -24,6 +24,17 @@
 - `Boss::ChangeState` は予約だけで、切り替えは次の `Boss::Update` の最初に行う(`SceneManager::ChangeScene` と同じ考え方)。
 - 攻撃の順番: `BossStateChase` は「次に使う攻撃」を受け取って作られ、攻撃を終えた状態が、次の攻撃を決めて渡す(今は、突進と水しぶきを交互に使う)。噛みつきは TODO(`BossStateChase.cpp`)。
 - 水しぶきの水の弾は、プレイヤーの弾と同じく、シーンのプールにある。状態は `Boss::RequestShot` で頼むだけで、`GamePlayScene::SpawnBossShots` が、ボスの Update のすぐあとに撃って、頼みごとを空にする。
+- 水しぶきは、構えと発射の間、次に撃つ弾の線を出す。撃つ `Splash::kAimLockTime` 秒前に向きを止め、撃つ瞬間には向き直さない(止まった線から逃げれば、よけられる)。線と弾は、`BossStateSplash.cpp` の同じ関数で位置と向きを決めるので、ずれない。
+
+## 範囲の表示(予兆)
+
+- `Util/RangeIndicator` が、攻撃や爆発の範囲を、水面のすぐ上に半透明の円・帯で出す。本番の画面でも出る、プレイヤー向けの表示(確認用の線 `DrawDebugColliders` とは別物)。
+- その場で頼む形(エンジンの `LineDrawer` と同じ): `GamePlayScene::Update` の最初の `Reset` で前のフレームの表示を全部消し、出したいクラスがそのフレームの間に `DrawCircle` / `DrawLine` を呼ぶ。出し続けるときは毎フレーム呼ぶ。
+- シーンが値で持ち、`Boss` と `BubbleManager` にポインタを渡す。中身は `Object3D` なので、シーンと一緒に消えるように、シングルトンにはしていない。
+- 1フレームに出せる数には上限がある(`IndicatorConfig::kMaxCircles` / `kMaxLines`)。超えた分は、何も言わずに表示されない。
+- 色の α が 1 より小さいと、エンジンが自動で半透明として描く。α が 1 の色(例: 体を光らせる `BossConfig::kWarningColor`)を渡すと、水面を隠す不透明な板になる。
+- ボスの状態クラスは `Boss::ShowWarningLine` を通して頼み、形(位置・向き・長さ・幅)だけを決める。色は、ボスの攻撃で共通の `BossConfig::kIndicatorColor`。
+- モデルは `Model/Circle`(半径1)と `Model/Square`(中心から端まで1)。どちらも上(+Y)向きの平らな板なので、拡大率がそのまま半径・半分の幅と長さになる。色はゲームで決めるので、`.mtl` は白。
 
 ## 調整用の値
 
