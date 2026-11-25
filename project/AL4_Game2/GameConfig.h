@@ -16,7 +16,7 @@ inline std::string GetAssetPath(const std::string& relativePath) {
 
 // ── 舞台(海面) ──
 namespace FieldConfig {
-	inline constexpr float kHalfSize = 30.0f;        // プレイヤーが動ける範囲(中心から端まで。±X, ±Z)
+	inline constexpr float kHalfSize = 70.0f;        // プレイヤーが動ける範囲(中心から端まで。±X, ±Z)
 	inline constexpr float kWaterHalfSize = 70.0f;   // 水面の板の大きさ(板の端が画面に入らないよう、動ける範囲より広くする)
 	inline constexpr float kShotHeight = 0.5f;       // 弾(泡弾・針)が飛ぶ高さ
 }
@@ -47,7 +47,7 @@ namespace PlayerConfig {
 	inline constexpr float kBlinkPerSecond = 10.0f;       // 無敵の間、1秒に何回、表示と非表示が切り替わるか
 	inline constexpr float kMuzzleOffset = 1.2f;          // 弾が出る位置(船の中心から、狙う方向へずらす長さ) 
 	inline constexpr float kBubbleFireInterval = 0.25f;   // 泡弾の連射の間隔
-	inline constexpr float kNeedleCooldown = 5.0f;        // 針のクールタイム(仕様: 5〜10秒)
+	inline constexpr float kNeedleCooldown = 3.0f;        // 針のクールタイム
 }
 
 // ── 泡弾(敵を閉じ込める弾) ──
@@ -85,7 +85,7 @@ namespace BubbleConfig {
 // ── 通常敵(魚) ──
 namespace EnemyConfig {
 	inline constexpr float  kMaxHp = 3.0f;             // HP(爆発1回の 2.0 では倒せない。連鎖するか、2回当てる)
-	inline constexpr float  kMoveSpeed = 3.0f;         // プレイヤーへ近づく速さ
+	inline constexpr float  kMoveSpeed = 2.0f;         // プレイヤーへ近づく速さ
 	inline constexpr float  kScale = 1.0f;             // 見た目の大きさ(魚のモデルを、何倍にして使うか)
 	inline constexpr float  kRadius = 0.8f;            // 当たり判定の半径
 	inline constexpr int    kContactDamage = 1;        // プレイヤーに触れたときのダメージ
@@ -95,6 +95,10 @@ namespace EnemyConfig {
 	inline constexpr size_t kMaxAlive = 10;            // 同時に出る数の上限
 	inline constexpr float  kSpawnInterval = 1.2f;     // 出現の間隔
 	inline constexpr float  kSpawnDistance = 24.0f;    // プレイヤーから、どれだけ離れた所に出すか(画面の外)
+
+	//ノックバック
+	inline constexpr float knockBackSpeed = 1.0f;      //ノックバック中の速度
+	inline constexpr float knockBackTime = 3.0f;       //ノックバックする時間
 }
 
 // ── 演出 ──

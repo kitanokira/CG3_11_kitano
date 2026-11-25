@@ -10,6 +10,7 @@ public:
 	enum class State {
 		Moving,     // 移動中: プレイヤーに向かって近づく
 		Captured,   // 捕獲中: 泡に閉じ込められて、動けない
+		KnockedBack,
 	};
 
 	/// <param name="model">魚のモデル(持ち主ではない。ModelManager が持つ)</param>
@@ -31,6 +32,9 @@ public:
 	/// <summary>泡が割れて、自由になった(Bubble::Burst が呼ぶ)。また、プレイヤーを追いかける</summary>
 	void OnReleased();
 
+    /// <summary>プレイヤーにぶつかった(シーンが呼ぶ)</summary>
+	void OnHitPlayer(const Vector3& playerposition);
+
 	/// <summary>
 	/// ダメージを受ける
 	/// </summary>
@@ -44,8 +48,19 @@ public:
 	Collision::Sphere GetCollider() const;                              // 当たり判定の球
 
 private:
+
+	// 始める: 1回だけ。覚えて、状態を切り替える
+	void KnockBack(const Vector3& direction);
+
+	// 続ける: 毎フレーム。Update の case KnockedBack から呼ぶ
+	void UpdateKnockBack(float deltaTime);      // 進める → 減速 → 時間切れなら Moving へ
+
 	Object3D object_;                // 見た目と位置
 	State state_ = State::Moving;
 	float hp_ = 0.0f;
 	bool isActive_ = false;
+
+
+	Vector3 knockBackVelocity_;
+	float knockBackTimer_ = 0.0f;
 };

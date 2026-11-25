@@ -51,14 +51,21 @@ void GamePlayScene::InitializeStage() {
 	water_.transform.scale_ = { waterSize, waterSize, waterSize };
 	water_.transform.rotation_.x = std::numbers::pi_v<float> / 2.0f;   // 立っている板を、90度倒して、水平にする
 	water_.transform.translation_ = { 0.0f, 0.0f, 0.0f };              // 水面の高さは y = 0
-	water_.params.color = ColorCodeToVector4(0x2060A0FF);              // 0xRRGGBBAA。水っぽい青
+	water_.params.color = ColorCodeToVector4(0x01224CFF);              // 0xRRGGBBAA。水っぽい青
 	// 法線マップ(波の模様)。色ではなく数値の画像なので、sRGBにしない(false)
 	water_.SetNormalMap(static_cast<uint32_t>(
 		Engine::LoadTexture(GetEngineResourcePath("2D/water_normal.png"), false)));
 	water_.EnableReflection();
 
+	//細かい値調整
+	water_.params.reflectivity = 0.676f;
+	water_.params.normalStrength = 0.852f;
+	water_.params.tiling = 0.1f;
+	water_.params.flowSpeed = 0.05f;
+	water_.params.reflectionDistortion = 0.08f;
+
 	// ── 空。同じ画像を、水面への映り込み(環境マップ)にも使う ──
-	const int skyTexture = Engine::LoadTexture(GetEngineResourcePath("2D/sky_sphere.png"));
+	const int skyTexture = Engine::LoadTexture(GetEngineResourcePath("2D/sky_background.png"));
 	skysphere_.SetTexture(static_cast<uint32_t>(skyTexture));
 	Engine::SetEnvironmentMap(skyTexture);
 }
@@ -290,6 +297,7 @@ void GamePlayScene::CheckCollisions() {
 			continue;
 		}
 		if (IsCollision(enemy->GetCollider(), player_.GetCollider())) {
+			enemy->OnHitPlayer(player_.GetPosition());
 			player_.TakeDamage(EnemyConfig::kContactDamage);
 		}
 	}
