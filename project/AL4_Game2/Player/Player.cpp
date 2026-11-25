@@ -2,21 +2,34 @@
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
 #include <algorithm>
+#include<cmath>
 
 namespace {
 	// マウスのボタン番号(Input::IsPressMouse などに渡す)
 	constexpr int32_t kMouseLeft = 0;
 	constexpr int32_t kMouseRight = 1;
+	// current を target へ、最大 maxDelta だけ近づける(行き過ぎない)
+	float MoveToward(float current, float target, float maxDelta) {
+		if (current < target) {
+			return (std::min)(current + maxDelta, target);
+		}
+		return (std::max)(current - maxDelta, target);
+	}
 }
 
 void Player::Initialize(ObjModel* model) {
-	object_.SetModel(model);
-	object_.transform.translation_ = { 0.0f, 0.0f, 0.0f };
+	model_.SetModel(model);
+	model_.SetParent(&root_);
+	root_.transform.translation_ = { 0.0f, 0.0f, 0.0f };
 	hp_ = PlayerConfig::kMaxHp;
 }
 
 void Player::Update(float deltaTime, const Vector3& aimPoint) {
+	//速さ→向き→進む→傾き→狙い
+	UpdateSpeed(deltaTime);
+	const float turnInput = Turn(deltaTime);
 	Move(deltaTime);
+	UpdateTilt(deltaTime, turnInput);
 	Aim(aimPoint);
 
 	// タイマーを進める(秒で管理する。フレーム数で数えると、FPSが変わったときに長さが変わってしまう)
@@ -26,27 +39,67 @@ void Player::Update(float deltaTime, const Vector3& aimPoint) {
 
 	// 無敵の間は、点滅させる(残り時間 × 回数 を整数にして、偶数のときだけ表示する)
 	const bool isBlinkHidden = (static_cast<int>(invincibleTimer_ * PlayerConfig::kBlinkPerSecond) % 2) == 1;
-	object_.isVisible = !isBlinkHidden;
+	model_.isVisible = !isBlinkHidden;
+}
+
+void Player::UpdateSpeed(float deltaTime) {
+	const bool isForward = Input::IsKeyDown(DIK_W) || Input::IsKeyDown(DIK_UP);
+	const bool isBack = Input::IsKeyDown(DIK_S) || Input::IsKeyDown(DIK_DOWN);
+
+	float targetSpeed = 0.0f;           //何も押していない:止まる
+	float rate = PlayerConfig::kDeceleration;//完成でゆっくり
+	if (isForward && !isBack) {
+		// W: 前へ加速する(後ろに進んでいる間は、まずブレーキ)
+		targetSpeed = PlayerConfig::kMaxSpeed;
+		rate = (speed_ < 0.0f) ? PlayerConfig::kBrakeDeceleration : PlayerConfig::kAcceleration;
+	}
+
+	else if (isBack && !isForward) {
+		// S: ブレーキ。止まったあとは、ゆっくり下がる
+		targetSpeed = -PlayerConfig::kReverseSpeed;
+		rate = (speed_ > 0.0f) ? PlayerConfig::kBrakeDeceleration : PlayerConfig::kAcceleration;
+	}
+
+	speed_ = MoveToward(speed_, targetSpeed, rate * deltaTime);
+}
+
+float Player::Turn(float deltaTime) {
+	// 右 = +1、左 = -1(両方押すと 0)
+	float turnInput = 0.0f;
+	if (Input::IsKeyDown(DIK_D) || Input::IsKeyDown(DIK_DOWN)) {
+		turnInput += 1.0f;
+	}
+	if (Input::IsKeyDown(DIK_A) || Input::IsKeyDown(DIK_LEFT)) {
+		turnInput -= 1.0f;
+	}
+
+	yaw_ += turnInput * PlayerConfig::kTurnSpeed * deltaTime;
+	forward_ = GameUtil::YawToDirection(yaw_);
+	root_.transform.rotation_.y = yaw_;
+	return turnInput;
 }
 
 void Player::Move(float deltaTime) {
-	// 押されているキーから、動きたい方向を作る(画面の上 = +Z、右 = +X)
-	Vector3 input = { 0.0f, 0.0f, 0.0f };
-	if (Input::IsKeyDown(DIK_W) || Input::IsKeyDown(DIK_UP)) { input.z += 1.0f; }
-	if (Input::IsKeyDown(DIK_S) || Input::IsKeyDown(DIK_DOWN)) { input.z -= 1.0f; }
-	if (Input::IsKeyDown(DIK_D) || Input::IsKeyDown(DIK_RIGHT)) { input.x += 1.0f; }
-	if (Input::IsKeyDown(DIK_A) || Input::IsKeyDown(DIK_LEFT)) { input.x -= 1.0f; }
+	Vector3& position = root_.transform.translation_;
 
-	Vector3& position = object_.transform.translation_;
-
-	// 何か押されていれば、動く(正規化して、ななめ移動が速くならないようにする)
-	if (LengthSquared(input) > 0.0f) {
-		position += Normalize(input) * (PlayerConfig::kMoveSpeed * deltaTime);
-	}
+	position += forward_ * (speed_ * deltaTime);
 
 	// 動ける範囲から、出ないようにする
 	position.x = std::clamp(position.x, -FieldConfig::kHalfSize, FieldConfig::kHalfSize);
 	position.z = std::clamp(position.z, -FieldConfig::kHalfSize, FieldConfig::kHalfSize);
+}
+
+void Player::UpdateTilt(float deltaTime, float turnInput) {
+	// 目指す傾き: 曲がる側へ。速いほど大きく
+	// rotation_.z がプラスだと右側が上がるので、右に曲がるとき(turnInput = +1)は、マイナスにする
+	const float speedRate = std::abs(speed_)/PlayerConfig::kMaxSpeed;
+	const float targetTilt = -turnInput * PlayerConfig::kMaxTilt * speedRate;
+
+	// 目指す傾きへ、なめらかに近づける(1フレームで、残りの差の一部だけ進む)
+	const float t = (std::min)(PlayerConfig::kTiltResponse * deltaTime, 1.0f);
+	tilt_ += (targetTilt - tilt_) * t;
+
+	model_.transform.rotation_.z = tilt_;
 }
 
 void Player::Aim(const Vector3& aimPoint) {
@@ -58,8 +111,7 @@ void Player::Aim(const Vector3& aimPoint) {
 		return;
 	}
 
-	forward_ = Normalize(toAim);
-	object_.transform.rotation_.y = GameUtil::DirectionToYaw(forward_);
+	aimDirection_ = Normalize(toAim);
 }
 
 bool Player::TryFireBubble() {
@@ -94,7 +146,7 @@ void Player::TakeDamage(int damage) {
 }
 
 Vector3 Player::GetMuzzlePosition() const {
-	return GetPosition() + forward_ * PlayerConfig::kMuzzleOffset;
+	return GetPosition() + aimDirection_ * PlayerConfig::kMuzzleOffset;
 }
 
 Collision::Sphere Player::GetCollider() const {

@@ -153,14 +153,14 @@ void GamePlayScene::UpdateShooting() {
 	// 泡弾: プレイヤーが「撃つ」と決めたら、空いている弾を1つ探して、撃つ
 	if (player_.TryFireBubble()) {
 		if (BubbleProjectile* shot = bubbleProjectiles_.FindInactive()) {
-			shot->Fire(player_.GetMuzzlePosition(), player_.GetForward());
+			shot->Fire(player_.GetMuzzlePosition(), player_.GetAimDirection());
 		}
 	}
 
 	// 針: 同じ(クールタイムは、Player::TryFireNeedle の中で管理している)
 	if (player_.TryFireNeedle()) {
 		if (NeedleProjectile* needle = needleProjectiles_.FindInactive()) {
-			needle->Fire(player_.GetMuzzlePosition(), player_.GetForward());
+			needle->Fire(player_.GetMuzzlePosition(), player_.GetAimDirection());
 		}
 	}
 }
