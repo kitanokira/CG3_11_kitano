@@ -52,9 +52,9 @@ void Enemy::Update(float deltaTime, const Vector3& playerPosition) {
 void Enemy::UpdateKnockBack(const float deltaTime) {
 	GameUtil::CountDown(knockBackTimer_,deltaTime);
 
-	//0~1の経過時間の割合
-	const float rato = knockBackTimer_ / EnemyConfig::knockBackTime;
-	object_.transform.translation_ += knockBackVelocity_ * (rato * deltaTime);
+	//1~0の残り時間の割合
+	const float ration = knockBackTimer_ / EnemyConfig::knockBackTime;
+	object_.transform.translation_ += knockBackVelocity_ * (ration * deltaTime);
 
 	//時間終了　また追いかける。
 	if (knockBackTimer_ <= 0.0f) {

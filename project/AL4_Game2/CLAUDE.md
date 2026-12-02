@@ -38,7 +38,7 @@
 
 ## 調整用の値
 
-- `GameConfig.h`(種類ごとの namespace。例: `EnemyConfig::kMaxHp`)。ボスの値だけは `Enemy/BossConfig.h`(攻撃ごとの namespace。例: `BossConfig::Charge::kSpeed`)。
+- `GameConfig.h`(種類ごとの namespace。例: `EnemyConfig::kMaxHp`)。ボスの値は `Enemy/BossConfig.h`(攻撃ごとの namespace。例: `BossConfig::Charge::kSpeed`)、プレイヤーの値は `Player/PlayerConfig.h`(`PlayerConfig::`)に分けてある。使う .cpp は、それぞれのファイルを include する。
 
 ## 当たり判定・入力・include
 

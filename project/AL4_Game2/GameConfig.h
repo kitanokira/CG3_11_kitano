@@ -17,7 +17,8 @@ inline std::string GetAssetPath(const std::string& relativePath) {
 // ── 舞台(海面) ──
 namespace FieldConfig {
 	inline constexpr float kHalfSize = 70.0f;        // プレイヤーが動ける範囲(中心から端まで。±X, ±Z)
-	inline constexpr float kWaterHalfSize = 70.0f;   // 水面の板の大きさ(板の端が画面に入らないよう、動ける範囲より広くする)
+	inline constexpr float kWaterMargin = 0.0f;     // 動ける範囲の外に、水面をどれだけ広げるか(カメラに映る分)
+	inline constexpr float kWaterHalfSize = kHalfSize + kWaterMargin;  // 水面の板の大きさ(動ける範囲 + 余白)
 	inline constexpr float kShotHeight = 0.5f;       // 弾(泡弾・針)が飛ぶ高さ
 }
 
@@ -28,27 +29,7 @@ namespace CameraConfig {
 	inline constexpr float kFarClip = 200.0f; // これより遠くは描かない
 }
 
-// ── プレイヤー(小舟) ──
-namespace PlayerConfig {
-	inline constexpr int   kMaxHp = 5;                    // HP
-	
-	inline constexpr float kMaxSpeed = 8.0f;              // 前に進む最高の速さ(前の kMoveSpeed と同じ)
-	inline constexpr float kAcceleration = 10.0f;         // 加速
-	inline constexpr float kDeceleration = 4.0f;          // 何も押していないときの減速
-	inline constexpr float kBrakeDeceleration = 16.0f;    // S(ブレーキ)の減速
-	inline constexpr float kReverseSpeed = 3.0f;          // 後ろに下がる最高の速さ
-
-	inline constexpr float kTurnSpeed = 110.0f * std::numbers::pi_v<float> / 180.0f;  // 旋回の速さ(1秒に 110度)
-	inline constexpr float kMaxTilt = 15.0f * std::numbers::pi_v<float> / 180.0f;     // 旋回中の、いちばん大きい傾き(15度。最高速のとき)
-	inline constexpr float kTiltResponse = 6.0f;          // 傾きが目標に近づく速さ
-
-	inline constexpr float kRadius = 0.9f;                // 当たり判定の半径
-	inline constexpr float kInvincibleTime = 1.5f;        // ダメージを受けたあと、無敵でいる時間
-	inline constexpr float kBlinkPerSecond = 10.0f;       // 無敵の間、1秒に何回、表示と非表示が切り替わるか
-	inline constexpr float kMuzzleOffset = 1.2f;          // 弾が出る位置(船の中心から、狙う方向へずらす長さ) 
-	inline constexpr float kBubbleFireInterval = 0.25f;   // 泡弾の連射の間隔
-	inline constexpr float kNeedleCooldown = 3.0f;        // 針のクールタイム
-}
+// ── プレイヤー(小舟) ── の値は Player/PlayerConfig.h
 
 // ── 泡弾(敵を閉じ込める弾) ──
 namespace BubbleShotConfig {

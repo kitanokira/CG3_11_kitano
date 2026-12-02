@@ -1,6 +1,7 @@
 #include "GamePlayScene.h"
 #include "../GameConfig.h"
 #include "../Enemy/BossConfig.h"
+#include "../Player/PlayerConfig.h"
 #include "../Util/GameUtil.h"
 #include "../Util/MouseAim.h"
 #include <cmath>
@@ -18,6 +19,7 @@ void GamePlayScene::Initialize() {
 	// ── モデルの読み込み(同じファイルは、ModelManager が1回だけ読んで、みんなで共有する) ──
 	// ゲームが読むのは、三角面化したほう(boat.obj)。boat_quad.obj は、Blender で直すときの元データ
 	ObjModel* boatModel = ModelManager::LoadModel(GetAssetPath("Model/Boat/boat.obj"));
+	ObjModel* cannonModel = ModelManager::LoadModel(GetAssetPath("Model/Cannon/cannon.obj"));
 	ObjModel* fishModel = ModelManager::LoadModel(GetAssetPath("Model/Fish/fish.obj"));
 	ObjModel* bubbleModel = ModelManager::LoadModel(GetAssetPath("Model/Bubble/bubble.obj"));
 
@@ -29,7 +31,7 @@ void GamePlayScene::Initialize() {
 	rangeIndicator_.Initialize(circleModel, squareModel);
 
 	// ── プレイヤーとボス(1つずつ) ──
-	player_.Initialize(boatModel);
+	player_.Initialize(boatModel,cannonModel);
 	boss_.Initialize(fishModel, &rangeIndicator_);   // サメのモデルができるまでは、魚を大きくして代用する
 
 	//　敵と泡(それぞれのマネージャーが使いまわす分をまとめる)

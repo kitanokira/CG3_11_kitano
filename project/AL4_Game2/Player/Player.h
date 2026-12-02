@@ -12,7 +12,7 @@ public:
 	/// 最初に1回だけ: モデルを設定して、原点に置く
 	/// </summary>
 	/// <param name="model">小舟のモデル(持ち主ではない。ModelManager が持つ)</param>
-	void Initialize(ObjModel* model);
+	void Initialize(ObjModel* model,ObjModel* cannon);
 
 	/// <summary>
 	/// 毎フレーム: キー入力で進んで曲がり、狙う点のほうへ狙いを向ける
@@ -40,7 +40,7 @@ public:
 	// ── 状態を読む ──
 	const Vector3& GetPosition() const { return root_.transform.translation_; }
 	const Vector3& GetForward() const { return forward_; }   // 向いている方向(長さ1)
-	const Vector3& GetAimDirection() const {return aimDirection_;}//狙う方向
+	const Vector3& GetAimDirection() const {return aimDirection_;}//大砲の向き
 
 	Vector3 GetMuzzlePosition() const;                       // 弾が出る位置(船の少し前)
 	Collision::Sphere GetCollider() const;                   // 当たり判定の球
@@ -58,13 +58,15 @@ private:
 	void Move(float deltaTime);
 	// 旋回中は、曲がる側へモデルを傾ける(速いほど大きく)。まっすぐ進むと、ゆっくり戻る
 	void UpdateTilt(float deltaTime, float turnInput);
-	// 狙う点のほうへ、狙う方向を向ける(船の向きは変えない)
-	void Aim(const Vector3& aimPoint);
+	// 大砲を回す
+	void Aim(float deltaTime,const Vector3& aimPoint);
 
 	Object3D root_;    // 親: 位置と向き。モデルなし(エンジンは、モデルのない Object3D を描かない)
 	Object3D model_;   // 子: 船のモデル。傾きだけ
+	Object3D cannon_;  // 孫: 大砲のモデル。大砲だけを回転させる
 
 	float yaw_ = 0.0f; //船の向き
+	float cannonYaw_ = 0.0f;//大砲の角度
 
 	Vector3 forward_ = { 0.0f, 0.0f, 1.0f }; // 向いている方向(長さ1)
 	Vector3 aimDirection_ = { 0.0f, 0.0f, 1.0f }; // 狙う方向(長さ1)

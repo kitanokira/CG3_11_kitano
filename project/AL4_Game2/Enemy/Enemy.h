@@ -10,7 +10,7 @@ public:
 	enum class State {
 		Moving,     // 移動中: プレイヤーに向かって近づく
 		Captured,   // 捕獲中: 泡に閉じ込められて、動けない
-		KnockedBack,
+		KnockedBack,// 弾かれ中 : プレイヤー方向とは逆に弾かれる動き
 	};
 
 	/// <param name="model">魚のモデル(持ち主ではない。ModelManager が持つ)</param>
@@ -22,7 +22,7 @@ public:
 	void Spawn(const Vector3& position);
 
 	/// <summary>
-	/// 毎フレーム: 移動中なら、プレイヤーへ近づく。捕獲中なら、その場で、もがく
+	/// 毎フレーム: 移動中なら、プレイヤーへ近づく。捕獲中なら、その場で、もがく :弾かれ中なら　:プレイヤーから離れる
 	/// </summary>
 	void Update(float deltaTime, const Vector3& playerPosition);
 
@@ -33,7 +33,7 @@ public:
 	void OnReleased();
 
     /// <summary>プレイヤーにぶつかった(シーンが呼ぶ)</summary>
-	void OnHitPlayer(const Vector3& playerposition);
+	void OnHitPlayer(const Vector3& playerPosition);
 
 	/// <summary>
 	/// ダメージを受ける
@@ -61,6 +61,6 @@ private:
 	bool isActive_ = false;
 
 
-	Vector3 knockBackVelocity_;
+	Vector3 knockBackVelocity_ = { 0.0f,0.0f,0.0f };
 	float knockBackTimer_ = 0.0f;
 };

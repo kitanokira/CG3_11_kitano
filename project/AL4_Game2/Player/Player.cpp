@@ -1,8 +1,10 @@
 #include "Player.h"
+#include "PlayerConfig.h"
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
 #include <algorithm>
 #include<cmath>
+#include <numbers>
 
 namespace {
 	// マウスのボタン番号(Input::IsPressMouse などに渡す)
@@ -15,12 +17,25 @@ namespace {
 		}
 		return (std::max)(current - maxDelta, target);
 	}
+
+	//角度を-πからπを繰り返す
+	float WrapAngle(float angle) {
+		return std::remainder(angle,2.0f * std::numbers::pi_v<float>);
+	}
+
 }
 
-void Player::Initialize(ObjModel* model) {
-	model_.SetModel(model);
-	model_.SetParent(&root_);
+void Player::Initialize(ObjModel* model,ObjModel* cannon) {
 	root_.transform.translation_ = { 0.0f, 0.0f, 0.0f };
+
+	// 船: root_ の子
+	model_.SetModel(model);
+	model_.SetParent(&root_);//本体座標を親
+
+	// 大砲: 船の子
+	cannon_.SetModel(cannon);
+	cannon_.SetParent(&model_);//船モデルの親
+	cannon_.transform.translation_ = PlayerConfig::kCannonOffset;
 	hp_ = PlayerConfig::kMaxHp;
 }
 
@@ -30,7 +45,7 @@ void Player::Update(float deltaTime, const Vector3& aimPoint) {
 	const float turnInput = Turn(deltaTime);
 	Move(deltaTime);
 	UpdateTilt(deltaTime, turnInput);
-	Aim(aimPoint);
+	Aim(deltaTime, aimPoint);
 
 	// タイマーを進める(秒で管理する。フレーム数で数えると、FPSが変わったときに長さが変わってしまう)
 	GameUtil::CountDown(bubbleFireTimer_, deltaTime);
@@ -40,6 +55,7 @@ void Player::Update(float deltaTime, const Vector3& aimPoint) {
 	// 無敵の間は、点滅させる(残り時間 × 回数 を整数にして、偶数のときだけ表示する)
 	const bool isBlinkHidden = (static_cast<int>(invincibleTimer_ * PlayerConfig::kBlinkPerSecond) % 2) == 1;
 	model_.isVisible = !isBlinkHidden;
+	cannon_.isVisible = !isBlinkHidden;
 }
 
 void Player::UpdateSpeed(float deltaTime) {
@@ -66,7 +82,7 @@ void Player::UpdateSpeed(float deltaTime) {
 float Player::Turn(float deltaTime) {
 	// 右 = +1、左 = -1(両方押すと 0)
 	float turnInput = 0.0f;
-	if (Input::IsKeyDown(DIK_D) || Input::IsKeyDown(DIK_DOWN)) {
+	if (Input::IsKeyDown(DIK_D) || Input::IsKeyDown(DIK_RIGHT)) {
 		turnInput += 1.0f;
 	}
 	if (Input::IsKeyDown(DIK_A) || Input::IsKeyDown(DIK_LEFT)) {
@@ -102,17 +118,33 @@ void Player::UpdateTilt(float deltaTime, float turnInput) {
 	model_.transform.rotation_.z = tilt_;
 }
 
-void Player::Aim(const Vector3& aimPoint) {
+void Player::Aim(float deltaTime,const Vector3& aimPoint) {
 	// 自分から、狙う点への向き(高さは無視する)
 	const Vector3 toAim = GameUtil::Flatten(aimPoint - GetPosition());
 
-	// 狙う点が、自分とほぼ同じ位置のときは、向きが決まらないので、前の向きのままにする
-	if (LengthSquared(toAim) < 0.0001f) {
-		return;
+	// 狙う点が、自分とほぼ同じ位置のときは、向きが決まらないので、目標は今の角度のまま
+	float targetYaw = cannonYaw_;
+	if (LengthSquared(toAim) >= 0.0001f) {
+
+		// 世界から見た角度 → 船首から見た角度(船の角度を引く)
+		// -π ～ +π に折り返す(折り返さないと、右に10度のつもりが -350度になり、clamp で反対の端に張り付く)
+		const float worldYaw = GameUtil::DirectionToYaw(toAim);
+		const float localYaw = WrapAngle(worldYaw - yaw_);
+
+		//回せる範囲に制限する(範囲の外を狙ったときは、近いほうの端で止まる)
+		targetYaw = std::clamp(localYaw, -PlayerConfig::kCannonMaxAngle, PlayerConfig::kCannonMaxAngle);
 	}
 
-	aimDirection_ = Normalize(toAim);
+	// 一気に向かず、決まった速さで回る(重さが出る。速さを大きくすれば、ほぼ一瞬で向く)
+	cannonYaw_ = MoveToward(cannonYaw_, targetYaw, PlayerConfig::kCannonTurnSpeed * deltaTime);
+
+	// 親子なので、船首から見た角度をそのまま入れるだけ
+	cannon_.transform.rotation_.y = cannonYaw_;
+
+	aimDirection_ = GameUtil::YawToDirection(yaw_+cannonYaw_);
+
 }
+
 
 bool Player::TryFireBubble() {
 	// 左クリックを押していて、連射の間隔が過ぎていれば、撃つ
@@ -146,7 +178,10 @@ void Player::TakeDamage(int damage) {
 }
 
 Vector3 Player::GetMuzzlePosition() const {
-	return GetPosition() + aimDirection_ * PlayerConfig::kMuzzleOffset;
+	// 大砲の根元(船の中心から、船首の方向へ kCannonOffset.z) + 大砲の向き × 砲身の長さ
+	// (kCannonOffset.x は 0 なので、横のずれは考えなくてよい。高さは弾の側で kShotHeight にそろえる)
+	const Vector3 cannonBase = GetPosition() + forward_ * PlayerConfig::kCannonOffset.z;
+	return cannonBase + aimDirection_ * PlayerConfig::kMuzzleLength;
 }
 
 Collision::Sphere Player::GetCollider() const {

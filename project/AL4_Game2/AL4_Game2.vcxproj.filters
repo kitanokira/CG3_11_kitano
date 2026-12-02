@@ -116,6 +116,9 @@
     <ClInclude Include="Player\Player.h">
       <Filter>Player</Filter>
     </ClInclude>
+    <ClInclude Include="Player\PlayerConfig.h">
+      <Filter>Player</Filter>
+    </ClInclude>
     <ClInclude Include="Enemy\Enemy.h">
       <Filter>Enemy</Filter>
     </ClInclude>
