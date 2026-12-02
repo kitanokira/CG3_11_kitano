@@ -74,8 +74,6 @@ void GamePlayScene::InitializeStage() {
 
 void GamePlayScene::InitializeCamera() {
 	camera_.Initialize();
-	// 見下ろす角度(X軸まわりに、プラスへ回すと、下を向く)。高さと、手前へ引いた長さから求める
-	camera_.transform_.rotate = { std::atan2(CameraConfig::kHeight, CameraConfig::kBack), 0.0f, 0.0f };
 	camera_.SetFarClip(CameraConfig::kFarClip);
 	debugCamera_.Initialize();
 
@@ -84,8 +82,8 @@ void GamePlayScene::InitializeCamera() {
 	CameraManager::GetInstance()->Register("main", &camera_);
 	CameraManager::GetInstance()->Register("debug", &debugCamera_.GetCamera());
 
-	// 最初のフレームから、マウスで狙う計算ができるように、行列を作っておく
-	UpdateCamera();
+	//船のすぐ後ろに置き、行列を作っておく(最初のフレームから、マウスで狙う計算ができるように)
+	followCamera_.Initialize(&camera_, player_.GetPosition(), player_.GetYaw());
 }
 
 /*==================================================
@@ -231,14 +229,8 @@ void GamePlayScene::UpdateCamera() {
 		return;
 	}
 
-	// プレイヤーの、ななめ上・手前から見下ろす。プレイヤーについていくので、プレイヤーは、いつも画面の中央にいる
-	const Vector3& playerPosition = player_.GetPosition();
-	camera_.transform_.translate = {
-		playerPosition.x,
-		CameraConfig::kHeight,
-		playerPosition.z - CameraConfig::kBack,
-	};
-	camera_.Update();
+	// 船の位置と向きを渡すだけ(船の後ろから見下ろし、少し遅れて回り込む計算は FollowCamera が行う)
+	followCamera_.Update(TimeManager::GetDeltaTime(), player_.GetPosition(), player_.GetYaw());
 }
 
 /*==================================================

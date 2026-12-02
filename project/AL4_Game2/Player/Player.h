@@ -36,6 +36,7 @@ public:
 	const Vector3& GetPosition() const { return root_.transform.translation_; }
 	const Vector3& GetForward() const { return forward_; }   // 向いている方向(長さ1)
 	const Vector3& GetAimDirection() const {return aimDirection_;}//大砲の向き
+	float GetYaw()const {return yaw_;}//船の向き
 
 	Vector3 GetMuzzlePosition() const;                       // 弾が出る位置(船の少し前)
 	Collision::Sphere GetCollider() const;                   // 当たり判定の球

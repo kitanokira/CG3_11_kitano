@@ -1,5 +1,6 @@
 #pragma once
 #include <cmath>
+#include <numbers>
 #include "Math/Vector.h"
 #include "Collision/CollisionShapes.h"
 
@@ -22,6 +23,11 @@ namespace GameUtil {
 		return {std::sin(yaw),0.0f,std::cos(yaw)};
 	}
 
+	//角度を-πからπを折り返す
+	inline float WrapAngle(float angle) {
+		return std::remainder(angle, 2.0f * std::numbers::pi_v<float>);
+	}
+
 	// 当たり判定用の球を作る。高さの違いで判定が外れないよう、中心の高さは0にそろえる(上から見て重なっていれば、当たり)
 	inline Collision::Sphere MakeCollider(const Vector3& position, float radius) {
 		return { Flatten(position), radius };
@@ -34,5 +40,6 @@ namespace GameUtil {
 			timer = 0.0f;
 		}
 	}
+
 
 } // namespace GameUtil

@@ -9,6 +9,7 @@
 #include "../Bubble/BubbleManager.h"
 #include "../Util/ObjectPool.h"
 #include"../Util/RangeIndicator.h"
+#include"../Util/FollowCamera.h"
 
 // ゲームプレイシーン(仕様書の GameScene)。BUBBLE BUSTER の、ゲーム全体の進行を管理する。
 // プレイヤー・敵・弾・泡を持ち、毎フレーム「入力 → 更新 → 当たり判定 → 勝ち負けの判定」の順で動かす。
@@ -62,6 +63,7 @@ private:
 	// ── カメラ・ライト ──
 	// カメラ(CameraManagerに1台も登録されていないと、描画のassertで止まる)
 	Camera camera_;
+	FollowCamera followCamera_;        // 船の後ろから見下ろすカメラ
 	DebugCamera debugCamera_;          // Spaceで切り替え(ImGuiありの構成だけ)
 	bool isDebugCameraActive_ = false;
 

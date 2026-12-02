@@ -25,8 +25,9 @@ namespace FieldConfig {
 // ── カメラ(見下ろし。プレイヤーを追いかける) ──
 namespace CameraConfig {
 	inline constexpr float kHeight = 40.0f;   // プレイヤーから、どれだけ上に置くか
-	inline constexpr float kBack = 22.0f;     // プレイヤーから、どれだけ手前(-Z)に置くか(0にすると、真上から見下ろす)
+	inline constexpr float kBack = 22.0f;     // プレイヤーからどれだけ後ろに置くか
 	inline constexpr float kFarClip = 200.0f; // これより遠くは描かない
+	inline constexpr float kFollowResponse = 2.5f; //船の向きに追いつく速さ
 }
 
 // ── プレイヤー(小舟) ── の値は Player/PlayerConfig.h

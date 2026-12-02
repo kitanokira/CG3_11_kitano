@@ -17,12 +17,6 @@ namespace {
 		}
 		return (std::max)(current - maxDelta, target);
 	}
-
-	//角度を-πからπを繰り返す
-	float WrapAngle(float angle) {
-		return std::remainder(angle,2.0f * std::numbers::pi_v<float>);
-	}
-
 }
 
 void Player::Initialize(ObjModel* model,ObjModel* cannon) {
@@ -141,7 +135,7 @@ void Player::Aim(float deltaTime,const Vector3& aimPoint) {
 		// 世界から見た角度 → 船首から見た角度(船の角度を引く)
 		// -π ～ +π に折り返す(折り返さないと、右に10度のつもりが -350度になり、clamp で反対の端に張り付く)
 		const float worldYaw = GameUtil::DirectionToYaw(toAim);
-		const float localYaw = WrapAngle(worldYaw - yaw_);
+		const float localYaw = GameUtil::WrapAngle(worldYaw - yaw_);
 
 		//回せる範囲に制限する(範囲の外を狙ったときは、近いほうの端で止まる)
 		targetYaw = std::clamp(localYaw, -PlayerConfig::kCannonMaxAngle, PlayerConfig::kCannonMaxAngle);

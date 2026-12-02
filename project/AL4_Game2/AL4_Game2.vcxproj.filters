@@ -99,6 +99,9 @@
     <ClCompile Include="Util\RangeIndicator.cpp">
       <Filter>Util</Filter>
     </ClCompile>
+    <ClCompile Include="Util\FollowCamera.cpp">
+      <Filter>Util</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SceneFactory.h">
@@ -174,6 +177,9 @@
       <Filter>Enemy\BossState</Filter>
     </ClInclude>
     <ClInclude Include="Util\RangeIndicator.h">
+      <Filter>Util</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\FollowCamera.h">
       <Filter>Util</Filter>
     </ClInclude>
   </ItemGroup>
