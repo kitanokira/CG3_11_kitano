@@ -59,35 +59,47 @@ void Player::Update(float deltaTime, const Vector3& aimPoint) {
 }
 
 void Player::UpdateSpeed(float deltaTime) {
-	const bool isForward = Input::IsKeyDown(DIK_W) || Input::IsKeyDown(DIK_UP);
-	const bool isBack = Input::IsKeyDown(DIK_S) || Input::IsKeyDown(DIK_DOWN);
+
+	// 前後の入力(前 = +1、後ろ = -1)
+	float throttle = Input::GetLeftStickY();
+	if (Input::IsKeyDown(DIK_W) || Input::IsKeyDown(DIK_UP)) {
+		throttle += 1.0f;
+	}
+	if (Input::IsKeyDown(DIK_S) || Input::IsKeyDown(DIK_DOWN)) {
+		throttle -= 1.0f;
+	}
+	throttle = std::clamp(throttle,-1.0f,1.0f);
 
 	float targetSpeed = 0.0f;           //何も押していない:止まる
-	float rate = PlayerConfig::kDeceleration;//完成でゆっくり
-	if (isForward && !isBack) {
-		// W: 前へ加速する(後ろに進んでいる間は、まずブレーキ)
-		targetSpeed = PlayerConfig::kMaxSpeed;
-		rate = (speed_ < 0.0f) ? PlayerConfig::kBrakeDeceleration : PlayerConfig::kAcceleration;
+	if (throttle > 0.0f) {
+		targetSpeed = PlayerConfig::kMaxSpeed * throttle; //前進
+	}
+	else if (throttle < 0.0f) {
+		targetSpeed = PlayerConfig::kReverseSpeed * throttle;//throttle がマイナスなので、targetSpeed もマイナス
 	}
 
-	else if (isBack && !isForward) {
-		// S: ブレーキ。止まったあとは、ゆっくり下がる
-		targetSpeed = -PlayerConfig::kReverseSpeed;
-		rate = (speed_ > 0.0f) ? PlayerConfig::kBrakeDeceleration : PlayerConfig::kAcceleration;
+	// 目指す速さへ近づく速さ
+	float rate = PlayerConfig::kDeceleration;//惰性で、ゆっくり
+	if (speed_*targetSpeed < 0.0f) {
+		rate = PlayerConfig::kBrakeDeceleration;// 進んでいる向きと逆に入れた: ブレーキ
+	}
+	else if (std::abs(targetSpeed) > std::abs(speed_)) {
+		rate = PlayerConfig::kAcceleration;                   // 同じ向きに、今より速くなる: 加速
 	}
 
 	speed_ = MoveToward(speed_, targetSpeed, rate * deltaTime);
 }
 
 float Player::Turn(float deltaTime) {
-	// 右 = +1、左 = -1(両方押すと 0)
-	float turnInput = 0.0f;
+
+	float turnInput = Input::GetLeftStickX();
 	if (Input::IsKeyDown(DIK_D) || Input::IsKeyDown(DIK_RIGHT)) {
 		turnInput += 1.0f;
 	}
 	if (Input::IsKeyDown(DIK_A) || Input::IsKeyDown(DIK_LEFT)) {
 		turnInput -= 1.0f;
 	}
+	turnInput = std::clamp(turnInput,-1.0f,1.0f);
 
 	yaw_ += turnInput * PlayerConfig::kTurnSpeed * deltaTime;
 	forward_ = GameUtil::YawToDirection(yaw_);
@@ -164,7 +176,7 @@ bool Player::TryFireNeedle(bool canUseMouse) {
 		Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A));
 
 	// 入力がない、または連射の間隔がまだ過ぎていなければ、撃たない
-	if (!isFireInput || needleCooldownTimer_ > -0.0f) {
+	if (!isFireInput || needleCooldownTimer_ > 0.0f) {
 		return false;
 	}
 

@@ -45,9 +45,9 @@ public:
 	float GetSpeed() const {return speed_;}
 
 private:
-	// W / S で、速さを変える
+	// W / S か左スティックの上下で、速さを変える
 	void UpdateSpeed(float deltaTime);
-	// A / D で、向きを変える。戻り値は、旋回の入力(右 = +1、左 = -1、なし = 0)。傾きに使う
+	// A / D か左スティックの左右で、向きを変える。戻り値は、旋回の入力 右 = +1 ～ 左 = -1
 	float Turn(float deltaTime);
 	// 今の向きと速さで進む(動ける範囲からは、出ない)
 	void Move(float deltaTime);
