@@ -20,17 +20,12 @@ public:
 	/// <param name="aimPoint">狙う点(マウスカーソルが指している、水面上の点)</param>
 	void Update(float deltaTime, const Vector3& aimPoint);
 
-	/// <summary>
-	/// 泡弾を撃つタイミングなら true(左クリックを押している間、一定の間隔で true になる)
-	/// true を返したとき、次に撃てるまでのタイマーを始める
-	/// </summary>
-	bool TryFireBubble();
 
-	/// <summary>
-	/// 針を撃つタイミングなら true(右クリックを押した瞬間で、クールタイムが終わっているとき)
-	/// true を返したとき、クールタイムを始める
-	/// </summary>
-	bool TryFireNeedle();
+	/// 泡弾を撃つタイミングなら true
+	bool TryFireBubble(bool canUseMouse);
+
+	/// 針を撃つタイミングなら true
+	bool TryFireNeedle(bool canUseMouse);
 
 	/// <summary>
 	/// ダメージを受ける(無敵の間は、何も起きない)

@@ -146,20 +146,28 @@ void Player::Aim(float deltaTime,const Vector3& aimPoint) {
 }
 
 
-bool Player::TryFireBubble() {
-	// 左クリックを押していて、連射の間隔が過ぎていれば、撃つ
-	if (!Input::IsPressMouse(kMouseLeft) || bubbleFireTimer_ > 0.0f) {
+bool Player::TryFireBubble(bool canUseMouse) {
+	const bool isFireInput = (canUseMouse && Input::IsPressMouse(kMouseLeft)) ||
+		Input::IsRightTriggerDown();
+
+	// 入力がない、または連射の間隔がまだ過ぎていなければ、撃たない
+	if (!isFireInput || bubbleFireTimer_ > 0.0f) { 
 		return false;
 	}
+
 	bubbleFireTimer_ = PlayerConfig::kBubbleFireInterval;
 	return true;
 }
 
-bool Player::TryFireNeedle() {
-	// 右クリックを押した瞬間で、クールタイムが終わっていれば、撃つ
-	if (!Input::IsTriggerMouse(kMouseRight) || needleCooldownTimer_ > 0.0f) {
+bool Player::TryFireNeedle(bool canUseMouse) {
+	const bool isFireInput = (canUseMouse && Input::IsTriggerMouse(kMouseRight) || 
+		Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A));
+
+	// 入力がない、または連射の間隔がまだ過ぎていなければ、撃たない
+	if (!isFireInput || needleCooldownTimer_ > -0.0f) {
 		return false;
 	}
+
 	needleCooldownTimer_ = PlayerConfig::kNeedleCooldown;
 	return true;
 }

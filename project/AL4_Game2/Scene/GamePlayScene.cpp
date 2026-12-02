@@ -31,7 +31,7 @@ void GamePlayScene::Initialize() {
 	rangeIndicator_.Initialize(circleModel, squareModel);
 
 	// ── プレイヤーとボス(1つずつ) ──
-	player_.Initialize(boatModel,cannonModel);
+	player_.Initialize(boatModel, cannonModel);
 	boss_.Initialize(fishModel, &rangeIndicator_);   // サメのモデルができるまでは、魚を大きくして代用する
 
 	//　敵と泡(それぞれのマネージャーが使いまわす分をまとめる)
@@ -152,22 +152,21 @@ void GamePlayScene::UpdateAim() {
 }
 
 void GamePlayScene::UpdateShooting() {
+	bool canUseMouse = true;
 #ifdef USE_IMGUI
 	// マウスが ImGui の窓の上にあるときは、撃たない(窓を操作するクリックで、弾が出ないように)
-	if (ImGui::GetIO().WantCaptureMouse) {
-		return;
-	}
+	canUseMouse = !ImGui::GetIO().WantCaptureMouse;
 #endif
 
 	// 泡弾: プレイヤーが「撃つ」と決めたら、空いている弾を1つ探して、撃つ
-	if (player_.TryFireBubble()) {
+	if (player_.TryFireBubble(canUseMouse)) {
 		if (BubbleProjectile* shot = bubbleProjectiles_.FindInactive()) {
 			shot->Fire(player_.GetMuzzlePosition(), player_.GetAimDirection());
 		}
 	}
 
 	// 針: 同じ(クールタイムは、Player::TryFireNeedle の中で管理している)
-	if (player_.TryFireNeedle()) {
+	if (player_.TryFireNeedle(canUseMouse)) {
 		if (NeedleProjectile* needle = needleProjectiles_.FindInactive()) {
 			needle->Fire(player_.GetMuzzlePosition(), player_.GetAimDirection());
 		}
