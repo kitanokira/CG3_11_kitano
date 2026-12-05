@@ -17,7 +17,7 @@ inline std::string GetAssetPath(const std::string& relativePath) {
 // ── 舞台(海面) ──
 namespace FieldConfig {
 	inline constexpr float kHalfSize = 70.0f;        // プレイヤーが動ける範囲(中心から端まで。±X, ±Z)
-	inline constexpr float kWaterMargin = 0.0f;     // 動ける範囲の外に、水面をどれだけ広げるか(カメラに映る分)
+	inline constexpr float kWaterMargin = 20.0f;     // 動ける範囲の外に、水面をどれだけ広げるか(カメラに映る分)
 	inline constexpr float kWaterHalfSize = kHalfSize + kWaterMargin;  // 水面の板の大きさ(動ける範囲 + 余白)
 	inline constexpr float kShotHeight = 0.5f;       // 弾(泡弾・針)が飛ぶ高さ
 }
@@ -91,9 +91,14 @@ namespace EffectConfig {
 	inline constexpr size_t kExplosionPoolSize = 16;       // 同時に出せる数
 }
 
-// ── 範囲の表示(RangeIndicator) ── 追加
+// ── 範囲の表示(RangeIndicator) ──
 namespace IndicatorConfig {
 	inline constexpr float  kHeight = 0.02f;    // 表示する高さ(水面 y = 0 のすぐ上。水面と同じ高さだと、重なってちらつくため)
 	inline constexpr size_t kMaxCircles = 24;   // 1フレームに出せる円の数(泡の数 16 に、余裕を足した)
 	inline constexpr size_t kMaxLines = 16;     // 1フレームに出せる帯の数(水しぶき 5本 + 突進 1本に、余裕を足した)
+}
+
+// ── 狙い ──  
+namespace AimConfig {
+	inline constexpr float kPadAimDistance = 10.0f;   // パッドで狙うとき、狙う点を船からどれだけ先に置くか(向きだけ使うので、だいたいでよい)
 }

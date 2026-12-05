@@ -102,6 +102,9 @@
     <ClCompile Include="Util\FollowCamera.cpp">
       <Filter>Util</Filter>
     </ClCompile>
+    <ClCompile Include="Util\PadAim.cpp">
+      <Filter>Util</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SceneFactory.h">
@@ -180,6 +183,9 @@
       <Filter>Util</Filter>
     </ClInclude>
     <ClInclude Include="Util\FollowCamera.h">
+      <Filter>Util</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\PadAim.h">
       <Filter>Util</Filter>
     </ClInclude>
   </ItemGroup>

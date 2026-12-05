@@ -40,7 +40,7 @@ private:
 
 	// ── Update の中身(UpdateGame が、上から順に呼ぶ) ──
 	void UpdateGame(float deltaTime);          // プレイ中の1フレーム
-	void UpdateAim();                          // マウスで狙う点を求める
+	void UpdateAim();                          // マウスか右スティックで、狙う点を求める 
 	void UpdateShooting();                     // プレイヤーの攻撃(泡弾・針を出す)
 	void UpdateObjects(float deltaTime);       // 敵・弾・泡・演出を動かす
 	void SpawnBossShots();
@@ -90,7 +90,8 @@ private:
 
 	// ── ゲームの進行 ──
 	Phase phase_ = Phase::Playing;
-	Vector3 aimPoint_ = { 0.0f, 0.0f, 10.0f };   // 狙う点(マウスカーソルが指している、水面上の点)
+	Vector3 aimPoint_ = { 0.0f, 0.0f, 10.0f };   // マウス: 狙う点(マウスカーソルが指している、水面上の点)
+	bool isPadAim_ = false;                      // Pad: 今、右スティックで狙っているか
 	int killCount_ = 0;                          // 倒した通常敵の数
 	bool hasBossAppeared_ = false;               // ボスが、もう出現したか
 	int lastChainCount_ = 0;                     // 最後の爆発の連鎖数(確認用の表示)

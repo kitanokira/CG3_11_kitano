@@ -4,6 +4,7 @@
 #include "../Player/PlayerConfig.h"
 #include "../Util/GameUtil.h"
 #include "../Util/MouseAim.h"
+#include"../Util/PadAim.h"
 #include <cmath>
 #include <numbers>
 #include <vector>
@@ -140,6 +141,28 @@ void GamePlayScene::UpdateGame(float deltaTime) {
 }
 
 void GamePlayScene::UpdateAim() {
+	//右スティックを倒している→パッドで狙う
+	Vector3 padDirection = { 0.0f,0.0f,0.0f };
+	if (PadAim::GetDirection(followCamera_.GetYaw(), padDirection)) {
+		isPadAim_ = true;
+		aimPoint_ = player_.GetPosition() + padDirection * AimConfig::kPadAimDistance;
+		return;
+	}
+
+	// マウスを動かした → マウスで狙うのに戻す
+	const MouseMove mouseMove = Input::GetMouseMove();
+	if (mouseMove.x != 0 || mouseMove.y != 0) {
+		isPadAim_ = false;
+	}
+
+	// パッドで狙っていて、スティックを離した → 今の大砲の向きのまま   
+    //(何もしないと、前のフレームの点が残り、船が動くと、狙いがずれていく)
+	if (isPadAim_) {
+		aimPoint_ = player_.GetPosition() + player_.GetAimDirection() * AimConfig::kPadAimDistance;
+		return;
+	}
+
+
 	// 今、画面を映しているカメラから見て、マウスカーソルが指している水面(y = 0)の点を求める
 	const Camera* camera = CameraManager::GetInstance()->GetActiveCamera();
 	Vector3 point = { 0.0f, 0.0f, 0.0f };
@@ -430,6 +453,7 @@ void GamePlayScene::DrawImGui() {
 	ImGui::Text("Mouse         : Aim");
 	ImGui::Text("Left click    : Bubble shot (hold)");
 	ImGui::Text("Right click   : Needle (pops a bubble)");
+	ImGui::Text("Pad: L stick = Move, R stick = Aim, ZR = Bubble, A = Needle");
 	ImGui::Text("Space         : Main / Debug camera");
 
 	// ── 確認用 ──

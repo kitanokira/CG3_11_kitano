@@ -23,7 +23,7 @@ namespace GameUtil {
 		return {std::sin(yaw),0.0f,std::cos(yaw)};
 	}
 
-	//角度を-πからπを折り返す
+	// 角度を -π ～ +π に折り返す(例: 350度 → -10度)
 	inline float WrapAngle(float angle) {
 		return std::remainder(angle, 2.0f * std::numbers::pi_v<float>);
 	}
@@ -40,6 +40,5 @@ namespace GameUtil {
 			timer = 0.0f;
 		}
 	}
-
 
 } // namespace GameUtil

@@ -90,6 +90,7 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClCompile Include="Effect\Explosion.cpp" />
     <ClCompile Include="Util\FollowCamera.cpp" />
     <ClCompile Include="Util\MouseAim.cpp" />
+    <ClCompile Include="Util\PadAim.cpp" />
     <ClCompile Include="Util\RangeIndicator.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -118,6 +119,7 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClInclude Include="Util\GameUtil.h" />
     <ClInclude Include="Util\MouseAim.h" />
     <ClInclude Include="Util\ObjectPool.h" />
+    <ClInclude Include="Util\PadAim.h" />
     <ClInclude Include="Util\RangeIndicator.h" />
   </ItemGroup>
   <ItemGroup>
