@@ -7,7 +7,9 @@
 
 - 見下ろし型のシューティング(XZ 平面)。泡弾で魚を閉じ込め、針で泡を割ると爆発し、近くの泡に連鎖する。ボス(巨大なサメ)を倒すとクリア。
 - ブランチは `AL4/Game2/master` と、そこから切った `AL4/Game2/<番号>`。master には入れない。
-- 入口は `AL4Game2`、シーンは `Scene/`、`SceneFactory` はこのフォルダの直下。最初のシーンは `GAMEPLAY`。
+- 入口は `AL4Game2`、シーンは `Scene/`、`SceneFactory` はこのフォルダの直下。シーンの流れは `TITLE` → `GAMEPLAY` → `RESULT` → `TITLE`(最初は `TITLE`)。
+- 勝ち負けは、`GamePlayScene` が `Scene/GameResult.h` の `ResultData::lastResult` に置いてから `RESULT` へ切り替え、`ResultScene` が `Initialize` で読む(`ChangeScene` は名前しか渡せず、前のシーンは切り替えで壊れるため)。
+- 何も描かないシーンでも、カメラを1台登録する(ないと `RenderSystem` が assert で止まる)。
 
 ## 役割分担
 
@@ -48,6 +50,7 @@
 
 ## モデル・アセット
 
+- 読み込みは `Util/GameAssets` の1か所にまとめる。`AL4Game2::Start` が最初のシーンを作る前に `LoadAll` を1回呼び、使う側は `GameAssets::GetModel(ModelId::Boat)` のように呼び名で取り出す(パスは書かない)。足すときは、enum と登録表に1行ずつ(書き忘れは `LoadAll` の assert が止める)。音はファイルができたら、同じ形で `SoundId` を足す(`SoundManager::Load` は同じファイルでも毎回読み直すので、ここで1回だけ読む)。
 - モデルは `AL4_Game2/Asset/Model/<名前>/` にある(`GetAssetPath`。作業フォルダからの相対パス)。
   - `name.obj` は三角面化したもので、ゲームが読むのはこちら(エンジンの OBJ ローダーは三角形しか読めず、`mtllib` と `usemtl` が必要)。
   - `name_quad.obj` は、Blender で直すための元データ(前 = -Z、上 = +Y)。

@@ -5,6 +5,8 @@
 #include "../Util/GameUtil.h"
 #include "../Util/MouseAim.h"
 #include"../Util/PadAim.h"
+#include "../Util/GameAssets.h"
+#include "GameResult.h"
 #include <cmath>
 #include <numbers>
 #include <vector>
@@ -17,15 +19,14 @@
 ===================================================*/
 
 void GamePlayScene::Initialize() {
-	// ── モデルの読み込み(同じファイルは、ModelManager が1回だけ読んで、みんなで共有する) ──
-	// ゲームが読むのは、三角面化したほう(boat.obj)。boat_quad.obj は、Blender で直すときの元データ
-	ObjModel* boatModel = ModelManager::LoadModel(GetAssetPath("Model/Boat/boat.obj"));
-	ObjModel* cannonModel = ModelManager::LoadModel(GetAssetPath("Model/Cannon/cannon.obj"));
-	ObjModel* fishModel = ModelManager::LoadModel(GetAssetPath("Model/Fish/fish.obj"));
-	ObjModel* bubbleModel = ModelManager::LoadModel(GetAssetPath("Model/Bubble/bubble.obj"));
+	// ── モデル(起動時に GameAssets が読み込み済み。呼び名で取り出すだけ) ──
+	ObjModel* boatModel = GameAssets::GetModel(ModelId::Boat);
+	ObjModel* cannonModel = GameAssets::GetModel(ModelId::Cannon);
+	ObjModel* fishModel = GameAssets::GetModel(ModelId::Fish);
+	ObjModel* bubbleModel = GameAssets::GetModel(ModelId::Bubble);
 
-	ObjModel* circleModel = ModelManager::LoadModel(GetAssetPath("Model/Circle/circle.obj"));
-	ObjModel* squareModel = ModelManager::LoadModel(GetAssetPath("Model/Square/square.obj"));
+	ObjModel* circleModel = GameAssets::GetModel(ModelId::Circle);
+	ObjModel* squareModel = GameAssets::GetModel(ModelId::Square);
 
 	InitializeStage();
 
@@ -45,19 +46,20 @@ void GamePlayScene::Initialize() {
 	waterProjectiles_.Create(BossConfig::Splash::kShotPoolSize, bubbleModel);
 
 	InitializeCamera();
+
+	hud_.Initialize();
 }
 
 void GamePlayScene::InitializeStage() {
 	// ── 海面(エンジンの Water)。板のモデルを、寝かせて、大きく広げる ──
-	water_.SetModel(ModelManager::LoadModel(GetEngineResourcePath("3D/plane.obj")));
+	water_.SetModel(GameAssets::GetModel(ModelId::WaterPlane));
 	const float waterSize = FieldConfig::kWaterHalfSize;   // 板のモデルは ±1 の大きさなので、拡大率 = 中心から端までの長さ
 	water_.transform.scale_ = { waterSize, waterSize, waterSize };
 	water_.transform.rotation_.x = std::numbers::pi_v<float> / 2.0f;   // 立っている板を、90度倒して、水平にする
 	water_.transform.translation_ = { 0.0f, 0.0f, 0.0f };              // 水面の高さは y = 0
 	water_.params.color = ColorCodeToVector4(0x01224CFF);              // 0xRRGGBBAA。水っぽい青
-	// 法線マップ(波の模様)。色ではなく数値の画像なので、sRGBにしない(false)
-	water_.SetNormalMap(static_cast<uint32_t>(
-		Engine::LoadTexture(GetEngineResourcePath("2D/water_normal.png"), false)));
+	// 法線マップ(波の模様)。sRGB にしない設定は、GameAssets の登録表に書いてある
+	water_.SetNormalMap(GameAssets::GetTexture(TextureId::WaterNormal));
 	water_.EnableReflection();
 
 	//細かい値調整
@@ -68,9 +70,9 @@ void GamePlayScene::InitializeStage() {
 	water_.params.reflectionDistortion = 0.08f;
 
 	// ── 空。同じ画像を、水面への映り込み(環境マップ)にも使う ──
-	const int skyTexture = Engine::LoadTexture(GetEngineResourcePath("2D/sky_background.png"));
-	skysphere_.SetTexture(static_cast<uint32_t>(skyTexture));
-	Engine::SetEnvironmentMap(skyTexture);
+	const uint32_t skyTexture = GameAssets::GetTexture(TextureId::SkyBackground);
+	skysphere_.SetTexture(skyTexture);
+	Engine::SetEnvironmentMap(static_cast<int>(skyTexture));   // この関数は int を受け取る
 }
 
 void GamePlayScene::InitializeCamera() {
@@ -114,6 +116,7 @@ void GamePlayScene::Update() {
 	}
 
 	UpdateCamera();
+	hud_.Update(player_, boss_);   // UI のゲージの量を、プレイヤーとボスの今の状態に合わせる
 	water_.Update();   // 水の行列と値を、GPUへ送る(波のアニメーションも、ここで進む)
 
 	// ライト
@@ -236,13 +239,17 @@ void GamePlayScene::UpdatePhase() {
 		boss_.Appear({ playerPosition.x, 0.0f, playerPosition.z + BossConfig::kAppearDistance });
 	}
 
-	// ボスを倒したら、ゲームクリア
+	// ボスを倒したら、ゲームクリア → リザルトへ
 	if (boss_.IsDefeated()) {
 		phase_ = Phase::GameClear;
+		ResultData::lastResult = GameResult::Clear;           // 結果を置いてから
+		SceneManager::GetInstance()->ChangeScene("RESULT");   // 切り替えを予約(切り替わるのは次のフレーム)
 	}
-	// プレイヤーのHPが0になったら、ゲームオーバー
+	// プレイヤーのHPが0になったら、ゲームオーバー → リザルトへ
 	if (player_.IsDead()) {
 		phase_ = Phase::GameOver;
+		ResultData::lastResult = GameResult::GameOver;
+		SceneManager::GetInstance()->ChangeScene("RESULT");
 	}
 }
 
@@ -371,7 +378,10 @@ void GamePlayScene::PopBubble(Bubble* bubble) {
 ===================================================*/
 
 void GamePlayScene::Draw() {
-	// モデル(Object3D)・水・空は、エンジンが自動で描くので、ここで描くものはない
+	// モデル(Object3D)・水・空は、エンジンが自動で描く
+	// UI(スプライト)は、毎フレーム描く注文を出す
+	hud_.Draw();
+
 #ifdef USE_IMGUI
 	if (showColliders_) {
 		DrawDebugColliders();

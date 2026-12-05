@@ -1,0 +1,30 @@
+#pragma once
+#include "Gauge.h"
+
+class Player;
+class Boss;
+
+// プレイ画面の UI。
+// - ボスの HP(上の真ん中。ボスがいる間だけ出す)
+// - プレイヤーの HP(左下)
+// - 針のインターバル(左下、HP の下。満タン = 撃てる)
+// シーンは Initialize / Update / Draw を呼ぶだけ。割合の計算は、このクラスが行う
+class PlayHud {
+public:
+	// 最初に1回だけ: 画像を読み込んで、ゲージを作る
+	void Initialize();
+
+	// 毎フレーム: プレイヤーとボスの状態から、ゲージの量を決める
+	void Update(const Player& player, const Boss& boss);
+
+	// 毎フレーム: 描く注文を出す(シーンの Draw から呼ぶ)
+	void Draw();
+
+private:
+	Gauge bossHp_;                     // ボスの HP
+	Gauge playerHp_;                   // プレイヤーの HP
+	Gauge needle_;                     // 針のインターバル
+	std::unique_ptr<Sprite> hpLabel_;  // 「HP」の文字(中身より後に描いて、隠れないようにする)
+
+	bool isBossVisible_ = false;       // ボスの HP を出すか(出現していて、まだ倒されていない間だけ)
+};

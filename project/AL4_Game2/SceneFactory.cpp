@@ -1,5 +1,7 @@
 #include "SceneFactory.h"
+#include "Scene/TitleScene.h"
 #include "Scene/GamePlayScene.h"
+#include "Scene/ResultScene.h"
 #include <cassert>
 #include <iterator>
 
@@ -19,7 +21,9 @@ namespace {
 	// シーンの登録表(具体的なシーンのincludeは、プロジェクト内でここだけ)。
 	// シーンを足すときは、ここに1行足すだけ(CreateSceneもScenes窓も、この表を見る)
 	const SceneEntry kScenes[] = {
+		{ "TITLE",    &Create<TitleScene> },
 		{ "GAMEPLAY", &Create<GamePlayScene> },
+		{ "RESULT",   &Create<ResultScene> },
 	};
 }
 

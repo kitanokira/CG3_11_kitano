@@ -102,3 +102,24 @@ namespace IndicatorConfig {
 namespace AimConfig {
 	inline constexpr float kPadAimDistance = 10.0f;   // パッドで狙うとき、狙う点を船からどれだけ先に置くか(向きだけ使うので、だいたいでよい)
 }
+
+// ── プレイ画面の UI ──
+// - 画像は2倍サイズ(2560x1440 の画面用)で作り、kScale を掛けて表示する
+// - 位置は 1280x720 の画面の座標(左上が原点。枠の左上を指す)
+// - 色は、白い中身の画像に掛ける色(R, G, B, A)
+namespace UiConfig {
+	inline constexpr float kScale = 0.5f;   // 画像の表示倍率
+
+	// ボスの HP(上の真ん中。枠 640 × 28 → 左端 = (1280 - 640) ÷ 2 = 320)
+	inline constexpr Vector2 kBossHpPosition = { 320.0f, 24.0f };
+	inline constexpr Vector4 kBossHpColor = { 1.0f, 0.32f, 0.28f, 1.0f };     // 赤
+
+	// プレイヤーの HP(左下)
+	inline constexpr Vector2 kPlayerHpPosition = { 24.0f, 628.0f };
+	inline constexpr Vector4 kPlayerHpColor = { 0.35f, 0.85f, 1.0f, 1.0f };   // 水色
+	inline constexpr Vector2 kHpLabelPosition = { 30.0f, 628.0f };           // 「HP」の文字(HP のゲージの左端に重ねる)
+
+	// 針のインターバル(HP のすぐ下。HP の枠 628 + 36 = 664 から、8 空ける)
+	inline constexpr Vector2 kNeedlePosition = { 24.0f, 672.0f };
+	inline constexpr Vector4 kNeedleColor = { 1.0f, 0.85f, 0.3f, 1.0f };      // 黄色
+}

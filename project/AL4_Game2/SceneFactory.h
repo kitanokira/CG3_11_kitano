@@ -2,7 +2,7 @@
 #include "Scene/AbstractSceneFactory.h"
 
 // このゲーム用のシーン工場。具体的なシーンを知っているのは、ここだけ。
-// 使えるシーンは、SceneFactory.cppの登録表(kScenes)に書く: "GAMEPLAY"
+// 使えるシーンは、SceneFactory.cppの登録表(kScenes)に書く: "TITLE" / "GAMEPLAY" / "RESULT"
 class SceneFactory : public AbstractSceneFactory {
 public:
 	// シーン名から、シーンを生成する(知らない名前ならassertで止める)

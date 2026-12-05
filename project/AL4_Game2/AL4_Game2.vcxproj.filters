@@ -34,6 +34,9 @@
     <Filter Include="Util">
       <UniqueIdentifier>{0b64daff-1e06-4fc3-b791-d5536dc54a2e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{6e2b9c41-3f7a-4d58-9b1e-8c0a5d27f314}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Enemy\BossState">
       <UniqueIdentifier>{30dee1cc-5acc-42c0-859f-520bd50293c4}</UniqueIdentifier>
     </Filter>
@@ -49,6 +52,12 @@
       <Filter>Scene</Filter>
     </ClCompile>
     <ClCompile Include="Scene\GamePlayScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\TitleScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\ResultScene.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
     <ClCompile Include="Player\Player.cpp">
@@ -102,6 +111,15 @@
     <ClCompile Include="Util\FollowCamera.cpp">
       <Filter>Util</Filter>
     </ClCompile>
+    <ClCompile Include="UI\Gauge.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\PlayHud.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Util\GameAssets.cpp">
+      <Filter>Util</Filter>
+    </ClCompile>
     <ClCompile Include="Util\PadAim.cpp">
       <Filter>Util</Filter>
     </ClCompile>
@@ -117,6 +135,15 @@
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Scene\GamePlayScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\TitleScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\ResultScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\GameResult.h">
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Player\Player.h">
@@ -183,6 +210,15 @@
       <Filter>Util</Filter>
     </ClInclude>
     <ClInclude Include="Util\FollowCamera.h">
+      <Filter>Util</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\Gauge.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\PlayHud.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\GameAssets.h">
       <Filter>Util</Filter>
     </ClInclude>
     <ClInclude Include="Util\PadAim.h">
