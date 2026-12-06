@@ -16,7 +16,7 @@ inline std::string GetAssetPath(const std::string& relativePath) {
 
 // ── 舞台(海面) ──
 namespace FieldConfig {
-	inline constexpr float kHalfSize = 70.0f;        // プレイヤーが動ける範囲(中心から端まで。±X, ±Z)
+	inline constexpr float kHalfSize = 50.0f;        // プレイヤーが動ける範囲(中心から端まで。±X, ±Z)
 	inline constexpr float kWaterMargin = 20.0f;     // 動ける範囲の外に、水面をどれだけ広げるか(カメラに映る分)
 	inline constexpr float kWaterHalfSize = kHalfSize + kWaterMargin;  // 水面の板の大きさ(動ける範囲 + 余白)
 	inline constexpr float kShotHeight = 0.5f;       // 弾(泡弾・針)が飛ぶ高さ
@@ -122,6 +122,31 @@ namespace UiConfig {
 	// 針のインターバル(HP のすぐ下。HP の枠 628 + 36 = 664 から、8 空ける)
 	inline constexpr Vector2 kNeedlePosition = { 24.0f, 672.0f };
 	inline constexpr Vector4 kNeedleColor = { 1.0f, 0.85f, 0.3f, 1.0f };      // 黄色
+
+	// 画面の大きさ(左上が (0, 0)、右下が (1280, 720))
+	inline constexpr float kScreenWidth = 1280.0f;
+	inline constexpr float kScreenHeight = 720.0f;
+
+	// タイトル・リザルト(位置は画像の真ん中。アンカー (0.5, 0.5) で置く)
+	inline constexpr Vector2 kTitleLogoPosition = { 640.0f, 260.0f };   // ロゴ(画面の真ん中より少し上)
+	inline constexpr Vector2 kButtonPosition = { 640.0f, 560.0f };      // START / BACK TO TITLE(下の方)
+}
+
+// ── タイトルの泡 ──
+// - 泡は下から上へ、1つずつ上がっていく。上へ出た泡は、下へ戻して使い回す
+// - 泡ごとに「大きさの割合」(0 = いちばん小さい、1 = いちばん大きい)を1つ選び、大きさ・速さ・濃さを全部それで決める
+//   (大きい泡ほど速く濃い = 手前、小さい泡ほど遅く薄い = 奥に見える)
+namespace TitleBubbleConfig {
+	inline constexpr size_t kCount = 16;            // 泡の数
+	inline constexpr float kMinScale = 0.3f;        // 大きさの倍率。画面での大きさ 64 ピクセル(画像 128 × kScale 0.5)に掛ける(0.3 → 約 19 ピクセル)
+	inline constexpr float kMaxScale = 1.0f;        // 1.0 → 64 ピクセル
+	inline constexpr float kMinSpeed = 40.0f;       // 上がる速さ(1秒に何ピクセル)。いちばん小さい泡
+	inline constexpr float kMaxSpeed = 120.0f;      // いちばん大きい泡(720 ÷ 120 = 6秒で、画面の下から上まで)
+	inline constexpr float kMinAlpha = 0.4f;        // 濃さ(0 = 透明、1 = 画像のまま)。いちばん小さい泡
+	inline constexpr float kMaxAlpha = 1.0f;        // いちばん大きい泡
+	inline constexpr float kSwayWidth = 12.0f;      // 左右のゆれ幅(ピクセル。真ん中から片側へ)
+	inline constexpr float kMinSwaySpeed = 1.5f;    // ゆれの速さ(1秒に進む角度。ラジアン。2π ≒ 6.28 進むと1往復)
+	inline constexpr float kMaxSwaySpeed = 3.0f;
 }
 
 //終わりの演出(クリア・ゲームオーバー)。時間は全部、本当の秒(スローの影響を受けない)

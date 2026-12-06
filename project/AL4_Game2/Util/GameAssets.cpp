@@ -56,6 +56,10 @@ namespace {
 		{ TextureId::PlayerHpLabel, Root::Game,   "Texture/UI/player_hp_label.png", true },
 		{ TextureId::NeedleFrame,   Root::Game,   "Texture/UI/needle_frame.png",    true },
 		{ TextureId::NeedleFill,    Root::Game,   "Texture/UI/needle_fill.png",     true },
+		{ TextureId::TitleLogo,     Root::Game,   "Texture/UI/title_logo.png",      true },
+		{ TextureId::TitleBubble,   Root::Game,   "Texture/UI/title_bubble.png",    true },
+		{ TextureId::ButtonStart,   Root::Game,   "Texture/UI/button_start.png",    true },
+		{ TextureId::ButtonTitle,   Root::Game,   "Texture/UI/button_title.png",    true },
 	};
 
 	// ── 読み込んだものの置き場所 ──

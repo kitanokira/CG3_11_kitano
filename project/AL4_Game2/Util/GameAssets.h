@@ -27,6 +27,10 @@ enum class TextureId {
 	PlayerHpLabel,   // 「HP」の文字
 	NeedleFrame,     // 針のインターバルの枠
 	NeedleFill,      // 針のインターバルの中身
+	TitleLogo,       // タイトルのロゴ(文字だけ)
+	TitleBubble,     // タイトルの泡(1個。これを何個も並べて動かす)
+	ButtonStart,     // 「START」のボタン
+	ButtonTitle,     // 「BACK TO TITLE」のボタン
 	Count
 };
 

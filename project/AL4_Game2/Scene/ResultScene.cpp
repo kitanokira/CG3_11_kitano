@@ -1,5 +1,6 @@
 #include "ResultScene.h"
 #include"../GameConfig.h"
+#include "../Util/GameAssets.h"
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -14,6 +15,11 @@ void ResultScene::Initialize() {
 
 	fade_.Initialize();
 	fade_.StartFadeIn(EndingConfig::kResultFadeInTime);
+
+	// ボタン(タイトルの START と同じ置き方)
+	titleButton_ = Sprite::Create(GameAssets::GetTexture(TextureId::ButtonTitle), UiConfig::kButtonPosition, { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.5f, 0.5f });
+	const Vector2 buttonSize = titleButton_->GetTextureOriginalSize();
+	titleButton_->SetSize({ buttonSize.x * UiConfig::kScale, buttonSize.y * UiConfig::kScale });
 }
 
 void ResultScene::Update() {
@@ -42,5 +48,6 @@ void ResultScene::Update() {
 }
 
 void ResultScene::Draw() {
+	titleButton_->Draw();   // フェードより先(フェードの板が上にかぶさる)
 	fade_.Draw();
 }

@@ -129,6 +129,9 @@
     <ClCompile Include="UI\GameEndSequence.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="UI\TitleBubbles.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SceneFactory.h">
@@ -231,6 +234,9 @@
       <Filter>Util</Filter>
     </ClInclude>
     <ClInclude Include="UI\ScreenFade.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\TitleBubbles.h">
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="UI\GameEndSequence.h">

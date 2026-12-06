@@ -2,6 +2,7 @@
 #include <Engine.h>
 #include "GameResult.h"
 #include "../UI/ScreenFade.h"
+#include <memory>
 
 
 // リザルト画面(仮)。クリアかゲームオーバーかを出し、SPACE か Aボタンで、タイトルへ戻る
@@ -16,4 +17,5 @@ private:
 	GameResult result_ = GameResult::Clear;  // 今回の結果(Initialize で受け取る)
 
 	ScreenFade fade_;
+	std::unique_ptr<Sprite> titleButton_;   // 「BACK TO TITLE」のボタン
 };
