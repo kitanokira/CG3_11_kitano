@@ -1,4 +1,5 @@
 #include "ResultScene.h"
+#include"../GameConfig.h"
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -10,11 +11,17 @@ void ResultScene::Initialize() {
 
 	// GamePlayScene が置いていった結果を受け取る
 	result_ = ResultData::lastResult;
+
+	fade_.Initialize();
+	fade_.StartFadeIn(EndingConfig::kResultFadeInTime);
 }
 
 void ResultScene::Update() {
-	// SPACE か Aボタンで、タイトルへ
-	if (Input::IsKeyTrigger(DIK_SPACE) || Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A)) {
+	fade_.Update(TimeManager::GetDeltaTime());
+
+	// SPACE か Aボタンで、タイトルへ 明るくなるまで受け付けない
+	if (fade_.IsFinished() && 
+		(Input::IsKeyTrigger(DIK_SPACE) || Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A))) {
 		SceneManager::GetInstance()->ChangeScene("TITLE");
 	}
 
@@ -35,5 +42,5 @@ void ResultScene::Update() {
 }
 
 void ResultScene::Draw() {
-	// 今は、描くものはない
+	fade_.Draw();
 }

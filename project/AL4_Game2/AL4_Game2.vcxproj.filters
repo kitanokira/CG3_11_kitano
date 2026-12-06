@@ -123,6 +123,12 @@
     <ClCompile Include="Util\PadAim.cpp">
       <Filter>Util</Filter>
     </ClCompile>
+    <ClCompile Include="UI\ScreenFade.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\GameEndSequence.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="SceneFactory.h">
@@ -223,6 +229,12 @@
     </ClInclude>
     <ClInclude Include="Util\PadAim.h">
       <Filter>Util</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\ScreenFade.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\GameEndSequence.h">
+      <Filter>UI</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

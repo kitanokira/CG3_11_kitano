@@ -5,6 +5,36 @@
 #include "../Util/GameUtil.h"
 #include "../Util/RangeIndicator.h"
 
+namespace {
+	// 爆発のパーティクルのグループを作って、粒の見た目を決める
+	// - 横: 上から見て円形に飛び散る / 縦: 上へ跳ねて、重力で落ちる
+	// - 見た目: 大きい橙 → 小さい赤になって、透明になって消える
+	// - Add = 重なるほど明るく光る
+	void CreateExplosionParticle() {
+		using namespace BossConfig::Explosion;
+		ParticleManager* particleManager = ParticleManager::GetInstance();
+		particleManager->CreateParticleGroup(kParticleGroup,GetEngineResourcePath(kTexture),kMaxParticles);
+
+		auto& settings = particleManager->GetSettings(kParticleGroup);
+		settings.spawnRange = kSpawnRange;
+		settings.useRadialVelocity = true;
+		settings.radialSpeedMin = kRadialSpeedMin;
+		settings.radialSpeedMax = kRadialSpeedMax;
+		settings.velocityMin = { 0.0f,kUpSpeedMin,0.0f };// x・z は円形の計算で決まるので使われない
+		settings.velocityMax = { 0.0f, kUpSpeedMax, 0.0f };
+		settings.gravity = { 0.0f, kGravity, 0.0f };
+		settings.lifeTimeMin = kLifeTimeMin;
+		settings.lifeTimeMax = kLifeTimeMax;
+		settings.startSize = kStartSize;
+		settings.endSize = kEndSize;
+		settings.useRandomColor = false;   // 下の色を使う
+		settings.startColor = kStartColor;
+		settings.endColor = kEndColor;
+		settings.blendMode = kBlendModeAdd;
+
+	}
+}
+
 void Boss::Initialize(ObjModel* model, RangeIndicator* indicator) {
 	object_.SetModel(model);
 	indicator_ = indicator;
@@ -20,6 +50,9 @@ void Boss::Initialize(ObjModel* model, RangeIndicator* indicator) {
 
 	//1回に撃つ数だけ、先にメモリを確保しておく
 	shotRequests_.reserve(BossConfig::Splash::kShotCount);
+
+	//初回パーテイクの設定
+	CreateExplosionParticle();
 }
 
 void Boss::Appear(const Vector3& position) {
@@ -61,7 +94,17 @@ void Boss::TakeDamage(float damage) {
 	hp_ = 0.0f;
 	isActive_ = false;
 	isDefeated_ = true;
-	object_.isVisible = false;
+}
+
+void Boss::Explode() {
+	object_.isVisible = false;//体を消す
+	ParticleManager::GetInstance()->Emit(BossConfig::Explosion::kParticleGroup,
+		GetPosition(), BossConfig::Explosion::kParticleCount);
+
+}
+
+void Boss::Finalize() {
+	ParticleManager::GetInstance()->RemoveParticleGroup(BossConfig::Explosion::kParticleGroup);
 }
 
 /*==================================================

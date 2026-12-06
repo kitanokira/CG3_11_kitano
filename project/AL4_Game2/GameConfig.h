@@ -123,3 +123,20 @@ namespace UiConfig {
 	inline constexpr Vector2 kNeedlePosition = { 24.0f, 672.0f };
 	inline constexpr Vector4 kNeedleColor = { 1.0f, 0.85f, 0.3f, 1.0f };      // 黄色
 }
+
+//終わりの演出(クリア・ゲームオーバー)。時間は全部、本当の秒(スローの影響を受けない)
+namespace EndingConfig {
+	inline constexpr float kSlowTimeScale = 0.3f;           // スローの間、物が動く速さの倍率(0.3 = いつもの3割の速さ)
+	inline constexpr float kZoomRate = 0.5f;                // 寄りきったときの、カメラの距離の倍率(0.5 = いつもの半分の距離)
+	inline constexpr float kZoomTime = 1.0f;                // 寄りきるまでの時間
+
+	inline constexpr float kClearShakeTime = 1.5f;          // クリア: 揺れが強くなっていく時間(終わったら爆発)
+	inline constexpr float kShakeStrength = 0.6f;           // クリア: 爆発の直前の、いちばん強い揺れの幅
+	inline constexpr float kAfterExplosionTime = 1.2f;      // クリア: 爆発してから、フェードを始めるまで
+	inline constexpr float kExplosionShakeStrength = 1.2f;  // クリア: 爆発した瞬間の揺れの幅(ここから収まっていく)
+
+	inline constexpr float kGameOverSlowTime = 2.0f;        // 負け: スローで小舟を見せる時間
+
+	inline constexpr float kFadeTime = 0.6f;                // 暗くなるまでの時間
+	inline constexpr float kResultFadeInTime = 0.5f;        // リザルトが明るくなるまでの時間
+}

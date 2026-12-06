@@ -13,6 +13,12 @@ public:
 	//更新処理　船の向きを少し遅れて追いかけてくる
 	void Update(float deltaTime,const Vector3& targetPosition,float targetYaw);
 
+	// 寄りと揺れを決める(終わりの演出で使う。Update より前に呼ぶ)
+	// - zoomRate: 距離の倍率(1 = いつもどおり、0.5 = 半分の距離まで寄る)
+	// - shakeOffset: カメラの位置に足すずれ(揺れていないときは 0)
+	// - 呼ばなければ、倍率 1・ずれ 0 のまま(今までどおり)
+	void SetEffect(float zoomRate, const Vector3& shakeOffset);
+
 	// カメラが向いている角度(右スティックで狙うときに、画面の上 = カメラの前、にするのに使う)
 	float GetYaw() const {return yaw_;}
 
@@ -22,4 +28,7 @@ private:
 
 	Camera* camera_ = nullptr; //動かすカメラ
 	float yaw_ = 0.0f;  //今のカメラの向き
+
+	float zoomRate_ = 1.0f;       // 距離の倍率(1 = いつもどおり)
+	Vector3 shakeOffset_ = {};    // 位置に足す揺れのずれ
 };

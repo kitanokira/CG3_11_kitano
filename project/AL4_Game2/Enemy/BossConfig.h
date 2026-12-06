@@ -2,6 +2,7 @@
 #include"Math/Vector.h"
 #include <cstddef> 
 #include <numbers>
+#include <cstdint>
 
 // ボス(巨大なサメ)の調整用の値
 namespace BossConfig 
@@ -50,5 +51,25 @@ namespace BossConfig
 		inline constexpr int     kShotDamage = 1;         // プレイヤーに当たったときのダメージ
 		inline constexpr Vector4 kShotColor = { 0.4f, 0.7f, 1.0f, 1.0f };   // 色(明るい水色)
 		inline constexpr size_t  kShotPoolSize = 24;      // 同時に出せる数(5発 × 3回 = 15発に、余裕を足した)
+	}
+
+	namespace Explosion {
+		inline constexpr const char* kParticleGroup = "BossExplosion";  // グループの名前
+		inline constexpr const char* kTexture = "2D/circle.png";        // 粒の画像(エンジンの Resources)
+		inline constexpr uint32_t kMaxParticles = 512;                  // 同時にいられる粒の数
+		inline constexpr uint32_t kParticleCount = 200;                 // 1回の爆発で出す粒の数
+
+		inline constexpr Vector3 kSpawnRange = { 3.0f, 1.0f, 3.0f };    // 出る位置のずれ(±。ボスの体くらい)
+		inline constexpr float kRadialSpeedMin = 6.0f;                  // 横へ飛び散る速さ(m/s)
+		inline constexpr float kRadialSpeedMax = 18.0f;
+		inline constexpr float kUpSpeedMin = 4.0f;                      // 上へ跳ねる速さ(m/s)
+		inline constexpr float kUpSpeedMax = 14.0f;
+		inline constexpr float kGravity = -20.0f;                       // 重力(毎秒、速さに足す)
+		inline constexpr float kLifeTimeMin = 0.8f;                     // 寿命(秒)
+		inline constexpr float kLifeTimeMax = 1.6f;
+		inline constexpr float kStartSize = 1.5f;                       // 生まれたときの大きさ
+		inline constexpr float kEndSize = 0.2f;                         // 消えるときの大きさ
+		inline constexpr Vector4 kStartColor = { 1.0f, 0.65f, 0.2f, 1.0f };  // 橙
+		inline constexpr Vector4 kEndColor = { 1.0f, 0.15f, 0.05f, 0.0f };   // 赤で透明
 	}
 }

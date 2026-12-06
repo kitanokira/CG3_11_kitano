@@ -36,6 +36,12 @@ public:
 	/// </summary>
 	void TakeDamage(float damage);
 
+	// 爆発する(見えなくして、パーティクルを出す。終わりの演出から1回だけ呼ぶ)
+	void Explode();
+
+	// 後片付け(爆発のパーティクルのグループを消す。シーンの Finalize で呼ぶ)
+	void Finalize();
+
 	// ── 状態クラス(BossState)から使う窓口 ──
 	
 	// 次の状態を予約する

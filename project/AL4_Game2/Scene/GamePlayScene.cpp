@@ -48,6 +48,8 @@ void GamePlayScene::Initialize() {
 	InitializeCamera();
 
 	hud_.Initialize();
+
+	endSequence_.Initialize();
 }
 
 void GamePlayScene::InitializeStage() {
@@ -89,6 +91,12 @@ void GamePlayScene::InitializeCamera() {
 	followCamera_.Initialize(&camera_, player_.GetPosition(), player_.GetYaw());
 }
 
+// 後片付け(シーンが切り替わる直前に呼ばれる)
+// - エンジンに名前で登録したもの(パーティクルのグループ)だけ、ここで消す
+void GamePlayScene::Finalize() {
+	boss_.Finalize();
+}
+
 /*==================================================
 　　　　　更新
 ===================================================*/
@@ -110,9 +118,8 @@ void GamePlayScene::Update() {
 	if (phase_ == Phase::Playing) {
 		UpdateGame(TimeManager::GetDeltaTime());
 	}
-	else if (Input::IsKeyTrigger(DIK_R)) {
-		// クリア・ゲームオーバーのあとは、Rキーで、最初からやり直す(同じシーンを、作り直す)
-		SceneManager::GetInstance()->ChangeScene("GAMEPLAY");
+	else{
+		UpdateEnding(TimeManager::GetDeltaTime());
 	}
 
 	UpdateCamera();
@@ -141,6 +148,22 @@ void GamePlayScene::UpdateGame(float deltaTime) {
 
 	// ④ ボスの出現と、勝ち負けの判定
 	UpdatePhase();
+}
+
+void GamePlayScene::UpdateEnding(float deltaTime) {
+	//時間割は、本当の時間で進める
+	endSequence_.Update(deltaTime);
+	UpdateObjects(deltaTime*endSequence_.GetTimeScale());
+
+	//爆発の瞬間(この1フレームだけ　true。Updateのすぐあとに見る)
+	if (endSequence_.IsExplodeTiming()) {
+		boss_.Explode();
+	}
+
+	//暗くなりきった、リザルトへ
+	if (endSequence_.IsFinished()) {
+		SceneManager::GetInstance()->ChangeScene("RESULT");
+	}
 }
 
 void GamePlayScene::UpdateAim() {
@@ -243,13 +266,14 @@ void GamePlayScene::UpdatePhase() {
 	if (boss_.IsDefeated()) {
 		phase_ = Phase::GameClear;
 		ResultData::lastResult = GameResult::Clear;           // 結果を置いてから
-		SceneManager::GetInstance()->ChangeScene("RESULT");   // 切り替えを予約(切り替わるのは次のフレーム)
+		endSequence_.Start(GameResult::Clear,player_.GetPosition(),boss_.GetPosition());
+		return;
 	}
 	// プレイヤーのHPが0になったら、ゲームオーバー → リザルトへ
 	if (player_.IsDead()) {
 		phase_ = Phase::GameOver;
 		ResultData::lastResult = GameResult::GameOver;
-		SceneManager::GetInstance()->ChangeScene("RESULT");
+		endSequence_.Start(GameResult::GameOver, player_.GetPosition(), player_.GetPosition());
 	}
 }
 
@@ -259,8 +283,12 @@ void GamePlayScene::UpdateCamera() {
 		return;
 	}
 
-	// 船の位置と向きを渡すだけ(船の後ろから見下ろし、少し遅れて回り込む計算は FollowCamera が行う)
-	followCamera_.Update(TimeManager::GetDeltaTime(), player_.GetPosition(), player_.GetYaw());
+	// 終わりの演出の寄りと揺れを渡す(演出していないときは、倍率 1・揺れ 0 なので、今までどおり)
+	followCamera_.SetEffect(endSequence_.GetZoomRate(), endSequence_.GetShakeOffset());
+	// 見る点: ゲーム中は船、演出中は演出が決めた点(船 → ボスへ移っていく)
+	const Vector3 target = endSequence_.IsPlaying() ? endSequence_.GetCameraTarget() : player_.GetPosition();
+
+	followCamera_.Update(TimeManager::GetDeltaTime(), target, player_.GetYaw());
 }
 
 /*==================================================
@@ -382,6 +410,7 @@ void GamePlayScene::Draw() {
 	// UI(スプライト)は、毎フレーム描く注文を出す
 	hud_.Draw();
 
+	endSequence_.Draw();
 #ifdef USE_IMGUI
 	if (showColliders_) {
 		DrawDebugColliders();
@@ -437,10 +466,10 @@ void GamePlayScene::DrawImGui() {
 		ImGui::Text("Phase: PLAYING");
 		break;
 	case Phase::GameClear:
-		ImGui::Text("Phase: GAME CLEAR  (R: restart)");
+		ImGui::Text("Phase: GAME CLEAR ");
 		break;
 	case Phase::GameOver:
-		ImGui::Text("Phase: GAME OVER  (R: restart)");
+		ImGui::Text("Phase: GAME OVER  ");
 		break;
 	}
 	ImGui::Text("HP: %d / %d", player_.GetHp(), PlayerConfig::kMaxHp);

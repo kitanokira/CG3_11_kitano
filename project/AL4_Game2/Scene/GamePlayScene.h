@@ -11,6 +11,7 @@
 #include"../Util/RangeIndicator.h"
 #include"../Util/FollowCamera.h"
 #include "../UI/PlayHud.h"
+#include "../UI/GameEndSequence.h"
 
 // ゲームプレイシーン(仕様書の GameScene)。BUBBLE BUSTER の、ゲーム全体の進行を管理する。
 // プレイヤー・敵・弾・泡を持ち、毎フレーム「入力 → 更新 → 当たり判定 → 勝ち負けの判定」の順で動かす。
@@ -21,8 +22,11 @@ public:
 	// 最初に1回だけ: 読み込みと生成
 	void Initialize() override;
 
+	void Finalize() override;
+
 	// 毎フレーム: 更新
 	void Update() override;
+
 
 	// 毎フレーム: 描画の登録(モデル・水・空は、エンジンが自動で描く。ここは、確認用の線だけ)
 	void Draw() override;
@@ -48,6 +52,7 @@ private:
 	void CheckCollisions();                    // 当たり判定
 	void UpdatePhase();                        // ボスの出現と、クリア・ゲームオーバーの判定
 	void UpdateCamera();                       // カメラを、プレイヤーについていかせる
+	void UpdateEnding(float deltaTime);                       //終わりの演出の間の更新
 
 	/// <summary>
 	/// 泡を割る: BubbleManager に連鎖を計算させ、起きた爆発を、敵とボスに渡す
@@ -91,6 +96,7 @@ private:
 
 	// プレイ画面の UI(HP・針のインターバル・ボスの HP)
 	PlayHud hud_;
+	GameEndSequence endSequence_;   //クリアゲームオーバーの演出
 
 	// ── ゲームの進行 ──
 	Phase phase_ = Phase::Playing;
