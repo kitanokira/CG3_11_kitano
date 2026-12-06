@@ -95,6 +95,7 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClCompile Include="UI\PlayHud.cpp" />
     <ClCompile Include="UI\ScreenFade.cpp" />
     <ClCompile Include="UI\TitleBubbles.cpp" />
+    <ClCompile Include="Stage\RockWall.cpp" />
     <ClCompile Include="Util\FollowCamera.cpp" />
     <ClCompile Include="Util\MouseAim.cpp" />
     <ClCompile Include="Util\GameAssets.cpp" />
@@ -131,6 +132,7 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClInclude Include="UI\PlayHud.h" />
     <ClInclude Include="UI\ScreenFade.h" />
     <ClInclude Include="UI\TitleBubbles.h" />
+    <ClInclude Include="Stage\RockWall.h" />
     <ClInclude Include="Util\FollowCamera.h" />
     <ClInclude Include="Util\GameUtil.h" />
     <ClInclude Include="Util\MouseAim.h" />

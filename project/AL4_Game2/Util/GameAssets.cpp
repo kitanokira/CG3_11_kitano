@@ -43,6 +43,7 @@ namespace {
 		{ ModelId::Bubble,     Root::Game,   "Model/Bubble/bubble.obj" },
 		{ ModelId::Circle,     Root::Game,   "Model/Circle/circle.obj" },
 		{ ModelId::Square,     Root::Game,   "Model/Square/square.obj" },
+		{ ModelId::Rock,       Root::Game,   "Model/Rock/rock.obj" },
 		{ ModelId::WaterPlane, Root::Engine, "3D/plane.obj" },
 	};
 

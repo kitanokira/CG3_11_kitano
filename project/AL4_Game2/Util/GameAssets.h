@@ -13,6 +13,7 @@ enum class ModelId {
 	Bubble,       // 泡(泡・泡弾・針・水の弾で共有)
 	Circle,       // 範囲の表示の円
 	Square,       // 範囲の表示の帯
+	Rock,         // 動ける範囲の周りの岩
 	WaterPlane,   // 海面の板
 	Count
 };

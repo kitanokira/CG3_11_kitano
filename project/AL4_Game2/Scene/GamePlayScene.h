@@ -12,6 +12,7 @@
 #include"../Util/FollowCamera.h"
 #include "../UI/PlayHud.h"
 #include "../UI/GameEndSequence.h"
+#include "../Stage/RockWall.h"
 
 // ゲームプレイシーン(仕様書の GameScene)。BUBBLE BUSTER の、ゲーム全体の進行を管理する。
 // プレイヤー・敵・弾・泡を持ち、毎フレーム「入力 → 更新 → 当たり判定 → 勝ち負けの判定」の順で動かす。
@@ -80,6 +81,7 @@ private:
 	// ── 舞台 ──
 	Water water_;           // 海面(見た目だけ。波や水流は、ゲームの動きに影響しない)
 	Skysphere skysphere_;   // 空
+	RockWall rockWall_;     // 動ける範囲の周りの岩
 
 	// ── ゲームの登場物 ──
 	Player player_;

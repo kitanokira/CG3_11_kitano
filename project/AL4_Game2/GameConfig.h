@@ -17,9 +17,20 @@ inline std::string GetAssetPath(const std::string& relativePath) {
 // ── 舞台(海面) ──
 namespace FieldConfig {
 	inline constexpr float kHalfSize = 50.0f;        // プレイヤーが動ける範囲(中心から端まで。±X, ±Z)
-	inline constexpr float kWaterMargin = 20.0f;     // 動ける範囲の外に、水面をどれだけ広げるか(カメラに映る分)
+	inline constexpr float kWaterMargin = 30.0f;     // 動ける範囲の外に、水面をどれだけ広げるか(カメラに映る分)
 	inline constexpr float kWaterHalfSize = kHalfSize + kWaterMargin;  // 水面の板の大きさ(動ける範囲 + 余白)
 	inline constexpr float kShotHeight = 0.5f;       // 弾(泡弾・針)が飛ぶ高さ
+}
+
+// ── 動ける範囲の周りの岩(見た目だけ。当たり判定はない) ──
+namespace RockConfig {
+	inline constexpr float kOffset = 4.0f;          // 動ける範囲の端から、外へどれだけ離して並べるか(50 + 3 = 53 の線に並ぶ)
+	inline constexpr float kOffsetJitter = 1.0f;    // 外向き・内向きのずれ(±。一直線に並ばないように)
+	inline constexpr float kSpacing = 4.0f;         // 岩と岩の間隔(辺に沿って。実際は、すき間が空かないように少し狭くなる)
+	inline constexpr float kMinScale = 1.8f;        // 岩の大きさ(モデルは半径およそ 1 なので、拡大率 ≒ 半径)
+	inline constexpr float kMaxScale = 3.0f;
+	inline constexpr float kMinHeightRate = 0.8f;   // 縦だけに掛ける倍率(背の低い岩)
+	inline constexpr float kMaxHeightRate = 1.4f;   // 背の高い岩
 }
 
 // ── カメラ(見下ろし。プレイヤーを追いかける) ──

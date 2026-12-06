@@ -75,6 +75,9 @@ void GamePlayScene::InitializeStage() {
 	const uint32_t skyTexture = GameAssets::GetTexture(TextureId::SkyBackground);
 	skysphere_.SetTexture(skyTexture);
 	Engine::SetEnvironmentMap(static_cast<int>(skyTexture));   // この関数は int を受け取る
+
+	// ── 動ける範囲の周りの岩 ──
+	rockWall_.Initialize(GameAssets::GetModel(ModelId::Rock));
 }
 
 void GamePlayScene::InitializeCamera() {
