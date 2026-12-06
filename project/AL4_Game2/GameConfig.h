@@ -134,6 +134,16 @@ namespace UiConfig {
 	inline constexpr Vector2 kNeedlePosition = { 24.0f, 672.0f };
 	inline constexpr Vector4 kNeedleColor = { 1.0f, 0.85f, 0.3f, 1.0f };      // 黄色
 
+	// 操作説明(右下。1行 = マウス・パッド・文字)
+	// - 文字の右端 = 画面の右端から 24(1280 - 24 = 1256)。アンカー (1, 0.5) で置く
+	// - パッドのアイコン(48 × 48)の真ん中 = 文字の左(1256 - 文字の幅 120 - すき間 8 - アイコンの半分 24 = 1104)
+	// - マウスのアイコンは、その左(1104 - アイコン 48 - すき間 4 = 1052)
+	inline constexpr float kGuideTextRightX = 1256.0f;
+	inline constexpr float kGuidePadIconX = 1104.0f;
+	inline constexpr float kGuideMouseIconX = 1052.0f;
+	inline constexpr float kGuideBubbleY = 626.0f;   // 1行目(泡)の真ん中の高さ
+	inline constexpr float kGuideNeedleY = 678.0f;   // 2行目(針)の真ん中の高さ(1行 = 52)
+
 	// 画面の大きさ(左上が (0, 0)、右下が (1280, 720))
 	inline constexpr float kScreenWidth = 1280.0f;
 	inline constexpr float kScreenHeight = 720.0f;

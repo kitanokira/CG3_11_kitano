@@ -1,5 +1,6 @@
 #pragma once
 #include "Gauge.h"
+#include <vector>
 
 class Player;
 class Boss;
@@ -8,6 +9,7 @@ class Boss;
 // - ボスの HP(上の真ん中。ボスがいる間だけ出す)
 // - プレイヤーの HP(左下)
 // - 針のインターバル(左下、HP の下。満タン = 撃てる)
+// - 操作説明(右下。泡と針の撃ち方。ずっと出す)
 // シーンは Initialize / Update / Draw を呼ぶだけ。割合の計算は、このクラスが行う
 class PlayHud {
 public:
@@ -25,6 +27,7 @@ private:
 	Gauge playerHp_;                   // プレイヤーの HP
 	Gauge needle_;                     // 針のインターバル
 	std::unique_ptr<Sprite> hpLabel_;  // 「HP」の文字(中身より後に描いて、隠れないようにする)
+	std::vector<std::unique_ptr<Sprite>> controlGuide_;   // 右下の操作説明(アイコンと文字。動かさないので、まとめて持つ)
 
 	bool isBossVisible_ = false;       // ボスの HP を出すか(出現していて、まだ倒されていない間だけ)
 };

@@ -6,6 +6,17 @@
 #include "../Enemy/Boss.h"
 #include "../Enemy/BossConfig.h"
 
+namespace {
+	// UI の画像を1枚作る(表示サイズ = 元のサイズ × kScale)
+	// - position: anchor で決めた点の位置(例: アンカー (0.5, 0.5) なら画像の真ん中、(1, 0.5) なら右端の真ん中)
+	std::unique_ptr<Sprite> CreateUiSprite(TextureId id, const Vector2& position, const Vector2& anchor) {
+		auto sprite = Sprite::Create(GameAssets::GetTexture(id), position, { 1.0f, 1.0f, 1.0f, 1.0f }, anchor);
+		const Vector2 size = sprite->GetTextureOriginalSize();
+		sprite->SetSize({ size.x * UiConfig::kScale, size.y * UiConfig::kScale });
+		return sprite;
+	}
+}
+
 void PlayHud::Initialize() {
 	// 画像は、起動時に GameAssets が読み込み済み。呼び名で取り出すだけ
 	bossHp_.Initialize(GameAssets::GetTexture(TextureId::BossHpFrame), GameAssets::GetTexture(TextureId::BossHpFill),
@@ -20,6 +31,17 @@ void PlayHud::Initialize() {
 	hpLabel_ = Sprite::Create(GameAssets::GetTexture(TextureId::PlayerHpLabel), UiConfig::kHpLabelPosition);
 	const Vector2 labelTextureSize = hpLabel_->GetTextureOriginalSize();
 	hpLabel_->SetSize({ labelTextureSize.x * UiConfig::kScale, labelTextureSize.y * UiConfig::kScale });
+
+	// 操作説明(右下): 1行 = マウス・パッド・文字
+	// - アイコンは真ん中 (0.5, 0.5)、文字は右端の真ん中 (1, 0.5) を基準に置く(文字の長さが違っても、右端がそろう)
+	const Vector2 center = { 0.5f, 0.5f };
+	const Vector2 rightCenter = { 1.0f, 0.5f };
+	controlGuide_.push_back(CreateUiSprite(TextureId::IconMouseLeft,  { UiConfig::kGuideMouseIconX, UiConfig::kGuideBubbleY }, center));
+	controlGuide_.push_back(CreateUiSprite(TextureId::IconPadZr,      { UiConfig::kGuidePadIconX,   UiConfig::kGuideBubbleY }, center));
+	controlGuide_.push_back(CreateUiSprite(TextureId::TextBubbleShot, { UiConfig::kGuideTextRightX, UiConfig::kGuideBubbleY }, rightCenter));
+	controlGuide_.push_back(CreateUiSprite(TextureId::IconMouseRight, { UiConfig::kGuideMouseIconX, UiConfig::kGuideNeedleY }, center));
+	controlGuide_.push_back(CreateUiSprite(TextureId::IconPadA,       { UiConfig::kGuidePadIconX,   UiConfig::kGuideNeedleY }, center));
+	controlGuide_.push_back(CreateUiSprite(TextureId::TextNeedleShot, { UiConfig::kGuideTextRightX, UiConfig::kGuideNeedleY }, rightCenter));
 }
 
 void PlayHud::Update(const Player& player, const Boss& boss) {
@@ -51,4 +73,9 @@ void PlayHud::Draw() {
 	playerHp_.Draw();
 	hpLabel_->Draw();
 	needle_.Draw();
+
+	// 操作説明(ずっと出す)
+	for (auto& sprite : controlGuide_) {
+		sprite->Draw();
+	}
 }

@@ -61,6 +61,12 @@ namespace {
 		{ TextureId::TitleBubble,   Root::Game,   "Texture/UI/title_bubble.png",    true },
 		{ TextureId::ButtonStart,   Root::Game,   "Texture/UI/button_start.png",    true },
 		{ TextureId::ButtonTitle,   Root::Game,   "Texture/UI/button_title.png",    true },
+		{ TextureId::IconMouseLeft,  Root::Game,  "Texture/UI/icon_mouse_left.png",  true },
+		{ TextureId::IconMouseRight, Root::Game,  "Texture/UI/icon_mouse_right.png", true },
+		{ TextureId::IconPadZr,      Root::Game,  "Texture/UI/icon_pad_zr.png",      true },
+		{ TextureId::IconPadA,       Root::Game,  "Texture/UI/icon_pad_a.png",       true },
+		{ TextureId::TextBubbleShot, Root::Game,  "Texture/UI/text_bubble_shot.png", true },
+		{ TextureId::TextNeedleShot, Root::Game,  "Texture/UI/text_needle_shot.png", true },
 	};
 
 	// ── 読み込んだものの置き場所 ──

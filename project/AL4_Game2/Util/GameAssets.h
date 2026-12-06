@@ -32,6 +32,12 @@ enum class TextureId {
 	TitleBubble,     // タイトルの泡(1個。これを何個も並べて動かす)
 	ButtonStart,     // 「START」のボタン
 	ButtonTitle,     // 「BACK TO TITLE」のボタン
+	IconMouseLeft,   // マウスの左ボタン
+	IconMouseRight,  // マウスの右ボタン
+	IconPadZr,       // パッドの ZR
+	IconPadA,        // パッドの A
+	TextBubbleShot,  // 「泡を撃つ」
+	TextNeedleShot,  // 「針で割る」
 	Count
 };
 
