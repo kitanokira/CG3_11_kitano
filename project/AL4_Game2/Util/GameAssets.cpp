@@ -8,7 +8,9 @@ namespace {
 	// ファイルを、どのフォルダから探すか
 	// - Engine: エンジン共有の Engine/Resources/(GetEngineResourcePath)
 	// - Game:   このゲームの AL4_Game2/Asset/(GetAssetPath)
-	enum class Root { Engine, Game };
+	enum class Root {
+		Engine, Game
+	};
 
 	// フォルダの種類と、そのフォルダからの場所から、本当のパスを作る
 	// - 例: (Engine, "3D/plane.obj")        → "Engine/Resources/3D/plane.obj"
@@ -67,6 +69,8 @@ namespace {
 		{ TextureId::IconPadA,       Root::Game,  "Texture/UI/icon_pad_a.png",       true },
 		{ TextureId::TextBubbleShot, Root::Game,  "Texture/UI/text_bubble_shot.png", true },
 		{ TextureId::TextNeedleShot, Root::Game,  "Texture/UI/text_needle_shot.png", true },
+		{ TextureId::CounterLabel,  Root::Game,    "Texture/UI/counter_label.png",   true },
+		{ TextureId::CounterDigits,  Root::Game,  "Texture/UI/counter_digits.png",   true },
 	};
 
 	// ── 読み込んだものの置き場所 ──

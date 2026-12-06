@@ -151,6 +151,12 @@ namespace UiConfig {
 	// タイトル・リザルト(位置は画像の真ん中。アンカー (0.5, 0.5) で置く)
 	inline constexpr Vector2 kTitleLogoPosition = { 640.0f, 260.0f };   // ロゴ(画面の真ん中より少し上)
 	inline constexpr Vector2 kButtonPosition = { 640.0f, 560.0f };      // START / BACK TO TITLE(下の方)
+
+	// 目標の撃破数(上の真ん中。ボスが出るまで。ボスが出たら、同じ場所にボスの HP が出る)
+	// - 「目標数：」と数字をまとめて、真ん中を (640, 40) にそろえる
+	inline constexpr Vector2 kCounterCenter = { 640.0f, 40.0f };
+	inline constexpr float kCounterDigitCellWidth = 56.0f;   //数字の画像の1マスの幅(元の画像のピクセル)
+	inline constexpr float kCounterCharAdvance = 24.0f;      //画面上で、1文字ごとに右へ進む量(マス 28 より少し詰める)
 }
 
 // ── タイトルの泡 ──

@@ -126,7 +126,7 @@ void GamePlayScene::Update() {
 	}
 
 	UpdateCamera();
-	hud_.Update(player_, boss_);   // UI のゲージの量を、プレイヤーとボスの今の状態に合わせる
+	hud_.Update(player_, boss_,killCount_);   // UI のゲージの量を、プレイヤーとボスの今の状態に合わせる
 	water_.Update();   // 水の行列と値を、GPUへ送る(波のアニメーションも、ここで進む)
 
 	// ライト

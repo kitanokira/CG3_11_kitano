@@ -38,6 +38,8 @@ enum class TextureId {
 	IconPadA,        // パッドの A
 	TextBubbleShot,  // 「泡を撃つ」
 	TextNeedleShot,  // 「針で割る」
+	CounterLabel,    //目標数:
+	CounterDigits,   //数字の並んだ画像
 	Count
 };
 

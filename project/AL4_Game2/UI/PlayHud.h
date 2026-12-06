@@ -17,12 +17,16 @@ public:
 	void Initialize();
 
 	// 毎フレーム: プレイヤーとボスの状態から、ゲージの量を決める
-	void Update(const Player& player, const Boss& boss);
+	void Update(const Player& player, const Boss& boss,int killCount);
 
 	// 毎フレーム: 描く注文を出す(シーンの Draw から呼ぶ)
 	void Draw();
 
 private:
+
+	//倒した敵意を[3/10]の形に並べなおす
+	void LayoutKillCounter(int killCount);
+
 	Gauge bossHp_;                     // ボスの HP
 	Gauge playerHp_;                   // プレイヤーの HP
 	Gauge needle_;                     // 針のインターバル
@@ -30,4 +34,10 @@ private:
 	std::vector<std::unique_ptr<Sprite>> controlGuide_;   // 右下の操作説明(アイコンと文字。動かさないので、まとめて持つ)
 
 	bool isBossVisible_ = false;       // ボスの HP を出すか(出現していて、まだ倒されていない間だけ)
+
+	std::unique_ptr<Sprite> counterLabel_;//目標数画像
+	std::vector<std::unique_ptr<Sprite>> counterChars_;//数字と/
+	int counterCharCount_ = 0;  //今使っている文字
+	int shownKillCount_ = -1;  //今出している数
+	bool isCounterVisible_ = false;//数を出すか?(ボスが出るまで)
 };
