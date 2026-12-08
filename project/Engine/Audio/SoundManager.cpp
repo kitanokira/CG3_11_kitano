@@ -90,7 +90,7 @@ uint32_t SoundManager::LoadWave(const std::string& filePath) {
 
 //==================================================
 // ハンドルを指定して再生する
-void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume, float pitch){
+void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume, float pitch, bool restart){
 	// 存在チェック(範囲外のハンドルを指定したらassertで止める)
 	assert(soundHandle < soundDataContainer_.size());
 
@@ -103,11 +103,18 @@ void SoundManager::PlayWave(uint32_t soundHandle, bool loopFlag, float volume, f
 		XAUDIO2_VOICE_STATE state;
 		activeVoices_[soundHandle]->GetState(&state);
 		if (state.BuffersQueued > 0) {
-			// まだ再生中(または一時停止中)なので、何もせず終了(多重再生を防止)
-			return;
+			if (!restart) {
+				// まだ再生中(または一時停止中)なので、何もせず終了(多重再生を防止)
+				return;
+			}
+			// 上書き: 止めてから、再生待ち(再生中を含む)のバッファを捨てる
+			// - 止めてから捨てるので、鳴っている途中のバッファも消える(動いたまま Flush すると、今のバッファは残る)
+			// - XAudio2 は、呼んだ順に処理するので、このあと Submit するバッファは捨てられない
+			activeVoices_[soundHandle]->Stop();
+			activeVoices_[soundHandle]->FlushSourceBuffers();
 		}
 
-		// 再生が終わっているので、同じVoiceを使い回して再生し直す(新しくVoiceを作らない)
+		// 鳴り終わっている(または上で止めた)ので、同じVoiceを使い回して、最初から鳴らす(新しくVoiceを作らない)
 		const SoundData& soundData = soundDataContainer_[soundHandle];
 		XAUDIO2_BUFFER buf{};
 		buf.pAudioData = soundData.buffer.data();

@@ -40,8 +40,8 @@ public:
 	//   uint32_t se = SoundManager::Load(GetEngineResourcePath("sanpo.wav"));   // .wav / .mp3 が読める
 	//   SoundManager::Play(se, false, 0.3f);
 	static uint32_t Load(const std::string& filePath) { return GetInstance()->LoadWave(filePath); }
-	static void Play(uint32_t soundHandle, bool loopFlag = false, float volume = 1.0f, float pitch = 1.0f) {
-		GetInstance()->PlayWave(soundHandle, loopFlag, volume, pitch);
+	static void Play(uint32_t soundHandle, bool loopFlag = false, float volume = 1.0f, float pitch = 1.0f, bool restart = false) {
+		GetInstance()->PlayWave(soundHandle, loopFlag, volume, pitch, restart);
 	}
 	static void Stop(uint32_t soundHandle) { GetInstance()->StopWave(soundHandle); }
 	static void Pause(uint32_t soundHandle) { GetInstance()->PauseWave(soundHandle); }
@@ -70,7 +70,8 @@ public:
 	/// <param name="loopFlag">ループ再生フラグ(true:ループする, false:1回だけ再生)</param>
 	/// <param name="volume">音量(0.0f:無音 ～ 1.0f:元の音量。1.0fより大きい値も指定可能)</param>
 	/// <param name="pitch">再生速度の倍率(1.0f:そのまま。2.0fなら、2倍速で、音も1オクターブ高くなる)</param>
-	void PlayWave(uint32_t soundHandle, bool loopFlag = false,float volume = 1.0f, float pitch=1.0f);
+	/// <param name="restart">同じ音がまだ鳴っているときの動き(false:何もしない(多重再生の防止)、true:止めて、最初から鳴らし直す(上書き))</param>
+	void PlayWave(uint32_t soundHandle, bool loopFlag = false,float volume = 1.0f, float pitch=1.0f, bool restart = false);
 
 	/// <summary>
 	/// ハンドルを指定して再生を停止する(再生待ちのデータも捨てる。次のPlayWaveは、最初から鳴る)

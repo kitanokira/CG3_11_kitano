@@ -106,7 +106,7 @@ void Boss::TakeDamage(float damage) {
 	hitFlashTimer_ = BossConfig::kHitFlashTime;
 	ApplyColor();
 
-	// 当たった音(連鎖で同じフレームに何回も当たっても、エンジンが重ねないので、1回分だけ鳴る)
+	// 当たった音(連鎖で同じフレームに何回も当たっても、上書きで鳴らし直すだけなので、聞こえるのは1回分)
 	GameSound::PlaySE(SoundId::SeBossHit);
 
 	if (hp_ > 0.0f) {

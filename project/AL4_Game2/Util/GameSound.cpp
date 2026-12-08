@@ -40,7 +40,9 @@ void GameSound::PlaySE(SoundId id, float volume, float pitch) {
 	const uint32_t copy = next % GameAssets::GetSoundCopyCount(id);
 	next = copy + 1;
 
-	SoundManager::Play(GameAssets::GetSound(id, copy), false, volume, pitch);   // false = 1回だけ
+	// - false = 1回だけ
+	// - 最後の true = 上書き(同じ音がまだ鳴っていたら、止めて最初から鳴らし直す。連射しても毎回聞こえる)
+	SoundManager::Play(GameAssets::GetSound(id, copy), false, volume, pitch, true);
 }
 
 void GameSound::StopSE(SoundId id) {
