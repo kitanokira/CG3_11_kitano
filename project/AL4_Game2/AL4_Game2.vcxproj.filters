@@ -150,6 +150,9 @@
     <ClCompile Include="Stage\ClearStage.cpp">
       <Filter>Stage</Filter>
     </ClCompile>
+    <ClCompile Include="Stage\GameOverStage.cpp">
+      <Filter>Stage</Filter>
+    </ClCompile>
     <ClCompile Include="Player\PlayerWake.cpp">
       <Filter>Player</Filter>
     </ClCompile>
@@ -279,6 +282,9 @@
       <Filter>Stage</Filter>
     </ClInclude>
     <ClInclude Include="Stage\ClearStage.h">
+      <Filter>Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="Stage\GameOverStage.h">
       <Filter>Stage</Filter>
     </ClInclude>
     <ClInclude Include="UI\GameEndSequence.h">

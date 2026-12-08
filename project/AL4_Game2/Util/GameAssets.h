@@ -41,6 +41,8 @@ enum class TextureId {
 	CounterLabel,    //目標数:
 	CounterDigits,   //数字の並んだ画像
 	ClearLogo,       // 「ゲームクリア!」のロゴ(リザルト)
+	GameOverLogo,    // 「ゲームオーバー」のロゴ(リザルト)
+	SunsetSky,       // 夕焼けの空(ゲームオーバーの背景。水面の映り込みにも使う)
 	Count
 };
 

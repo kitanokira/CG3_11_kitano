@@ -44,6 +44,8 @@ private:
 	Object3D sun_;   // 太陽
 
 	float boatSailSpeed_ = 0.0f;   // 船が前へ進む速さ(Initialize で受け取る。0 = 進まない)
+	float boatPitch_ = 0.0f;       // 船の前後の傾き(Initialize で受け取る。ゆれは、この角度を真ん中にする)
+	float boatSinkDepth_ = 0.0f;   // 船を沈める深さ(Initialize で受け取る。上下のゆれは、この深さを真ん中にする)
 
 	float time_ = 0.0f;   // 経過秒(船のゆれの sin に渡す)
 };

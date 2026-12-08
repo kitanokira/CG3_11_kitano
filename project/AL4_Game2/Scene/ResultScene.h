@@ -9,7 +9,7 @@
 // リザルト画面。結果に合わせた背景と演出を出し、SPACE か Aボタンで、タイトルへ戻る
 // - 背景と演出は、結果ごとのクラス(ResultStage を継承したもの)に任せる。シーンは、どれを作るかを決めて呼ぶだけ
 //   - クリア: ClearStage(海・船・倒したサメ・泡)
-//   - ゲームオーバー: まだない(GameOverStage を作ったら、Initialize の1か所に足す)
+//   - ゲームオーバー: GameOverStage(夕焼けの海・止まった船・まわりを回るサメ)
 class ResultScene : public BaseScene {
 public:
 	void Initialize() override;
@@ -17,7 +17,7 @@ public:
 	void Draw() override;
 
 private:
-	// 演出が終わったか(背景と演出がないとき = ゲームオーバーは、いつも終わっている扱い)
+	// 演出が終わったか(背景と演出がないときは、いつも終わっている扱い)
 	bool IsStageReady() const {
 		return !stage_ || stage_->IsReady();
 	}
@@ -28,7 +28,7 @@ private:
 	Camera camera_;
 	GameResult result_ = GameResult::Clear;  // 今回の結果(Initialize で受け取る)
 
-	// 結果ごとの背景と演出(Initialize で、結果を見て1つだけ作る。まだないものは nullptr のまま)
+	// 結果ごとの背景と演出(Initialize で、結果を見て1つだけ作る)
 	std::unique_ptr<ResultStage> stage_;
 
 	ScreenFade fade_;

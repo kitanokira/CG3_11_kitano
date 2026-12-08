@@ -1,6 +1,7 @@
 #include "ResultScene.h"
 #include"../GameConfig.h"
 #include "../Stage/ClearStage.h"
+#include "../Stage/GameOverStage.h"
 #include "../Util/GameAssets.h"
 #include "../Util/GameSound.h"
 #ifdef USE_IMGUI
@@ -22,9 +23,13 @@ void ResultScene::Initialize() {
 	GameSound::PlayBGM(result_ == GameResult::Clear ? SoundId::BgmClear : SoundId::BgmGameOver);
 
 	// 結果に合わせた背景と演出を、1つだけ作る(結果で分けるのは、ここだけ)
-	// - ゲームオーバー用はまだないので、nullptr のまま(今まで通り、ボタンだけの画面)
-	if (result_ == GameResult::Clear) {
+	switch (result_) {
+	case GameResult::Clear:
 		stage_ = std::make_unique<ClearStage>();
+		break;
+	case GameResult::GameOver:
+		stage_ = std::make_unique<GameOverStage>();
+		break;
 	}
 	if (stage_) {
 		stage_->Initialize(&camera_);

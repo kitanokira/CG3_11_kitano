@@ -41,7 +41,8 @@ void SeaStage::Initialize(Camera* camera, const SeaStageSettings& settings) {
 	water_.EnableReflection();
 
 	// ── 空。同じ画像を、水面への映り込み(環境マップ)にも使う ──
-	const uint32_t skyTexture = GameAssets::GetTexture(TextureId::SkyBackground);
+	// - 画像は場面ごとに選ぶ(例: ゲームオーバーは夕焼け)
+	const uint32_t skyTexture = GameAssets::GetTexture(settings.skyTexture);
 	skysphere_.SetTexture(skyTexture);
 	Engine::SetEnvironmentMap(static_cast<int>(skyTexture));   // この関数は int を受け取る
 
@@ -56,6 +57,8 @@ void SeaStage::Initialize(Camera* camera, const SeaStageSettings& settings) {
 	boatRoot_.transform.translation_ = settings.boatPosition;
 	boatRoot_.transform.rotation_.y = settings.boatYaw;
 	boatSailSpeed_ = settings.boatSailSpeed;
+	boatPitch_ = settings.boatPitch;
+	boatSinkDepth_ = settings.boatSinkDepth;
 
 	boat_.SetModel(GameAssets::GetModel(ModelId::Boat));
 	boat_.SetParent(&boatRoot_);
@@ -86,9 +89,10 @@ void SeaStage::Update(float deltaTime) {
 	// - sin は -1 ～ 1 を行き来するので、× 幅 で、-幅 ～ +幅 を行き来する(例: 上下は -0.1 ～ +0.1)
 	// - 上下は boat_ に入れる(boatRoot_ の位置は、下の「進む」だけが動かす)
 	// - 船の前は +Z なので、Z の回転 = 左右の傾き、X の回転 = 前後の傾き(親の向きから見た軸で回る)
-	boat_.transform.translation_.y = std::sin(time_ * kBobSpeed) * kBobHeight;
+	// - 沈める深さと前後の傾き(場面の値)を真ん中にして、ゆらす(例: 傾き 0.785、幅 0.03 → 0.755 ～ 0.815 を行き来する)
+	boat_.transform.translation_.y = -boatSinkDepth_ + std::sin(time_ * kBobSpeed) * kBobHeight;
 	boat_.transform.rotation_.z = std::sin(time_ * kRollSpeed) * kRollAngle;
-	boat_.transform.rotation_.x = std::sin(time_ * kPitchSpeed) * kPitchAngle;
+	boat_.transform.rotation_.x = boatPitch_ + std::sin(time_ * kPitchSpeed) * kPitchAngle;
 
 	// 船を前へ進める
 	// - 船の前の向き = (sin(向き), 0, cos(向き))。例: 向き 0 → (0, 0, 1) = 奥、向き 1.57 → (1, 0, 0) = 右
