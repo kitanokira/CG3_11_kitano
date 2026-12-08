@@ -7,11 +7,17 @@
 #endif
 
 void TitleScene::Initialize() {
+	// カメラ
+	// - ここでは、作って登録するだけ
+	// - 置く場所と行列の更新は、stage_.Initialize が行う
 	camera_.Initialize();
-	camera_.Update();
 	CameraManager::GetInstance()->Register("main", &camera_);
 
 	GameSound::PlayBGM(SoundId::BgmTitle);
+
+	// 背景(海・空・太陽・船)
+	// - 3D はエンジンが先に描くので、下の画像(泡・ロゴ・ボタン)は、いつもその手前に出る
+	stage_.Initialize(&camera_);
 
 	// 泡
 	bubbles_.Initialize(GameAssets::GetTexture(TextureId::TitleBubble));
@@ -29,7 +35,10 @@ void TitleScene::Initialize() {
 }
 
 void TitleScene::Update() {
-	bubbles_.Update(TimeManager::GetDeltaTime());
+	const float deltaTime = TimeManager::GetDeltaTime();
+
+	stage_.Update(deltaTime);
+	bubbles_.Update(deltaTime);
 
 	// SPACE か Aボタンで、ゲームへ
 	if (Input::IsKeyTrigger(DIK_SPACE) || Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A)) {
@@ -40,11 +49,13 @@ void TitleScene::Update() {
 	ImGui::Begin("Title");
 	ImGui::Text("BUBBLE BUSTER");
 	ImGui::Text("SPACE / A : Start");
+	stage_.DrawImGui();
 	ImGui::End();
 #endif
 }
 
 void TitleScene::Draw() {
+	// 背景(海・空・太陽・船)は、エンジンが自動で描くので、ここには書かない
 	// 先に注文したものが下になる → 泡はロゴとボタンの後ろに出したいので、いちばん先
 	bubbles_.Draw();
 	logo_->Draw();
