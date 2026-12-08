@@ -1,6 +1,7 @@
 #include "ResultScene.h"
 #include"../GameConfig.h"
 #include "../Util/GameAssets.h"
+#include "../Util/GameSound.h"
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -12,6 +13,9 @@ void ResultScene::Initialize() {
 
 	// GamePlayScene が置いていった結果を受け取る
 	result_ = ResultData::lastResult;
+
+	// 結果に合わせた BGM(前のシーンの曲は、PlayBGM が止める)
+	GameSound::PlayBGM(result_ == GameResult::Clear ? SoundId::BgmClear : SoundId::BgmGameOver);
 
 	fade_.Initialize();
 	fade_.StartFadeIn(EndingConfig::kResultFadeInTime);

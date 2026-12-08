@@ -1,4 +1,5 @@
 #pragma once
+#include"PlayerWake.h"
 #include <Engine.h>
 
 // プレイヤー(小舟)。移動・向き・HP・攻撃のタイミングを管理する。
@@ -32,6 +33,9 @@ public:
 	/// </summary>
 	void TakeDamage(int damage);
 
+	//後処理
+	void Finalize();
+
 	// ── 状態を読む ──
 	const Vector3& GetPosition() const { return root_.transform.translation_; }
 	const Vector3& GetForward() const { return forward_; }   // 向いている方向(長さ1)
@@ -57,6 +61,7 @@ private:
 	// 大砲を回す
 	void Aim(float deltaTime,const Vector3& aimPoint);
 
+
 	Object3D root_;    // 親: 位置と向き。モデルなし(エンジンは、モデルのない Object3D を描かない)
 	Object3D model_;   // 子: 船のモデル。傾きだけ
 	Object3D cannon_;  // 孫: 大砲のモデル。大砲だけを回転させる
@@ -73,4 +78,6 @@ private:
 	float bubbleFireTimer_ = 0.0f;           // 次に泡弾を撃てるまでの残り秒
 	float needleCooldownTimer_ = 0.0f;       // 針を撃てるまでの残り秒
 	float invincibleTimer_ = 0.0f;           // 無敵の残り秒
+
+	PlayerWake wakeParticle_;
 };

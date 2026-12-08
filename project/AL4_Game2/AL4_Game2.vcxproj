@@ -76,6 +76,7 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClCompile Include="Enemy\BossState\BossStateSplash.cpp" />
     <ClCompile Include="Enemy\EnemyManager.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Player\PlayerWake.cpp" />
     <ClCompile Include="Projectile\WaterProjectile.cpp" />
     <ClCompile Include="SceneFactory.cpp" />
     <ClCompile Include="Scene\AL4Game2.cpp" />
@@ -99,6 +100,7 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClCompile Include="Util\FollowCamera.cpp" />
     <ClCompile Include="Util\MouseAim.cpp" />
     <ClCompile Include="Util\GameAssets.cpp" />
+    <ClCompile Include="Util\GameSound.cpp" />
     <ClCompile Include="Util\PadAim.cpp" />
     <ClCompile Include="Util\RangeIndicator.cpp" />
   </ItemGroup>
@@ -110,6 +112,7 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClInclude Include="Enemy\BossState\BossStateChase.h" />
     <ClInclude Include="Enemy\BossState\BossStateSplash.h" />
     <ClInclude Include="Enemy\EnemyManager.h" />
+    <ClInclude Include="Player\PlayerWake.h" />
     <ClInclude Include="Projectile\WaterProjectile.h" />
     <ClInclude Include="SceneFactory.h" />
     <ClInclude Include="GameConfig.h" />
@@ -138,6 +141,7 @@ xcopy /E /I /Y /D "$(ProjectDir)Asset" "$(TargetDir)AL4_Game2\Asset\"</Command>
     <ClInclude Include="Util\MouseAim.h" />
     <ClInclude Include="Util\ObjectPool.h" />
     <ClInclude Include="Util\GameAssets.h" />
+    <ClInclude Include="Util\GameSound.h" />
     <ClInclude Include="Util\PadAim.h" />
     <ClInclude Include="Util\RangeIndicator.h" />
   </ItemGroup>

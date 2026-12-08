@@ -6,6 +6,7 @@
 #include "../Util/MouseAim.h"
 #include"../Util/PadAim.h"
 #include "../Util/GameAssets.h"
+#include "../Util/GameSound.h"
 #include "GameResult.h"
 #include <cmath>
 #include <numbers>
@@ -19,6 +20,8 @@
 ===================================================*/
 
 void GamePlayScene::Initialize() {
+	GameSound::PlayBGM(SoundId::BgmGamePlay);
+
 	// ── モデル(起動時に GameAssets が読み込み済み。呼び名で取り出すだけ) ──
 	ObjModel* boatModel = GameAssets::GetModel(ModelId::Boat);
 	ObjModel* cannonModel = GameAssets::GetModel(ModelId::Cannon);
@@ -98,6 +101,7 @@ void GamePlayScene::InitializeCamera() {
 // - エンジンに名前で登録したもの(パーティクルのグループ)だけ、ここで消す
 void GamePlayScene::Finalize() {
 	boss_.Finalize();
+	player_.Finalize();
 }
 
 /*==================================================

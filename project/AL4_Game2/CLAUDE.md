@@ -50,7 +50,9 @@
 
 ## モデル・アセット
 
-- 読み込みは `Util/GameAssets` の1か所にまとめる。`AL4Game2::Start` が最初のシーンを作る前に `LoadAll` を1回呼び、使う側は `GameAssets::GetModel(ModelId::Boat)` のように呼び名で取り出す(パスは書かない)。足すときは、enum と登録表に1行ずつ(書き忘れは `LoadAll` の assert が止める)。音はファイルができたら、同じ形で `SoundId` を足す(`SoundManager::Load` は同じファイルでも毎回読み直すので、ここで1回だけ読む)。
+- 読み込みは `Util/GameAssets` の1か所にまとめる。`AL4Game2::Start` が最初のシーンを作る前に `LoadAll` を1回呼び、使う側は `GameAssets::GetModel(ModelId::Boat)` のように呼び名で取り出す(パスは書かない)。足すときは、enum と登録表に1行ずつ(書き忘れは `LoadAll` の assert が止める)。音も同じ形で `SoundId` に足す(`SoundManager::Load` は同じファイルでも毎回読み直すので、ここで1回だけ読む)。
+- 音を鳴らすのは `Util/GameSound`(`PlayBGM` / `StopBGM` / `PlaySE`)。BGM は1曲だけで、各シーンの `Initialize` が `PlayBGM` で曲を頼む。同じ曲なら何もせず、別の曲なら前の曲を止めてから鳴らす(どの曲が鳴っているかは `GameSound` が覚えているので、シーンは止めなくてよい)。
+- エンジンの `SoundManager` は、同じ音がまだ鳴っている間の `Play` を無視する。そのため、同じ SE を続けて鳴らしても重ならない。
 - モデルは `AL4_Game2/Asset/Model/<名前>/` にある(`GetAssetPath`。作業フォルダからの相対パス)。
   - `name.obj` は三角面化したもので、ゲームが読むのはこちら(エンジンの OBJ ローダーは三角形しか読めず、`mtllib` と `usemtl` が必要)。
   - `name_quad.obj` は、Blender で直すための元データ(前 = -Z、上 = +Y)。

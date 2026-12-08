@@ -43,8 +43,17 @@ enum class TextureId {
 	Count
 };
 
+// 音の呼び名
+enum class SoundId {
+	BgmTitle,      // タイトル
+	BgmGamePlay,   // ゲーム中
+	BgmClear,      // クリア
+	BgmGameOver,   // ゲームオーバー
+	Count
+};
+
 // ゲームのアセットを、起動時にまとめて読み込み、呼び名で取り出す。
-// - 読み込むのはエンジンの Manager(ModelManager / TextureManager)。ここは、返ってきたものを呼び名で並べておくだけ
+// - 読み込むのはエンジンの Manager(ModelManager / TextureManager / SoundManager)。ここは、返ってきたものを呼び名で並べておくだけ
 // - LoadAll は、最初のシーンを作る前に1回だけ呼ぶ(AL4Game2::Start)
 // - 取り出すときは、パスを書かずに、呼び名だけを書く
 namespace GameAssets {
@@ -57,5 +66,8 @@ namespace GameAssets {
 
 	// 読み込み済みの画像のハンドルを取り出す
 	uint32_t GetTexture(TextureId id);
+
+	// 読み込み済みの音のハンドルを取り出す
+	uint32_t GetSound(SoundId id);
 
 } // namespace GameAssets

@@ -1,6 +1,7 @@
 #include "GameAssets.h"
 #include "../GameConfig.h"
 #include <Engine.h>
+#include "Audio/SoundManager.h"
 #include <array>
 #include <cassert>
 
@@ -33,6 +34,11 @@ namespace {
 		Root root;
 		const char* path;
 		bool isSRGB;        // 色の画像は true。法線マップのような「数値の画像」は false
+	};
+	struct SoundEntry {
+		SoundId id;
+		Root root;
+		const char* path;
 	};
 
 	// ── 登録表 ──
@@ -73,15 +79,24 @@ namespace {
 		{ TextureId::CounterDigits,  Root::Game,  "Texture/UI/counter_digits.png",   true },
 	};
 
+	const SoundEntry kSounds[] = {
+		{ SoundId::BgmTitle,    Root::Game, "BGM/BGM_Title.mp3" },
+		{ SoundId::BgmGamePlay, Root::Game, "BGM/BGM_GamePlay.mp3" },
+		{ SoundId::BgmClear,    Root::Game, "BGM/BGM_Clear.mp3" },
+		{ SoundId::BgmGameOver, Root::Game, "BGM/BGM_GameOver.mp3" },
+	};
+
 	// ── 読み込んだものの置き場所 ──
 	// - 呼び名の番号(Boat = 0, Cannon = 1, …)を、そのまま配列の番号に使う
 	// - 配列の大きさ = 呼び名の数(Count の番号 = それより前にある呼び名の数。例: ModelId::Count = 7)
 	constexpr size_t kModelCount = static_cast<size_t>(ModelId::Count);
 	constexpr size_t kTextureCount = static_cast<size_t>(TextureId::Count);
-	constexpr uint32_t kNotLoaded = UINT32_MAX;   // まだ読み込んでいない画像の印
+	constexpr size_t kSoundCount = static_cast<size_t>(SoundId::Count);
+	constexpr uint32_t kNotLoaded = UINT32_MAX;   // まだ読み込んでいない画像・音の印
 
 	std::array<ObjModel*, kModelCount> sModels = {};   // 全部 nullptr から始まる
 	std::array<uint32_t, kTextureCount> sTextures = {};
+	std::array<uint32_t, kSoundCount> sSounds = {};
 	bool sIsLoaded = false;
 
 	// 呼び名 → 配列の番号
@@ -109,6 +124,13 @@ void GameAssets::LoadAll() {
 		sTextures[ToIndex(entry.id)] = static_cast<uint32_t>(Engine::LoadTexture(MakePath(entry.root, entry.path), entry.isSRGB));
 	}
 
+	// 音
+	// - 画像と同じく、先に全部を「まだ」の印にしておく(音のハンドルも 0 から配られる)
+	sSounds.fill(kNotLoaded);
+	for (const SoundEntry& entry : kSounds) {
+		sSounds[ToIndex(entry.id)] = SoundManager::Load(MakePath(entry.root, entry.path));
+	}
+
 	// 書き忘れの確認
 	// - enum に足したのに、登録表に書き忘れた呼び名があれば、ここで止まる
 	for ([[maybe_unused]] ObjModel* model : sModels) {
@@ -116,6 +138,9 @@ void GameAssets::LoadAll() {
 	}
 	for ([[maybe_unused]] uint32_t texture : sTextures) {
 		assert(texture != kNotLoaded && "GameAssets: 登録表に書き忘れた画像がある");
+	}
+	for ([[maybe_unused]] uint32_t sound : sSounds) {
+		assert(sound != kNotLoaded && "GameAssets: 登録表に書き忘れた音がある");
 	}
 
 	sIsLoaded = true;
@@ -129,4 +154,9 @@ ObjModel* GameAssets::GetModel(ModelId id) {
 uint32_t GameAssets::GetTexture(TextureId id) {
 	assert(sIsLoaded && "GameAssets::LoadAll を先に呼ぶ");
 	return sTextures[ToIndex(id)];
+}
+
+uint32_t GameAssets::GetSound(SoundId id) {
+	assert(sIsLoaded && "GameAssets::LoadAll を先に呼ぶ");
+	return sSounds[ToIndex(id)];
 }

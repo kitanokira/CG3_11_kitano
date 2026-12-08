@@ -126,6 +126,9 @@
     <ClCompile Include="Util\PadAim.cpp">
       <Filter>Util</Filter>
     </ClCompile>
+    <ClCompile Include="Util\GameSound.cpp">
+      <Filter>Util</Filter>
+    </ClCompile>
     <ClCompile Include="UI\ScreenFade.cpp">
       <Filter>UI</Filter>
     </ClCompile>
@@ -137,6 +140,9 @@
     </ClCompile>
     <ClCompile Include="Stage\RockWall.cpp">
       <Filter>Stage</Filter>
+    </ClCompile>
+    <ClCompile Include="Player\PlayerWake.cpp">
+      <Filter>Player</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -239,6 +245,9 @@
     <ClInclude Include="Util\PadAim.h">
       <Filter>Util</Filter>
     </ClInclude>
+    <ClInclude Include="Util\GameSound.h">
+      <Filter>Util</Filter>
+    </ClInclude>
     <ClInclude Include="UI\ScreenFade.h">
       <Filter>UI</Filter>
     </ClInclude>
@@ -250,6 +259,9 @@
     </ClInclude>
     <ClInclude Include="UI\GameEndSequence.h">
       <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Player\PlayerWake.h">
+      <Filter>Player</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

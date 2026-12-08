@@ -1,6 +1,7 @@
 #include "TitleScene.h"
 #include "../GameConfig.h"
 #include "../Util/GameAssets.h"
+#include "../Util/GameSound.h"
 #ifdef USE_IMGUI
 #include <imgui/imgui.h>
 #endif
@@ -9,6 +10,8 @@ void TitleScene::Initialize() {
 	camera_.Initialize();
 	camera_.Update();
 	CameraManager::GetInstance()->Register("main", &camera_);
+
+	GameSound::PlayBGM(SoundId::BgmTitle);
 
 	// 泡
 	bubbles_.Initialize(GameAssets::GetTexture(TextureId::TitleBubble));

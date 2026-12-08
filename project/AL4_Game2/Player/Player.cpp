@@ -17,9 +17,32 @@ namespace {
 		}
 		return (std::max)(current - maxDelta, target);
 	}
+
+	void CreateSplashesParticle() {
+		using namespace PlayerConfig::Splashes;
+		ParticleManager* particleManager = ParticleManager::GetInstance();
+		particleManager->CreateParticleGroup(kParticleGroup, GetEngineResourcePath(kTexture), kMaxParticles);
+
+		auto& settings = particleManager->GetSettings(kParticleGroup);
+		settings.spawnRange = kSpawnRange;
+		settings.useRadialVelocity = true;
+		settings.radialSpeedMin = kRadialSpeedMin;
+		settings.radialSpeedMax = kRadialSpeedMax;
+		settings.velocityMin = { 0.0f,kUpSpeedMin,0.0f };// x・z は円形の計算で決まるので使われない
+		settings.velocityMax = { 0.0f, kUpSpeedMax, 0.0f };
+		settings.gravity = { 0.0f, kGravity, 0.0f };
+		settings.lifeTimeMin = kLifeTimeMin;
+		settings.lifeTimeMax = kLifeTimeMax;
+		settings.startSize = kStartSize;
+		settings.endSize = kEndSize;
+		settings.useRandomColor = false;   // 下の色を使う
+		settings.startColor = kStartColor;
+		settings.endColor = kEndColor;
+		settings.blendMode = kBlendModeNormal;
+	}
 }
 
-void Player::Initialize(ObjModel* model,ObjModel* cannon) {
+void Player::Initialize(ObjModel* model, ObjModel* cannon) {
 	root_.transform.translation_ = { 0.0f, 0.0f, 0.0f };
 
 	// 船: root_ の子
@@ -31,6 +54,13 @@ void Player::Initialize(ObjModel* model,ObjModel* cannon) {
 	cannon_.SetParent(&model_);//船モデルの親
 	cannon_.transform.translation_ = PlayerConfig::kCannonOffset;
 	hp_ = PlayerConfig::kMaxHp;
+
+	//パーテぃクルの初期化
+	wakeParticle_.Initialize();
+}
+
+void Player::Finalize() {
+	wakeParticle_.Finalize();
 }
 
 void Player::Update(float deltaTime, const Vector3& aimPoint) {
@@ -40,6 +70,9 @@ void Player::Update(float deltaTime, const Vector3& aimPoint) {
 	Move(deltaTime);
 	UpdateTilt(deltaTime, turnInput);
 	Aim(deltaTime, aimPoint);
+
+	//水しぶきを出す
+	wakeParticle_.Update(deltaTime,GetPosition(),forward_,speed_);
 
 	// タイマーを進める(秒で管理する。フレーム数で数えると、FPSが変わったときに長さが変わってしまう)
 	GameUtil::CountDown(bubbleFireTimer_, deltaTime);
@@ -62,7 +95,7 @@ void Player::UpdateSpeed(float deltaTime) {
 	if (Input::IsKeyDown(DIK_S) || Input::IsKeyDown(DIK_DOWN)) {
 		throttle -= 1.0f;
 	}
-	throttle = std::clamp(throttle,-1.0f,1.0f);
+	throttle = std::clamp(throttle, -1.0f, 1.0f);
 
 	float targetSpeed = 0.0f;           //何も押していない:止まる
 	if (throttle > 0.0f) {
@@ -74,7 +107,7 @@ void Player::UpdateSpeed(float deltaTime) {
 
 	// 目指す速さへ近づく速さ
 	float rate = PlayerConfig::kDeceleration;//惰性で、ゆっくり
-	if (speed_*targetSpeed < 0.0f) {
+	if (speed_ * targetSpeed < 0.0f) {
 		rate = PlayerConfig::kBrakeDeceleration;// 進んでいる向きと逆に入れた: ブレーキ
 	}
 	else if (std::abs(targetSpeed) > std::abs(speed_)) {
@@ -93,7 +126,7 @@ float Player::Turn(float deltaTime) {
 	if (Input::IsKeyDown(DIK_A) || Input::IsKeyDown(DIK_LEFT)) {
 		turnInput -= 1.0f;
 	}
-	turnInput = std::clamp(turnInput,-1.0f,1.0f);
+	turnInput = std::clamp(turnInput, -1.0f, 1.0f);
 
 	yaw_ += turnInput * PlayerConfig::kTurnSpeed * deltaTime;
 	forward_ = GameUtil::YawToDirection(yaw_);
@@ -114,7 +147,7 @@ void Player::Move(float deltaTime) {
 void Player::UpdateTilt(float deltaTime, float turnInput) {
 	// 目指す傾き: 曲がる側へ。速いほど大きく
 	// rotation_.z がプラスだと右側が上がるので、右に曲がるとき(turnInput = +1)は、マイナスにする
-	const float speedRate = std::abs(speed_)/PlayerConfig::kMaxSpeed;
+	const float speedRate = std::abs(speed_) / PlayerConfig::kMaxSpeed;
 	const float targetTilt = -turnInput * PlayerConfig::kMaxTilt * speedRate;
 
 	// 目指す傾きへ、なめらかに近づける(1フレームで、残りの差の一部だけ進む)
@@ -124,7 +157,7 @@ void Player::UpdateTilt(float deltaTime, float turnInput) {
 	model_.transform.rotation_.z = tilt_;
 }
 
-void Player::Aim(float deltaTime,const Vector3& aimPoint) {
+void Player::Aim(float deltaTime, const Vector3& aimPoint) {
 	// 自分から、狙う点への向き(高さは無視する)
 	const Vector3 toAim = GameUtil::Flatten(aimPoint - GetPosition());
 
@@ -147,7 +180,7 @@ void Player::Aim(float deltaTime,const Vector3& aimPoint) {
 	// 親子なので、船首から見た角度をそのまま入れるだけ
 	cannon_.transform.rotation_.y = cannonYaw_;
 
-	aimDirection_ = GameUtil::YawToDirection(yaw_+cannonYaw_);
+	aimDirection_ = GameUtil::YawToDirection(yaw_ + cannonYaw_);
 
 }
 
@@ -157,7 +190,7 @@ bool Player::TryFireBubble(bool canUseMouse) {
 		Input::IsRightTriggerDown();
 
 	// 入力がない、または連射の間隔がまだ過ぎていなければ、撃たない
-	if (!isFireInput || bubbleFireTimer_ > 0.0f) { 
+	if (!isFireInput || bubbleFireTimer_ > 0.0f) {
 		return false;
 	}
 
@@ -166,7 +199,7 @@ bool Player::TryFireBubble(bool canUseMouse) {
 }
 
 bool Player::TryFireNeedle(bool canUseMouse) {
-	const bool isFireInput = (canUseMouse && Input::IsTriggerMouse(kMouseRight) || 
+	const bool isFireInput = (canUseMouse && Input::IsTriggerMouse(kMouseRight) ||
 		Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A));
 
 	// 入力がない、または連射の間隔がまだ過ぎていなければ、撃たない
