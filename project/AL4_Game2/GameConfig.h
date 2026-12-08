@@ -1,5 +1,6 @@
 #pragma once
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <numbers>
 #include"Math/Vector.h"
@@ -73,6 +74,30 @@ namespace BubbleConfig {
 
 	// 爆発の範囲を、泡のまわりに表示する色
 	inline constexpr Vector4 kRangeColor = { 1.0f, 0.9f, 0.3f, 0.15f };
+
+	// 泡が割れたときの水しぶき(パーティクル)
+	// - 割れた泡ごとに1回出す(連鎖すると、割れた泡の数だけ水しぶきが上がる)
+	// - 動き: 上から見て円形に飛び散りながら上へ跳ね、重力で水面へ落ちる
+	// - 見た目: 白 → 水色になりながら、透明になって消える(船の航跡と同じ色合い)
+	namespace Splash {
+		inline constexpr const char* kParticleGroup = "BubbleSplash";   // グループの名前
+		inline constexpr const char* kTexture = "2D/particle.png";      // 粒の画像(エンジンの Resources)
+		inline constexpr uint32_t kMaxParticles = 1024;                 // 同時にいられる粒の数(泡 16 個が一度に割れても足りるように: 16 × 40 = 640 に余裕を足した)
+		inline constexpr uint32_t kCount = 40;                          // 泡1つで出す粒の数
+
+		inline constexpr Vector3 kSpawnRange = { 0.8f, 0.2f, 0.8f };    // 出る位置のずれ(±。泡の大きさくらい)
+		inline constexpr float kRadialSpeedMin = 2.0f;                  // 横へ飛び散る速さ
+		inline constexpr float kRadialSpeedMax = 7.0f;
+		inline constexpr float kUpSpeedMin = 4.0f;                      // 上へ跳ねる速さ
+		inline constexpr float kUpSpeedMax = 10.0f;
+		inline constexpr float kGravity = -22.0f;                       // 重力(毎秒、速さに足す)
+		inline constexpr float kLifeTimeMin = 0.5f;                     // 寿命(秒)
+		inline constexpr float kLifeTimeMax = 0.9f;
+		inline constexpr float kStartSize = 0.9f;                       // 生まれたときの大きさ
+		inline constexpr float kEndSize = 0.3f;                         // 消えるときの大きさ
+		inline constexpr Vector4 kStartColor = { 1.0f, 1.0f, 1.0f, 0.95f };   // 白
+		inline constexpr Vector4 kEndColor = { 0.5f, 0.8f, 1.0f, 0.0f };      // 水色で透明
+	}
 }
 
 // ── 通常敵(魚) ──
@@ -157,6 +182,23 @@ namespace UiConfig {
 	inline constexpr Vector2 kCounterCenter = { 640.0f, 40.0f };
 	inline constexpr float kCounterDigitCellWidth = 56.0f;   //数字の画像の1マスの幅(元の画像のピクセル)
 	inline constexpr float kCounterCharAdvance = 24.0f;      //画面上で、1文字ごとに右へ進む量(マス 28 より少し詰める)
+
+	// 連鎖数の表示(「3連鎖!」。目標数の下に、2連鎖以上のときだけ弾んで出て、少しして消える)
+	// - 数字と「連鎖!」をまとめて、真ん中を kChainCenter にそろえる
+	inline constexpr Vector2 kChainCenter = { 640.0f, 120.0f };
+	inline constexpr int   kChainMinCount = 2;          // この連鎖数から出す(1 = ふつうに1個割っただけなので出さない)
+	inline constexpr float kChainPopTime = 0.25f;       // 0 から弾んで、止まるまでの秒
+	inline constexpr float kChainShowTime = 1.2f;       // 出てから、消えきるまでの秒
+	inline constexpr float kChainFadeTime = 0.3f;       // 最後のこの秒で、だんだん透明になる
+	inline constexpr float kChainScalePerCount = 0.15f; // 1連鎖増えるごとに、大きくする割合(例: 4連鎖 → 1 + 0.15 × 2 = 1.3 倍)
+	inline constexpr int   kChainMaxScaleCount = 6;     // これより多い連鎖は、この連鎖数の大きさで止める(画面からはみ出さないように)
+	// 連鎖数ごとの色(2連鎖, 3連鎖, 4連鎖, 5連鎖以上)。多いほど、派手な色にする
+	inline constexpr Vector4 kChainColors[] = {
+		{ 1.0f, 1.0f, 1.0f, 1.0f },    // 白
+		{ 1.0f, 0.95f, 0.35f, 1.0f },  // 黄
+		{ 1.0f, 0.65f, 0.2f, 1.0f },   // 橙
+		{ 1.0f, 0.35f, 0.45f, 1.0f },  // 赤
+	};
 }
 
 // ── タイトルの泡 ──

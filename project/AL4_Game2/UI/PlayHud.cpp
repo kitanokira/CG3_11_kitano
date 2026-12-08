@@ -49,22 +49,15 @@ void PlayHud::Initialize() {
 	//目標の撃破数
 	//目標数：」は左端の真ん中 (0, 0.5) を基準に置く(位置は LayoutKillCounter で決める)
 	counterLabel_ = CreateUiSprite(TextureId::CounterLabel,UiConfig::kCounterCenter,{0.0f,0.5f});
-	// 数字は5枚作っておき、それぞれ、数字の画像から1マスだけ切り出して使う
-	// 切り出す大きさ = 1マス(56 × 80)、表示サイズ = その kScale 倍(28 × 40)
-	const uint32_t digitsTexture = GameAssets::GetTexture(TextureId::CounterDigits);
+	// 数字は5文字ぶん作っておく(数字の画像から1マスずつ切り出す処理は、DigitText の中)
 	constexpr int kMaxChars = 5;   // 「10/10」
-	for (int i = 0; i < kMaxChars; i++) {
-		auto digit = Sprite::Create(digitsTexture,UiConfig::kCounterCenter,{1.0f,1.0f,1.0f,1.0f},{0.5f,0.5f});
-		const float cellHeight = digit->GetTextureOriginalSize().y;
-		digit->SetTextureSize({ UiConfig::kCounterDigitCellWidth, cellHeight });
-		digit->SetSize({ UiConfig::kCounterDigitCellWidth * UiConfig::kScale, cellHeight * UiConfig::kScale });
-		counterChars_.push_back(std::move(digit));
-	}
+	counterDigits_.Initialize(GameAssets::GetTexture(TextureId::CounterDigits), kMaxChars);
 
-
+	// 連鎖数(「3連鎖!」)
+	chainPopup_.Initialize();
 }
 
-void PlayHud::Update(const Player& player, const Boss& boss,int killCount) {
+void PlayHud::Update(float deltaTime, const Player& player, const Boss& boss,int killCount) {
 	// プレイヤーの HP
 	// - 割合 = 今の HP ÷ 最大 HP(例: 6 ÷ 10 = 0.6)
 	// - どちらも int なので、float にしてから割る(int のまま割ると、小数が切り捨てられて 0 か 1 になる)
@@ -89,6 +82,9 @@ void PlayHud::Update(const Player& player, const Boss& boss,int killCount) {
 		shownKillCount_ = killCount;
 		LayoutKillCounter(killCount);
 	}
+
+	// 連鎖数(出ている間だけ、弾ませて、だんだん消す)
+	chainPopup_.Update(deltaTime);
 }
 
 void PlayHud::LayoutKillCounter(int killCount) {
@@ -98,29 +94,18 @@ void PlayHud::LayoutKillCounter(int killCount) {
 	const int target = BossConfig::kAppearKillCount;
 	const std::string text = std::to_string((std::min)(killCount,target))+"/"+
 		std::to_string(target);
-	//一文字一文字をカウントして数を数える
-	counterCharCount_ = (std::min)(static_cast<int>(text.size()), static_cast<int>(
-		counterChars_.size()));
+	counterDigits_.SetText(text);
 
-	// 全体の幅 = 「目標数：」の幅 + 文字数 × 1文字の幅(例: 112 + 4 × 24 = 208)
+	// 全体の幅 = 「目標数：」の幅 + 数字の幅(例: 112 + 4 × 24 = 208)
 	// - 左端 = 真ん中 - 全体の幅の半分(例: 640 - 104 = 536)
 	const float labelWidth = counterLabel_->GetTextureOriginalSize().x * UiConfig::kScale;
-	const float totalWidth = labelWidth + UiConfig::kCounterCharAdvance * static_cast<float>(counterCharCount_);
+	const float totalWidth = labelWidth + counterDigits_.GetWidth();
 
 	const float left = UiConfig::kCounterCenter.x - totalWidth / 2.0f;
 	counterLabel_->SetPosition({ left, UiConfig::kCounterCenter.y });
 
-	for (int i = 0; i < counterCharCount_; i++) {
-		// 画像の何マス目か('0'〜'9' → 0〜9、'/' → 10)
-		// - '3' - '0' = 3(文字コードは '0' から順に並んでいるので、引き算で数字になる)
-		const char c = text[i];
-		const int cell = (c == '/') ? 10 : (c - '0');
-		Sprite* sprite = counterChars_[i].get();
-		sprite->SetTextureLeftTop({ UiConfig::kCounterDigitCellWidth * static_cast<float>(cell), 0.0f });
-		// 位置: 「目標数：」の右から、1文字ずつ進める(アンカーが真ん中なので、半文字ずらす)
-		sprite->SetPosition({ left + labelWidth + UiConfig::kCounterCharAdvance * (static_cast<float>(i) + 0.5f), UiConfig::kCounterCenter.y });
-	}
-
+	// 数字は「目標数：」のすぐ右から並べる
+	counterDigits_.Layout({ left + labelWidth, UiConfig::kCounterCenter.y });
 }
 
 void PlayHud::Draw() {
@@ -136,13 +121,14 @@ void PlayHud::Draw() {
 	// 目標の撃破数
 	if (isCounterVisible_) {
 		counterLabel_->Draw();
-		for (int i = 0; i < counterCharCount_; i++) {
-			counterChars_[i]->Draw();
-		}
+		counterDigits_.Draw();
 	}
 
 	// 操作説明(ずっと出す)
 	for (auto& sprite : controlGuide_) {
 		sprite->Draw();
 	}
+
+	// 連鎖数(出ていないときは、中で何もしない)
+	chainPopup_.Draw();
 }

@@ -32,7 +32,7 @@ public:
 	void Update(float deltaTime, const Vector3& playerPosition);
 
 	/// <summary>
-	/// ダメージを受ける(HPが0になると、倒されて消える)
+	/// ダメージを受ける(HPが0になると、倒されて消える)。体が一瞬、白く光る
 	/// </summary>
 	void TakeDamage(float damage);
 
@@ -55,6 +55,7 @@ public:
 	// 目標のほうを向く(動かない)
 	void FaceToward(const Vector3& target);
 	// 体の色を変える
+	// - 光っている間は、光り終わってから、この色に戻る
 	void SetColor(const Vector4& color);
 	//の弾を撃ちたい、と頼む
 	void RequestShot(const Vector3& position, const Vector3& direction);
@@ -84,7 +85,12 @@ private:
 	// 予約された状態があれば、切り替える(今の状態の Exit → 次の状態の Enter)
 	void ApplyNextState(const Vector3& playerPosition);
 
+	// 今の体の色を、Material に入れる(光っている間は光る色、それ以外は baseColor_)
+	void ApplyColor();
+
 	Object3D object_;          // 見た目と位置
+	Vector4 baseColor_ = {};   // 光っていないときの色(状態クラスが SetColor で決める。ふだんの色か、攻撃の構えの赤)
+	float hitFlashTimer_ = 0.0f;   // 光っている残りの秒(0 = 光っていない)
 	Vector3 forward_ = { 0.0f, 0.0f, 1.0f };   // 向いている方向(長さ1)
 	float hp_ = 0.0f;
 	bool isActive_ = false;

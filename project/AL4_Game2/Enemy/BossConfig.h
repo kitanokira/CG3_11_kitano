@@ -20,6 +20,10 @@ namespace BossConfig
 	inline constexpr Vector4 kWarningColor = { 1.0f, 0.3f, 0.3f, 1.0f };   // 攻撃の構え〜攻撃中の色(赤)
 	inline constexpr Vector4 kIndicatorColor = { 1.0f, 0.2f, 0.2f, 0.35f };//攻撃が来る範囲を表示する色
 
+	// 爆発が当たったときのフラッシュ(体が一瞬だけ白く光って、「当たった」が分かる)
+	inline constexpr Vector4 kHitFlashColor = { 1.0f, 1.0f, 1.0f, 1.0f };   // 光る色(白。α は 1 のまま = 不透明)
+	inline constexpr float kHitFlashTime = 0.12f;                            // 光っている秒
+
 	// ── 追いかける(BossStateChase) ──
 	namespace Chase {
 		inline constexpr float kSpeed = 2.0f;   // プレイヤーへ近づく速さ

@@ -102,6 +102,7 @@ void GamePlayScene::InitializeCamera() {
 void GamePlayScene::Finalize() {
 	boss_.Finalize();
 	player_.Finalize();
+	bubbleManager_.Finalize();
 }
 
 /*==================================================
@@ -130,7 +131,7 @@ void GamePlayScene::Update() {
 	}
 
 	UpdateCamera();
-	hud_.Update(player_, boss_,killCount_);   // UI のゲージの量を、プレイヤーとボスの今の状態に合わせる
+	hud_.Update(TimeManager::GetDeltaTime(), player_, boss_, killCount_);   // UI のゲージの量を、プレイヤーとボスの今の状態に合わせる
 	water_.Update();   // 水の行列と値を、GPUへ送る(波のアニメーションも、ここで進む)
 
 	// ライト
@@ -406,6 +407,9 @@ void GamePlayScene::PopBubble(Bubble* bubble) {
 
 	// 連鎖数 = 起きた爆発の数(次の爆発では、また1回目から数える)
 	lastChainCount_ = static_cast<int>(blasts.size());
+
+	// 連鎖数を画面に出す(2連鎖より少ないときは、HUD の側で何も出さない)
+	hud_.ShowChain(lastChainCount_);
 }
 
 /*==================================================

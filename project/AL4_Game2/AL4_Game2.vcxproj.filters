@@ -141,6 +141,12 @@
     <ClCompile Include="UI\PopLogo.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="UI\DigitText.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\ChainPopup.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
     <ClCompile Include="Stage\RockWall.cpp">
       <Filter>Stage</Filter>
     </ClCompile>
@@ -267,6 +273,12 @@
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="UI\PopLogo.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\DigitText.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\ChainPopup.h">
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="Stage\RockWall.h">

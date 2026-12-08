@@ -40,6 +40,7 @@ enum class TextureId {
 	TextNeedleShot,  // 「針で割る」
 	CounterLabel,    //目標数:
 	CounterDigits,   //数字の並んだ画像
+	ChainLabel,      // 「連鎖!」の文字(連鎖数の表示)
 	ClearLogo,       // 「ゲームクリア!」のロゴ(リザルト)
 	GameOverLogo,    // 「ゲームオーバー」のロゴ(リザルト)
 	SunsetSky,       // 夕焼けの空(ゲームオーバーの背景。水面の映り込みにも使う)

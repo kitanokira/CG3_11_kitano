@@ -17,13 +17,16 @@ struct Blast
 };
 
 // 泡と、泡の爆発をまとめて管理する。
-// 泡で敵を閉じ込める(Capture)・泡を割って連鎖させる(Pop)・爆発の演出は、ここの仕事。
+// 泡で敵を閉じ込める(Capture)・泡を割って連鎖させる(Pop)・爆発の演出(広がる球と水しぶき)は、ここの仕事。
 class BubbleManager
 {
 public:
-	
-	//最初に1回だけ : 泡と爆発の演出を、まとめて作っておく
+
+	//最初に1回だけ : 泡と爆発の演出を、まとめて作っておく(水しぶきのパーティクルのグループも、ここで作る)
 	void Initialize(ObjModel* bubbleModel,RangeIndicator*indicator);
+
+	// 後片付け(水しぶきのパーティクルのグループを消す。シーンの Finalize で呼ぶ)
+	void Finalize();
 
 	// 毎フレーム: 泡を敵の位置に合わせ、爆発の演出を進める(敵の Update のあとに呼ぶ)
 	void Update(float deltaTime);

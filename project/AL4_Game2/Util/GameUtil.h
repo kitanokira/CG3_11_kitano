@@ -33,6 +33,17 @@ namespace GameUtil {
 		return { Flatten(position), radius };
 	}
 
+	// 弾む動きの大きさ(easeOutBack という、よく使われる式)
+	// - t は進み具合(0 → 1)。0 から始まり、1 を少し超えて(約 1.1 倍)、1 に戻って止まる
+	// - 例: t = 0 → 0、t = 0.6 → 約 1.09、t = 1 → 1
+	// - PopLogo(リザルトのロゴ)と ChainPopup(連鎖数)で使う
+	inline float EaseOutBack(float t) {
+		const float c1 = 1.70158f;   // 行き過ぎる量(大きくすると、大きく行き過ぎる)
+		const float c3 = c1 + 1.0f;
+		const float u = t - 1.0f;
+		return 1.0f + c3 * u * u * u + c1 * u * u;
+	}
+
 	// タイマーを deltaTime ぶん減らす(0より小さくは、ならない)。0になったら「時間切れ」
 	inline void CountDown(float& timer, float deltaTime) {
 		timer -= deltaTime;

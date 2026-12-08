@@ -47,6 +47,8 @@ void Boss::Initialize(ObjModel* model, RangeIndicator* indicator) {
 	// ボスだけの Material を作って、サメらしい青灰色にする(魚のモデル自身の色は、変えない)
 	Material& material = object_.CreateOwnMaterial();
 	material.SetColor({ BossConfig::kBodyColor });
+	baseColor_ = BossConfig::kBodyColor;   // 光り終わったときに戻す色
+	hitFlashTimer_ = 0.0f;
 
 	//1回に撃つ数だけ、先にメモリを確保しておく
 	shotRequests_.reserve(BossConfig::Splash::kShotCount);
@@ -67,6 +69,16 @@ void Boss::Appear(const Vector3& position) {
 }
 
 void Boss::Update(float deltaTime, const Vector3& playerPosition) {
+	// 当たったときのフラッシュ
+	// - 倒された直後も、光り終わって元の色に戻れるように、isActive_ を見る前に進める
+	// - 0 になったフレームで1回だけ、元の色に戻す
+	if (hitFlashTimer_ > 0.0f) {
+		GameUtil::CountDown(hitFlashTimer_, deltaTime);
+		if (hitFlashTimer_ <= 0.0f) {
+			ApplyColor();
+		}
+	}
+
 	if (!isActive_) {
 		return;
 	}
@@ -86,6 +98,11 @@ void Boss::TakeDamage(float damage) {
 	}
 
 	hp_ -= damage;
+
+	// 体を白く光らせる(連鎖で何回も当たったときは、最後に当たったときから数え直す)
+	hitFlashTimer_ = BossConfig::kHitFlashTime;
+	ApplyColor();
+
 	if (hp_ > 0.0f) {
 		return; // まだ生きている
 	}
@@ -158,7 +175,14 @@ void Boss::FaceToward(const Vector3& target) {
 }
 
 void Boss::SetColor(const Vector4& color) {
-	object_.GetMaterial()->SetColor(color);
+	// 色を覚えておく(光っている間に頼まれても、光り終わったら、この色に戻る)
+	baseColor_ = color;
+	ApplyColor();
+}
+
+void Boss::ApplyColor() {
+	const bool isFlashing = hitFlashTimer_ > 0.0f;
+	object_.GetMaterial()->SetColor(isFlashing ? BossConfig::kHitFlashColor : baseColor_);
 }
 
 void Boss::RequestShot(const Vector3& position, const Vector3& direction) {

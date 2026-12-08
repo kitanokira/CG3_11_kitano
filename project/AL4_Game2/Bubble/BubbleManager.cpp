@@ -18,6 +18,32 @@ namespace {
 		const float damage = GetChainMultiplier(chainCount) * BubbleConfig::kExplosionDamage;
 		return{ center,BubbleConfig::kExplosionRadius ,damage };
 	}
+
+	// 泡が割れたときの水しぶきの、パーティクルのグループを作って、粒の見た目を決める
+	// - 値は GameConfig.h の BubbleConfig::Splash
+	// - Normal = ふつうに重ねる(Add だと白く光りすぎて、水らしく見えないため)
+	void CreateSplashParticle() {
+		using namespace BubbleConfig::Splash;
+		ParticleManager* particleManager = ParticleManager::GetInstance();
+		particleManager->CreateParticleGroup(kParticleGroup, GetEngineResourcePath(kTexture), kMaxParticles);
+
+		auto& settings = particleManager->GetSettings(kParticleGroup);
+		settings.spawnRange = kSpawnRange;
+		settings.useRadialVelocity = true;   // 横の速さは、上から見て円形に散らばる向きで決める
+		settings.radialSpeedMin = kRadialSpeedMin;
+		settings.radialSpeedMax = kRadialSpeedMax;
+		settings.velocityMin = { 0.0f, kUpSpeedMin, 0.0f };   // x・z は円形の計算で決まるので使われない
+		settings.velocityMax = { 0.0f, kUpSpeedMax, 0.0f };
+		settings.gravity = { 0.0f, kGravity, 0.0f };
+		settings.lifeTimeMin = kLifeTimeMin;
+		settings.lifeTimeMax = kLifeTimeMax;
+		settings.startSize = kStartSize;
+		settings.endSize = kEndSize;
+		settings.useRandomColor = false;   // 下の色を使う
+		settings.startColor = kStartColor;
+		settings.endColor = kEndColor;
+		settings.blendMode = kBlendModeNormal;
+	}
 }
 
 void BubbleManager::Initialize(ObjModel* bubbleModel, RangeIndicator* indicator){
@@ -27,6 +53,13 @@ void BubbleManager::Initialize(ObjModel* bubbleModel, RangeIndicator* indicator)
 	explosions_.Create(EffectConfig::kExplosionPoolSize, bubbleModel);
 
 	indicator_ = indicator;
+
+	CreateSplashParticle();
+}
+
+void BubbleManager::Finalize() {
+	// 名前で登録したグループは、消さないと、次にシーンを作ったときに名前がぶつかる
+	ParticleManager::GetInstance()->RemoveParticleGroup(BubbleConfig::Splash::kParticleGroup);
 }
 
 void BubbleManager::Update(float deltaTime) {
@@ -71,6 +104,8 @@ std::vector<Blast> BubbleManager::Pop(Bubble* firstBubble) {
 		if (Explosion* explosion = explosions_.FindInactive()) {
 			explosion->Start(center, BubbleConfig::kExplosionRadius);
 		}
+		// 水しぶき(割れた泡の位置から、上へ跳ねる。粒の上限を超えた分は、エンジンが出さない)
+		ParticleManager::GetInstance()->Emit(BubbleConfig::Splash::kParticleGroup, center, BubbleConfig::Splash::kCount);
 
 		//爆発の範囲にある。、ほかの泡を巻き込む(連鎖)
 		const Collision::Sphere explosionArea = GameUtil::MakeCollider(center, BubbleConfig::kExplosionRadius);

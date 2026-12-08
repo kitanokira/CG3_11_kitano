@@ -1,5 +1,6 @@
 #include "PopLogo.h"
 #include "../GameConfig.h"
+#include "../Util/GameUtil.h"
 #include <algorithm>
 
 void PopLogo::Initialize(uint32_t texture, const Vector2& position, float delay, float popTime) {
@@ -26,13 +27,8 @@ void PopLogo::Update(float deltaTime) {
 	// - 例: 待つ 0.5秒・弾む 0.5秒で、経過 0.75秒 → (0.75 - 0.5) ÷ 0.5 = 0.5
 	const float t = std::clamp((timer_ - delay_) / popTime_, 0.0f, 1.0f);
 
-	// 弾む大きさ(easeOutBack という、よく使われる式)
-	// - 0 から始まり、1 を少し超えて(約 1.1 倍)、1 に戻って止まる
-	//   例: t = 0 → 0、t = 0.6 → 約 1.09、t = 1 → 1
-	const float c1 = 1.70158f;   // 行き過ぎる量(大きくすると、大きく行き過ぎる)
-	const float c3 = c1 + 1.0f;
-	const float u = t - 1.0f;
-	const float scale = 1.0f + c3 * u * u * u + c1 * u * u;
+	// 弾む大きさ(0 から始まり、1 を少し超えて、1 に戻って止まる。式は GameUtil にある)
+	const float scale = GameUtil::EaseOutBack(t);
 
 	// 画面での大きさ = 止まったときの大きさ × 弾む大きさ
 	sprite_->SetSize({ size_.x * scale, size_.y * scale });

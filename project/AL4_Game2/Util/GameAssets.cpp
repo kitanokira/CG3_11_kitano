@@ -77,6 +77,7 @@ namespace {
 		{ TextureId::TextNeedleShot, Root::Game,  "Texture/UI/text_needle_shot.png", true },
 		{ TextureId::CounterLabel,  Root::Game,    "Texture/UI/counter_label.png",   true },
 		{ TextureId::CounterDigits,  Root::Game,  "Texture/UI/counter_digits.png",   true },
+		{ TextureId::ChainLabel,     Root::Game,  "Texture/UI/chain_label.png",      true },
 		{ TextureId::ClearLogo,      Root::Game,  "Texture/UI/clear_logo.png",       true },
 		{ TextureId::GameOverLogo,   Root::Game,  "Texture/UI/gameover_logo.png",    true },
 		{ TextureId::SunsetSky,      Root::Game,  "Texture/sunset.png",              true },
