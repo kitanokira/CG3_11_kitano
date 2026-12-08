@@ -1,7 +1,9 @@
 #include"BubbleManager.h"
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
+#include "../Util/GameSound.h"
 #include"../Util/RangeIndicator.h"
+#include <algorithm>
 #include <iterator>
 
 namespace {
@@ -54,6 +56,9 @@ void BubbleManager::Initialize(ObjModel* bubbleModel, RangeIndicator* indicator)
 
 	indicator_ = indicator;
 
+	// 演出の予定は、泡の数より多くはならない(1つの泡が割れるのは1回だけ)。先に場所を取っておく
+	pendingEffects_.reserve(EnemyConfig::kPoolSize);
+
 	CreateSplashParticle();
 }
 
@@ -70,6 +75,16 @@ void BubbleManager::Update(float deltaTime) {
 			indicator_->DrawCircle(bubble->GetPosition(), BubbleConfig::kExplosionRadius, BubbleConfig::kRangeColor);
 		}
 	}
+	// 遅らせていた連鎖の演出を、時間が来たものから出す
+	// - 出したものは、残り時間を 0 以下のままにしておき、下の erase_if でまとめて消す
+	for (PendingEffect& effect : pendingEffects_) {
+		effect.delay -= deltaTime;
+		if (effect.delay <= 0.0f) {
+			PlayBlastEffect(effect.center, effect.order);
+		}
+	}
+	std::erase_if(pendingEffects_, [](const PendingEffect& effect) { return effect.delay <= 0.0f; });
+
 	for (const auto&explosion:explosions_) {
 		explosion->Update(deltaTime);
 	}
@@ -79,6 +94,7 @@ void BubbleManager::Capture(Enemy* enemy) {
 	//空いてる泡を一つ取り出して敵を閉じ込める。
 	if (Bubble*bubble=bubbles_.FindInactive()) {
 		bubble->Capture(enemy);
+		GameSound::PlaySE(SoundId::SeCatch);
 	}
 }
 
@@ -100,12 +116,16 @@ std::vector<Blast> BubbleManager::Pop(Bubble* firstBubble) {
 		// コピーで受け取る(下の push_back で、vector の中身が引っ越すことがあるので、参照では持たない)
 		const Vector3 center = blasts[i].center;
 
-		// 爆発の演出(空きがなければ、演出だけ省く)
-		if (Explosion* explosion = explosions_.FindInactive()) {
-			explosion->Start(center, BubbleConfig::kExplosionRadius);
+		// 演出
+		// - 1つ目(針が当たった泡)は、すぐに出す
+		// - 2つ目からは、起きた順に kInterval 秒ずつ遅らせる予定にして、Update で出す
+		// - 例: 間隔 0.1 なら、2つ目は 0.1 秒後、3つ目は 0.2 秒後(「パン、パン、パァン」と続いて聞こえる)
+		if (i == 0) {
+			PlayBlastEffect(center, i);
+		} else {
+			const float delay = BubbleConfig::ChainEffect::kInterval * static_cast<float>(i);
+			pendingEffects_.push_back({ center, delay, i });
 		}
-		// 水しぶき(割れた泡の位置から、上へ跳ねる。粒の上限を超えた分は、エンジンが出さない)
-		ParticleManager::GetInstance()->Emit(BubbleConfig::Splash::kParticleGroup, center, BubbleConfig::Splash::kCount);
 
 		//爆発の範囲にある。、ほかの泡を巻き込む(連鎖)
 		const Collision::Sphere explosionArea = GameUtil::MakeCollider(center, BubbleConfig::kExplosionRadius);
@@ -119,6 +139,22 @@ std::vector<Blast> BubbleManager::Pop(Bubble* firstBubble) {
 	}
 
 	return blasts;
+}
+
+void BubbleManager::PlayBlastEffect(const Vector3& center, size_t order) {
+	// 広がる球(空きがなければ、球だけ省く)
+	if (Explosion* explosion = explosions_.FindInactive()) {
+		explosion->Start(center, BubbleConfig::kExplosionRadius);
+	}
+	// 水しぶき(割れた泡の位置から、上へ跳ねる。粒の上限を超えた分は、エンジンが出さない)
+	ParticleManager::GetInstance()->Emit(BubbleConfig::Splash::kParticleGroup, center, BubbleConfig::Splash::kCount);
+
+	// 割れた音。連鎖が進むほど高くする
+	// - 高さ = 1 + 番号 × 上げ幅(上限まで)
+	// - 例: 上げ幅 0.08 なら、1つ目 1.0、2つ目 1.08、3つ目 1.16 倍
+	using namespace BubbleConfig::ChainEffect;
+	const float pitch = (std::min)(1.0f + kPitchStep * static_cast<float>(order), kMaxPitch);
+	GameSound::PlaySE(SoundId::SeBubblePop, 1.0f, pitch);
 }
 
 void BubbleManager::RemoveEmptyBubbles() {

@@ -29,9 +29,10 @@ public:
 	bool TryFireNeedle(bool canUseMouse);
 
 	/// <summary>
-	/// ダメージを受ける(無敵の間は、何も起きない)
+	/// ダメージを受ける(無敵の間と、倒れたあとは、何も起きない)
 	/// </summary>
-	void TakeDamage(int damage);
+	/// <returns>本当に HP が減ったら true(無敵の間に当たったときは false)</returns>
+	bool TakeDamage(int damage);
 
 	//後処理
 	void Finalize();

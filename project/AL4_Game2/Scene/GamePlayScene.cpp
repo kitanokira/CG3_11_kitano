@@ -217,6 +217,7 @@ void GamePlayScene::UpdateShooting() {
 	if (player_.TryFireBubble(canUseMouse)) {
 		if (BubbleProjectile* shot = bubbleProjectiles_.FindInactive()) {
 			shot->Fire(player_.GetMuzzlePosition(), player_.GetAimDirection());
+			GameSound::PlaySE(SoundId::SeBubbleShot);
 		}
 	}
 
@@ -224,6 +225,7 @@ void GamePlayScene::UpdateShooting() {
 	if (player_.TryFireNeedle(canUseMouse)) {
 		if (NeedleProjectile* needle = needleProjectiles_.FindInactive()) {
 			needle->Fire(player_.GetMuzzlePosition(), player_.GetAimDirection());
+			GameSound::PlaySE(SoundId::SeNeedle);
 		}
 	}
 }
@@ -281,6 +283,7 @@ void GamePlayScene::UpdatePhase() {
 	if (player_.IsDead()) {
 		phase_ = Phase::GameOver;
 		ResultData::lastResult = GameResult::GameOver;
+		boss_.StopActing();   // 演出中も UpdateObjects は動くので、ボスの攻撃(と音)をここで止める
 		endSequence_.Start(GameResult::GameOver, player_.GetPosition(), player_.GetPosition());
 	}
 }
@@ -315,6 +318,7 @@ void GamePlayScene::CheckCollisions() {
 		// ボスは捕獲できない。当たった泡弾は、消えるだけ
 		if (boss_.IsActive() && IsCollision(shot->GetCollider(), boss_.GetCollider())) {
 			shot->Deactivate();
+			GameSound::PlaySE(SoundId::SeBossHitBubble);   // はじかれた音(効かないことを、音で知らせる)
 			continue;
 		}
 

@@ -27,6 +27,7 @@
 
 - Stateパターン(`Enemy/BossState/`)。1つの攻撃 = 1つの状態クラスで、攻撃の中の段階(構え → 攻撃 → 隙)は、クラスの中の `Phase` で進める。
 - 体の色: 状態クラスの `Boss::SetColor` は「光っていないときの色」を覚えるだけで、`TakeDamage` のフラッシュ(`kHitFlashTime` 秒だけ `kHitFlashColor`)が終わると、その色に戻る。Material の色を直接変えると、フラッシュとぶつかる。
+- 終わりの演出中も `UpdateObjects` は動く。ゲームオーバーでは、シーンが `Boss::StopActing` を呼び、状態を捨ててその場で止める(攻撃と、構え・突進の音が続かないように)。
 - `Boss::ChangeState` は予約だけで、切り替えは次の `Boss::Update` の最初に行う(`SceneManager::ChangeScene` と同じ考え方)。
 - 攻撃の順番: `BossStateChase` は「次に使う攻撃」を受け取って作られ、攻撃を終えた状態が、次の攻撃を決めて渡す(今は、突進と水しぶきを交互に使う)。噛みつきは TODO(`BossStateChase.cpp`)。
 - 水しぶきの水の弾は、プレイヤーの弾と同じく、シーンのプールにある。状態は `Boss::RequestShot` で頼むだけで、`GamePlayScene::SpawnBossShots` が、ボスの Update のすぐあとに撃って、頼みごとを空にする。
@@ -56,7 +57,9 @@
 
 - 読み込みは `Util/GameAssets` の1か所にまとめる。`AL4Game2::Start` が最初のシーンを作る前に `LoadAll` を1回呼び、使う側は `GameAssets::GetModel(ModelId::Boat)` のように呼び名で取り出す(パスは書かない)。足すときは、enum と登録表に1行ずつ(書き忘れは `LoadAll` の assert が止める)。音も同じ形で `SoundId` に足す(`SoundManager::Load` は同じファイルでも毎回読み直すので、ここで1回だけ読む)。
 - 音を鳴らすのは `Util/GameSound`(`PlayBGM` / `StopBGM` / `PlaySE`)。BGM は1曲だけで、各シーンの `Initialize` が `PlayBGM` で曲を頼む。同じ曲なら何もせず、別の曲なら前の曲を止めてから鳴らす(どの曲が鳴っているかは `GameSound` が覚えているので、シーンは止めなくてよい)。
-- エンジンの `SoundManager` は、同じ音がまだ鳴っている間の `Play` を無視する。そのため、同じ SE を続けて鳴らしても重ならない。
+- エンジンの `SoundManager` は、同じ音がまだ鳴っている間の `Play` を無視する。そのため、同じ SE を続けて鳴らしても重ならない。重ねたい音は、登録表の `copies` で何個か読み込むと、`GameSound::PlaySE` が順番に使う(今は泡が割れる音だけ 8 個)。
+- SE は、その出来事を知っているクラスが鳴らす(被弾 = `Player::TakeDamage`、構え・突進 = `BossStateCharge` など)。シーンが鳴らすのは、弾を撃ったとき・泡弾がボスにはじかれたときのように、シーンで決まる出来事だけ。針の準備完了の音は、専用の音がないので、仮に決定の音を別に読み込んでいる。
+- 連鎖は、計算とダメージを1フレームで済ませ、演出(爆発の球・水しぶき・割れる音)だけを `BubbleManager` が `BubbleConfig::ChainEffect::kInterval` 秒ずつ遅らせて出す(音は少しずつ高くなる)。泡と中の魚は、針が当たったフレームに全部消える。
 - モデルは `AL4_Game2/Asset/Model/<名前>/` にある(`GetAssetPath`。作業フォルダからの相対パス)。
   - `name.obj` は三角面化したもので、ゲームが読むのはこちら(エンジンの OBJ ローダーは三角形しか読めず、`mtllib` と `usemtl` が必要)。
   - `name_quad.obj` は、Blender で直すための元データ(前 = -Z、上 = +Y)。

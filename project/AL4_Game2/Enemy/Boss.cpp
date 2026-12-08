@@ -3,6 +3,7 @@
 #include "BossState/BossStateChase.h"
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
+#include "../Util/GameSound.h"
 #include "../Util/RangeIndicator.h"
 
 namespace {
@@ -64,6 +65,8 @@ void Boss::Appear(const Vector3& position) {
 	isDefeated_ = false;
 	object_.isVisible = true;
 
+	GameSound::PlaySE(SoundId::SeBossAppearance);
+
 	// 最初の状態は「追いかける」(次の Update の最初に始まる)
 	ChangeState(std::make_unique<BossStateChase>());
 }
@@ -103,6 +106,9 @@ void Boss::TakeDamage(float damage) {
 	hitFlashTimer_ = BossConfig::kHitFlashTime;
 	ApplyColor();
 
+	// 当たった音(連鎖で同じフレームに何回も当たっても、エンジンが重ねないので、1回分だけ鳴る)
+	GameSound::PlaySE(SoundId::SeBossHit);
+
 	if (hp_ > 0.0f) {
 		return; // まだ生きている
 	}
@@ -117,7 +123,25 @@ void Boss::Explode() {
 	object_.isVisible = false;//体を消す
 	ParticleManager::GetInstance()->Emit(BossConfig::Explosion::kParticleGroup,
 		GetPosition(), BossConfig::Explosion::kParticleCount);
+	GameSound::PlaySE(SoundId::SeBubblePop, 1.0f, BossConfig::Explosion::kSoundPitch);
 
+}
+
+void Boss::StopActing() {
+	// 状態を捨てる(state_ が空なら、Update は何もしないので、その場で止まる)
+	if (state_) {
+		state_->Exit(*this);
+	}
+	state_.reset();
+	nextState_.reset();
+
+	// 構えの赤を、ふだんの色に戻す。まだ撃っていない弾の頼みごとも消す
+	SetColor(BossConfig::kBodyColor);
+	shotRequests_.clear();
+
+	// 鳴っている途中の、長い音を止める(構え 約1秒・突進 約2秒)
+	GameSound::StopSE(SoundId::SeBossCharge);
+	GameSound::StopSE(SoundId::SeBossRush);
 }
 
 void Boss::Finalize() {

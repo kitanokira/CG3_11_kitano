@@ -62,6 +62,9 @@ namespace BossConfig
 		inline constexpr const char* kTexture = "2D/circle.png";        // 粒の画像(エンジンの Resources)
 		inline constexpr uint32_t kMaxParticles = 512;                  // 同時にいられる粒の数
 		inline constexpr uint32_t kParticleCount = 200;                 // 1回の爆発で出す粒の数
+		// 爆発の音(専用の音がないので、泡が割れる音を、低く・ゆっくり鳴らして、重い音にする)
+		// - 0.5 = 1オクターブ低く、長さは2倍(約 0.57 秒 → 約 1.1 秒)
+		inline constexpr float kSoundPitch = 0.5f;
 
 		inline constexpr Vector3 kSpawnRange = { 3.0f, 1.0f, 3.0f };    // 出る位置のずれ(±。ボスの体くらい)
 		inline constexpr float kRadialSpeedMin = 6.0f;                  // 横へ飛び散る速さ(m/s)

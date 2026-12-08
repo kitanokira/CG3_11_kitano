@@ -4,6 +4,7 @@
 #include "Audio/SoundManager.h"
 #include <array>
 #include <cassert>
+#include <vector>
 
 namespace {
 	// ファイルを、どのフォルダから探すか
@@ -39,6 +40,10 @@ namespace {
 		SoundId id;
 		Root root;
 		const char* path;
+		// 同じ音を、いくつ読み込むか(書かなければ 1)
+		// - エンジンは、1つの音が鳴っている間、同じ音を重ねて鳴らせない
+		// - 何個か読み込んでおき、GameSound が順番に使うと、その数まで重ねて鳴らせる
+		uint32_t copies = 1;
 	};
 
 	// ── 登録表 ──
@@ -88,6 +93,23 @@ namespace {
 		{ SoundId::BgmGamePlay, Root::Game, "BGM/BGM_GamePlay.mp3" },
 		{ SoundId::BgmClear,    Root::Game, "BGM/BGM_Clear.mp3" },
 		{ SoundId::BgmGameOver, Root::Game, "BGM/BGM_GameOver.mp3" },
+
+		{ SoundId::SeDecision,         Root::Game, "SE/SE_Decision.mp3" },
+		{ SoundId::SeBubbleShot,       Root::Game, "SE/SE_BubbleShot.mp3" },
+		{ SoundId::SeNeedle,           Root::Game, "SE/SE_Needle.mp3" },
+		// 針の準備完了は、専用の音がまだないので、仮に決定の音を使う
+		// - ここで別に読むので、決定の音とは別々に鳴る(SoundManager::Load は、同じファイルでも毎回読み直す)
+		{ SoundId::SeNeedleReady,      Root::Game, "SE/SE_Decision.mp3" },
+		{ SoundId::SeCatch,            Root::Game, "SE/SE_Catch.mp3" },
+		// 泡が割れる音は、連鎖で 0.1 秒ごとに鳴らす。音の長さは約 0.57 秒なので、6 個より多く重なることはない(余裕を見て 8 個)
+		{ SoundId::SeBubblePop,        Root::Game, "SE/SE_BubblePop.mp3", 8 },
+		{ SoundId::SePlayerTakeDamage, Root::Game, "SE/SE_PlayerTakeDamage.mp3" },
+		{ SoundId::SeBossAppearance,   Root::Game, "SE/SE_BossAppearance.mp3" },
+		{ SoundId::SeBossHit,          Root::Game, "SE/SE_BossHit.mp3" },
+		{ SoundId::SeBossHitBubble,    Root::Game, "SE/SE_BossHitBubble.mp3" },
+		{ SoundId::SeBossCharge,       Root::Game, "SE/SE_Charge.mp3" },
+		{ SoundId::SeBossRush,         Root::Game, "SE/SE_BossRush.mp3" },
+		{ SoundId::SeBossBullet,       Root::Game, "SE/SE_BossBullet.mp3" },
 	};
 
 	// ── 読み込んだものの置き場所 ──
@@ -96,11 +118,12 @@ namespace {
 	constexpr size_t kModelCount = static_cast<size_t>(ModelId::Count);
 	constexpr size_t kTextureCount = static_cast<size_t>(TextureId::Count);
 	constexpr size_t kSoundCount = static_cast<size_t>(SoundId::Count);
-	constexpr uint32_t kNotLoaded = UINT32_MAX;   // まだ読み込んでいない画像・音の印
+	constexpr uint32_t kNotLoaded = UINT32_MAX;   // まだ読み込んでいない画像の印
 
 	std::array<ObjModel*, kModelCount> sModels = {};   // 全部 nullptr から始まる
 	std::array<uint32_t, kTextureCount> sTextures = {};
-	std::array<uint32_t, kSoundCount> sSounds = {};
+	// 音は、1つの呼び名に、読み込んだ数(copies)だけハンドルを持つ。空 = まだ読み込んでいない
+	std::array<std::vector<uint32_t>, kSoundCount> sSounds = {};
 	bool sIsLoaded = false;
 
 	// 呼び名 → 配列の番号
@@ -129,10 +152,12 @@ void GameAssets::LoadAll() {
 	}
 
 	// 音
-	// - 画像と同じく、先に全部を「まだ」の印にしておく(音のハンドルも 0 から配られる)
-	sSounds.fill(kNotLoaded);
+	// - SoundManager::Load は、同じファイルでも毎回読み直して、別のハンドルを返す。それを copies 回くり返す
 	for (const SoundEntry& entry : kSounds) {
-		sSounds[ToIndex(entry.id)] = SoundManager::Load(MakePath(entry.root, entry.path));
+		std::vector<uint32_t>& handles = sSounds[ToIndex(entry.id)];
+		for (uint32_t i = 0; i < entry.copies; ++i) {
+			handles.push_back(SoundManager::Load(MakePath(entry.root, entry.path)));
+		}
 	}
 
 	// 書き忘れの確認
@@ -143,8 +168,8 @@ void GameAssets::LoadAll() {
 	for ([[maybe_unused]] uint32_t texture : sTextures) {
 		assert(texture != kNotLoaded && "GameAssets: 登録表に書き忘れた画像がある");
 	}
-	for ([[maybe_unused]] uint32_t sound : sSounds) {
-		assert(sound != kNotLoaded && "GameAssets: 登録表に書き忘れた音がある");
+	for ([[maybe_unused]] const std::vector<uint32_t>& handles : sSounds) {
+		assert(!handles.empty() && "GameAssets: 登録表に書き忘れた音がある(または copies が 0)");
 	}
 
 	sIsLoaded = true;
@@ -160,7 +185,14 @@ uint32_t GameAssets::GetTexture(TextureId id) {
 	return sTextures[ToIndex(id)];
 }
 
-uint32_t GameAssets::GetSound(SoundId id) {
+uint32_t GameAssets::GetSound(SoundId id, uint32_t copyIndex) {
 	assert(sIsLoaded && "GameAssets::LoadAll を先に呼ぶ");
-	return sSounds[ToIndex(id)];
+	const std::vector<uint32_t>& handles = sSounds[ToIndex(id)];
+	assert(copyIndex < handles.size() && "GameAssets: 読み込んだ数より大きい番号");
+	return handles[copyIndex];
+}
+
+uint32_t GameAssets::GetSoundCopyCount(SoundId id) {
+	assert(sIsLoaded && "GameAssets::LoadAll を先に呼ぶ");
+	return static_cast<uint32_t>(sSounds[ToIndex(id)].size());
 }

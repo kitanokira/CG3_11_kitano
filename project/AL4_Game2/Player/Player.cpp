@@ -2,6 +2,7 @@
 #include "PlayerConfig.h"
 #include "../GameConfig.h"
 #include "../Util/GameUtil.h"
+#include "../Util/GameSound.h"
 #include <algorithm>
 #include<cmath>
 #include <numbers>
@@ -76,8 +77,16 @@ void Player::Update(float deltaTime, const Vector3& aimPoint) {
 
 	// タイマーを進める(秒で管理する。フレーム数で数えると、FPSが変わったときに長さが変わってしまう)
 	GameUtil::CountDown(bubbleFireTimer_, deltaTime);
-	GameUtil::CountDown(needleCooldownTimer_, deltaTime);
 	GameUtil::CountDown(invincibleTimer_, deltaTime);
+
+	// 針のクールタイム
+	// - 進める前は残りがあり、進めたら 0 になった = このフレームで、また撃てるようになった
+	// - 音で知らせると、ゲージを見なくても、針がまた使えると分かる
+	const bool wasNeedleCooling = needleCooldownTimer_ > 0.0f;
+	GameUtil::CountDown(needleCooldownTimer_, deltaTime);
+	if (wasNeedleCooling && needleCooldownTimer_ <= 0.0f) {
+		GameSound::PlaySE(SoundId::SeNeedleReady);
+	}
 
 	// 無敵の間は、点滅させる(残り時間 × 回数 を整数にして、偶数のときだけ表示する)
 	const bool isBlinkHidden = (static_cast<int>(invincibleTimer_ * PlayerConfig::kBlinkPerSecond) % 2) == 1;
@@ -211,10 +220,11 @@ bool Player::TryFireNeedle(bool canUseMouse) {
 	return true;
 }
 
-void Player::TakeDamage(int damage) {
+bool Player::TakeDamage(int damage) {
 	// 無敵の間と、もう倒れているときは、何もしない
+	// - 敵に触れている間は、毎フレーム呼ばれる。ここで止めるので、被弾の音も、HPが減ったときだけ鳴る
 	if (invincibleTimer_ > 0.0f || IsDead()) {
-		return;
+		return false;
 	}
 
 	hp_ -= damage;
@@ -222,6 +232,9 @@ void Player::TakeDamage(int damage) {
 		hp_ = 0;
 	}
 	invincibleTimer_ = PlayerConfig::kInvincibleTime; // しばらく無敵(触れ続けて、一気にHPが減らないように)
+
+	GameSound::PlaySE(SoundId::SePlayerTakeDamage);
+	return true;
 }
 
 Vector3 Player::GetMuzzlePosition() const {

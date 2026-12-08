@@ -3,6 +3,7 @@
 #include "../Boss.h"
 #include "../BossConfig.h"
 #include "../../Util/GameUtil.h"
+#include "../../Util/GameSound.h"
 
 namespace {
 	void ShowDashPath(Boss& boss) {
@@ -26,6 +27,9 @@ void BossStateCharge::Enter(Boss& boss,const Vector3& playerPosition) {
 
 	//赤くなり攻撃が来ることを知らせる
 	boss.SetColor(BossConfig::kWarningColor);
+
+	// 構えの音(音は約1秒、構えは kWindupTime 秒。余った分は、突進の始まりに少し重なる)
+	GameSound::PlaySE(SoundId::SeBossCharge);
 }
 
 void BossStateCharge::Update(Boss& boss,float deltaTime, [[maybe_unused]] const Vector3& playerPosition) {
@@ -38,6 +42,8 @@ void BossStateCharge::Update(Boss& boss,float deltaTime, [[maybe_unused]] const 
 		// ① 構え: 動かずに待つ(向きと色は、Enter で決めてある)
 		if (timer_ <= 0.0f) {
 			StartPhase(Phase::Dash, BossConfig::Charge::kDashTime);
+			// 突進の音(音は約2秒、突進は kDashTime 秒。余った分は、隙の間も鳴る)
+			GameSound::PlaySE(SoundId::SeBossRush);
 		}
 		break;
 	case Phase::Dash:

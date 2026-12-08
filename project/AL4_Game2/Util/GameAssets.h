@@ -53,6 +53,21 @@ enum class SoundId {
 	BgmGamePlay,   // ゲーム中
 	BgmClear,      // クリア
 	BgmGameOver,   // ゲームオーバー
+
+	// 効果音(SE)
+	SeDecision,          // 決定(タイトル・リザルトでボタンを押したとき)
+	SeBubbleShot,        // 泡弾を撃った
+	SeNeedle,            // 針を撃った
+	SeNeedleReady,       // 針のクールタイムが終わって、また撃てるようになった
+	SeCatch,             // 泡弾が魚を閉じ込めた
+	SeBubblePop,         // 泡が割れた(爆発)
+	SePlayerTakeDamage,  // プレイヤーがダメージを受けた
+	SeBossAppearance,    // ボスが出てきた
+	SeBossHit,           // 爆発がボスに当たった
+	SeBossHitBubble,     // 泡弾がボスに当たって、はじかれた(ボスは閉じ込められない)
+	SeBossCharge,        // ボスの突進の構え
+	SeBossRush,          // ボスの突進
+	SeBossBullet,        // ボスが水の弾を撃った
 	Count
 };
 
@@ -72,6 +87,10 @@ namespace GameAssets {
 	uint32_t GetTexture(TextureId id);
 
 	// 読み込み済みの音のハンドルを取り出す
-	uint32_t GetSound(SoundId id);
+	// - copyIndex: 同じ音を何個か読み込んだとき(登録表の copies)の、何個目か。ふつうは書かない(0 = 1個目)
+	uint32_t GetSound(SoundId id, uint32_t copyIndex = 0);
+
+	// 同じ音を、いくつ読み込んだか(登録表の copies。書かなければ 1)
+	uint32_t GetSoundCopyCount(SoundId id);
 
 } // namespace GameAssets

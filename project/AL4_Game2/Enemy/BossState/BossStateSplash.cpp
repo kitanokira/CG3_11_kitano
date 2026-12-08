@@ -3,6 +3,7 @@
 #include "../Boss.h"
 #include "../BossConfig.h"
 #include "../../Util/GameUtil.h"
+#include "../../Util/GameSound.h"
 
 
 namespace {
@@ -105,4 +106,6 @@ void BossStateSplash::FireVolley(Boss& boss) {
 	for (int i = 0; i < BossConfig::Splash::kShotCount; ++i) {
 		boss.RequestShot(mouth, GetShowDirection(boss, i));
 	}
+	// 1回撃つ(全部の弾を同時に出す)ごとに、音は1回
+	GameSound::PlaySE(SoundId::SeBossBullet);
 }

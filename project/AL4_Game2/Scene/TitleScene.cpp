@@ -43,6 +43,7 @@ void TitleScene::Update() {
 
 	// SPACE か Aボタンで、ゲームへ
 	if (Input::IsKeyTrigger(DIK_SPACE) || Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A)) {
+		GameSound::PlaySE(SoundId::SeDecision);   // シーンが切り替わっても、音は鳴り続ける
 		SceneManager::GetInstance()->ChangeScene("GAMEPLAY");
 	}
 

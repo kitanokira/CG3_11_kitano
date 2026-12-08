@@ -55,6 +55,7 @@ void ResultScene::Update() {
 	// SPACE か Aボタンで、タイトルへ(明るくなって、演出が終わるまで、受け付けない)
 	if (fade_.IsFinished() && IsStageReady() &&
 		(Input::IsKeyTrigger(DIK_SPACE) || Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A))) {
+		GameSound::PlaySE(SoundId::SeDecision);
 		SceneManager::GetInstance()->ChangeScene("TITLE");
 	}
 

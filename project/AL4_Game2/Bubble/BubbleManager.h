@@ -36,6 +36,8 @@ public:
 
 	/// <summary>
 	/// 泡を割って、連鎖させる(爆発の範囲にある泡も、次々に割れる)。爆発の演出も、ここで出す
+	/// - 連鎖の計算は、このフレームで全部終わる(返す一覧で、シーンがすぐにダメージを与える)
+	/// - 演出(爆発の球・水しぶき・音)だけは、起きた順に BubbleConfig::ChainEffect::kInterval 秒ずつ遅らせて、Update で出す
 	/// </summary>
 	/// <param name="firstBubble">針が当たった、最初の泡</param>
 	/// <returns>起きた爆発を、起きた順に並べたもの(要素の数 = 連鎖数)</returns>
@@ -49,7 +51,18 @@ public:
 	}
 
 private:
+	// まだ出していない、爆発1回分の演出
+	struct PendingEffect {
+		Vector3 center;     // 爆発の中心
+		float delay;        // 出すまでの残り秒
+		size_t order;       // 連鎖の何番目か(0 = 針が当たった泡)。音の高さに使う
+	};
+
+	// 爆発1回分の演出を、今すぐ出す(広がる球・水しぶき・割れる音)
+	void PlayBlastEffect(const Vector3& center, size_t order);
+
 	ObjectPool<Bubble> bubbles_;       //敵を閉じ込める泡
+	std::vector<PendingEffect> pendingEffects_;   // 遅らせて出す演出の予定(出したものは消す)
 	ObjectPool<Explosion> explosions_; //爆発演出のみため
 	RangeIndicator* indicator_ = nullptr;
 };

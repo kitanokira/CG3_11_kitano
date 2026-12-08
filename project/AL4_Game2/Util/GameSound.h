@@ -16,6 +16,11 @@ namespace GameSound {
 
 	// 効果音を1回鳴らす
 	// - エンジンは、同じ音がまだ鳴っている間の Play を無視する(連打しても重ならない)
-	void PlaySE(SoundId id, float volume = 1.0f);
+	// - 登録表で何個か読み込んだ音(GameAssets の copies)は、順番に使うので、その数まで重ねて鳴らせる
+	// - pitch: 音の高さ(再生速度の倍率)。1.0f = そのまま、2.0f = 1オクターブ高く、速く鳴る(エンジンの上限も 2.0f)
+	void PlaySE(SoundId id, float volume = 1.0f, float pitch = 1.0f);
+
+	// 鳴っている効果音を止める(何個か読み込んだ音は、全部止める。鳴っていなければ何もしない)
+	void StopSE(SoundId id);
 
 } // namespace GameSound
