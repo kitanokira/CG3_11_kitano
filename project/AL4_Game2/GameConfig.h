@@ -193,44 +193,4 @@ namespace EndingConfig {
 	inline constexpr float kResultFadeInTime = 0.5f;        // リザルトが明るくなるまでの時間
 }
 
-// ── タイトルの背景(海・空・太陽・船) ──
-// - カメラを水面の近く(高さ 4)に置き、+Z(奥)を向いて、少しだけ下を見る
-// - 画面での位置(1280 × 720 の座標)は、今の値で計算した、おおよその場所
-//   - 水平線: 上から約 200(ロゴの後ろ)
-//   - 船: 左下の (360, 577) あたり(START ボタンの左)
-//   - 太陽: (668, 218) あたり、半径 約 140(ロゴの「バブル」の後ろ)
-namespace TitleStageConfig {
-	// カメラ
-	inline constexpr Vector3 kCameraPosition = { 0.0f, 4.0f, 0.0f };   // 水面(y = 0)から 4 だけ上
-	inline constexpr float kCameraPitch = 0.137f;      // 下を向く角度(ラジアン。0.137 ≒ 7.8度)。大きくすると、水平線が画面の上へ上がる
-	inline constexpr float kCameraFovY = 0.6f;         // 縦の画角(ラジアン。0.6 ≒ 34度)。エンジンの初期値 0.45 より広くして、海を広く見せる
-	inline constexpr float kCameraFarClip = 2000.0f;   // これより遠くは描かない(水面の端の 1000 より遠く)
-
-	// 海
-	// - 水面の板の大きさ(中心から端まで)
-	// - 板の端は、水平線から 4 ÷ 1000 = 0.004 ラジアンだけ下に見える(画面で約 5 ピクセル)。小さくすると、板の端と水平線の間に、空のすき間が広がる
-	inline constexpr float kWaterHalfSize = 1000.0f;
-
-	// ライト(光が進む向き。ゲーム中と同じ。ななめ上から奥へ進むので、カメラから見える船の面が明るくなる)
-	inline constexpr Vector3 kLightDirection = { 0.3f, -1.0f, 0.4f };
-
-	// 船
-	inline constexpr Vector3 kBoatPosition = { -3.0f, 0.0f, 12.0f };   // カメラから奥へ 12、左へ 3
-	inline constexpr float kBoatYaw = 1.2f;      // 向き(ラジアン)。0 = 奥(+Z)、1.57(π/2)= 右。1.2 は、右を向いて少し奥へ向く(横から少しななめに見える)
-	inline constexpr float kBoatScale = 1.8f;    // 大きさの倍率(1 倍だと、画面で小さすぎるので)
-
-	// 船のゆれ(波に浮いている感じ)。どれも sin で、真ん中から片側への幅
-	// - 速さは、1秒に進む角度(ラジアン)。2π ≒ 6.28 進むと1往復(例: 1.6 → 6.28 ÷ 1.6 ≒ 4秒で1往復)
-	// - 3つの速さを少しずつ変えて、上下・左右・前後が、そろって動かないようにする(そろうと、機械っぽく見える)
-	inline constexpr float kBobHeight = 0.1f;     // 上下の幅(ワールドの単位)
-	inline constexpr float kBobSpeed = 1.6f;
-	inline constexpr float kRollAngle = 0.06f;    // 左右の傾きの幅(ラジアン。0.06 ≒ 3.4度)
-	inline constexpr float kRollSpeed = 1.1f;
-	inline constexpr float kPitchAngle = 0.03f;   // 前後の傾きの幅(ラジアン。0.03 ≒ 1.7度)
-	inline constexpr float kPitchSpeed = 1.3f;
-
-	// 太陽(泡の球を大きくして、黄色に塗る)
-	inline constexpr Vector3 kSunPosition = { 6.0f, 0.0f, 250.0f };    // 遠くの水平線の上。y = 0 なので、下半分は海に隠れる
-	inline constexpr float kSunRadius = 30.0f;                          // 半径(泡のモデルは半径 1 なので、拡大率 = 半径)
-	inline constexpr Vector4 kSunColor = { 1.0f, 0.85f, 0.4f, 1.0f };   // 黄色。α = 1 なので不透明
-}
+// ── 海の背景(タイトル・リザルトの SeaStage) ── の値は Stage/StageConfig.h

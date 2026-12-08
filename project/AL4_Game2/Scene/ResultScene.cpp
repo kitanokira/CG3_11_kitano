@@ -1,5 +1,6 @@
 #include "ResultScene.h"
 #include"../GameConfig.h"
+#include "../Stage/ClearStage.h"
 #include "../Util/GameAssets.h"
 #include "../Util/GameSound.h"
 #ifdef USE_IMGUI
@@ -7,6 +8,9 @@
 #endif
 
 void ResultScene::Initialize() {
+	// カメラ
+	// - ここでは、作って登録するだけ
+	// - 背景があるときは、置く場所と行列の更新は stage_ が行う
 	camera_.Initialize();
 	camera_.Update();
 	CameraManager::GetInstance()->Register("main", &camera_);
@@ -16,6 +20,15 @@ void ResultScene::Initialize() {
 
 	// 結果に合わせた BGM(前のシーンの曲は、PlayBGM が止める)
 	GameSound::PlayBGM(result_ == GameResult::Clear ? SoundId::BgmClear : SoundId::BgmGameOver);
+
+	// 結果に合わせた背景と演出を、1つだけ作る(結果で分けるのは、ここだけ)
+	// - ゲームオーバー用はまだないので、nullptr のまま(今まで通り、ボタンだけの画面)
+	if (result_ == GameResult::Clear) {
+		stage_ = std::make_unique<ClearStage>();
+	}
+	if (stage_) {
+		stage_->Initialize(&camera_);
+	}
 
 	fade_.Initialize();
 	fade_.StartFadeIn(EndingConfig::kResultFadeInTime);
@@ -27,10 +40,15 @@ void ResultScene::Initialize() {
 }
 
 void ResultScene::Update() {
-	fade_.Update(TimeManager::GetDeltaTime());
+	const float deltaTime = TimeManager::GetDeltaTime();
 
-	// SPACE か Aボタンで、タイトルへ 明るくなるまで受け付けない
-	if (fade_.IsFinished() && 
+	fade_.Update(deltaTime);
+	if (stage_) {
+		stage_->Update(deltaTime);
+	}
+
+	// SPACE か Aボタンで、タイトルへ(明るくなって、演出が終わるまで、受け付けない)
+	if (fade_.IsFinished() && IsStageReady() &&
 		(Input::IsKeyTrigger(DIK_SPACE) || Input::IsPadButtonTrigger(XINPUT_GAMEPAD_A))) {
 		SceneManager::GetInstance()->ChangeScene("TITLE");
 	}
@@ -47,11 +65,22 @@ void ResultScene::Update() {
 		break;
 	}
 	ImGui::Text("SPACE / A : Title");
+	if (stage_) {
+		stage_->DrawImGui();
+	}
 	ImGui::End();
 #endif
 }
 
 void ResultScene::Draw() {
-	titleButton_->Draw();   // フェードより先(フェードの板が上にかぶさる)
+	// 背景(3D)は、エンジンが自動で描くので、ここには書かない
+	// 先に注文したものが下になる → 演出の画像(泡など)は、ボタンの後ろに出したいので、いちばん先
+	if (stage_) {
+		stage_->Draw();
+	}
+	// ボタンは、演出が終わってから出す(フェードより先に注文する。フェードの板が上にかぶさる)
+	if (IsStageReady()) {
+		titleButton_->Draw();
+	}
 	fade_.Draw();
 }

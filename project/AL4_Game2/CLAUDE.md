@@ -9,6 +9,7 @@
 - ブランチは `AL4/Game2/master` と、そこから切った `AL4/Game2/<番号>`。master には入れない。
 - 入口は `AL4Game2`、シーンは `Scene/`、`SceneFactory` はこのフォルダの直下。シーンの流れは `TITLE` → `GAMEPLAY` → `RESULT` → `TITLE`(最初は `TITLE`)。
 - 勝ち負けは、`GamePlayScene` が `Scene/GameResult.h` の `ResultData::lastResult` に置いてから `RESULT` へ切り替え、`ResultScene` が `Initialize` で読む(`ChangeScene` は名前しか渡せず、前のシーンは切り替えで壊れるため)。
+- 海の背景(海・空・太陽・船)は `Stage/SeaStage` で、タイトルとリザルトが共用する(置き方だけ `Stage/StageConfig.h` の `kSettings` で変える)。リザルトの演出は、結果ごとのクラス(`ResultStage` を継承した `ClearStage`、これから `GameOverStage`)に分け、`ResultScene` は `Initialize` で結果を見て1つ作るだけ(結果で分けるのはそこ1か所)。場面だけの物は、`SeaStage` にフラグで足さず、その場面のクラスに持たせる。
 - 何も描かないシーンでも、カメラを1台登録する(ないと `RenderSystem` が assert で止まる)。
 
 ## 役割分担
@@ -40,7 +41,7 @@
 
 ## 調整用の値
 
-- `GameConfig.h`(種類ごとの namespace。例: `EnemyConfig::kMaxHp`)。ボスの値は `Enemy/BossConfig.h`(攻撃ごとの namespace。例: `BossConfig::Charge::kSpeed`)、プレイヤーの値は `Player/PlayerConfig.h`(`PlayerConfig::`)に分けてある。使う .cpp は、それぞれのファイルを include する。
+- `GameConfig.h`(種類ごとの namespace。例: `EnemyConfig::kMaxHp`)。ボスの値は `Enemy/BossConfig.h`(攻撃ごとの namespace。例: `BossConfig::Charge::kSpeed`)、プレイヤーの値は `Player/PlayerConfig.h`(`PlayerConfig::`)、タイトル・リザルトの海の背景(`Stage/SeaStage`)の値は `Stage/StageConfig.h`(場面ごとの `XxxStageConfig::kSettings`)に分けてある。使う .cpp は、それぞれのファイルを include する。
 
 ## 当たり判定・入力・include
 

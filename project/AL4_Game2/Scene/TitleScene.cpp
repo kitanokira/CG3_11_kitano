@@ -1,5 +1,6 @@
 #include "TitleScene.h"
 #include "../GameConfig.h"
+#include "../Stage/StageConfig.h"
 #include "../Util/GameAssets.h"
 #include "../Util/GameSound.h"
 #ifdef USE_IMGUI
@@ -17,7 +18,7 @@ void TitleScene::Initialize() {
 
 	// 背景(海・空・太陽・船)
 	// - 3D はエンジンが先に描くので、下の画像(泡・ロゴ・ボタン)は、いつもその手前に出る
-	stage_.Initialize(&camera_);
+	stage_.Initialize(&camera_, TitleStageConfig::kSettings);
 
 	// 泡
 	bubbles_.Initialize(GameAssets::GetTexture(TextureId::TitleBubble));

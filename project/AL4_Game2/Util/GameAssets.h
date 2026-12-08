@@ -40,6 +40,7 @@ enum class TextureId {
 	TextNeedleShot,  // 「針で割る」
 	CounterLabel,    //目標数:
 	CounterDigits,   //数字の並んだ画像
+	ClearLogo,       // 「ゲームクリア!」のロゴ(リザルト)
 	Count
 };
 

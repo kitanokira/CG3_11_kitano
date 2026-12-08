@@ -1,5 +1,4 @@
-#include "TitleStage.h"
-#include "../GameConfig.h"
+#include "SeaStage.h"
 #include "../Player/PlayerConfig.h"
 #include "../Util/GameAssets.h"
 #include <cmath>
@@ -8,16 +7,16 @@
 #include <imgui/imgui.h>
 #endif
 
-void TitleStage::Initialize(Camera* camera) {
-	using namespace TitleStageConfig;
+void SeaStage::Initialize(Camera* camera, const SeaStageSettings& settings) {
+	using namespace SeaStageConfig;
 
 	// ── カメラ ──
 	// - 水面の近くから、+Z(奥)を向き、少しだけ下を見る
 	// - X の回転がプラス = 下を向く(FollowCamera と同じ)
 	// - 下を向く角度が小さいので、水平線は、画面の真ん中より少し上(ロゴの後ろ)に来る
 	camera_ = camera;
-	camera_->SetTranslate(kCameraPosition);
-	camera_->SetRotate({ kCameraPitch, 0.0f, 0.0f });
+	camera_->SetTranslate(settings.cameraPosition);
+	camera_->SetRotate({ settings.cameraPitch, 0.0f, 0.0f });
 	camera_->SetFovY(kCameraFovY);
 	camera_->SetFarClip(kCameraFarClip);
 	camera_->Update();
@@ -54,8 +53,9 @@ void TitleStage::Initialize(Camera* camera) {
 	// - 親: 置く場所と向きだけ
 	// - 子(船): 大きさ。ゆれは Update で毎フレーム入れる
 	// - 孫(大砲): ゲーム中と同じ、船の上の位置。船の大きさの倍率は、親から自動でかかる
-	boatRoot_.transform.translation_ = kBoatPosition;
-	boatRoot_.transform.rotation_.y = kBoatYaw;
+	boatRoot_.transform.translation_ = settings.boatPosition;
+	boatRoot_.transform.rotation_.y = settings.boatYaw;
+	boatSailSpeed_ = settings.boatSailSpeed;
 
 	boat_.SetModel(GameAssets::GetModel(ModelId::Boat));
 	boat_.SetParent(&boatRoot_);
@@ -70,25 +70,33 @@ void TitleStage::Initialize(Camera* camera) {
 	// - 泡の .mtl は半透明(d 0.35)なので、自分専用の Material を作り、不透明な黄色に塗り直す
 	// - ライトの影響を受けないようにする(LightingMode::None)。受けると、光の当たらない側が暗くなり、光っているように見えない
 	sun_.SetModel(GameAssets::GetModel(ModelId::Bubble));
-	sun_.transform.translation_ = kSunPosition;
+	sun_.transform.translation_ = settings.sunPosition;
 	sun_.transform.scale_ = { kSunRadius, kSunRadius, kSunRadius };
 	Material& sunMaterial = sun_.CreateOwnMaterial();
 	sunMaterial.SetColor(kSunColor);
 	sunMaterial.SetLightingMode(LightingMode::None);
 }
 
-void TitleStage::Update(float deltaTime) {
-	using namespace TitleStageConfig;
+void SeaStage::Update(float deltaTime) {
+	using namespace SeaStageConfig;
 
 	time_ += deltaTime;
 
 	// 船のゆれ
 	// - sin は -1 ～ 1 を行き来するので、× 幅 で、-幅 ～ +幅 を行き来する(例: 上下は -0.1 ～ +0.1)
-	// - 上下は boat_ に入れる(boatRoot_ の位置は、置いた場所のまま変えない)
+	// - 上下は boat_ に入れる(boatRoot_ の位置は、下の「進む」だけが動かす)
 	// - 船の前は +Z なので、Z の回転 = 左右の傾き、X の回転 = 前後の傾き(親の向きから見た軸で回る)
 	boat_.transform.translation_.y = std::sin(time_ * kBobSpeed) * kBobHeight;
 	boat_.transform.rotation_.z = std::sin(time_ * kRollSpeed) * kRollAngle;
 	boat_.transform.rotation_.x = std::sin(time_ * kPitchSpeed) * kPitchAngle;
+
+	// 船を前へ進める
+	// - 船の前の向き = (sin(向き), 0, cos(向き))。例: 向き 0 → (0, 0, 1) = 奥、向き 1.57 → (1, 0, 0) = 右
+	// - 進む量 = 前の向き × 速さ × 経過秒(例: 速さ 2、1フレーム 0.016秒 → 0.032 だけ進む)
+	// - 速さ 0(タイトル)なら、進む量も 0 なので、その場に浮いたまま
+	const float yaw = boatRoot_.transform.rotation_.y;
+	boatRoot_.transform.translation_.x += std::sin(yaw) * boatSailSpeed_ * deltaTime;
+	boatRoot_.transform.translation_.z += std::cos(yaw) * boatSailSpeed_ * deltaTime;
 
 	// 水の行列と値を、GPU へ送る(波のアニメーションも、ここで進む)
 	water_.Update();
@@ -99,7 +107,7 @@ void TitleStage::Update(float deltaTime) {
 }
 
 #ifdef USE_IMGUI
-void TitleStage::DrawImGui() {
+void SeaStage::DrawImGui() {
 	if (ImGui::TreeNode("Stage")) {
 		ImGui::DragFloat3("Camera Position", &camera_->transform_.translate.x, 0.1f);
 		ImGui::DragFloat("Camera Pitch", &camera_->transform_.rotate.x, 0.005f);

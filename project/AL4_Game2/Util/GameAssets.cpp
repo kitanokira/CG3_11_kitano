@@ -77,6 +77,7 @@ namespace {
 		{ TextureId::TextNeedleShot, Root::Game,  "Texture/UI/text_needle_shot.png", true },
 		{ TextureId::CounterLabel,  Root::Game,    "Texture/UI/counter_label.png",   true },
 		{ TextureId::CounterDigits,  Root::Game,  "Texture/UI/counter_digits.png",   true },
+		{ TextureId::ClearLogo,      Root::Game,  "Texture/UI/clear_logo.png",       true },
 	};
 
 	const SoundEntry kSounds[] = {

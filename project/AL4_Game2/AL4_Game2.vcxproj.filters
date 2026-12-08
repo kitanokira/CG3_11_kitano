@@ -138,10 +138,16 @@
     <ClCompile Include="UI\TitleBubbles.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="UI\PopLogo.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
     <ClCompile Include="Stage\RockWall.cpp">
       <Filter>Stage</Filter>
     </ClCompile>
-    <ClCompile Include="Stage\TitleStage.cpp">
+    <ClCompile Include="Stage\SeaStage.cpp">
+      <Filter>Stage</Filter>
+    </ClCompile>
+    <ClCompile Include="Stage\ClearStage.cpp">
       <Filter>Stage</Filter>
     </ClCompile>
     <ClCompile Include="Player\PlayerWake.cpp">
@@ -257,10 +263,22 @@
     <ClInclude Include="UI\TitleBubbles.h">
       <Filter>UI</Filter>
     </ClInclude>
+    <ClInclude Include="UI\PopLogo.h">
+      <Filter>UI</Filter>
+    </ClInclude>
     <ClInclude Include="Stage\RockWall.h">
       <Filter>Stage</Filter>
     </ClInclude>
-    <ClInclude Include="Stage\TitleStage.h">
+    <ClInclude Include="Stage\SeaStage.h">
+      <Filter>Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="Stage\StageConfig.h">
+      <Filter>Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="Stage\ResultStage.h">
+      <Filter>Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="Stage\ClearStage.h">
       <Filter>Stage</Filter>
     </ClInclude>
     <ClInclude Include="UI\GameEndSequence.h">

@@ -1,23 +1,26 @@
 #pragma once
 #include <Engine.h>
+#include "StageConfig.h"
 
-// タイトル画面の背景(海・空・太陽・船)。
-// - 自分の仕事は、背景を置くことと、船をゆらすことだけ。シーンは Initialize / Update を呼ぶだけ
+// 海の背景(海・空・太陽・船)。タイトルとリザルトで共用する。
+// - 自分の仕事は、背景を置くことと、船をゆらす・進めることだけ。シーンは Initialize / Update を呼ぶだけ
+// - 場面ごとに違う置き方(カメラ・船・太陽)は、Initialize に SeaStageSettings で渡す(例: TitleStageConfig::kSettings)
 // - 海(Water)・空(Skysphere)・太陽と船(Object3D)は、作るだけでエンジンが毎フレーム描く(Draw はいらない)
 // - カメラは、シーンが持って登録したものを借りて、海を見る場所に置く(FollowCamera と同じ考え方)
-class TitleStage {
+class SeaStage {
 public:
 	/// <summary>
 	/// 最初に1回だけ: 海・空・太陽・船を置き、カメラを水面の近くに置く
 	/// </summary>
 	/// <param name="camera">動かすカメラ(持ち主ではない。シーンが持ち、CameraManager に登録したもの)</param>
-	void Initialize(Camera* camera);
+	/// <param name="settings">場面ごとの置き方(カメラ・船・太陽の位置など)</param>
+	void Initialize(Camera* camera, const SeaStageSettings& settings);
 
-	// 毎フレーム: 船をゆらし、水とカメラの値を GPU へ送る
+	// 毎フレーム: 船をゆらして前へ進め、水とカメラの値を GPU へ送る
 	void Update(float deltaTime);
 
 #ifdef USE_IMGUI
-	// 確認用: カメラ・船・太陽の位置をいじる(良い値が見つかったら、GameConfig.h の TitleStageConfig に写す)
+	// 確認用: カメラ・船・太陽の位置をいじる(良い値が見つかったら、GameConfig.h の場面ごとの kSettings に写す)
 	void DrawImGui();
 #endif
 
@@ -39,6 +42,8 @@ private:
 	Object3D cannon_;
 
 	Object3D sun_;   // 太陽
+
+	float boatSailSpeed_ = 0.0f;   // 船が前へ進む速さ(Initialize で受け取る。0 = 進まない)
 
 	float time_ = 0.0f;   // 経過秒(船のゆれの sin に渡す)
 };
